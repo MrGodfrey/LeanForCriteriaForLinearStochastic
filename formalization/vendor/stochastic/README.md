@@ -1,29 +1,39 @@
 # Stochastic-analysis compatibility sources
 
-This package contains the **92 Lean modules in the import closure used by
-LinearStochastic**, extracted from MathFin, BrownianMotion, and
-KolmogorovExtension4. It is not a redistribution of those projects' full
-libraries or verification reports.
+This Lake package targets Lean 4.36.0 and Mathlib
+`fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. Build it through the enclosing
+`formalization/` project. Its manifest shares the enclosing project's external
+package directory.
 
-`provenance.json` records each original repository, immutable commit, source
-path, original SHA-256, and ported SHA-256. `compatibility.patch` contains the
-complete source changes; per-file notices identify this compatibility port. Original copyright and author notices are retained. The
-sources are Apache-2.0; see `LICENSE`, this repository's root `NOTICE`, and
-`formalization/licenses/NOTICE.md`.
+| Upstream project | Source revision | Vendored modules |
+| --- | --- | ---: |
+| MathFin | [99b8362](https://github.com/formal-applied-math/formal-mathfin/tree/99b836298731c432a6242fdb6cb51c1c97f37902) | 40 |
+| BrownianMotion | [5c2a915](https://github.com/RemyDegenne/brownian-motion/tree/5c2a915460b5616089741b52c1d7fe9ed1b37b23) | 46 |
+| BrownianMotion | [0d5b6eb](https://github.com/RemyDegenne/brownian-motion/tree/0d5b6eb928e616d3b1f774ad7d233c167d9f42c9) | 7 |
+| KolmogorovExtension4 | [7d76e18](https://github.com/RemyDegenne/kolmogorov_extension4/tree/7d76e184c3d2138a2741baf923b57e9a01b9cf25) | 3 |
 
-The local compatibility changes target Lean `v4.35.0-rc2` and canonical Mathlib
-`065356127b1dc0016f66b7283ce0ce2c4055aa55`. They remove declarations newly
-provided by Mathlib, adapt the new `MemLp` and uniform-integrability APIs, and
-make type annotations and measurability arguments explicit. No new proof
-placeholders or axioms are permitted in the compatibility changes.
+The four BrownianMotion files named `DoobLpCore`, `LocalMartingaleCore`,
+`OptionalSamplingCore` and `UniformIntegrableCore` come from the respective
+unsplit modules at `5c2a915`. Their companion modules retain material from
+`0d5b6eb`, including eight upstream proof placeholders. The import aggregators
+`BrownianMotion.lean`, `KolmogorovExtension4.lean` and `MathFin.lean` are local.
+For a theorem's proof dependencies, inspect its elaborated declaration and
+transitive axioms at the commit being verified.
 
-The three umbrella modules are generated lists of this package's source
-modules. External dependencies remain pinned in the committed Lake manifests.
-Build this package through the enclosing `formalization` project. Its manifest
-uses the enclosing project's package directory to share the same canonical
-Mathlib closure.
+## Source, attribution and reproduction
 
-Upstream proof placeholders are not silently erased or promoted to proofs.
-The submission's advertised declarations must have their transitive axiom
-closure checked separately. A successful source build does not establish that
-condition or certify agreement with the accompanying paper.
+The [inventory](provenance.json) records each vendored file's upstream commit
+(via its package key), upstream path, upstream SHA-256 and local SHA-256.
+It records the three local aggregators separately. For a byte-level replay in
+a fresh directory, copy the upstream bytes at each `upstream_path` to the
+corresponding local `path`, checking `upstream_sha256`. This uses the unsplit
+upstream source as the starting file for each Core. Apply the zero-context
+[compatibility patch](compatibility.patch) with `patch --fuzz=0 -p1`, then check
+`ported_sha256`. The patch contains the changes to the 96 vendored modules.
+
+Original file-level authorship and copyright notices are retained. All three
+upstream repositories supply Apache-2.0 license files, reproduced in
+[licenses](licenses). Two MathFin files also identify material from Tamás
+Nagy's Lean derivation and give academic fair use as its basis for reuse.
+A permissive license for that underlying material has not been verified.
+See the [attribution and affected files](../../licenses/NOTICE.md).

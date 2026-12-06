@@ -31,7 +31,7 @@ lake exe cache get
 lake build
 ```
 
-The project selects **Lean `v4.35.0-rc2`** and pins Mathlib to `065356127b1dc0016f66b7283ce0ce2c4055aa55`. Keep the [Lake manifest](formalization/lake-manifest.json) and the [vendored stochastic dependencies](formalization/vendor/stochastic/README.md) together. The latter contain 92 compatibility modules with recorded upstream provenance, not complete copies of their upstream libraries.
+The project selects **Lean `v4.36.0`** and pins Mathlib to `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. Keep the [Lake manifest](formalization/lake-manifest.json) and the [vendored stochastic dependencies](formalization/vendor/stochastic/README.md) together. The vendor inventory covers 96 upstream-derived modules and three local import modules. See the [third-party notices](formalization/licenses/NOTICE.md) for file-specific terms.
 
 For example, save this as `formalization/Inspect.lean` and run `lake env lean Inspect.lean` from `formalization/`:
 

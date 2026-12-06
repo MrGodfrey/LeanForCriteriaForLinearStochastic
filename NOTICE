@@ -11,9 +11,9 @@ notices. See formalization/licenses/NOTICE.md and the original source headers.
 External dependencies retain their own licences. No ownership of third-party
 material is asserted by the repository's software licence.
 
-The Lean 4.35 compatibility sources under formalization/vendor/stochastic
-are extracted from MathFin, BrownianMotion, and KolmogorovExtension4. Their
-original authors and copyright notices are retained in the source headers;
-immutable source revisions and file hashes are recorded in provenance.json.
-These compatibility edits do not constitute upstream releases or upstream
-endorsement of this project.
+The Lean 4.36 compatibility sources under formalization/vendor/stochastic
+include portions of MathFin, BrownianMotion, and KolmogorovExtension4. See
+the file headers for the original authors and copyright holders, and
+formalization/vendor/stochastic/provenance.json for revisions and hashes.
+MathFin's DiscreteIto and ItoLemma identify underlying code by Tamás Nagy
+and cite academic fair use. See formalization/licenses/NOTICE.md for details.

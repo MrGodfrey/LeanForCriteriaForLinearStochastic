@@ -1,1070 +1,1451 @@
 --- a/BrownianMotion/Auxiliary/Adapted.lean
 +++ b/BrownianMotion/Auxiliary/Adapted.lean
-@@ -1,4 +1,7 @@
- module
+@@ -2,0 +3,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 +
-+/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-+2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import BrownianMotion.Auxiliary.Indistinguishable
- public import Mathlib.Probability.Process.Adapted
-@@ -103,8 +106,12 @@
-     by_cases hi0 : i = ⟨0, by simp [r]⟩
-     · have hj0 : ⟨0, by simp [r]⟩ ≠ j := by simp [← hi0, hij.ne]
-       simp [f, hi0, hj0.symm]
--    · have hj0 : 0 < j.val := by grind
--      have hj1 : ⟨0, by simp [r]⟩ ≠ j := by grind
-+    · have hj0 : 0 < j.val := lt_of_le_of_lt (Nat.zero_le i.val) hij
-+      have hj1 : ⟨0, by simp [r]⟩ ≠ j := by
-+        intro heq
-+        have := congrArg Fin.val heq
-+        simp only [Fin.val_mk] at this
-+        omega
-       simp only [hi0, ↓reduceDIte, hj1.symm, Set.disjoint_prod, Ioc_disjoint_Ioc, le_sup_iff,
-         inf_le_iff, OrderEmbedding.le_iff_le, disjoint_self, bot_eq_empty, univ_eq_empty_iff,
-         not_isEmpty_of_nonempty, or_false, f]
 --- a/BrownianMotion/Auxiliary/Algebra.lean
 +++ b/BrownianMotion/Auxiliary/Algebra.lean
-@@ -1,14 +1,13 @@
- module
+@@ -2,0 +3,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 +
-+/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-+2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import Mathlib.LinearAlgebra.Dimension.Finite
- 
- @[expose] public section
- 
---- TODO: remove if https://github.com/leanprover-community/mathlib4/pull/40909 has merged.
--lemma Set.indicator_apply_apply {ι Ω M : Type*} [Zero M] (s : Set ι) (f : ι → Ω → M) (i : ι)
--    (ω : Ω) :
--    s.indicator f i ω = s.indicator (fun j ↦ f j ω) i := by
--  by_cases h : i ∈ s <;> simp [h]
-+-- `Set.indicator_apply_apply` is now provided by Mathlib.
- 
- /-- A finite sum of monotone functions is monotone. -/
- lemma Monotone.finset_sum {ι κ M : Type*} [Preorder ι] [AddCommMonoid M] [Preorder M]
 --- a/BrownianMotion/Auxiliary/Analysis.lean
 +++ b/BrownianMotion/Auxiliary/Analysis.lean
-@@ -1,4 +1,7 @@
- module
+@@ -2,0 +3,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 +
-+/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-+2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import Mathlib.Analysis.InnerProductSpace.Basic
- public import Mathlib.MeasureTheory.Function.LpSeminorm.LpNorm
-@@ -44,12 +47,7 @@
- lemma lpNorm_congr {α ε : Type*} {m0 : MeasurableSpace α} {p : ℝ≥0∞} {μ : Measure α}
-     [NormedAddCommGroup ε] {f g : α → ε} (hfg : f =ᵐ[μ] g) :
-     lpNorm f p μ = lpNorm g p μ := by
--  rw [lpNorm]
--  split_ifs with h
--  · rw [eLpNorm_congr_ae hfg, lpNorm, if_pos (h.congr hfg)]
--  · rw [lpNorm, if_neg]
--    contrapose h
--    exact h.congr hfg.symm
-+  simp only [lpNorm, eLpNorm_congr_ae hfg]
- 
- lemma lpNorm_rpow_nnreal_eq_integral {α ε : Type*} {m0 : MeasurableSpace α} {μ : Measure α}
-     [NormedAddCommGroup ε] {f : α → ε} {p : ℝ≥0} (hp : p ≠ 0)
 --- a/BrownianMotion/Auxiliary/ContinuousBilinForm.lean
 +++ b/BrownianMotion/Auxiliary/ContinuousBilinForm.lean
-@@ -1,4 +1,7 @@
- module
+@@ -2,0 +3,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 +
-+/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-+2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import BrownianMotion.Auxiliary.LinearAlgebra
- public import Mathlib.LinearAlgebra.Matrix.BilinearForm
 --- a/BrownianMotion/Auxiliary/DenseCountable.lean
 +++ b/BrownianMotion/Auxiliary/DenseCountable.lean
-@@ -4,6 +4,9 @@
- Authors: Rémy Degenne
- -/
- module
+@@ -7,0 +8,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 +
-+/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-+2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import Mathlib.Topology.Bases
- 
 --- a/BrownianMotion/Auxiliary/ENNReal.lean
 +++ b/BrownianMotion/Auxiliary/ENNReal.lean
-@@ -1,4 +1,7 @@
- module
+@@ -2,0 +3,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 +
-+/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-+2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
- 
 --- a/BrownianMotion/Auxiliary/Filtration.lean
 +++ b/BrownianMotion/Auxiliary/Filtration.lean
-@@ -4,6 +4,9 @@
- Authors: Thomas Zhu
- -/
- module
+@@ -7,0 +8,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 +
-+/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-+2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import Mathlib.Probability.Process.Adapted
- 
 --- a/BrownianMotion/Auxiliary/FiniteInf.lean
 +++ b/BrownianMotion/Auxiliary/FiniteInf.lean
-@@ -1,4 +1,7 @@
- module
+@@ -2,0 +3,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 +
-+/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-+2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import Mathlib.Data.Finset.Max
- public import Mathlib.Data.Set.Finite.Lattice
 --- a/BrownianMotion/Auxiliary/HasLaw.lean
 +++ b/BrownianMotion/Auxiliary/HasLaw.lean
-@@ -1,4 +1,7 @@
- module
+@@ -2,0 +3,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 +
-+/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-+2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import Mathlib.Probability.Distributions.Gaussian.Real
- 
-@@ -14,9 +17,7 @@
- 
- variable {𝓧} {m𝓧 : MeasurableSpace 𝓧} {X : Ω → 𝓧} {μ : Measure 𝓧} {P : Measure Ω}
- 
--lemma hasLaw_map (hX : AEMeasurable X P) : HasLaw X (P.map X) P where
--  aemeasurable := hX
--  map_eq := rfl
-+-- `hasLaw_map` is provided by Mathlib in Lean 4.35.
- 
- section dirac
- 
 --- a/BrownianMotion/Auxiliary/Indistinguishable.lean
 +++ b/BrownianMotion/Auxiliary/Indistinguishable.lean
-@@ -4,6 +4,9 @@
- Authors: Etienne Marion
- -/
- module
-+
+@@ -8 +8,2 @@
+-public import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
- 
+@@ -10 +11 @@
+-public section
++public import Mathlib.Probability.Process.Indistinguishable
+@@ -12,86 +13 @@
+-open MeasureTheory
+-
+-namespace ProbabilityTheory
+-
+-variable {ι Ω E : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {X Y Z : ι → Ω → E}
+-
+-/-- Two processes are indistinguishable if almost surely they agree everywhere. -/
+-@[expose]
+-def Indistinguishable (P : Measure Ω) (X Y : ι → Ω → E) : Prop :=
+-  ∀ᵐ ω ∂P, ∀ t, X t ω = Y t ω
+-
+-/-- Two processes are indistinguishable if almost surely they agree everywhere. -/
+-notation3:50 X " ≡ᵐ[" P:50 "] " Y:50 => Indistinguishable P X Y
+-
+-namespace Indistinguishable
+-
+-@[refl, simp]
+-protected lemma refl (P : Measure Ω) (X : ι → Ω → E) : X ≡ᵐ[P] X :=
+-  .of_forall fun _ _ ↦ rfl
+-
+-protected lemma rfl : X ≡ᵐ[P] X := by rfl
+-
+-@[symm]
+-protected lemma symm (h : X ≡ᵐ[P] Y) : Y ≡ᵐ[P] X := by
+-  filter_upwards [h] with ω h t using (h t).symm
+-
+-@[trans]
+-protected lemma trans (h1 : X ≡ᵐ[P] Y) (h2 : Y ≡ᵐ[P] Z) : X ≡ᵐ[P] Z := by
+-  filter_upwards [h1, h2] with ω h t
+-  grind
+-
+-instance : IsTrans (ι → Ω → E) (· ≡ᵐ[P] ·) := ⟨fun _ _ _ ↦ .trans⟩
+-
+-protected lemma fun_comp {F : Type*} (h : X ≡ᵐ[P] Y) (f : E → F) :
+-    (fun t ω ↦ f (X t ω)) ≡ᵐ[P] (fun t ω ↦ f (Y t ω)) := by
+-  filter_upwards [h] with ω h t
+-  rw [h]
+-
+-protected lemma fun_comp₂ {F G : Type*} {Z T : ι → Ω → F} (h1 : X ≡ᵐ[P] Y)
+-    (h2 : Z ≡ᵐ[P] T) (f : E → F → G) :
+-    (fun t ω ↦ f (X t ω) (Z t ω)) ≡ᵐ[P] (fun t ω ↦ f (Y t ω) (T t ω)) := by
+-  filter_upwards [h1, h2] with ω h1 h2 t
+-  rw [h1, h2]
+-
+-@[to_additive (attr := to_fun, gcongr)]
+-protected lemma inv [Inv E] (h : X ≡ᵐ[P] Y) :
+-    X⁻¹ ≡ᵐ[P] Y⁻¹ := h.fun_comp _
+-
+-@[to_additive (attr := to_fun, gcongr)]
+-protected lemma mul [Mul E] {Z T : ι → Ω → E} (h1 : X ≡ᵐ[P] Y) (h2 : Z ≡ᵐ[P] T) :
+-    X * Z ≡ᵐ[P] Y * T := h1.fun_comp₂ h2 _
+-
+-@[to_additive (attr := to_fun, gcongr)]
+-protected lemma div [Div E] {Z T : ι → Ω → E} (h1 : X ≡ᵐ[P] Y) (h2 : Z ≡ᵐ[P] T) :
+-    X / Z ≡ᵐ[P] Y / T := h1.fun_comp₂ h2 _
+-
+-@[to_additive (attr := to_fun, gcongr)]
+-protected lemma smul {F : Type*} {Z T : ι → Ω → F} [SMul F E] (h1 : X ≡ᵐ[P] Y)
+-    (h2 : Z ≡ᵐ[P] T) :
+-    Z • X ≡ᵐ[P] T • Y := h2.fun_comp₂ h1 _
+-
+-@[to_additive (attr := to_fun, gcongr)]
+-protected lemma const_smul {F : Type*} [SMul F E] {c : F} (h : X ≡ᵐ[P] Y) :
+-    c • X ≡ᵐ[P] c • Y := h.fun_comp _
+-
+-protected lemma prodMk {F : Type*} {Z T : ι → Ω → F} (h1 : X ≡ᵐ[P] Y) (h2 : Z ≡ᵐ[P] T) :
+-    (fun t ω ↦ (X t ω, Z t ω)) ≡ᵐ[P] (fun t ω ↦ (Y t ω, T t ω)) :=
+-  h1.fun_comp₂ h2 _
+-
+-protected lemma ae_eq (h : X ≡ᵐ[P] Y) : (fun ω t ↦ X t ω) =ᵐ[P] (fun ω t ↦ Y t ω) := by
+-  filter_upwards [h] with ω h
+-  ext
+-  rw [h]
+-
+-lemma ae_eq_eval (h : X ≡ᵐ[P] Y) (t : ι) : X t =ᵐ[P] Y t := by
+-  filter_upwards [h] with ω h
+-  rw [h]
+-
+-lemma _root_.Filter.EventuallyEq.indist (h : (fun ω t ↦ X t ω) =ᵐ[P] (fun ω t ↦ Y t ω)) :
+-    X ≡ᵐ[P] Y := by
+-  filter_upwards [h] with ω h
+-  rwa [funext_iff] at h
+-
+-end Indistinguishable
+-
+-end ProbabilityTheory
++/-! The previously vendored declarations are available in mathlib as of Lean 4.36. -/
 --- a/BrownianMotion/Auxiliary/IsStoppingTime.lean
 +++ b/BrownianMotion/Auxiliary/IsStoppingTime.lean
-@@ -1,4 +1,7 @@
- module
+@@ -2,0 +3,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 +
-+/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-+2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import Mathlib.Probability.Process.Stopping
- 
 --- a/BrownianMotion/Auxiliary/Jensen.lean
 +++ b/BrownianMotion/Auxiliary/Jensen.lean
-@@ -4,6 +4,9 @@
- Authors: Rémy Degenne
- -/
- module
+@@ -7,0 +8,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 +
-+/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-+2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import BrownianMotion.Auxiliary.Analysis
- public import BrownianMotion.Auxiliary.ENNReal
-@@ -70,7 +73,8 @@
-   swap; · simp [condExp_of_not_le hm]
-   by_cases h : eLpNormEssSup f μ = ∞
-   · simp [h]
--  have hf' : MemLp f ∞ μ := ⟨hf, Ne.lt_top h⟩
-+  have hf' : MemLp f ∞ μ := by
-+    simpa [MemLp, eLpNorm_exponent_top hf] using Ne.lt_top h
-   have : (‖f ·‖) ≤ᵐ[μ] fun _ ↦ (eLpNormEssSup f μ).toReal := by
-     filter_upwards [enorm_ae_le_eLpNormEssSup f μ] with ω hω
-     exact (ofReal_le_iff_le_toReal h).1 (by simpa)
-@@ -81,7 +85,7 @@
- omit [IsFiniteMeasure μ] in
- lemma MemLp.condExp' {p : ℝ≥0∞} (hp : 1 ≤ p) (hf : MemLp f p μ) :
-     MemLp μ[f|m] p μ :=
--  ⟨integrable_condExp.aestronglyMeasurable, (eLpNorm_condExp_le_eLpNorm f hp).trans_lt hf.2⟩
-+  (eLpNorm_condExp_le_eLpNorm f hp).trans_lt hf
- 
- /-- If a function `f` is bounded almost everywhere by `R`, then so is its conditional
- expectation. -/
-@@ -113,36 +117,38 @@
-   refine uniformIntegrable_of le_rfl ENNReal.one_ne_top
-     (fun n => (stronglyMeasurable_condExp.mono (hℱ n)).aestronglyMeasurable) fun ε hε => ?_
-   by_cases hne : eLpNorm g 1 μ = 0
--  · rw [eLpNorm_eq_zero_iff hg.1 one_ne_zero] at hne
-+  · rw [eLpNorm_eq_zero_iff one_ne_zero] at hne
-     refine ⟨0, fun n => (le_of_eq <|
--      (eLpNorm_eq_zero_iff ((stronglyMeasurable_condExp.mono (hℱ n)).aestronglyMeasurable.indicator
--        (hmeas n 0)) one_ne_zero).2 ?_).trans zero_le⟩
-+      (eLpNorm_eq_zero_iff one_ne_zero).2 ?_).trans zero_le⟩
-     filter_upwards [condExp_congr_ae (m := ℱ n) hne] with x hx
-     simp only [zero_le, Set.ofPred_true, Set.indicator_univ, Pi.zero_apply, hx, condExp_zero]
--  obtain ⟨δ, hδ, h⟩ := hg.eLpNorm_indicator_le le_rfl ENNReal.one_ne_top hε
--  set C : ℝ≥0 := δ.toNNReal⁻¹ * (eLpNorm g 1 μ).toNNReal with hC
--  have hCpos : 0 < C := mul_pos (inv_pos.2 (Real.toNNReal_pos.2 hδ))
--    (ENNReal.toNNReal_pos hne hg.eLpNorm_lt_top.ne)
--  have hδC : ENNReal.ofReal δ * (C : ℝ≥0∞) = eLpNorm g 1 μ := by
--    rw [← Real.coe_toNNReal δ hδ.le, ← ENNReal.coe_nnreal_eq, ← ENNReal.coe_mul, hC,
--      mul_inv_cancel_left₀ (Real.toNNReal_pos.2 hδ).ne', ENNReal.coe_toNNReal hg.eLpNorm_lt_top.ne]
--  have : ∀ n, μ {x : Ω | C ≤ ‖(μ[g|ℱ n]) x‖₊} ≤ ENNReal.ofReal δ := by
-+  obtain ⟨δ, hδ, h⟩ := hg.eLpNorm_indicator_le le_rfl one_ne_top hε
-+  rcases eq_top_or_lt_top δ with rfl | hδ_top
-+  · refine ⟨0, fun i ↦ ?_⟩
-+    specialize h .univ
-+    simp only [zero_le, Set.ofPred_true, Set.indicator_univ, MeasurableSet.univ, le_top,
-+      forall_const] at h ⊢
-+    exact (eLpNorm_condExp_le_eLpNorm g le_rfl).trans h
-+  set C : ℝ≥0 := δ⁻¹.toNNReal * (eLpNorm g 1 μ).toNNReal with hC
-+  have hCpos : 0 < C := _root_.mul_pos (toNNReal_pos (ENNReal.inv_ne_zero.2 hδ_top.ne)
-+    (inv_ne_top.2 hδ.ne')) (toNNReal_pos hne hg.ne)
-+  have : ∀ n, μ {x : Ω | C ≤ ‖(μ[g|ℱ n]) x‖₊} ≤ δ := by
-     intro n
-     have : C ^ ENNReal.toReal 1 * μ {x | ENNReal.ofNNReal C ≤ ‖μ[g|ℱ n] x‖₊} ≤
--        eLpNorm μ[g|ℱ n] 1 μ ^ ENNReal.toReal 1 := by
--      rw [ENNReal.toReal_one, ENNReal.rpow_one]
--      convert mul_meas_ge_le_pow_eLpNorm μ one_ne_zero ENNReal.one_ne_top
--        (stronglyMeasurable_condExp.mono (hℱ n)).aestronglyMeasurable C
-+        eLpNorm μ[g | ℱ n] 1 μ ^ ENNReal.toReal 1 := by
-+      rw [toReal_one, rpow_one]
-+      convert!
-+        mul_meas_ge_le_pow_eLpNorm μ one_ne_zero ENNReal.one_ne_top C
-       · rw [ENNReal.toReal_one, ENNReal.rpow_one, enorm_eq_nnnorm]
--      · simp
--    rw [ENNReal.toReal_one, ENNReal.rpow_one, mul_comm, ←
--      ENNReal.le_div_iff_mul_le (Or.inl (ENNReal.coe_ne_zero.2 hCpos.ne'))
--        (Or.inl ENNReal.coe_lt_top.ne)] at this
--    simp_rw [ENNReal.coe_le_coe] at this
-+    rw [toReal_one, rpow_one, mul_comm,
-+      ← ENNReal.le_div_iff_mul_le (Or.inl (coe_ne_zero.2 hCpos.ne'))
-+        (Or.inl coe_lt_top.ne)] at this
-+    simp_rw [coe_le_coe] at this
-     refine this.trans ?_
--    rw [ENNReal.div_le_iff_le_mul (Or.inl (ENNReal.coe_ne_zero.2 hCpos.ne'))
--        (Or.inl ENNReal.coe_lt_top.ne), hδC, rpow_one]
--    exact eLpNorm_condExp_le_eLpNorm _ le_rfl
-+    rw [ENNReal.div_le_iff_le_mul (.inl (coe_ne_zero.2 hCpos.ne')) (.inl coe_lt_top.ne),
-+      hC, ← toNNReal_mul, coe_toNNReal (mul_ne_top (inv_ne_top.2 hδ.ne') hg.ne),
-+      ← mul_assoc, ENNReal.mul_inv_cancel hδ.ne' hδ_top.ne, one_mul, rpow_one]
-+    exact eLpNorm_condExp_le_eLpNorm g (le_refl 1)
-   refine ⟨C, fun n => le_trans ?_ (h {x : Ω | C ≤ ‖(μ[g|ℱ n]) x‖₊} (hmeas n C) (this n))⟩
-   have hmeasℱ : MeasurableSet[ℱ n] {x : Ω | C ≤ ‖(μ[g|ℱ n]) x‖₊} :=
-     @StronglyMeasurable.measurableSet_le _ _ (ℱ n) _ _ _ _ _ _ stronglyMeasurable_const
+@@ -37 +39 @@
+-  rwa [le_ofReal_iff_toReal_le (by simp) hω2, toReal_enorm]
++  rwa [le_ofReal_iff_toReal_le (by simp) hω2, toReal_eNorm]
+@@ -55 +57 @@
+-  rwa [le_ofReal_iff_toReal_le (by simp) hω2, ← toReal_rpow, toReal_enorm]
++  rwa [le_ofReal_iff_toReal_le (by simp) hω2, ← toReal_rpow, toReal_eNorm]
+@@ -66 +68 @@
+-    filter_upwards [enorm_ae_le_eLpNormEssSup f μ] with ω hω
++    filter_upwards [eNorm_ae_le_eLpNormEssSup f μ] with ω hω
+@@ -79 +81 @@
+-    stronglyMeasurable_const.measurableSet_le (stronglyMeasurable_condExp.mono (hℱ n)).nnnorm
++    stronglyMeasurable_const.measurableSet_le (stronglyMeasurable_condExp.mono (hℱ n)).nnNorm
+@@ -104 +106 @@
+-      rw [ENNReal.toReal_one, ENNReal.rpow_one, enorm_eq_nnnorm]
++      rw [ENNReal.toReal_one, ENNReal.rpow_one, eNorm_eq_nnNorm]
+@@ -119 +121 @@
+-      stronglyMeasurable_condExp.nnnorm
++      stronglyMeasurable_condExp.nnNorm
 --- a/BrownianMotion/Auxiliary/LimitProcess.lean
 +++ b/BrownianMotion/Auxiliary/LimitProcess.lean
-@@ -4,6 +4,9 @@
- Authors: Etienne Marion
- -/
- module
-+
+@@ -8,2 +8,2 @@
+-public import BrownianMotion.Auxiliary.Indistinguishable
+-public import Mathlib.Probability.Process.Filtration
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import BrownianMotion.Auxiliary.Indistinguishable
- public import Mathlib.Probability.Process.Filtration
-@@ -74,9 +77,7 @@
-   obtain ⟨g, hg1, hg2⟩ := h
-   refine ⟨c⁻¹ • g, hg1.const_smul _, ?_⟩
-   filter_upwards [hg2] with ω h1
+@@ -11 +11 @@
+-public section
++public import Mathlib.Probability.Process.LimitProcess
+@@ -13,84 +13 @@
+-open MeasureTheory Filter
+-open scoped Topology
+-
+-namespace MeasureTheory.Filtration
+-
+-variable {ι Ω E : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {X Y Z : ι → Ω → E}
+-  [LinearOrder ι] [Nonempty ι] {𝓕 : Filtration ι mΩ}
+-
+-section Basic
+-
+-variable [TopologicalSpace E] [Zero E] [T2Space E]
+-
+-lemma limitProcess_ae_eq {X : ι → Ω → E} {g : Ω → E}
+-    (mg : StronglyMeasurable[⨆ n, 𝓕 n] g) (hg : ∀ᵐ ω ∂P, Tendsto (X · ω) atTop (𝓝 (g ω))) :
+-    𝓕.limitProcess X P =ᵐ[P] g := by
+-  have : ∃ g, StronglyMeasurable[⨆ n, 𝓕 n] g ∧ ∀ᵐ ω ∂P, Tendsto (X · ω) atTop (𝓝 (g ω)) :=
+-    ⟨g, mg, hg⟩
+-  rw [Filtration.limitProcess, dif_pos this]
+-  filter_upwards [hg, this.choose_spec.2] with ω h1 h2 using tendsto_nhds_unique h2 h1
+-
+-omit [Nonempty ι] in
+-@[gcongr]
+-lemma limitProcess_congr {X Y : ι → Ω → E} (hXY : X ≡ᵐ[P] Y) :
+-    𝓕.limitProcess X P =ᵐ[P] 𝓕.limitProcess Y P := by
+-  obtain h | _ := isEmpty_or_nonempty ι
+-  · have : X = Y := by ext i; exact h.elim' i
+-    rw [this]
+-  rw [Filtration.limitProcess]
+-  split_ifs with h
+-  · symm
+-    apply limitProcess_ae_eq h.choose_spec.1
+-    filter_upwards [h.choose_spec.2, hXY] with ω h1 h2 using h1.congr h2
+-  rw [Filtration.limitProcess, dif_neg]
+-  contrapose h
+-  obtain ⟨g, hg1, hg2⟩ := h
+-  refine ⟨g, hg1, ?_⟩
+-  filter_upwards [hg2, hXY] with ω h1 h2 using h1.congr (fun t ↦ (h2 t).symm)
+-
+-lemma limitProcess_const (c : E) :
+-    𝓕.limitProcess (fun _ _ ↦ c) P =ᵐ[P] (fun _ ↦ c) := by
+-  apply limitProcess_ae_eq stronglyMeasurable_const (by simp)
+-
+-lemma limitProcess_zero :
+-    𝓕.limitProcess (0 : ι → Ω → E) P =ᵐ[P] 0 := limitProcess_const 0
+-
+-end Basic
+-
+-variable [NormedAddCommGroup E]
+-
+-@[to_fun limitProcess_fun_smul]
+-lemma limitProcess_smul [NormedSpace ℝ E] (X : ι → Ω → E) (c : ℝ) :
+-    𝓕.limitProcess (c • X) P =ᵐ[P] c • 𝓕.limitProcess X P := by
+-  obtain rfl | hc := eq_or_ne c 0
+-  · simp [limitProcess_zero]
+-  nth_rw 2 [Filtration.limitProcess]
+-  split_ifs with h
+-  · apply limitProcess_ae_eq (h.choose_spec.1.const_smul c)
+-    filter_upwards [h.choose_spec.2] with ω h1 using h1.const_smul c
+-  rw [Filtration.limitProcess, dif_neg]
+-  · simp
+-  contrapose h
+-  obtain ⟨g, hg1, hg2⟩ := h
+-  refine ⟨c⁻¹ • g, hg1.const_smul _, ?_⟩
+-  filter_upwards [hg2] with ω h1
 -  convert h1.const_smul c⁻¹
 -  · simp [hc]
 -  · simp
-+  convert h1.const_smul c⁻¹ using 1 <;> simp [hc]
- 
- @[to_fun limitProcess_fun_neg]
- lemma limitProcess_neg (X : ι → Ω → E) :
+-
+-@[to_fun limitProcess_fun_neg]
+-lemma limitProcess_neg (X : ι → Ω → E) :
+-    𝓕.limitProcess (-X) P =ᵐ[P] -𝓕.limitProcess X P := by
+-  nth_rw 2 [Filtration.limitProcess]
+-  split_ifs with h
+-  · apply limitProcess_ae_eq h.choose_spec.1.neg
+-    filter_upwards [h.choose_spec.2] with ω h1 using h1.neg
+-  rw [Filtration.limitProcess, dif_neg]
+-  · simp
+-  contrapose h
+-  obtain ⟨g, hg1, hg2⟩ := h
+-  refine ⟨-g, hg1.neg, ?_⟩
+-  filter_upwards [hg2] with ω h1
+-  simpa using h1.neg
+-
+-end MeasureTheory.Filtration
++/-! The previously vendored declarations are available in mathlib as of Lean 4.36. -/
 --- a/BrownianMotion/Auxiliary/LinearAlgebra.lean
 +++ b/BrownianMotion/Auxiliary/LinearAlgebra.lean
-@@ -1,4 +1,7 @@
- module
+@@ -2,0 +3,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 +
-+/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-+2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import Mathlib.Analysis.InnerProductSpace.Dual
- public import Mathlib.LinearAlgebra.Matrix.PosDef
 --- a/BrownianMotion/Auxiliary/Martingale.lean
 +++ b/BrownianMotion/Auxiliary/Martingale.lean
-@@ -4,6 +4,9 @@
- Authors: Rémy Degenne, Thomas Zhu
- -/
- module
+@@ -7,0 +8,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 +
-+/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-+2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import BrownianMotion.Auxiliary.Filtration
- public import Mathlib.MeasureTheory.Function.ConditionalExpectation.CondJensen
 --- a/BrownianMotion/Auxiliary/MeanInequalities.lean
 +++ b/BrownianMotion/Auxiliary/MeanInequalities.lean
-@@ -1,4 +1,7 @@
- module
+@@ -2,0 +3,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 +
-+/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-+2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import Mathlib.MeasureTheory.Integral.MeanInequalities
- public import Mathlib.Analysis.Convex.Integral
 --- a/BrownianMotion/Auxiliary/MeasureTheory.lean
 +++ b/BrownianMotion/Auxiliary/MeasureTheory.lean
-@@ -1,4 +1,7 @@
- module
+@@ -2,0 +3,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 +
-+/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-+2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import BrownianMotion.Auxiliary.Algebra
- public import BrownianMotion.Auxiliary.Metric
+@@ -225 +227 @@
+-    simp [edist_eq_enorm_sub]
++    simp [eDist_eq_eNorm_sub]
 --- a/BrownianMotion/Auxiliary/Metric.lean
 +++ b/BrownianMotion/Auxiliary/Metric.lean
-@@ -1,4 +1,7 @@
- module
+@@ -2,0 +3,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 +
-+/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-+2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import Mathlib.Analysis.Normed.Module.Ball.Pointwise
- public import Mathlib.Order.CompletePartialOrder
 --- a/BrownianMotion/Auxiliary/NNReal.lean
 +++ b/BrownianMotion/Auxiliary/NNReal.lean
-@@ -1,4 +1,7 @@
- module
+@@ -2,0 +3,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 +
-+/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-+2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import Mathlib.Data.NNReal.Basic
- 
 --- a/BrownianMotion/Auxiliary/Nat.lean
 +++ b/BrownianMotion/Auxiliary/Nat.lean
-@@ -1,4 +1,7 @@
- module
-+
+@@ -2,0 +3,3 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import Mathlib.Algebra.Order.Floor.Semiring
- public import Mathlib.Algebra.Order.Ring.Abs
++
 --- a/BrownianMotion/Auxiliary/StoppedProcess.lean
 +++ b/BrownianMotion/Auxiliary/StoppedProcess.lean
-@@ -1,4 +1,7 @@
- module
+@@ -2,0 +3,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 +
-+/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-+2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import BrownianMotion.Auxiliary.Indistinguishable
- public import BrownianMotion.StochasticIntegral.Cadlag
 --- a/BrownianMotion/Auxiliary/StoppedValue.lean
 +++ b/BrownianMotion/Auxiliary/StoppedValue.lean
-@@ -4,6 +4,9 @@
- Authors: Etienne Marion
- -/
- module
+@@ -7,0 +8,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 +
-+/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-+2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import BrownianMotion.Auxiliary.LimitProcess
- public import BrownianMotion.StochasticIntegral.Cadlag
 --- a/BrownianMotion/Auxiliary/StronglyMeasurablePath.lean
 +++ b/BrownianMotion/Auxiliary/StronglyMeasurablePath.lean
-@@ -4,6 +4,9 @@
- Authors: Rémy Degenne
- -/
- module
+@@ -7,0 +8,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 +
-+/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-+2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import BrownianMotion.StochasticIntegral.Cadlag
- public import Mathlib.Probability.Process.Adapted
 --- a/BrownianMotion/Auxiliary/Topology.lean
 +++ b/BrownianMotion/Auxiliary/Topology.lean
-@@ -1,4 +1,7 @@
- module
+@@ -2,0 +3,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 +
-+/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-+2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import Mathlib.Topology.MetricSpace.HolderNorm
- 
 --- a/BrownianMotion/Continuity/Chaining.lean
 +++ b/BrownianMotion/Continuity/Chaining.lean
-@@ -5,6 +5,9 @@
- -/
- module
- 
-+/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-+2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
+@@ -7,0 +8,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 +
- public import BrownianMotion.Auxiliary.ENNReal
- public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
- public import Mathlib.Order.CompletePartialOrder
-@@ -21,6 +24,8 @@
- -/
- 
- @[expose] public section
-+
-+set_option backward.isDefEq.respectTransparency false
- 
- open Metric
- open scoped ENNReal NNReal
-@@ -171,9 +176,7 @@
-         edist (f (chainingSequence C x k (m + i))) (f (chainingSequence C x k (m + i + 1))) := by
-   simp only [Nat.add_assoc, edist_comm (f x)]
-   convert edist_le_range_sum_edist (fun i => f (chainingSequence C x k (m + i))) (k - m)
--  · rfl
--  · simp
--  · simp [(show m + (k - m) = k by lia)]
-+  all_goals simp [(show m + (k - m) = k by omega)]
- 
- lemma edist_chainingSequence_le_sum_edist' {T : Type*} [PseudoEMetricSpace T] (f : E → T)
-     {m : ℕ} (hm : m ≤ k) :
-@@ -256,7 +259,7 @@
-   · gcongr with s t
-     exact le_trans (edist_triangle _ (X (c t)) _) (by gcongr; apply edist_triangle)
-   · simp only [ENNReal.add_iSup, add_assoc]
--  · exact iSup_le (fun s => by gcongr <;> exact le_iSup (α := ENNReal) _ _)
-+  · exact iSup_le (fun s => by gcongr <;> apply le_iSup_of_le s <;> rfl)
-   · congr 1
-     conv_lhs => congr; ext s; rw [iSup_subtype]
-     rw [iSup_comm]
-@@ -264,7 +267,7 @@
-     conv_lhs => congr; ext s; rw [iSup_subtype']
-   · simp only [ENNReal.iSup_add]
-   · rw [add_assoc]
--    exact add_le_add_right (iSup_le (fun s => by gcongr <;> exact le_iSup (α := ENNReal) _ _)) _
-+    exact add_le_add_right (iSup_le (fun s => by gcongr <;> apply le_iSup_of_le s <;> rfl)) _
-   · conv_lhs => right; congr; ext s; rw [edist_comm]
-     conv_rhs => left; congr; ext s; congr; ext t; rw [edist_comm]
-     ring
 --- a/BrownianMotion/Continuity/CoveringNumber.lean
 +++ b/BrownianMotion/Continuity/CoveringNumber.lean
-@@ -4,6 +4,9 @@
- Authors: Rémy Degenne
- -/
- module
+@@ -7,0 +8,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 +
-+/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-+2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import BrownianMotion.Auxiliary.ENNReal
- public import BrownianMotion.Auxiliary.MeasureTheory
+@@ -176 +178 @@
+-    rwa [Metric.mem_closedEBall, edist_zero_right, ← edist_eq_enorm_sub]
++    rwa [Metric.mem_closedEBall, edist_zero_right, ← eDist_eq_eNorm_sub]
 --- a/BrownianMotion/Continuity/HasBoundedInternalCoveringNumber.lean
 +++ b/BrownianMotion/Continuity/HasBoundedInternalCoveringNumber.lean
-@@ -4,6 +4,9 @@
- Authors: Rémy Degenne
- -/
- module
+@@ -7,0 +8,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 +
-+/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-+2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import BrownianMotion.Continuity.CoveringNumber
- 
 --- a/BrownianMotion/Continuity/IsKolmogorovProcess.lean
 +++ b/BrownianMotion/Continuity/IsKolmogorovProcess.lean
-@@ -4,6 +4,9 @@
- Authors: Rémy Degenne
- -/
- module
+@@ -7,0 +8,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 +
-+/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-+2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import BrownianMotion.Auxiliary.FiniteInf
- public import BrownianMotion.Auxiliary.MeanInequalities
 --- a/BrownianMotion/Continuity/KolmogorovChentsov.lean
 +++ b/BrownianMotion/Continuity/KolmogorovChentsov.lean
-@@ -4,6 +4,9 @@
- Authors: Rémy Degenne
- -/
- module
+@@ -7,0 +8,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 +
-+/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-+2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import BrownianMotion.Auxiliary.Topology
- public import BrownianMotion.Continuity.LimitModification
-@@ -336,7 +339,7 @@
-     HolderOnWith (C ω ^ p⁻¹).toNNReal β (fun (t : T') ↦ X t ω) {t' | (t' : T) ∈ U} := by
-   intro s hs t ht
-   have h_edist_lt_top : edist s t < ∞ := by
--    calc edist s t ≤ Metric.ediam U := Metric.edist_le_ediam_of_mem hs ht
-+    calc edist s t ≤ Metric.ediam U := Metric.edist_le_ediam_of_mem (x := (s : T)) (y := (t : T)) hs ht
-     _ < ∞ := hT.ediam_lt_top
-   have h_dist_top : edist s t ^ (β : ℝ) ≠ ∞ := by
-     simp only [ne_eq, ENNReal.rpow_eq_top_iff, NNReal.coe_pos, not_or, not_and, not_lt,
 --- a/BrownianMotion/Continuity/KolmogorovChentsovInequality.lean
 +++ b/BrownianMotion/Continuity/KolmogorovChentsovInequality.lean
-@@ -4,6 +4,9 @@
- Authors: Rémy Degenne
- -/
- module
+@@ -7,0 +8,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 +
-+/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-+2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import BrownianMotion.Continuity.IsKolmogorovProcess
- public import Mathlib.Data.Set.FiniteExhaustion
 --- a/BrownianMotion/Continuity/LimitModification.lean
 +++ b/BrownianMotion/Continuity/LimitModification.lean
-@@ -4,6 +4,9 @@
- Authors: Rémy Degenne
- -/
- module
+@@ -7,0 +8,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 +
-+/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-+2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import BrownianMotion.Auxiliary.DenseCountable
- public import Mathlib.MeasureTheory.Constructions.Polish.Basic
 --- a/BrownianMotion/Gaussian/BrownianMotion.lean
 +++ b/BrownianMotion/Gaussian/BrownianMotion.lean
-@@ -4,6 +4,9 @@
- Authors: Rémy Degenne
- -/
- module
+@@ -7,0 +8,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 +
-+/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-+2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import BrownianMotion.Auxiliary.HasLaw
- public import BrownianMotion.Continuity.KolmogorovChentsov
-@@ -150,14 +153,13 @@
-   hasGaussianLaw I := by
-     have := (law ⊥).isProbabilityMeasure
-     obtain rfl | hI := I.eq_empty_or_nonempty
--    · constructor
-+    · refine { aemeasurable := aemeasurable_pi_lambda (fun _ ↦ (law _).aemeasurable),
-+                 isGaussian_map := ?_ }
-       have : P.map (fun ω ↦ Finset.restrict ∅ fun x ↦ X x ω) = .dirac Classical.ofNonempty := by
-         ext s -
-         apply Subsingleton.set_cases (p := fun s ↦ Measure.map _ _ s = _)
-         · simp
-         simp only [measure_univ]
--        exact @measure_univ _ _ _
--          (Measure.isProbabilityMeasure_map (aemeasurable_pi_lambda _ fun _ ↦ (law _).aemeasurable))
-       rw [this]
-       infer_instance
-     have := incrementsToRestrict_increments_ofFin'_ae_eq_restrict ℝ h_bot I
-@@ -406,8 +408,7 @@
- -- We easily have that `m3 ≤ m1 ≤ mΩ`.
-   have hm1 : m1 ≤ mΩ := by
-     apply Measurable.comap_le
--    apply @measurable_pi_lambda _ _ _ mΩ
--    exact hX
-+    exact @measurable_pi_lambda _ _ _ mΩ _ _ hX
-   have hm3 : m3 ≤ m1 := by
-     apply iInf₂_le_of_le 1 (by simp)
-     rw [natural_eq_comap]
-@@ -486,7 +487,7 @@
-   -- as `ε → 0⁺`, and we can conclude by uniqueness of the limit.
-   refine tendsto_nhds_unique h1 ?_
-   refine Tendsto.congr' (f₁ := fun ε ↦ P.real A * ∫ ω, f (fun t ↦ X t ω - X ε ω) ∂P) ?_ ?_
--  · apply eventually_nhdsGT (I.min' hI |>.2)
-+  · apply eventually_nhdsGT (show (0 : ℝ≥0) < (I.min' hI : ℝ≥0) from (I.min' hI).2)
-     rintro ε ⟨h1, h2⟩
-     exact (key ε h1 h2).symm
-   refine Filter.Tendsto.const_mul (b := P.real A) ?_
-@@ -505,7 +506,7 @@
-   fun_prop
- 
- lemma hasLaw_preBrownian : HasLaw (fun ω ↦ (preBrownian · ω)) gaussianLimit gaussianLimit where
--  aemeasurable := (measurable_pi_lambda _ measurable_preBrownian).aemeasurable
-+  aemeasurable := (measurable_pi_iff.mpr measurable_preBrownian).aemeasurable
-   map_eq := Measure.map_id
- 
- lemma isPreBrownianReal_preBrownian : IsPreBrownianReal preBrownian gaussianLimit :=
-@@ -590,7 +591,7 @@
- 
- lemma hasLaw_brownian : HasLaw (fun ω ↦ (brownian · ω)) gaussianLimit gaussianLimit :=
-   isBrownianReal_brownian.hasLaw_gaussianLimit
--    (measurable_pi_lambda _ fun t ↦ measurable_brownian t).aemeasurable
-+    (measurable_pi_iff.mpr (fun t ↦ measurable_brownian t)).aemeasurable
- 
- lemma hasLaw_brownian_eval {t : ℝ≥0} :
-     HasLaw (brownian t) (gaussianReal 0 t) gaussianLimit :=
+@@ -61 +63 @@
+-  refine ⟨Y, ?_, ?_⟩
++  refine ⟨Y, ?_, fun t ↦ (h.aemeasurable t).ae_eq_mk⟩
+@@ -69 +70,0 @@
+-  · exact fun t ↦ (h.aemeasurable t).ae_eq_mk
 --- a/BrownianMotion/Gaussian/CovMatrix.lean
 +++ b/BrownianMotion/Gaussian/CovMatrix.lean
-@@ -4,6 +4,9 @@
- Authors: Rémy Degenne
- -/
- module
+@@ -7,0 +8,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 +
-+/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-+2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import BrownianMotion.Auxiliary.ContinuousBilinForm
- public import BrownianMotion.Auxiliary.MeasureTheory
 --- a/BrownianMotion/Gaussian/Gaussian.lean
 +++ b/BrownianMotion/Gaussian/Gaussian.lean
-@@ -1,4 +1,7 @@
- module
+@@ -2,0 +3,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 +
-+/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-+2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import Mathlib.Probability.Distributions.Gaussian.CharFun
- public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
 --- a/BrownianMotion/Gaussian/GaussianProcess.lean
 +++ b/BrownianMotion/Gaussian/GaussianProcess.lean
-@@ -4,6 +4,9 @@
- Authors: Etienne Marion
- -/
- module
+@@ -7,0 +8,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 +
-+/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-+2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import Mathlib.Probability.Distributions.Gaussian.IsGaussianProcess.Independence
- 
 --- a/BrownianMotion/Gaussian/Moment.lean
 +++ b/BrownianMotion/Gaussian/Moment.lean
-@@ -1,4 +1,7 @@
- module
+@@ -2,0 +3,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 +
-+/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-+2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import Mathlib.Probability.Distributions.Gaussian.Real
- 
 --- a/BrownianMotion/Gaussian/ProjectiveLimit.lean
 +++ b/BrownianMotion/Gaussian/ProjectiveLimit.lean
-@@ -4,6 +4,9 @@
- Authors: Rémy Degenne
- -/
- module
+@@ -7,0 +8,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 +
-+/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-+2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import BrownianMotion.Auxiliary.MeasureTheory
- public import BrownianMotion.Auxiliary.NNReal
+@@ -31,0 +34 @@
++omit [Finite ι] in
 --- a/BrownianMotion/Gaussian/StochasticProcesses.lean
 +++ b/BrownianMotion/Gaussian/StochasticProcesses.lean
-@@ -1,4 +1,7 @@
- module
+@@ -2,0 +3,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 +
-+/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-+2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
- 
 --- a/BrownianMotion/StochasticIntegral/ApproxSeq.lean
 +++ b/BrownianMotion/StochasticIntegral/ApproxSeq.lean
-@@ -4,6 +4,9 @@
- Authors: Kexing Ying
- -/
- module
+@@ -7,0 +8,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 +
-+/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-+2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import BrownianMotion.StochasticIntegral.Cadlag
- public import BrownianMotion.StochasticIntegral.UniformIntegrable
-@@ -361,7 +364,7 @@
-     τn).memLp_of_tendstoInMeasure (tendstoInMeasure_of_tendsto_ae
-       (fun m ↦ (integrable_stoppedValue_of_discreteApproxSequence h hτ_le τn m).1) <|
-       tendsto_stoppedValue_discreteApproxSequence _ hRC))
--    (uniformIntegrable_stoppedValue_discreteApproxSequence h hτ_le τn).2.1
-+    (uniformIntegrable_stoppedValue_discreteApproxSequence h hτ_le τn).unifIntegrable
-     (tendstoInMeasure_of_tendsto_ae
-       (fun m ↦ (integrable_stoppedValue_of_discreteApproxSequence h hτ_le τn m).1) <|
-       tendsto_stoppedValue_discreteApproxSequence _ hRC)
-@@ -374,9 +377,7 @@
-   UniformIntegrable.integrable_of_tendstoInMeasure
-     (h.uniformIntegrable_stoppedValue_of_countable_range τn' τn'.isStoppingTime
-       (discreteApproxSequence_of_le hτ_le τn) τn'.countable)
--    (tendstoInMeasure_of_tendsto_eLpNorm one_ne_zero
--      (fun m ↦ (integrable_stoppedValue_of_discreteApproxSequence h hτ_le τn m).1)
--      (aestronglyMeasurable_stoppedValue_of_discreteApproxSequence h hRC hτ_le τn') <|
-+    (tendstoInMeasure_of_tendsto_eLpNorm one_ne_zero <|
-       tendsto_eLpNorm_stoppedValue_of_discreteApproxSequence h hRC hτ_le τn)
- 
- lemma tendsto_eLpNorm_stoppedValue_of_discreteApproxSequence_of_le
-@@ -388,7 +389,7 @@
-     (fun m ↦ (((uniformIntegrable_stoppedValue_discreteApproxSequence_of_le
-       h τn hτn_le).memLp m).integrable le_rfl).1) ?_
-     (h.uniformIntegrable_stoppedValue_of_countable_range τn τn.isStoppingTime
--      hτn_le τn.countable).2.1
-+      hτn_le τn.countable).unifIntegrable
-     (tendstoInMeasure_of_tendsto_ae
-       (fun m ↦ (((uniformIntegrable_stoppedValue_discreteApproxSequence_of_le
-       h τn hτn_le).memLp m).integrable le_rfl).1) <|
+@@ -9 +11 @@
+-public import BrownianMotion.StochasticIntegral.UniformIntegrable
++public import BrownianMotion.StochasticIntegral.UniformIntegrableCore
 --- a/BrownianMotion/StochasticIntegral/Cadlag.lean
 +++ b/BrownianMotion/StochasticIntegral/Cadlag.lean
-@@ -5,6 +5,10 @@
- -/
- module
- 
-+/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-+2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
+@@ -7,0 +8,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 +
-+public import Mathlib.Topology.Order.Cadlag
- public import Mathlib.Analysis.Normed.Group.Continuity
- public import Mathlib.Topology.Algebra.MulAction
- public import Mathlib.Topology.Instances.ENNReal.Lemmas
-@@ -23,19 +27,9 @@
- 
- variable {ι E : Type*} [TopologicalSpace ι]
- 
--/-- The predicate that a function is right continuous. -/
--abbrev IsRightContinuous [TopologicalSpace E] [Preorder ι] (f : ι → E) :=
--  ∀ a, ContinuousWithinAt f (Set.Ioi a) a
--
--lemma Continuous.isRightContinuous [TopologicalSpace E] [Preorder ι]
--    {f : ι → E} (hf : Continuous f) :
--    IsRightContinuous f :=
--  fun _ ↦ hf.continuousWithinAt
--
--lemma IsRightContinuous.continuous_comp {F : Type*} [TopologicalSpace E]
--    [TopologicalSpace F] [Preorder ι] {g : E → F}
--    {f : ι → E} (hg : Continuous g) (hf : IsRightContinuous f) : IsRightContinuous (g ∘ f) :=
--  fun x ↦ (hg.tendsto (f x)).comp (hf x)
-+-- The basic continuity and càdlàg API is now supplied by Mathlib.
-+alias IsCadlag.right_continuous := IsCadlag.isRightContinuous
-+alias IsCadlag.left_limit := IsCadlag.tendsto_nhdsLT
- 
- /-- The composition of a right-continuous function with a monotone continuous function is
- right-continuous. -/
-@@ -52,35 +46,6 @@
- lemma isRightContinuous_const [TopologicalSpace E] [Preorder ι] (c : E) :
-     IsRightContinuous (fun _ ↦ c : ι → E) :=
-   continuous_const.isRightContinuous
--
--@[to_additive (attr := to_fun)]
--lemma IsRightContinuous.mul [TopologicalSpace E] [Preorder ι] [Mul E] [ContinuousMul E]
--    {f g : ι → E} (hf : IsRightContinuous f) (hg : IsRightContinuous g) :
--    IsRightContinuous (f * g) :=
--  fun x ↦ (hf x).mul (hg x)
--
--@[to_additive (attr := to_fun) sub]
--lemma IsRightContinuous.div' [TopologicalSpace E] [Preorder ι] [Div E] [ContinuousDiv E]
--    {f g : ι → E} (hf : IsRightContinuous f) (hg : IsRightContinuous g) :
--    IsRightContinuous (f / g) :=
--  fun x ↦ (hf x).div' (hg x)
--
--@[to_fun]
--lemma IsRightContinuous.div [Preorder ι] [GroupWithZero E] [TopologicalSpace E]
--    [ContinuousInv₀ E] [ContinuousMul E] {f g : ι → E}
--    (hf : IsRightContinuous f) (hg : IsRightContinuous g) (h : ∀ x, g x ≠ 0) :
--    IsRightContinuous (f / g) :=
--  fun x ↦ (hf x).div (hg x) (h x)
--
--/-- A function is cadlag if it is right-continuous and has left limits. -/
--structure IsCadlag [TopologicalSpace E] [Preorder ι] (f : ι → E) : Prop where
--  right_continuous : IsRightContinuous f
--  left_limit : ∀ x, ∃ l, Tendsto f (𝓝[<] x) (𝓝 l)
--
--lemma Continuous.isCadlag [TopologicalSpace E] [Preorder ι] {f : ι → E} (hf : Continuous f) :
--    IsCadlag f where
--  right_continuous := hf.isRightContinuous
--  left_limit x := ⟨f x, hf.continuousAt.continuousWithinAt⟩
- 
- @[simp]
- lemma isCadlag_const [TopologicalSpace E] [Preorder ι] (c : E) : IsCadlag (fun _ ↦ c : ι → E) :=
-@@ -175,46 +140,12 @@
- end Jump
- 
- @[to_additive (attr := to_fun)]
--lemma IsCadlag.mul {E : Type*} [Mul E] [TopologicalSpace E] [ContinuousMul E] [Preorder ι]
--    {f g : ι → E} (hf : IsCadlag f) (hg : IsCadlag g) :
--    IsCadlag (f * g) := by
--  refine ⟨fun i ↦ ContinuousWithinAt.mul (hf.1 i) (hg.1 i), fun i ↦ ?_⟩
--  obtain ⟨l, hl⟩ := hf.2 i
--  obtain ⟨m, hm⟩ := hg.2 i
--  exact ⟨l * m, hl.mul hm⟩
--
--@[to_fun]
--lemma IsCadlag.const_smul {E : Type*} [SMul ℝ E] [TopologicalSpace E] [ContinuousSMul ℝ E]
--    [Preorder ι] {f : ι → E} (hf : IsCadlag f) (r : ℝ) :
--    IsCadlag (r • f) := by
--  refine ⟨fun i ↦ ContinuousWithinAt.const_smul (hf.1 i) r, fun i ↦ ?_⟩
--  obtain ⟨l, hl⟩ := hf.2 i
--  exact ⟨r • l, hl.const_smul r⟩
--
--@[to_additive (attr := to_fun)]
- lemma IsCadlag.inv {E : Type*} [Group E] [TopologicalSpace E] [ContinuousInv E] [Preorder ι]
-     {f : ι → E} (hf : IsCadlag f) :
-     IsCadlag (f⁻¹) := by
-   refine ⟨fun i ↦ ContinuousWithinAt.inv (hf.1 i), fun i ↦ ?_⟩
-   obtain ⟨l, hl⟩ := hf.2 i
-   exact ⟨l⁻¹, hl.inv⟩
--
--@[to_fun]
--lemma IsCadlag.sub {E : Type*} [Sub E] [TopologicalSpace E] [ContinuousSub E]
--    [Preorder ι] {f g : ι → E} (hf : IsCadlag f) (hg : IsCadlag g) :
--    IsCadlag (f - g) := by
--  refine ⟨fun i ↦ ContinuousWithinAt.sub (hf.1 i) (hg.1 i), fun i ↦ ?_⟩
--  obtain ⟨l, hl⟩ := hf.2 i
--  obtain ⟨m, hm⟩ := hg.2 i
--  exact ⟨l - m, hl.sub hm⟩
--
--lemma IsCadlag.continuous_comp {κ E F : Type*} [TopologicalSpace κ] [TopologicalSpace E]
--    [TopologicalSpace F] [Preorder κ] {g : E → F} {f : κ → E}
--    (hg : Continuous g) (hf : IsCadlag f) : IsCadlag (g ∘ f) where
--  right_continuous := IsRightContinuous.continuous_comp hg hf.right_continuous
--  left_limit i := by
--    obtain ⟨l, hl⟩ := hf.left_limit i
--    exact ⟨g l, (hg.tendsto l).comp hl⟩
- 
- lemma IsCadlag.norm {κ F : Type*} [TopologicalSpace κ] [NormedAddCommGroup F] [Preorder κ]
-     {f : κ → F} (hf : IsCadlag f) : IsCadlag (fun i ↦ ‖f i‖) :=
-@@ -229,8 +160,8 @@
-     [PartialOrder κ] [TopologicalSpace κ] [TopologicalSpace E]
-     {f : κ → E} (hf : IsCadlag f) {ψ : ι → κ} (hψ : Monotone ψ) (hψc : Continuous ψ) :
-     IsCadlag (f ∘ ψ) where
--  right_continuous := hf.right_continuous.comp_of_monotone_of_continuous hψ hψc
--  left_limit x := by
-+  isRightContinuous := hf.right_continuous.comp_of_monotone_of_continuous hψ hψc
-+  tendsto_nhdsLT x := by
-     by_cases h : ∃ y < x, ψ y = ψ x
-     · obtain ⟨y, hyx, hy⟩ := h
-       refine ⟨f (ψ x), ?_⟩
-@@ -263,8 +194,3 @@
-   · have : y ∈ V := hR.2 ▸ ⟨hyR, hR.1 hgt⟩
-     grind
- 
--/-- A càdlàg function maps compact sets to bounded sets. -/
--lemma isBounded_image_of_isCadlag_of_isCompact {E : Type*} [LinearOrder ι] [PseudoMetricSpace E]
--    {f : ι → E} (hf : IsCadlag f) {s : Set ι} (hs : IsCompact s) :
--    IsBounded (f '' s) :=
--  isBounded_image_of_isLocallyBounded_of_isCompact hs (isLocallyBounded_of_isCadlag hf)
 --- a/BrownianMotion/StochasticIntegral/DoobLp.lean
 +++ b/BrownianMotion/StochasticIntegral/DoobLp.lean
-@@ -4,6 +4,9 @@
- Authors: Rémy Degenne, Thomas Zhu
- -/
- module
-+
+@@ -7,0 +8,4 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import BrownianMotion.Auxiliary.Martingale
- public import BrownianMotion.StochasticIntegral.Cadlag
-@@ -181,7 +184,7 @@
-       have : Tendsto (fun r : ℕ ↦ (((r + 1)⁻¹ : ℝ≥0) : ℝ≥0∞)) atTop (𝓝 0) := by
-         rw [← ENNReal.tendsto_toNNReal_iff (by finiteness) (by finiteness)]
-         change Tendsto (fun r : ℕ ↦ _) _ _
++
++public import BrownianMotion.StochasticIntegral.DoobLpCore
+@@ -12,3 +16,2 @@
+-/-! # Doob's Lᵖ inequality
+-
+--/
++/-! Additional upstream results, including unfinished statements from the vendored revision.
++The paper imports the proved results in the corresponding Core module. -/
+@@ -27,307 +29,0 @@
+-
+-section Countable
+-
+--- TODO: Mathlib version uses `ε • (P ...) ≤ ENNReal.ofReal (∫ ω in ..., ... ∂P)`
+--- which should be changed to `ε • (P.real ...) ≤ ∫ ω in ..., ... ∂P`,
+--- using the more recent `Measure.real` API as follows:
+-lemma maximal_ineq' {𝓕 : Filtration ℕ mΩ} {f : ℕ → Ω → ℝ} (hsub : Submartingale f 𝓕 P)
+-    (hnonneg : 0 ≤ f) (ε : ℝ≥0) (n : ℕ) :
+-    ε • P.real {ω | (ε : ℝ) ≤ (range (n + 1)).sup' nonempty_range_add_one fun k => f k ω} ≤
+-    ∫ ω in {ω | (ε : ℝ) ≤ (range (n + 1)).sup' nonempty_range_add_one fun k => f k ω},
+-      f n ω ∂P := by
+-  calc
+-    _ = (ε * P {ω | (ε : ℝ) ≤ (range (n + 1)).sup' nonempty_range_add_one fun k => f k ω}).toReal :=
+-      (ENNReal.toReal_smul ..).symm
+-    _ ≤ _ := by
+-      apply ENNReal.toReal_le_of_le_ofReal (integral_nonneg (hnonneg n))
+-      exact maximal_ineq hsub hnonneg n
+-
+--- NB: This might be shortended, if the mathlib result is generalized to
+--- a more general discrete index space.
+-/-- Auxiliary lemma for `maximal_ineq_countable` where the index set is a Finset. -/
+-lemma maximal_ineq_finset (hsub : Submartingale Y 𝓕 P) (hnonneg : 0 ≤ Y) (ε : ℝ≥0) {n : ι}
+-    {J : Finset ι} (hJn : ∀ i ∈ J, i ≤ n) (hnJ : n ∈ J) :
+-    ε • P.real {ω | (ε : ℝ) ≤ J.sup' ⟨n, hnJ⟩ fun i ↦ Y i ω} ≤
+-     ∫ ω in {ω | (ε : ℝ) ≤ J.sup' ⟨n, hnJ⟩ fun i ↦ Y i ω}, Y n ω ∂P := by
+-  -- Convert to ℕ-indexed submartingale defined by (Y(j₁), ⋯, Y(jₘ), Y(n), Y(n), ⋯)
+-  -- where J = {j₁, ⋯, jₘ, n}, and j₁ < ⋯ < jₘ = n
+-  classical
+-  let toι (k : ℕ) : ι := if hn : k < #J then J.orderEmbOfFin rfl ⟨k, hn⟩ else n
+-  have toι_mono : Monotone toι := fun k l hkl ↦ by
+-    unfold toι
+-    split_ifs with hk hl hl
+-    exacts [(J.orderEmbOfFin rfl).monotone hkl, hJn _ (orderEmbOfFin_mem ..), by omega, le_refl _]
+-  have hcongr (ω : Ω) : J.sup' ⟨n, hnJ⟩ (fun i ↦ Y i ω) =
+-      (range (#J + 1)).sup' nonempty_range_add_one fun k ↦ Y (toι k) ω := by
+-    unfold toι
+-    apply le_antisymm
+-    · refine sup'_le _ _ fun i hi ↦ ?_
+-      refine le_sup'_of_le _ (b := ((J.orderIsoOfFin rfl).symm ⟨i, hi⟩ : ℕ)) ?_ ?_
+-      · simp
+-      · simp [orderEmbOfFin]
+-    · refine sup'_le _ _ fun k hk ↦ ?_
+-      apply le_sup' fun i ↦ Y i ω
+-      split_ifs
+-      exacts [orderEmbOfFin_mem .., hnJ]
+-  calc
+-    _ = ε • P.real
+-        {ω | (ε : ℝ) ≤ (range (#J + 1)).sup' nonempty_range_add_one fun k ↦ Y (toι k) ω} := by
+-      simp_rw [hcongr]
+-    _ ≤ ∫ ω in {ω | (ε : ℝ) ≤ (range (#J + 1)).sup' nonempty_range_add_one fun k ↦ Y (toι k) ω},
+-        Y n ω ∂P := by
+-      convert maximal_ineq' (hsub.indexComap toι_mono) (fun _ ↦ hnonneg _) ε #J
+-      · rfl
+-      · rfl
+-      · simp [toι]
+-    _ = _ := by
+-      congr! with ω
+-      simp_rw [hcongr]
+-
+-variable [Countable ι]
+-
+-lemma _root_.tendsto_inv_add_atTop_nhds_zero_nat {𝕜 : Type*} [DivisionSemiring 𝕜] [CharZero 𝕜]
+-    [TopologicalSpace 𝕜] [ContinuousSMul ℚ≥0 𝕜] :
+-    Tendsto (fun n : ℕ ↦ ((n : 𝕜) + 1)⁻¹) atTop (𝓝 0) :=
+-  by simpa using tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := 𝕜)
+-
+-lemma maximal_ineq_countable_ennreal (hsub : Submartingale Y 𝓕 P) (hnonneg : 0 ≤ Y) (ε : ℝ≥0)
+-    (n : ι) :
+-    ε • P.real {ω | (ε : ℝ≥0∞) ≤ ⨆ i ≤ n, ENNReal.ofReal (Y i ω)} ≤
+-      ∫ ω in {ω | (ε : ℝ≥0∞) ≤ ⨆ i ≤ n, ENNReal.ofReal (Y i ω)}, Y n ω ∂P := by
+-  let supY (ω : Ω) := ⨆ i ≤ n, ENNReal.ofReal (Y i ω)
+-  -- WLOG `ε > 0`
+-  rcases eq_or_ne ε 0 with rfl | hε0
+-  · simpa using integral_nonneg (hnonneg n)
+-  -- Construct an increasing sequence `J k` of finite sets with union `(-∞, n]`
+-  have : Nonempty ι := ⟨n⟩
+-  obtain ⟨f : ℕ → ι, hf⟩ := exists_surjective_nat ι
+-  let J (k : ℕ) : Finset ι := insert n ((range k).image f |>.filter (· ≤ n))
+-  have hJn (k) : ∀ i ∈ J k, i ≤ n := by simp [J]
+-  have hnJ (k) : n ∈ J k := by simp [J]
+-  have hJne (k) : (J k).Nonempty := Finset.insert_nonempty ..
+-  have hJmono {k l : ℕ} (hkl : k ≤ l) : J k ⊆ J l := by unfold J; gcongr
+-  have hmemJ (k) (h : f k ≤ n) : f k ∈ J (k + 1) := by
+-    simpa [J, h] using .inr ⟨k, by omega, rfl⟩
+-  -- The long inequality (see blueprint)
+-  have hlt (ε' : ℝ≥0) (hε' : ε' < ε) :
+-    ε' • P.real {ω | (ε' : ℝ≥0∞) < supY ω} ≤ ∫ ω in {ω | (ε' : ℝ≥0∞) ≤ supY ω}, Y n ω ∂P := by
+-    have hbdd : BddAbove <| Set.range fun k ↦
+-        ∫ ω in {ω | (ε' : ℝ) ≤ (J k).sup' (hJne k) fun i ↦ Y i ω}, Y n ω ∂P := by
+-      use ∫ ω, Y n ω ∂P
+-      simpa [upperBounds] using fun k ↦
+-        setIntegral_le_integral (hsub.integrable n) (.of_forall (hnonneg n))
+-    calc
+-      _ = ε' • P.real (⋃ i ≤ n, {ω | (ε' : ℝ) < Y i ω}) := by
+-        congr!
+-        ext ω
+-        simp_rw [supY, lt_iSup_iff]
+-        lift Y to ι → Ω → ℝ≥0 using hnonneg
+-        simp
+-      _ = ε' • P.real (⋃ k, {ω | (ε' : ℝ) < (J k).sup' (hJne k) fun i ↦ Y i ω}) := by
+-        congr!
+-        ext ω
+-        simp only [Set.mem_iUnion, Set.mem_ofPred_eq, exists_prop, lt_sup'_iff]
+-        constructor
+-        · rintro ⟨i, hi, h⟩
+-          obtain ⟨k, rfl⟩ := hf i
+-          use k + 1, f k, hmemJ k hi
+-        · rintro ⟨k, i, hi, h⟩
+-          use i, by simp [hJn k i hi]
+-      _ = ⨆ k, ε' • P.real {ω | (ε' : ℝ) < (J k).sup' (hJne k) fun i ↦ Y i ω} := by
+-        rw [Measure.real, Monotone.measure_iUnion, ENNReal.toReal_iSup]
+-        · apply Real.mul_iSup_of_nonneg
+-          simp
+-        · finiteness
+-        intro k l hkl
+-        simpa using fun ω i hi h ↦ ⟨i, hJmono hkl hi, h⟩
+-      _ ≤ ⨆ k, ε' • P.real {ω | (ε' : ℝ) ≤ (J k).sup' (hJne k) fun i ↦ Y i ω} := by
+-        gcongr
+-        · use ε' • P.real Set.univ
+-          simp only [upperBounds, le_sup'_iff, Set.mem_range, forall_exists_index,
+-            forall_apply_eq_imp_iff, Set.mem_ofPred_eq]
+-          intro k
+-          gcongr
+-          · finiteness -- gcongr bug?
+-          simp
+-        · finiteness -- gcongr bug?
+-        · exact fun h ↦ h.le
+-      _ ≤ ⨆ k, ∫ ω in {ω | (ε' : ℝ) ≤ (J k).sup' (hJne k) fun i ↦ Y i ω}, Y n ω ∂P := by
+-        gcongr with k
+-        exact maximal_ineq_finset hsub hnonneg ε' (hJn k) (hnJ k)
+-      _ ≤ ∫ ω in {ω | (ε' : ℝ≥0∞) ≤ supY ω}, Y n ω ∂P := by
+-        refine (ciSup_le_iff hbdd).mpr fun k ↦ ?_
+-        gcongr with ω
+-        · filter_upwards; exact fun ω ↦ hnonneg _ _
+-        · exact (hsub.integrable n).restrict
+-        · simp only [le_sup'_iff, forall_exists_index, and_imp]
+-          intro i hi h
+-          apply le_iSup₂_of_le i (hJn k i hi)
+-          lift Y to ι → Ω → ℝ≥0 using hnonneg
+-          simpa using h
+-  -- Take `ε' := ε - 1 / (r + 1) ↑ ε` where `r → ∞`
+-  -- (This is needed instead of `ε' ↑ ε` directly, because `tendsto_measure_iInter_atTop` and
+-  -- `tendsto_setIntegral_of_antitone` lemmas require `atTop` instead of `𝓝[<] ε`)
+-  clear * - hε0 hsub hlt
+-  let ε' (r : ℕ) : ℝ≥0 := ε - (r + 1 : ℝ≥0)⁻¹
+-  -- TODO: is there a way to avoid duplicaiton below
+-  have hinter_lt (c : Ω → ℝ≥0∞) : {ω | ε ≤ c ω} = ⋂ r : ℕ, {ω | ε' r < c ω} := by
+-    ext ω
+-    simp only [Set.mem_ofPred_eq, Set.mem_iInter]
+-    constructor
+-    · intro h r
+-      push_cast [ε']
+-      exact h.trans_lt' (ENNReal.sub_lt_self (by simp) (by simpa) (by simp))
+-    · refine fun h ↦ le_of_forall_lt fun ε' hε' ↦ ?_
+-      have : Tendsto (fun r : ℕ ↦ (((r + 1)⁻¹ : ℝ≥0) : ℝ≥0∞)) atTop (𝓝 0) := by
+-        rw [← ENNReal.tendsto_toNNReal_iff (by finiteness) (by finiteness)]
+-        change Tendsto (fun r : ℕ ↦ _) _ _
 -        simp only [ne_eq, AddLeftCancelMonoid.add_eq_zero, Nat.cast_eq_zero, one_ne_zero, and_false,
-+        simp only [ne_eq, add_eq_zero, Nat.cast_eq_zero, one_ne_zero, and_false,
-           not_false_eq_true, ENNReal.coe_inv, ENNReal.coe_add, ENNReal.coe_natCast, ENNReal.coe_one,
-           comp_apply, ENNReal.toNNReal_inv, ENNReal.toNNReal_zero]
-         exact tendsto_inv_add_atTop_nhds_zero_nat (𝕜 := ℝ≥0)
-@@ -199,7 +202,7 @@
-       have : Tendsto (fun r : ℕ ↦ (((r + 1)⁻¹ : ℝ≥0) : ℝ≥0∞)) atTop (𝓝 0) := by
-         rw [← ENNReal.tendsto_toNNReal_iff (by finiteness) (by finiteness)]
-         change Tendsto (fun r : ℕ ↦ _) _ _
+-          not_false_eq_true, ENNReal.coe_inv, ENNReal.coe_add, ENNReal.coe_natCast, ENNReal.coe_one,
+-          comp_apply, ENNReal.toNNReal_inv, ENNReal.toNNReal_zero]
+-        exact tendsto_inv_add_atTop_nhds_zero_nat (𝕜 := ℝ≥0)
+-      obtain ⟨r, hr⟩ := this.eventually_lt_const (tsub_pos_of_lt hε') |>.exists
+-      exact (lt_tsub_comm.mp hr).trans (h r)
+-  have hinter_le (c : Ω → ℝ≥0∞) : {ω | ε ≤ c ω} = ⋂ r : ℕ, {ω | ε' r ≤ c ω} := by
+-    -- same as hinter, but with ≤ instead of <
+-    ext ω
+-    simp only [Set.mem_ofPred_eq, Set.mem_iInter]
+-    constructor
+-    · intro h r
+-      push_cast [ε']
+-      exact h.trans' tsub_le_self
+-    · refine fun h ↦ le_of_forall_lt fun ε' hε' ↦ ?_
+-      have : Tendsto (fun r : ℕ ↦ (((r + 1)⁻¹ : ℝ≥0) : ℝ≥0∞)) atTop (𝓝 0) := by
+-        rw [← ENNReal.tendsto_toNNReal_iff (by finiteness) (by finiteness)]
+-        change Tendsto (fun r : ℕ ↦ _) _ _
 -        simp only [ne_eq, AddLeftCancelMonoid.add_eq_zero, Nat.cast_eq_zero, one_ne_zero, and_false,
-+        simp only [ne_eq, add_eq_zero, Nat.cast_eq_zero, one_ne_zero, and_false,
-           not_false_eq_true, ENNReal.coe_inv, ENNReal.coe_add, ENNReal.coe_natCast, ENNReal.coe_one,
-           comp_apply, ENNReal.toNNReal_inv, ENNReal.toNNReal_zero]
-         exact tendsto_inv_add_atTop_nhds_zero_nat (𝕜 := ℝ≥0)
+-          not_false_eq_true, ENNReal.coe_inv, ENNReal.coe_add, ENNReal.coe_natCast, ENNReal.coe_one,
+-          comp_apply, ENNReal.toNNReal_inv, ENNReal.toNNReal_zero]
+-        exact tendsto_inv_add_atTop_nhds_zero_nat (𝕜 := ℝ≥0)
+-      obtain ⟨r, hr⟩ := this.eventually_lt_const (tsub_pos_of_lt hε') |>.exists
+-      exact (lt_tsub_comm.mp hr).trans_le (h r)
+-  have hmeasY (i : ι) : Measurable (Y i) :=
+-    (hsub.stronglyMeasurable i).measurable.mono (𝓕.le _) (le_refl _)
+-  have hε'mono : Monotone fun r ↦ (ε' r : ℝ≥0∞) := by intro _ _ _; dsimp [ε']; gcongr
+-  -- LHS of `hlt` tends to LHS of `⊢`
+-  have hl : Tendsto
+-      (fun r : ℕ ↦ ε' r • P.real {ω | ε' r < supY ω})
+-      atTop (𝓝 <| ε • P.real {ω | ε ≤ supY ω}) := by
+-    apply (show Tendsto .. by simpa using tendsto_inv_add_atTop_nhds_zero_nat.const_sub ε).smul
+-    erw [ENNReal.tendsto_toReal_iff (by finiteness) (by finiteness)]
+-    convert tendsto_measure_iInter_atTop ?_ ?_ ?_
+-    · rfl
+-    · exact hinter_lt _
+-    · infer_instance
+-    · exact fun r ↦ (measurableSet_lt measurable_const (by fun_prop)).nullMeasurableSet
+-    · exact Set.monotone_preimage.comp_antitone hε'mono.Ioi
+-    · use 0; finiteness
+-  -- RHS of `hlt` tends to RHS of `⊢`
+-  have hr : Tendsto
+-      (fun r : ℕ ↦ ∫ ω in {ω | ε' r ≤ supY ω}, Y n ω ∂P)
+-      atTop (𝓝 <| ∫ ω in {ω | ε ≤ supY ω}, Y n ω ∂P) := by
+-    convert tendsto_setIntegral_of_antitone ?_ ?_ ?_
+-    · exact hinter_le _
+-    · infer_instance
+-    · exact fun r ↦ measurableSet_le measurable_const (by fun_prop)
+-    · exact Set.monotone_preimage.comp_antitone hε'mono.Ici
+-    · use 0; exact (hsub.integrable n).integrableOn
+-  -- Conclude
+-  exact le_of_tendsto_of_tendsto hl hr (.of_forall fun r ↦ hlt _ (by simpa [ε'] using hε0.bot_lt))
+-
+--- TODO: add this to Mathlib
+-attribute [aesop (rule_sets := [finiteness]) safe apply] ENNReal.nnreal_smul_ne_top
+-
+-lemma _root_.ENNReal.ofReal_smul {a : ℝ≥0} {b : ℝ} :
+-    ENNReal.ofReal (a • b) = a • ENNReal.ofReal b := by
+-  erw [ENNReal.ofReal_mul (by simp)]
+-  simp
+-  rfl
+-
+-/-- Alternative form of `Submartingale.ae_bddAbove`. -/
+-lemma _root_.MeasureTheory.Submartingale.iSup_ofReal_ne_top (hsub : Submartingale Y 𝓕 P)
+-    (hnonneg : 0 ≤ Y) (n : ι) : ∀ᵐ ω ∂P, ⨆ i ≤ n, ENNReal.ofReal (Y i ω) ≠ ∞ := by
+-  let supY (ω : Ω) := ⨆ i ≤ n, ENNReal.ofReal (Y i ω)
+-  have hmeasY (i : ι) : Measurable (Y i) :=
+-    (hsub.stronglyMeasurable i).measurable.mono (𝓕.le _) (le_refl _)
+-  change P {ω | ¬supY ω ≠ ∞} = 0
+-  push Not
+-  convert Antitone.measure_iInter (s := fun ε : ℝ≥0 ↦ {ω | (ε : ℝ≥0∞) ≤ supY ω}) ?_ ?_ ?_
+-  · ext ω
+-    simp only [Set.mem_ofPred_eq, Set.mem_iInter]
+-    constructor
+-    · simp +contextual
+-    · apply ENNReal.eq_top_of_forall_nnreal_le
+-  · symm
+-    erw [← le_bot_iff]
+-    calc
+-      _ ≤ ⨅ ε > (0 : ℝ≥0), ENNReal.ofReal (ε⁻¹ • ∫ ω in {ω | ε ≤ supY ω}, Y n ω ∂P) := by
+-        gcongr with ε
+-        refine le_iInf fun hε0 ↦ ?_
+-        rw [ENNReal.ofReal_smul, le_inv_smul_iff_of_pos hε0, ENNReal.le_ofReal_iff_toReal_le]
+-        · simp only [Measure.nnreal_smul_coe_apply, ENNReal.toReal_mul, ENNReal.coe_toReal]
+-          exact maximal_ineq_countable_ennreal hsub hnonneg ε n
+-        · finiteness
+-        · exact setIntegral_nonneg (measurableSet_le measurable_const (by fun_prop))
+-            fun ω _ ↦ hnonneg n ω
+-      _ ≤ ⨅ ε > (0 : ℝ≥0), ENNReal.ofReal (ε⁻¹ • ∫ ω, Y n ω ∂P) := by
+-        gcongr with ε hε0
+-        · exact .of_forall (hnonneg n)
+-        · exact hsub.integrable n
+-        · exact P.restrict_le_self
+-      _ = 0 := by
+-        apply iInf_eq_of_tendsto
+-        · intro ε₁ ε₂ h
+-          refine le_iInf fun hε₁ ↦ ?_
+-          simp only [iInf_pos (hε₁.trans_le h)]
+-          gcongr
+-          exact integral_nonneg (hnonneg n)
+-        · convert (ENNReal.tendsto_ofReal ((tendsto_inv_atTop_zero (𝕜 := ℝ≥0)).smul_const
+-            (∫ ω, Y n ω ∂P))).congr' ?_
+-          · simp
+-          · filter_upwards [eventually_gt_atTop 0] with ε hε0
+-            simp [hε0]
+-  · exact Set.monotone_preimage.comp_antitone ENNReal.coe_mono.Ici
+-  · exact fun r ↦ (measurableSet_le measurable_const (by fun_prop)).nullMeasurableSet
+-  · use 0; finiteness
+-
+-/-- Doob's maximal inequality implies that the supremum process of a nonnegative submartingale is
+-a.s. bounded. -/
+-lemma _root_.MeasureTheory.Submartingale.ae_bddAbove_Iic (hsub : Submartingale Y 𝓕 P)
+-    (hnonneg : 0 ≤ Y) (n : ι) :
+-    ∀ᵐ ω ∂P, BddAbove ((fun i ↦ Y i ω) '' Set.Iic n) := by
+-  filter_upwards [hsub.iSup_ofReal_ne_top hnonneg n] with ω h
+-  use (⨆ i ≤ n, ENNReal.ofReal (Y i ω)).toReal
+-  rintro _ ⟨i, hi : i ≤ n, rfl⟩
+-  rw [← ENNReal.ofReal_le_iff_le_toReal h]
+-  exact le_iSup₂ (f := fun i _ ↦ ENNReal.ofReal (Y i ω)) i hi
+-
+-/-- **Doob's maximal inequality** for a countable index set. -/
+-theorem maximal_ineq_countable (hsub : Submartingale Y 𝓕 P) (hnonneg : 0 ≤ Y) (ε : ℝ≥0) (n : ι) :
+-    -- We use `⨆ i : Set.Iic n` instead of `⨆ i ≤ n` because of incomplete API for `cbiSup`.
+-    ε • P.real {ω | (ε : ℝ) ≤ ⨆ i : Set.Iic n, Y i ω} ≤
+-      ∫ ω in {ω | (ε : ℝ) ≤ ⨆ i : Set.Iic n, Y i ω}, Y n ω ∂P := by
+-  have (ω : Ω) : ⨆ i : Set.Iic n, Y i ω = (⨆ i ≤ n, ENNReal.ofReal (Y i ω)).toReal := by
+-    rw [iSup_subtype', ENNReal.toReal_iSup]
+-    · congr with i
+-      rw [ENNReal.toReal_ofReal (hnonneg _ _)]
+-    · finiteness
+-  have : {ω | ε ≤ ⨆ i : Set.Iic n, Y i ω} =ᵐ[P] {ω | ε ≤ ⨆ i ≤ n, ENNReal.ofReal (Y i ω)} := by
+-    filter_upwards [hsub.iSup_ofReal_ne_top hnonneg n] with ω htop
+-    ext
+-    change _ ≤ _ ↔ _ ≤ _
+-    rw [← ENNReal.ofReal_coe_nnreal, ENNReal.ofReal_le_iff_le_toReal htop, this]
+-  rw [measureReal_congr this, setIntegral_congr_set this]
+-  exact maximal_ineq_countable_ennreal hsub hnonneg ε n
+-
+-lemma maximal_ineq_norm_countable (hmar : Martingale X 𝓕 P) (ε : ℝ≥0) (n : ι) :
+-    ε • P.real {ω | (ε : ℝ) ≤ ⨆ i : Set.Iic n, ‖X i ω‖} ≤
+-      ∫ ω in {ω | (ε : ℝ) ≤ ⨆ i : Set.Iic n, ‖X i ω‖}, ‖X n ω‖ ∂P :=
+-  maximal_ineq_countable hmar.submartingale_norm (fun _ _ ↦ norm_nonneg _) ε n
+-
+-end Countable
+-
+-@[simp]
+-lemma preimage_iSup {ι β : Type*} [CompleteLinearOrder β] (f : ι → Ω → β)
+-    (b : β) : (⨆ i, f i) ⁻¹' (Set.Ioi b) = ⋃ i, f i ⁻¹' (Set.Ioi b) := by
+-  ext; simp [lt_iSup_iff]
+-
+@@ -335,172 +30,0 @@
+-
+-lemma measurable_iSup_of_rightContinuous {β : Type*} {f : ι → Ω → β}
+-    [TopologicalSpace β] [MeasurableSpace β] [BorelSpace β] [CompleteLinearOrder β]
+-    [OrderTopology β] [SecondCountableTopology β] (hX_cont : ∀ ω, IsRightContinuous (f · ω))
+-    (hm : ∀ t, Measurable (f t)) :
+-    Measurable (⨆ i, f i) := by
+-  refine measurable_of_Ioi fun b => ?_
+-  simp only [preimage_iSup]
+-  obtain ⟨T, hT_countable, hT_dense⟩ := TopologicalSpace.exists_countable_dense ι
+-  let S := T ∪ {x | 𝓝[>] x = ⊥}
+-  suffices h : ⋃ i, f i ⁻¹' Set.Ioi b = ⋃ i ∈ S, f i ⁻¹' Set.Ioi b from by
+-    rw [h]
+-    exact MeasurableSet.biUnion (hT_countable.union countable_setOfPred_isolated_right)
+-      fun t ht => hm t measurableSet_Ioi
+-  ext x
+-  refine ⟨fun h => ?_, fun h => Set.iUnion₂_subset_iUnion _ _ h⟩
+-  obtain ⟨i, hi⟩ := Set.mem_iUnion.1 h
+-  by_cases hni : 𝓝[>] i = ⊥
+-  · have : i ∈ S := by grind
+-    exact Set.mem_biUnion this hi
+-  · simp only [nhdsGT_eq_bot_iff, IsTop, not_or, not_forall, not_le, not_exists] at hni
+-    obtain ⟨j, hj⟩ := hni.1
+-    have := (hX_cont x i).preimage_mem_nhdsWithin (isOpen_Ioi.mem_nhds hi)
+-    simp only [mem_nhdsGT_iff_exists_mem_Ioc_Ioo_subset hj, Set.mem_Ioc] at this
+-    obtain ⟨u, hu⟩ := this
+-    have hu2 := hni.2 u
+-    simp only [CovBy, not_lt, not_and, not_forall, not_le] at hu2
+-    obtain ⟨v, hiv, hvu⟩ := hu2 hu.1.1
+-    have : (Set.Ioo i u).Nonempty := Set.nonempty_of_mem ⟨hiv, hvu⟩
+-    have hS : Dense S := hT_dense.mono (by grind)
+-    obtain ⟨k, hk⟩ := hS.exists_mem_open isOpen_Ioo this
+-    exact Set.mem_biUnion hk.1 (hu.2 hk.2)
+-
+-lemma maximal_ineq_ennreal (hsub : Submartingale Y 𝓕 P) (hnonneg : 0 ≤ Y) (ε : ℝ≥0) (n : ι)
+-    (hY_cont : ∀ ω, IsRightContinuous (Y · ω)) :
+-    ε * P.real {ω | (ε : ℝ≥0∞) ≤ ⨆ i : Set.Iic n, ENNReal.ofReal (Y i ω)} ≤
+-      ∫ ω in {ω | (ε : ℝ≥0∞) ≤ ⨆ i : Set.Iic n, ENNReal.ofReal (Y i ω)}, Y n ω ∂P := by
+-  obtain ⟨T, hT_countable, hT_dense⟩ := TopologicalSpace.exists_countable_dense (Set.Iic n)
+-  let S : Set (Set.Iic n) := T ∪ {x | 𝓝[>] x = ⊥}
+-  have hS : Countable S := by
+-    rw [Set.countable_coe_iff]
+-    exact (Set.Countable.mono (by simp) hT_countable).union countable_setOfPred_isolated_right
+-  have hn : ⟨n, le_rfl⟩ ∈ S := by
+-    refine Set.mem_union_right ?_ ?_
+-    have : Set.Ioi (⟨n, le_rfl⟩ : Set.Iic n) = ∅ := by ext x; aesop
+-    simp_all [nhdsWithin]
+-  -- `h1` probably should be generalized
+-  have h1 (ω : Ω) : ⨆ s : S, ENNReal.ofReal (Y s ω) = ⨆ i : Set.Iic n, ENNReal.ofReal (Y i ω) := by
+-    refine iSup_eq_of_forall_le_of_forall_lt_exists_gt (fun s => ?_) (fun a ha => ?_)
+-    · exact le_iSup (fun i : Set.Iic n => ENNReal.ofReal (Y i ω)) s
+-    · obtain ⟨i, hi⟩ := lt_iSup_iff.1 ha
+-      by_cases hni : 𝓝[>] i = ⊥
+-      · have : i ∈ S := by grind
+-        exact ⟨⟨i, this⟩, hi⟩
+-      · simp only [nhdsGT_eq_bot_iff, IsTop, not_or, not_forall, not_le, not_exists] at hni
+-        obtain ⟨j, hj⟩ := hni.1
+-        have hc : IsRightContinuous fun x : Set.Iic n ↦ ENNReal.ofReal (Y x ω) := by
+-          refine fun a => ((hY_cont ω).continuous_comp ENNReal.continuous_ofReal a).comp ?_ ?_
+-          · exact continuous_subtype_val.continuousWithinAt
+-          · exact fun x => by simp
+-        have := (hc i).preimage_mem_nhdsWithin (isOpen_Ioi.mem_nhds hi)
+-        simp only [mem_nhdsGT_iff_exists_mem_Ioc_Ioo_subset hj, Set.mem_Ioc] at this
+-        obtain ⟨u, hu⟩ := this
+-        have hu2 := hni.2 u
+-        simp only [CovBy, not_lt, Subtype.forall, Set.mem_Iic, not_and, not_forall, not_le] at hu2
+-        obtain ⟨v, h, hiv, hvu⟩ := hu2 hu.1.1
+-        have : (Set.Ioo i u).Nonempty := Set.nonempty_of_mem ⟨hiv, hvu⟩
+-        have hS : Dense S := hT_dense.mono (by grind)
+-        obtain ⟨k, hk⟩ := hS.exists_mem_open isOpen_Ioo this
+-        exact ⟨⟨k, hk.1⟩, hu.2 hk.2⟩
+-  have h2 (ω : Ω) : ⨆ s : S, ENNReal.ofReal (Y s ω) =
+-    ⨆ s ≤ (⟨⟨n, le_rfl⟩, hn⟩ : S), ENNReal.ofReal (Y s ω) := by
+-    have hle (s : S) : s ≤ (⟨⟨n, le_rfl⟩, hn⟩ : S) := s.1.2
+-    simp [hle]
+-  calc
+-  _ = ε * P.real {ω | ε ≤ ⨆ s : S, ENNReal.ofReal (Y s ω)} := by simp [h1]
+-  _ = ε * P.real {ω | ε ≤ ⨆ s ≤ (⟨⟨n, le_rfl⟩, hn⟩ : S), ENNReal.ofReal (Y s ω)} := by simp [h2]
+-  _ ≤ ∫ ω in {ω | (ε : ℝ≥0∞) ≤ ⨆ s ≤ (⟨⟨n, le_rfl⟩, hn⟩ : S), ENNReal.ofReal (Y s ω)},
+-    Y n ω ∂P := by
+-    have : Monotone (fun x : S => x.1.1) := Subtype.mono_coe _
+-    exact maximal_ineq_countable_ennreal (hsub.indexComap this) (fun x => hnonneg _) ε _
+-  _ ≤ ∫ ω in {ω | (ε : ℝ≥0∞) ≤ ⨆ s : S, ENNReal.ofReal (Y s ω)}, Y n ω ∂P := by simp [h2]
+-  _ = _ := by simp [h1]
+-
+-lemma _root_.MeasureTheory.Submartingale.rightCont_iSup_ofReal_ne_top (hsub : Submartingale Y 𝓕 P)
+-    (hnonneg : 0 ≤ Y) (n : ι) (hY_cont : ∀ ω, IsRightContinuous (Y · ω)) :
+-    ∀ᵐ ω ∂P, ⨆ i : Set.Iic n, ENNReal.ofReal (Y i ω) ≠ ∞ := by
+-  let supY (ω : Ω) := ⨆ i : Set.Iic n, ENNReal.ofReal (Y i ω)
+-  have hmeasY (i : ι) : Measurable (Y i) :=
+-    (hsub.stronglyMeasurable i).measurable.mono (𝓕.le _) (le_refl _)
+-  have hmY : Measurable supY := by
+-    have : supY = ⨆ i : Set.Iic n, (fun ω => ENNReal.ofReal (Y i ω)) := by ext; simp [supY]
+-    rw [this]
+-    refine measurable_iSup_of_rightContinuous (fun ω => ?_) fun t => ?_
+-    · refine fun a => ((hY_cont ω).continuous_comp ENNReal.continuous_ofReal a).comp ?_ ?_
+-      · exact continuous_subtype_val.continuousWithinAt
+-      · exact fun x => by simp
+-    · exact Measurable.ennreal_ofReal (hmeasY t)
+-  change P {ω | ¬supY ω ≠ ∞} = 0
+-  push Not
+-  convert Antitone.measure_iInter (s := fun ε : ℝ≥0 ↦ {ω | (ε : ℝ≥0∞) ≤ supY ω}) ?_ ?_ ?_
+-  · ext ω
+-    simp only [Set.mem_ofPred_eq, Set.mem_iInter]
+-    constructor
+-    · simp +contextual
+-    · apply ENNReal.eq_top_of_forall_nnreal_le
+-  · symm
+-    erw [← le_bot_iff]
+-    calc
+-      _ ≤ ⨅ ε > (0 : ℝ≥0), ENNReal.ofReal (ε⁻¹ • ∫ ω in {ω | ε ≤ supY ω}, Y n ω ∂P) := by
+-        gcongr with ε
+-        refine le_iInf fun hε0 ↦ ?_
+-        rw [ENNReal.ofReal_smul, le_inv_smul_iff_of_pos hε0, ENNReal.le_ofReal_iff_toReal_le]
+-        · simp only [Measure.nnreal_smul_coe_apply, ENNReal.toReal_mul, ENNReal.coe_toReal]
+-          exact maximal_ineq_ennreal hsub hnonneg ε n hY_cont
+-        · finiteness
+-        · exact setIntegral_nonneg (measurableSet_le measurable_const hmY) fun ω _ ↦ hnonneg n ω
+-      _ ≤ ⨅ ε > (0 : ℝ≥0), ENNReal.ofReal (ε⁻¹ • ∫ ω, Y n ω ∂P) := by
+-        gcongr with ε hε0
+-        · exact .of_forall (hnonneg n)
+-        · exact hsub.integrable n
+-        · exact P.restrict_le_self
+-      _ = 0 := by
+-        apply iInf_eq_of_tendsto
+-        · intro ε₁ ε₂ h
+-          refine le_iInf fun hε₁ ↦ ?_
+-          simp only [iInf_pos (hε₁.trans_le h)]
+-          gcongr
+-          exact integral_nonneg (hnonneg n)
+-        · convert (ENNReal.tendsto_ofReal ((tendsto_inv_atTop_zero (𝕜 := ℝ≥0)).smul_const
+-            (∫ ω, Y n ω ∂P))).congr' ?_
+-          · simp
+-          · filter_upwards [eventually_gt_atTop 0] with ε hε0
+-            simp [hε0]
+-  · exact Set.monotone_preimage.comp_antitone ENNReal.coe_mono.Ici
+-  · exact fun r ↦ (measurableSet_le measurable_const hmY).nullMeasurableSet
+-  · use 0; finiteness
+-
+-lemma maximal_ineq_nonneg (hsub : Submartingale Y 𝓕 P) (hnonneg : 0 ≤ Y) (ε : ℝ≥0) (n : ι)
+-    (hY_cont : ∀ ω, IsRightContinuous (Y · ω)) :
+-    ε * P.real {ω | (ε : ℝ) ≤ ⨆ i : Set.Iic n, Y i ω} ≤
+-      ∫ ω in {ω | (ε : ℝ) ≤ ⨆ i : Set.Iic n, Y i ω}, Y n ω ∂P := by
+-  have (ω : Ω) : ⨆ i : Set.Iic n, Y i ω = (⨆ i : Set.Iic n, ENNReal.ofReal (Y i ω)).toReal := by
+-    rw [ENNReal.toReal_iSup]
+-    · congr with i
+-      rw [ENNReal.toReal_ofReal (hnonneg _ _)]
+-    · finiteness
+-  have : {ω | ε ≤ ⨆ i : Set.Iic n, Y i ω} =ᵐ[P]
+-    {ω | ε ≤ ⨆ i : Set.Iic n, ENNReal.ofReal (Y i ω)} := by
+-    filter_upwards [hsub.rightCont_iSup_ofReal_ne_top hnonneg n hY_cont] with ω htop
+-    ext
+-    change _ ≤ _ ↔ _ ≤ _
+-    rw [← ENNReal.ofReal_coe_nnreal, ENNReal.ofReal_le_iff_le_toReal htop, this]
+-  rw [measureReal_congr this, setIntegral_congr_set this]
+-  exact maximal_ineq_ennreal hsub hnonneg ε n hY_cont
+-
+--- Remove the nonnegative constraint on `ε`.
+-theorem maximal_ineq (hsub : Submartingale Y 𝓕 P) (hnonneg : 0 ≤ Y) (ε : ℝ) (n : ι)
+-    (hY_cont : ∀ ω, IsRightContinuous (Y · ω)) :
+-    ε * P.real {ω | ε ≤ ⨆ i : Set.Iic n, Y i ω} ≤
+-      ∫ ω in {ω | ε ≤ ⨆ i : Set.Iic n, Y i ω}, Y n ω ∂P := by
+-  by_cases! hε : 0 ≤ ε
+-  · exact maximal_ineq_nonneg hsub hnonneg ⟨ε, hε⟩ n hY_cont
+-  · exact (mul_nonpos_of_nonpos_of_nonneg hε.le measureReal_nonneg).trans
+-      (integral_nonneg (hnonneg n))
+-
+-lemma maximal_ineq_norm (hmar : Martingale X 𝓕 P) (ε : ℝ) (n : ι)
+-    (hX_cont : ∀ ω, IsRightContinuous (X · ω)) :
+-    ε • P.real {ω | ε ≤ ⨆ i : Set.Iic n, ‖X i ω‖} ≤
+-      ∫ ω in {ω | ε ≤ ⨆ i : Set.Iic n, ‖X i ω‖}, ‖X n ω‖ ∂P := by
+-  refine maximal_ineq hmar.submartingale_norm (fun _ _ ↦ norm_nonneg _) ε n fun ω => ?_
+-  exact (hX_cont ω).continuous_comp continuous_norm
+--- a/BrownianMotion/StochasticIntegral/DoobLpCore.lean
++++ b/BrownianMotion/StochasticIntegral/DoobLpCore.lean
+@@ -7,0 +8,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
++
+@@ -501,12 +502,0 @@
+-
+-theorem integral_iSup_le_norm_rpow_le (hmar : Martingale X 𝓕 P) (T : ι)
+-    (hX_cont : ∀ ω, IsRightContinuous (X · ω)) {p : ℝ} (hp : 1 < p) :
+-    ∫⁻ ω, (⨆ t ≤ T, ‖X t ω‖ₑ) ^ p ∂P ≤
+-      (.ofReal ((p / (p - 1)) ^ p : ℝ)) * ∫⁻ ω, ‖X T ω‖ₑ ^ p ∂P := by
+-  sorry
+-
+-theorem integral_iSup_norm_rpow_le (hmar : Martingale X 𝓕 P)
+-    (hX_cont : ∀ ω, IsRightContinuous (X · ω)) {p : ℝ} (hp : 1 < p) :
+-    ∫⁻ ω, (⨆ t, ‖X t ω‖ₑ) ^ p ∂P ≤
+-      (.ofReal ((p / (p - 1)) ^ p : ℝ)) * ⨆ t, ∫⁻ ω, ‖X t ω‖ₑ ^ p ∂P := by
+-  sorry
 --- a/BrownianMotion/StochasticIntegral/L2M.lean
 +++ b/BrownianMotion/StochasticIntegral/L2M.lean
-@@ -4,6 +4,9 @@
- Authors: Rémy Degenne
- -/
- module
+@@ -7,0 +8,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 +
-+/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-+2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import BrownianMotion.StochasticIntegral.Predictable
- public import Mathlib.Probability.Process.Predictable
 --- a/BrownianMotion/StochasticIntegral/LocalMartingale.lean
 +++ b/BrownianMotion/StochasticIntegral/LocalMartingale.lean
-@@ -4,6 +4,9 @@
- Authors: Rémy Degenne
- -/
- module
-+
+@@ -7,0 +8,4 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import BrownianMotion.Auxiliary.IsStoppingTime
- public import BrownianMotion.Auxiliary.Martingale
++
++public import BrownianMotion.StochasticIntegral.LocalMartingaleCore
+@@ -13,3 +17,2 @@
+-/-! # Local (sub)martingales
+-
+--/
++/-! Additional upstream results, including unfinished statements from the vendored revision.
++The paper imports the proved results in the corresponding Core module. -/
+@@ -27,21 +29,0 @@
+-
+-/-- A stochastic process is a local martingale if it satisfies the martingale property locally. -/
+-def IsLocalMartingale (X : ι → Ω → E) (𝓕 : Filtration ι mΩ) (P : Measure Ω := by volume_tac) :
+-    Prop :=
+-  Locally (fun X ↦ Martingale X 𝓕 P ∧ ∀ ω, IsCadlag (X · ω)) 𝓕 X P
+-
+-/-- A stochastic process is a local submartingale if it satisfies the submartingale property
+-locally. -/
+-def IsLocalSubmartingale [LE E] (X : ι → Ω → E) (𝓕 : Filtration ι mΩ)
+-    (P : Measure Ω := by volume_tac) : Prop :=
+-  Locally (fun X ↦ Submartingale X 𝓕 P ∧ ∀ ω, IsCadlag (X · ω)) 𝓕 X P
+-
+-lemma Martingale.IsLocalMartingale (hX : Martingale X 𝓕 P) (hC : ∀ ω, IsCadlag (X · ω)) :
+-    IsLocalMartingale X 𝓕 P :=
+-  .of_prop ⟨hX, hC⟩
+-
+-lemma Submartingale.IsLocalSubmartingale [LE E]
+-    (hX : Submartingale X 𝓕 P) (hC : ∀ ω, IsCadlag (X · ω)) :
+-    IsLocalSubmartingale X 𝓕 P :=
+-  .of_prop ⟨hX, hC⟩
+-
+@@ -49,13 +30,0 @@
+-
+-lemma IsLocalMartingale.locally_isStronglyProgressive [MeasurableSpace ι] [BorelSpace ι]
+-    (hX : IsLocalMartingale X 𝓕 P) :
+-    Locally (IsStronglyProgressive 𝓕) 𝓕 X P :=
+-  Locally.mono (fun _ ⟨hX, hC⟩ ↦ hX.stronglyAdapted.isStronglyProgressive_of_rightContinuous
+-    (fun ω ↦ (hC ω).right_continuous)) hX
+-
+-lemma IsLocalSubmartingale.locally_isStronglyProgressive [MeasurableSpace ι] [BorelSpace ι] [LE E]
+-    (hX : IsLocalSubmartingale X 𝓕 P) :
+-    Locally (IsStronglyProgressive 𝓕) 𝓕 X P :=
+-  Locally.mono (fun _ ⟨hX, hC⟩ ↦ hX.stronglyAdapted.isStronglyProgressive_of_rightContinuous
+-    (fun ω ↦ (hC ω).right_continuous)) hX
+-
+@@ -63,10 +31,0 @@
+-
+-omit [NormedSpace ℝ E] in
+-lemma _root_.MeasureTheory.StronglyAdapted.stoppedProcess_indicator
+-    (hX : StronglyAdapted 𝓕 X) (hC : ∀ ω, IsRightContinuous (X · ω))
+-    {τ : Ω → WithTop ι} (hτ : IsStoppingTime 𝓕 τ) :
+-    StronglyAdapted 𝓕 (stoppedProcess (fun i ↦ {ω | ⊥ < τ ω}.indicator (X i)) τ) := by
+-  borelize ι
+-  exact (isStable_isStronglyProgressive X (hX.isStronglyProgressive_of_rightContinuous hC)
+-    τ hτ).stronglyAdapted
+-
+@@ -74,13 +32,0 @@
+-
+-lemma _root_.MeasureTheory.Martingale.stoppedProcess_indicator [CompleteSpace E]
+-    (hX : Martingale X 𝓕 P) (hC : ∀ ω, IsRightContinuous (X · ω))
+-    {τ : Ω → WithTop ι} (hτ : IsStoppingTime 𝓕 τ) :
+-    Martingale (stoppedProcess (fun i ↦ {ω | ⊥ < τ ω}.indicator (X i)) τ) 𝓕 P :=
+-  (hX.indicator (hτ.measurableSet_gt _)).stoppedProcess
+-    (fun ω ↦ rightContinuous_indicator hC _ ω) hτ
+-
+-/-- Càdlàg martingales are a stable class. -/
+-lemma isStable_martingale [CompleteSpace E] :
+-    IsStable 𝓕 (fun (X : ι → Ω → E) ↦ Martingale X 𝓕 P ∧ ∀ ω, IsCadlag (X · ω)) :=
+-  fun X ⟨hX, hC⟩ τ hτ ↦ ⟨hX.stoppedProcess_indicator (fun ω ↦ (hC ω).right_continuous) hτ,
+-    isStable_isCadlag X hC τ hτ⟩
+--- a/BrownianMotion/StochasticIntegral/LocalMartingaleCore.lean
++++ b/BrownianMotion/StochasticIntegral/LocalMartingaleCore.lean
+@@ -7,0 +8,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
++
+@@ -11 +13 @@
+-public import BrownianMotion.StochasticIntegral.OptionalSampling
++public import BrownianMotion.StochasticIntegral.OptionalSamplingCore
+@@ -87,5 +88,0 @@
+-
+-/-- Càdlàg submartingales are a stable class. -/
+-lemma isStable_submartingale [LE E] :
+-    IsStable 𝓕 (fun (X : ι → Ω → E) ↦ Submartingale X 𝓕 P ∧ ∀ ω, IsCadlag (X · ω)) := by
+-  sorry
 --- a/BrownianMotion/StochasticIntegral/LocalizingSequence.lean
 +++ b/BrownianMotion/StochasticIntegral/LocalizingSequence.lean
-@@ -4,6 +4,9 @@
- Authors: Rémy Degenne, Kexing Ying
- -/
- module
+@@ -7,0 +8,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 +
-+/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-+2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import BrownianMotion.Auxiliary.IsStoppingTime
- public import BrownianMotion.Auxiliary.StoppedProcess
 --- a/BrownianMotion/StochasticIntegral/Locally.lean
 +++ b/BrownianMotion/StochasticIntegral/Locally.lean
-@@ -4,6 +4,9 @@
- Authors: Rémy Degenne, Kexing Ying
- -/
- module
+@@ -7,0 +8,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 +
-+/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-+2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import BrownianMotion.StochasticIntegral.Cadlag
- public import BrownianMotion.StochasticIntegral.LocalizingSequence
-@@ -322,7 +325,7 @@
-     IsRightContinuous fun t ↦ s.indicator (X t) ω := by
-   by_cases hω : ω ∈ s
-   · simpa [Set.indicator_of_mem hω] using hC ω
--  · simp [Set.indicator_of_notMem hω, IsRightContinuous, isRightContinuous_const]
-+  · simpa [Set.indicator_of_notMem hω] using (isRightContinuous_const (ι := ι) (0 : E))
- 
- lemma stronglyAdapted_indicator [OrderBot ι]
-     (hX : StronglyAdapted 𝓕 X) {τ : Ω → WithTop ι} (hτ : IsStoppingTime 𝓕 τ) :
-@@ -333,7 +336,8 @@
-     (hX : IsStronglyProgressive 𝓕 X) {τ : Ω → WithTop ι} (hτ : IsStoppingTime 𝓕 τ) :
-     IsStronglyProgressive 𝓕 fun i ↦ {ω | ⊥ < τ ω}.indicator (X i) := by
-   refine fun i ↦ StronglyMeasurable.indicator (hX i) ?_
--  exact MeasurableSet.preimage (𝓕.mono bot_le _ <| hτ.measurableSet_gt _) measurable_snd
-+  exact (𝓕.mono (show ⊥ ≤ i from bot_le) _ (hτ.measurableSet_gt ⊥)).preimage
-+    (@measurable_snd (Set.Iic i) Ω _ (𝓕 i))
- 
- variable [TopologicalSpace ι] [SecondCountableTopology ι] [TopologicalSpace.PseudoMetrizableSpace ι]
-   [OrderBot ι] [OrderTopology ι]
 --- a/BrownianMotion/StochasticIntegral/OptionalSampling.lean
 +++ b/BrownianMotion/StochasticIntegral/OptionalSampling.lean
-@@ -4,6 +4,9 @@
- Authors: Kexing Ying
- -/
- module
-+
+@@ -7,0 +8,4 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import BrownianMotion.Auxiliary.Adapted
- public import BrownianMotion.Auxiliary.StoppedValue
-@@ -132,8 +135,7 @@
-       (hσ.measurableSpace_mono (σn.isStoppingTime m) (σn.le m) _ hs)
-   refine tendsto_nhds_unique (f := (fun m ↦ ∫ (ω : Ω) in s, stoppedValue X (τn' m) ω ∂μ))
-     (l := atTop) ?_ (this ▸ ?_)
++
++public import BrownianMotion.StochasticIntegral.OptionalSamplingCore
+@@ -12,0 +17,3 @@
++/-! Additional upstream results, including unfinished statements from the vendored revision.
++The paper imports the proved results in the corresponding Core module. -/
++
+@@ -20,183 +26,0 @@
+-namespace Martingale
+-
+-variable {ι Ω E : Type*} [LinearOrder ι] [TopologicalSpace ι] [OrderTopology ι]
+-  [OrderBot ι] [SecondCountableTopology ι]
+-  [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+-  {mΩ : MeasurableSpace Ω} {𝓕 : Filtration ι mΩ} {μ : Measure Ω} [IsFiniteMeasure μ]
+-  {X : ι → Ω → E} {τ σ : Ω → WithTop ι} {n : ι}
+-
+-lemma condExp_stoppedValue_stopping_time_ae_eq_restrict_le_of_countable_range
+-    (h : Martingale X 𝓕 μ) (hRC : ∀ ω, IsRightContinuous (X · ω)) {i : ι} (hτ_le : ∀ x, τ x ≤ i)
+-    (hτ : IsStoppingTime 𝓕 τ) (hσ : IsStoppingTime 𝓕 σ)
+-    (hτ_countable_range : (Set.range τ).Countable) :
+-    μ[stoppedValue X τ|hσ.measurableSpace] =ᵐ[μ.restrict {x : Ω | τ x ≤ σ x}] stoppedValue X τ := by
+-  borelize ι
+-  rw [ae_eq_restrict_iff_indicator_ae_eq
+-    (hτ.measurableSpace_le _ (hτ.measurableSet_le_stopping_time hσ))]
+-  refine (condExp_indicator
+-    (h.integrable_stoppedValue_of_countable_range τ hτ hτ_le hτ_countable_range)
+-    (hτ.measurableSet_stopping_time_le hσ)).symm.trans ?_
+-  have h_int :
+-      Integrable ({ω : Ω | τ ω ≤ σ ω}.indicator (stoppedValue X τ)) μ :=
+-    Integrable.indicator
+-      (h.integrable_stoppedValue_of_countable_range τ hτ hτ_le hτ_countable_range)
+-      <| hτ.measurableSpace_le _ (hτ.measurableSet_le_stopping_time hσ)
+-  have h_meas : AEStronglyMeasurable[hσ.measurableSpace]
+-      ({ω : Ω | τ ω ≤ σ ω}.indicator (stoppedValue X τ)) μ := by
+-    refine StronglyMeasurable.aestronglyMeasurable ?_
+-    refine StronglyMeasurable.stronglyMeasurable_of_measurableSpace_le_on
+-      (hτ.measurableSet_le_stopping_time hσ) ?_ ?_ ?_
+-    · intro t ht
+-      rw [Set.inter_comm _ t] at ht ⊢
+-      rw [hτ.measurableSet_inter_le_iff hσ, IsStoppingTime.measurableSet_min_iff hτ hσ] at ht
+-      exact ht.2
+-    · exact (stronglyMeasurable_stoppedValue
+-        (h.stronglyAdapted.isStronglyProgressive_of_rightContinuous hRC) hRC
+-        hτ).indicator (hτ.measurableSet_le_stopping_time hσ)
+-    · intro x hx
+-      simp only [hx, Set.indicator_of_notMem, not_false_iff]
+-  exact condExp_of_aestronglyMeasurable' hσ.measurableSpace_le h_meas h_int
+-
+-lemma stoppedValue_min_ae_eq_condExp_of_countable_range
+-    (h : Martingale X 𝓕 μ) (hRC : ∀ ω, IsRightContinuous (X · ω))
+-    (hτ : IsStoppingTime 𝓕 τ) (hσ : IsStoppingTime 𝓕 σ) {n : ι} (hτ_le : ∀ x, τ x ≤ n)
+-    (hτ_countable_range : (Set.range τ).Countable) (hσ_countable_range : (Set.range σ).Countable) :
+-    (stoppedValue X fun x ↦ min (σ x) (τ x)) =ᵐ[μ] μ[stoppedValue X τ|hσ.measurableSpace] := by
+-  borelize ι
+-  refine
+-    (h.stoppedValue_ae_eq_condExp_of_le_of_countable_range hτ
+-      (hσ.min hτ) (fun x ↦ min_le_right _ _) hτ_le hτ_countable_range ?_).trans ?_
+-  · exact (hτ_countable_range.union hσ_countable_range).mono <| by grind
+-  refine ae_of_ae_restrict_of_ae_restrict_compl {x | σ x ≤ τ x} ?_ ?_
+-  · exact condExp_min_stopping_time_ae_eq_restrict_le hσ hτ
+-  · suffices μ[stoppedValue X τ|(hσ.min hτ).measurableSpace] =ᵐ[μ.restrict {x | τ x ≤ σ x}]
+-        μ[stoppedValue X τ|hσ.measurableSpace] by
+-      rw [ae_restrict_iff' (hσ.measurableSpace_le _ (hσ.measurableSet_le_stopping_time hτ).compl)]
+-      rw [Filter.EventuallyEq, ae_restrict_iff'] at this
+-      swap; · exact hτ.measurableSpace_le _ (hτ.measurableSet_le_stopping_time hσ)
+-      filter_upwards [this] with x hx hx_mem
+-      simp only [Set.mem_compl_iff, Set.mem_ofPred_eq, not_le] at hx_mem
+-      exact hx hx_mem.le
+-    apply Filter.EventuallyEq.trans _ ((condExp_min_stopping_time_ae_eq_restrict_le hτ hσ).trans _)
+-    · exact stoppedValue X τ
+-    · rw [IsStoppingTime.measurableSpace_min hσ hτ,
+-        IsStoppingTime.measurableSpace_min hτ hσ, inf_comm]
+-    · have h1 : μ[stoppedValue X τ|hτ.measurableSpace] = stoppedValue X τ := by
+-        apply condExp_of_stronglyMeasurable hτ.measurableSpace_le
+-        · exact (stronglyMeasurable_stoppedValue
+-            (h.stronglyAdapted.isStronglyProgressive_of_rightContinuous hRC) hRC
+-            hτ)
+-        · exact h.integrable_stoppedValue_of_countable_range τ hτ hτ_le hτ_countable_range
+-      rw [h1]
+-      exact (h.condExp_stoppedValue_stopping_time_ae_eq_restrict_le_of_countable_range hRC hτ_le
+-        hτ hσ hτ_countable_range).symm
+-
+-/-- **Optional sampling theorem** for general time indices
+-(assuming existence of `DiscreteApproxSequence`). -/
+-theorem stoppedValue_min_ae_eq_condExp_of_discreteApproxSequence
+-    (h : Martingale X 𝓕 μ) (hRC : ∀ ω, IsRightContinuous (X · ω))
+-    (hτ : IsStoppingTime 𝓕 τ) (hσ : IsStoppingTime 𝓕 σ) {n : ι} (hτ_le : ∀ x, τ x ≤ n)
+-    (τn : DiscreteApproxSequence 𝓕 τ μ) (σn : DiscreteApproxSequence 𝓕 σ μ) :
+-    (stoppedValue X fun x ↦ min (τ x) (σ x)) =ᵐ[μ] μ[stoppedValue X τ|hσ.measurableSpace] := by
+-  borelize ι
+-  set τn' := (discreteApproxSequence_of 𝓕 hτ_le τn).inf σn
+-  have hint (m : ℕ) : stoppedValue X (τn' m) =ᵐ[μ]
+-      μ[stoppedValue X (discreteApproxSequence_of 𝓕 hτ_le τn m) |
+-        (σn.isStoppingTime m).measurableSpace] := by
+-    refine EventuallyEq.trans (Eq.eventuallyEq ?_)
+-      (h.stoppedValue_min_ae_eq_condExp_of_countable_range hRC
+-        ((discreteApproxSequence_of 𝓕 hτ_le τn).isStoppingTime m)
+-        (σn.isStoppingTime m) (discreteApproxSequence_of_le hτ_le τn m)
+-        (DiscreteApproxSequence.countable _ _) (σn.countable m))
+-    congr 1; ext ω; rw [min_comm]; rfl
+-  have hintgbl : Integrable (stoppedValue X τ) μ :=
+-    integrable_stoppedValue_of_discreteApproxSequence' h hRC hτ_le τn
+-  refine ae_eq_condExp_of_forall_setIntegral_eq _ hintgbl ?_ ?_
+-    ((stronglyMeasurable_stoppedValue
+-        (h.stronglyAdapted.isStronglyProgressive_of_rightContinuous hRC) hRC
+-        (hτ.min hσ)).aestronglyMeasurable.mono ((hτ.min hσ).measurableSpace_mono hσ <|
+-          fun ω ↦ min_le_right _ _))
+-  · exact fun s hs _ ↦ (integrable_stoppedValue_of_discreteApproxSequence' h hRC
+-      (fun _ ↦ min_le_of_left_le <| hτ_le _) <| τn.inf σn).integrableOn
+-  rintro s hs -
+-  have : (fun m ↦ ∫ ω in s, stoppedValue X (τn' m) ω ∂μ) =
+-    fun m ↦ ∫ ω in s, stoppedValue X (discreteApproxSequence_of 𝓕 hτ_le τn m) ω ∂μ := by
+-    ext m
+-    rw [setIntegral_congr_ae (g := μ[stoppedValue X (discreteApproxSequence_of 𝓕 hτ_le τn m) |
+-        (σn.isStoppingTime m).measurableSpace]) (hσ.measurableSpace_le _ hs)
+-        (by filter_upwards [hint m] with ω hω _ using hω)]
+-    exact setIntegral_condExp _
+-      (h.integrable_stoppedValue_of_countable_range _
+-        (DiscreteApproxSequence.isStoppingTime _ _) (discreteApproxSequence_of_le hτ_le τn m)
+-        (DiscreteApproxSequence.countable _ m))
+-      (hσ.measurableSpace_mono (σn.isStoppingTime m) (σn.le m) _ hs)
+-  refine tendsto_nhds_unique (f := (fun m ↦ ∫ (ω : Ω) in s, stoppedValue X (τn' m) ω ∂μ))
+-    (l := atTop) ?_ (this ▸ ?_)
 -  · refine tendsto_setIntegral_of_L1' _ (integrable_stoppedValue_of_discreteApproxSequence' h hRC
 -        (fun _ ↦ min_le_of_left_le <| hτ_le _) τn').aestronglyMeasurable ?_
-+  · refine tendsto_setIntegral_of_L1' _ ?_
-       (tendsto_eLpNorm_stoppedValue_of_discreteApproxSequence_of_le h hRC τn'
-         (τn.discreteApproxSequence_of_le_inf_le_of_left σn hτ_le)) _
-     rw [eventually_atTop]
-@@ -141,7 +143,7 @@
-       (DiscreteApproxSequence.isStoppingTime _ _)
-       (τn.discreteApproxSequence_of_le_inf_le_of_left σn hτ_le m)
-       (DiscreteApproxSequence.countable _ m))⟩
+-      (tendsto_eLpNorm_stoppedValue_of_discreteApproxSequence_of_le h hRC τn'
+-        (τn.discreteApproxSequence_of_le_inf_le_of_left σn hτ_le)) _
+-    rw [eventually_atTop]
+-    exact ⟨0, fun m _ ↦ (h.integrable_stoppedValue_of_countable_range _
+-      (DiscreteApproxSequence.isStoppingTime _ _)
+-      (τn.discreteApproxSequence_of_le_inf_le_of_left σn hτ_le m)
+-      (DiscreteApproxSequence.countable _ m))⟩
 -  · refine tendsto_setIntegral_of_L1' _ hintgbl.aestronglyMeasurable ?_
-+  · refine tendsto_setIntegral_of_L1' _ ?_
-       (tendsto_eLpNorm_stoppedValue_of_discreteApproxSequence h hRC hτ_le τn) _
-     rw [eventually_atTop]
-     exact ⟨0, fun m _ ↦ (h.integrable_stoppedValue_of_countable_range _
+-      (tendsto_eLpNorm_stoppedValue_of_discreteApproxSequence h hRC hτ_le τn) _
+-    rw [eventually_atTop]
+-    exact ⟨0, fun m _ ↦ (h.integrable_stoppedValue_of_countable_range _
+-        (DiscreteApproxSequence.isStoppingTime _ _) (discreteApproxSequence_of_le hτ_le τn m)
+-        (DiscreteApproxSequence.countable _ m))⟩
+-
+--- TODO: change name of `stoppedValue_min_ae_eq_condExp` in mathlib and remove the prime here
+-/-- **Optional sampling theorem** for approximable time indices. -/
+-theorem stoppedValue_min_ae_eq_condExp'
+-    [Approximable 𝓕 μ] (h : Martingale X 𝓕 μ) (hRC : ∀ ω, IsRightContinuous (X · ω))
+-    (hτ : IsStoppingTime 𝓕 τ) (hσ : IsStoppingTime 𝓕 σ) {n : ι} (hτ_le : ∀ x, τ x ≤ n) :
+-    (stoppedValue X fun x ↦ min (τ x) (σ x)) =ᵐ[μ] μ[stoppedValue X τ|hσ.measurableSpace] :=
+-  stoppedValue_min_ae_eq_condExp_of_discreteApproxSequence h hRC hτ hσ hτ_le
+-    (hτ.discreteApproxSequence μ) (hσ.discreteApproxSequence μ)
+-
+-lemma stoppedValue_ae_eq_condExp_of_le_const'
+-    [Approximable 𝓕 μ] (h : Martingale X 𝓕 μ) (hRC : ∀ ω, IsRightContinuous (X · ω))
+-    (hτ : IsStoppingTime 𝓕 τ) (hτ_le : ∀ x, τ x ≤ n) :
+-    stoppedValue X τ =ᵐ[μ] μ[X n|hτ.measurableSpace] := by
+-  convert stoppedValue_min_ae_eq_condExp_of_discreteApproxSequence h hRC
+-    (isStoppingTime_const 𝓕 n) hτ (fun _ ↦ le_rfl) (discreteApproxSequence_const 𝓕 n)
+-      (hτ.discreteApproxSequence μ) using 2
+-  · ext ω
+-    rw [eq_comm, min_eq_right_iff]
+-    exact hτ_le ω
+-  · rfl
+-
+-theorem condExp_stoppedValue_ae_eq_stoppedProcess [Approximable 𝓕 μ] {n : ι}
+-    (h : Martingale X 𝓕 μ) (hRC : ∀ ω, IsRightContinuous (X · ω))
+-    (hτ : IsStoppingTime 𝓕 τ) (hτ_le : ∀ x, τ x ≤ n) (i : ι) :
+-    μ[stoppedValue X τ|𝓕 i] =ᵐ[μ] stoppedProcess X τ i := by
+-  simp_rw [stoppedProcess_eq_stoppedValue, min_comm]
+-  exact EventuallyEq.trans (Eq.eventuallyEq <| by simp)
+-    (stoppedValue_min_ae_eq_condExp' h hRC hτ (isStoppingTime_const 𝓕 i) hτ_le).symm
+-
+-lemma stoppedProcess [Approximable 𝓕 μ] [PseudoMetrizableSpace ι]
+-    (h : Martingale X 𝓕 μ) (hRC : ∀ ω, IsRightContinuous (X · ω)) (hτ : IsStoppingTime 𝓕 τ) :
+-    Martingale (stoppedProcess X τ) 𝓕 μ := by
+-  borelize ι
+-  constructor
+-  · exact fun t ↦
+-      h.stronglyAdapted.isStronglyProgressive_of_rightContinuous hRC |>.stoppedProcess hτ
+-        |>.stronglyAdapted t
+-  intro s t hst
+-  nth_rw 1 [stoppedProcess_eq_stoppedValue]
+-  grw [condExp_stoppedValue_ae_eq_stoppedProcess h hRC ((isStoppingTime_const 𝓕 t).min hτ) (n := t)]
+-  · apply ae_of_all
+-    simp only [MeasureTheory.stoppedProcess]
+-    intro ω
+-    rw [min_left_comm, min_eq_right]
+-    grw [min_le_left]
+-    simpa
+-  simp
+-
+-end Martingale
+-
+-section subsupermartingale
+-
+@@ -206,71 +29,0 @@
+-
+-section Nat
+-
+-variable {σ τ : Ω → WithTop ℕ} {X : ℕ → Ω → E} (𝓕 : Filtration ℕ mΩ)
+-
+-theorem Submartingale.stoppedValue_min_ae_le_condExp_nat
+-    [PartialOrder E] [OrderClosedTopology E] [IsOrderedModule ℝ E] [IsOrderedAddMonoid E]
+-    [SigmaFiniteFiltration P 𝓕] (hX : Submartingale X 𝓕 P) {k : ℕ} (hτk : ∀ᵐ ω ∂P, τ ω ≤ k)
+-    (hσ : IsStoppingTime 𝓕 σ) (hτ : IsStoppingTime 𝓕 τ) :
+-    stoppedValue X (τ ⊓ σ) ≤ᵐ[P] P[stoppedValue X τ|hσ.measurableSpace] := by
+-  set τ' := τ ⊓ k
+-  have hτ'_le (ω) : τ' ω ≤ k := inf_le_right
+-  have hτ'_eq : τ' =ᵐ[P] τ := by filter_upwards [hτk] with ω hω using inf_eq_left.mpr hω
+-  suffices h : stoppedValue X (τ' ⊓ σ) ≤ᵐ[P] P[stoppedValue X τ'|hσ.measurableSpace] from
+-    have ⟨hsv_τ, hsv_τσ⟩  : stoppedValue X τ' =ᵐ[P] stoppedValue X τ
+-      ∧ stoppedValue X (τ' ⊓ σ) =ᵐ[P] stoppedValue X (τ ⊓ σ) := by
+-        constructor <;> filter_upwards [hτ'_eq] with ω hω using by simp [stoppedValue, hω]
+-    hsv_τσ.symm.le.trans (h.trans (condExp_congr_ae hsv_τ).le)
+-  set M := martingalePart X 𝓕 P ; set A := predictablePart X 𝓕 P
+-  have hMart : Martingale M 𝓕 P := martingale_martingalePart hX.stronglyAdapted hX.integrable
+-  have hDecomp : M + A = X := martingalePart_add_predictablePart 𝓕 P X
+-  have hSV_eq (ρ ω) : stoppedValue X ρ ω = stoppedValue M ρ ω + stoppedValue A ρ ω := by
+-    simp only [stoppedValue, ← hDecomp, Pi.add_apply]
+-  have hA_integrable (n) : Integrable (A n) P := by
+-    have hAn : A n = X n - M n := funext fun ω ↦ by
+-      simpa only [Pi.add_apply, Pi.sub_apply, eq_comm, sub_eq_iff_eq_add, add_comm] using
+-        congr_fun (congr_fun (martingalePart_add_predictablePart 𝓕 P X) n) ω
+-    simpa only [hAn] using (hX.integrable n).sub (integrable_martingalePart hX.integrable n)
+-  have hM_OS : (stoppedValue M <| min σ τ') =ᵐ[P] P[stoppedValue M τ'|hσ.measurableSpace] :=
+-    Martingale.stoppedValue_min_ae_eq_condExp hMart (hτ.min <| isStoppingTime_const 𝓕 k) hσ hτ'_le
+-  have hne_top (ω): τ' ω ≠ ⊤ := ne_top_of_le_ne_top WithTop.coe_ne_top inf_le_right
+-  have hA_le : ∀ᵐ ω ∂P, stoppedValue A (τ' ⊓ σ) ω ≤ stoppedValue A τ' ω := by
+-    filter_upwards [hX.monotone_predictablePart] with ω hm using
+-      hm (WithTop.untopA_mono (hne_top ω) inf_le_left)
+-  have hA_int_min : Integrable (stoppedValue A (τ' ⊓ σ)) P :=
+-    integrable_stoppedValue ℕ ((hτ.min <| isStoppingTime_const 𝓕 k).min hσ) hA_integrable
+-      (fun ω ↦ (inf_le_left (a := τ' ω)).trans (hτ'_le ω))
+-  have hA_int : Integrable (stoppedValue A τ') P :=
+-    integrable_stoppedValue _ (hτ.min <| isStoppingTime_const 𝓕 k) hA_integrable hτ'_le
+-  have hA_condExp : stoppedValue A (τ' ⊓ σ) ≤ᵐ[P] P[stoppedValue A τ'|hσ.measurableSpace] :=
+-    have hA_meas : AEStronglyMeasurable[hσ.measurableSpace] (stoppedValue A (τ' ⊓ σ)) P :=
+-      ((measurable_stoppedValue stronglyAdapted_predictablePart'.isStronglyProgressive_of_discrete
+-        ((hτ.min <| isStoppingTime_const 𝓕 k).min hσ)).mono
+-        (((hτ.min <| isStoppingTime_const 𝓕 k).min hσ).measurableSpace_mono hσ
+-          inf_le_right) le_rfl).stronglyMeasurable.aestronglyMeasurable
+-    (condExp_of_aestronglyMeasurable' hσ.measurableSpace_le hA_meas hA_int_min).symm.le.trans
+-      (condExp_mono hA_int_min hA_int hA_le)
+-  have hM_int : Integrable (stoppedValue M τ') P := integrable_stoppedValue ℕ
+-      (hτ.min <| isStoppingTime_const 𝓕 k) (integrable_martingalePart hX.integrable) hτ'_le
+-  filter_upwards [hM_OS.le, hA_condExp, condExp_add hM_int hA_int hσ.measurableSpace,
+-    condExp_congr_ae (ae_of_all P fun ω ↦ (hSV_eq τ' ω).symm)] with ω h1 h2 h3 h4 using
+-      hSV_eq (τ' ⊓ σ) ω ▸ calc stoppedValue M (τ' ⊓ σ) ω + stoppedValue A (τ' ⊓ σ) ω
+-                              ≤ P[stoppedValue M τ' + stoppedValue A τ'|hσ.measurableSpace] ω :=
+-                                  by grind only [add_le_add h1 h2, Pi.add_apply]
+-                              _ = _ := h4
+-
+-theorem Supermartingale.condExp_ae_le_stoppedValue_min_nat [PartialOrder E] [OrderClosedTopology E]
+-    [IsOrderedModule ℝ E] [IsOrderedAddMonoid E] [SigmaFiniteFiltration P 𝓕]
+-    (hX : Supermartingale X 𝓕 P) {k : ℕ} (hτk : ∀ᵐ ω ∂P, τ ω ≤ k)
+-    (hσ : IsStoppingTime 𝓕 σ) (hτ : IsStoppingTime 𝓕 τ) :
+-    P[stoppedValue X τ|hσ.measurableSpace] ≤ᵐ[P] stoppedValue X (τ ⊓ σ) := by
+-  have hXneg : Submartingale (-X) 𝓕 P := hX.neg
+-  have h1 := hXneg.stoppedValue_min_ae_le_condExp_nat 𝓕 hτk hσ hτ
+-  have hsvn : ∀ τ', stoppedValue (-X) τ' = -stoppedValue X τ' := fun τ' => by
+-    ext ω; simp [stoppedValue]
+-  rw [hsvn, hsvn] at h1
+-  exact (h1.trans (condExp_neg (stoppedValue X τ) hσ.measurableSpace).le).mono
+-    fun ω hω => neg_le_neg_iff.mp hω
+-
+-end Nat
+-
+@@ -287,2 +39,0 @@
+-
+-end subsupermartingale
+--- a/BrownianMotion/StochasticIntegral/OptionalSamplingCore.lean
++++ b/BrownianMotion/StochasticIntegral/OptionalSamplingCore.lean
+@@ -7,0 +8,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
++
+@@ -279,7 +280,0 @@
+-
+-theorem Submartingale.stoppedValue_min_ae_le_condExp [PartialOrder E] [OrderClosedTopology E]
+-    [IsOrderedModule ℝ E] [IsOrderedAddMonoid E]
+-    (hX1 : Submartingale X 𝓕 P) (hX2 : ∀ ω, IsRightContinuous (X · ω)) {k : ι}
+-    (hτk : ∀ᵐ ω ∂P, τ ω ≤ k) (hσ : IsStoppingTime 𝓕 σ) (hτ : IsStoppingTime 𝓕 τ) :
+-    stoppedValue X (τ ⊓ σ) ≤ᵐ[P] P[stoppedValue X τ|hσ.measurableSpace] := by
+-  sorry
 --- a/BrownianMotion/StochasticIntegral/Predictable.lean
 +++ b/BrownianMotion/StochasticIntegral/Predictable.lean
-@@ -4,6 +4,9 @@
- Authors: Kexing Ying, Greg Neustroev, Shehzad Hathi
- -/
- module
+@@ -7,0 +8,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 +
-+/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-+2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import Mathlib.MeasureTheory.SetSemiring
- public import Mathlib.Probability.Process.Adapted
 --- a/BrownianMotion/StochasticIntegral/SimpleProcess.lean
 +++ b/BrownianMotion/StochasticIntegral/SimpleProcess.lean
-@@ -4,6 +4,9 @@
- Authors: Rémy Degenne, Thomas Zhu
- -/
- module
+@@ -7,0 +8,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 +
-+/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-+2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import BrownianMotion.Auxiliary.StoppedProcess
- public import Mathlib.MeasureTheory.Constructions.BorelSpace.ContinuousLinearMap
 --- a/BrownianMotion/StochasticIntegral/UniformIntegrable.lean
 +++ b/BrownianMotion/StochasticIntegral/UniformIntegrable.lean
-@@ -5,6 +5,9 @@
- -/
- module
- 
+@@ -7,0 +8,4 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
 +
- public import BrownianMotion.Auxiliary.Adapted
- public import BrownianMotion.Auxiliary.Jensen
- public import BrownianMotion.Auxiliary.StoppedProcess
-@@ -18,6 +21,8 @@
- -/
- 
- public section
-+
-+set_option maxHeartbeats 800000
- 
- open Filter MeasureTheory
- open scoped NNReal ENNReal Topology
-@@ -37,14 +42,23 @@
-         ∀ ε : ℝ, 0 < ε → ∃ C : ℝ≥0,
-           ∀ i, eLpNorm ({x | C < ‖X i x‖₊}.indicator (X i)) p μ ≤ ENNReal.ofReal ε := by
-   rw [uniformIntegrable_iff hp hp']
++public import BrownianMotion.StochasticIntegral.UniformIntegrableCore
+@@ -15,4 +19,2 @@
+-/-!
+-# Uniform integrability
+-
+--/
++/-! Additional upstream results, including unfinished statements from the vendored revision.
++The paper imports the proved results in the corresponding Core module. -/
+@@ -30,324 +31,0 @@
+-
+-/-- An analogue of `uniformIntegrable_iff`, but the nonstrict inequality in `C ≤ ‖X i x‖₊` is
+-replaced by a strict inequality. -/
+-theorem uniformIntegrable_iff' [IsFiniteMeasure μ] [NormedAddCommGroup E] {X : κ → Ω → E} {p : ℝ≥0∞}
+-    (hp : 1 ≤ p) (hp' : p ≠ ∞) :
+-    UniformIntegrable X p μ ↔
+-      (∀ i, AEStronglyMeasurable (X i) μ) ∧
+-        ∀ ε : ℝ, 0 < ε → ∃ C : ℝ≥0,
+-          ∀ i, eLpNorm ({x | C < ‖X i x‖₊}.indicator (X i)) p μ ≤ ENNReal.ofReal ε := by
+-  rw [uniformIntegrable_iff hp hp']
 -  refine ⟨fun h ↦ ⟨h.1, fun ε hε ↦ ?_⟩, fun h ↦ ⟨h.1, fun ε hε ↦ ?_⟩⟩
 -  · obtain ⟨C, hC⟩ := h.2 ε hε
 -    refine ⟨C, fun i ↦ (eLpNorm_mono fun x ↦ ?_).trans (hC i)⟩
-+  constructor
-+  · rintro ⟨hm, h⟩
-+    refine ⟨hm, fun ε hε ↦ ?_⟩
-+    obtain ⟨C, hC⟩ := h (ENNReal.ofReal ε) (ENNReal.ofReal_pos.mpr hε)
-+    refine ⟨C, fun i ↦ (eLpNorm_mono ((hm i).indicator₀
-+      (aestronglyMeasurable_const.nullMeasurableSet_lt (hm i).nnnorm)) (fun x ↦ ?_)).trans (hC i)⟩
-     by_cases hx : C < ‖X i x‖₊
-     · simp [hx, hx.le]
-     · simp [hx]
+-    by_cases hx : C < ‖X i x‖₊
+-    · simp [hx, hx.le]
+-    · simp [hx]
 -  · obtain ⟨C, hC⟩ := h.2 ε hε
 -    refine ⟨C + 1, fun i ↦ (eLpNorm_mono fun x ↦ ?_).trans (hC i)⟩
-+  · rintro ⟨hm, h⟩
-+    refine ⟨hm, fun ε hε ↦ ?_⟩
-+    by_cases ht : ε = ∞
-+    · exact ⟨0, fun _ ↦ ht ▸ le_top⟩
-+    obtain ⟨C, hC⟩ := h ε.toReal (ENNReal.toReal_pos hε.ne' ht)
-+    refine ⟨C + 1, fun i ↦ ((eLpNorm_mono ((hm i).indicator₀
-+      (aestronglyMeasurable_const.nullMeasurableSet_le (hm i).nnnorm))
-+      (fun x ↦ ?_)).trans (hC i)).trans_eq (ENNReal.ofReal_toReal ht)⟩
-     by_cases hx : C + 1 ≤ ‖X i x‖₊
-     · have hx' : C < ‖X i x‖₊ := (lt_add_of_pos_right C zero_lt_one).trans_le hx
-       simp [hx, hx']
-@@ -61,7 +75,8 @@
-   -- We first show that this tail function is antitone so that convergence at `atTop` can be checked
-   -- by `ENNReal.tendsto_atTop_zero_iff_le_of_antitone htail_mono`.
-   have htail_anti : Antitone tail := by
+-    by_cases hx : C + 1 ≤ ‖X i x‖₊
+-    · have hx' : C < ‖X i x‖₊ := (lt_add_of_pos_right C zero_lt_one).trans_le hx
+-      simp [hx, hx']
+-    · simp [hx]
+-
+-/-- A family of random variables is uniformly integrable iff its `L¹` tails above `c` tend to
+-zero uniformly in the index. -/
+-lemma uniformIntegrable_iff_tendsto_iSup_eLpNorm_indicator_norm [IsFiniteMeasure μ]
+-    [NormedAddCommGroup E] {X : κ → Ω → E} (hX : ∀ k, AEStronglyMeasurable (X k) μ) :
+-    UniformIntegrable X 1 μ ↔
+-      Tendsto (fun c : ℝ≥0 =>
+-        ⨆ k, eLpNorm ({ω | c < ‖X k ω‖₊}.indicator (X k)) 1 μ) atTop (𝓝 0) := by
+-  let tail : ℝ≥0 → ℝ≥0∞ := fun c ↦ ⨆ i : κ, eLpNorm ({ω | c < ‖X i ω‖₊}.indicator (X i)) 1 μ
+-  -- We first show that this tail function is antitone so that convergence at `atTop` can be checked
+-  -- by `ENNReal.tendsto_atTop_zero_iff_le_of_antitone htail_mono`.
+-  have htail_anti : Antitone tail := by
 -    refine fun c d hcd => iSup_mono fun k => eLpNorm_mono_enorm fun ω => ?_
-+    refine fun c d hcd => iSup_mono fun k => eLpNorm_mono_enorm ((hX k).indicator₀
-+      (aestronglyMeasurable_const.nullMeasurableSet_lt (hX k).nnnorm)) (fun ω => ?_)
-     by_cases hω : d < ‖X k ω‖₊
-     · simp [hω, hcd.trans_lt hω]
-     · simp [hω]
-@@ -85,7 +100,7 @@
-   have hs : NullMeasurableSet {ω | c < ‖f ω‖} μ :=
-     aestronglyMeasurable_const.nullMeasurableSet_lt hf.aestronglyMeasurable.norm
-   have hs_eq : {ω | c < ‖f ω‖₊} = {ω | c < ‖f ω‖} := by ext; simp [NNReal.coe_lt_coe.symm]
+-    by_cases hω : d < ‖X k ω‖₊
+-    · simp [hω, hcd.trans_lt hω]
+-    · simp [hω]
+-  rw [uniformIntegrable_iff' (refl 1) ENNReal.one_ne_top]
+-  refine ⟨fun ⟨_, htail⟩ => ?_, fun htail => ⟨hX, fun ε hε => ?_⟩⟩
+-  · refine (ENNReal.tendsto_atTop_zero_iff_le_of_antitone htail_anti).2 fun ε hε => ?_
+-    by_cases hε_top : ε = ∞
+-    · exact ⟨0, by simp [hε_top]⟩
+-    · have hε_real_pos : 0 < ε.toReal := ENNReal.toReal_pos hε.ne' hε_top
+-      obtain ⟨C, hC⟩ := htail ε.toReal hε_real_pos
+-      exact ⟨C, iSup_le_iff.2 fun i => (hC i).trans_eq (ENNReal.ofReal_toReal hε_top)⟩
+-  · rw [ENNReal.tendsto_atTop_zero_iff_le_of_antitone htail_anti] at htail
+-    obtain ⟨C, hC⟩ := htail (ENNReal.ofReal ε) (ENNReal.ofReal_pos.2 hε)
+-    exact ⟨C, fun i => (le_iSup _ i).trans hC⟩
+-
+-/-- A helper lemma for `uniformIntegrable_iff_tendsto_iSup_setIntegral_norm`. -/
+-lemma eLpNorm_indicator_tail_eq_setIntegral_norm [NormedAddCommGroup E] {f : Ω → E}
+-    (hf : Integrable f μ) (c : ℝ≥0) :
+-    eLpNorm ({ω | c < ‖f ω‖₊}.indicator f) 1 μ =
+-      ENNReal.ofReal (∫ ω in {ω | c < ‖f ω‖}, ‖f ω‖ ∂μ) := by
+-  have hs : NullMeasurableSet {ω | c < ‖f ω‖} μ :=
+-    aestronglyMeasurable_const.nullMeasurableSet_lt hf.aestronglyMeasurable.norm
+-  have hs_eq : {ω | c < ‖f ω‖₊} = {ω | c < ‖f ω‖} := by ext; simp [NNReal.coe_lt_coe.symm]
 -  simp [eLpNorm_one_eq_lintegral_enorm, hs_eq,
-+  simp [eLpNorm_one_eq_lintegral_enorm (hf.indicator₀ hs).aestronglyMeasurable, hs_eq,
-     ← ofReal_integral_norm_eq_lintegral_enorm (hf.indicator₀ hs),
-     norm_indicator_eq_indicator_norm, integral_indicator₀ hs]
- 
-@@ -134,20 +149,16 @@
- lemma UniformIntegrable.add [NormedAddCommGroup E] {X Y : ι → Ω → E} {p : ℝ≥0∞} (hp : 1 ≤ p)
-     (hX : UniformIntegrable X p μ) (hY : UniformIntegrable Y p μ) :
-     UniformIntegrable (X + Y) p μ := by
+-    ← ofReal_integral_norm_eq_lintegral_enorm (hf.indicator₀ hs),
+-    norm_indicator_eq_indicator_norm, integral_indicator₀ hs]
+-
+-/-- Use integral of norm instead of `eLpNorm` in the characterization of `UniformIntegrable`. -/
+-lemma uniformIntegrable_iff_tendsto_nnReal_iSup_setIntegral_norm [IsFiniteMeasure μ]
+-    [NormedAddCommGroup E] {X : κ → Ω → E} (hX : ∀ k, AEStronglyMeasurable (X k) μ)
+-    (hXint : ∀ k, Integrable (X k) μ) :
+-    UniformIntegrable X 1 μ ↔
+-      Tendsto (fun c : ℝ≥0 =>
+-        ⨆ k, ENNReal.ofReal (∫ ω in {ω | c < ‖X k ω‖}, ‖X k ω‖ ∂μ)) atTop (𝓝 0) := by
+-  rw [uniformIntegrable_iff_tendsto_iSup_eLpNorm_indicator_norm hX]
+-  apply tendsto_congr'
+-  filter_upwards with c using iSup_congr
+-    fun i => eLpNorm_indicator_tail_eq_setIntegral_norm (hXint i) c
+-
+-/-- A helper lemma for `uniformIntegrable_iff_tendsto_iSup_setIntegral_of_nonneg`. -/
+-lemma eLpNorm_indicator_tail_eq_setIntegral_of_nonneg {f : Ω → ℝ}
+-    (hf : Integrable f μ) (hnonneg : 0 ≤ᵐ[μ] f) (c : ℝ≥0) :
+-    eLpNorm ({ω | c < ‖f ω‖₊}.indicator f) 1 μ =
+-      ENNReal.ofReal (∫ ω in {ω | c < f ω}, f ω ∂μ) := by
+-  rw [eLpNorm_indicator_tail_eq_setIntegral_norm hf]
+-  apply congrArg
+-  calc
+-  _ = ∫ (ω : Ω) in {ω | c < f ω}, ‖f ω‖ ∂μ := by
+-    apply setIntegral_congr_set
+-    filter_upwards [hnonneg] with ω hω
+-    simp [Set.ofPred, abs_of_nonneg hω]
+-  _ = _ := by
+-    refine setIntegral_congr_fun₀
+-      (aestronglyMeasurable_const.nullMeasurableSet_lt hf.aestronglyMeasurable) fun ω hω => ?_
+-    exact Real.norm_of_nonneg (c.2.trans hω.le)
+-
+-/-- Use integral instead of `eLpNorm` in the characterization of `UniformIntegrable` for nonnegative
+-functions. -/
+-lemma uniformIntegrable_iff_tendsto_nnReal_iSup_setIntegral_of_nonneg [IsFiniteMeasure μ]
+-    {X : κ → Ω → ℝ} (hX : ∀ k, AEStronglyMeasurable (X k) μ) (hnonneg : ∀ k, 0 ≤ᵐ[μ] X k)
+-    (hXint : ∀ k, Integrable (X k) μ) :
+-    UniformIntegrable X 1 μ ↔
+-      Tendsto (fun c : ℝ≥0 =>
+-        ⨆ k, ENNReal.ofReal (∫ ω in {ω | c < X k ω}, X k ω ∂μ)) atTop (𝓝 0) := by
+-  rw [uniformIntegrable_iff_tendsto_iSup_eLpNorm_indicator_norm hX]
+-  apply tendsto_congr'
+-  filter_upwards with c using iSup_congr
+-    fun i => eLpNorm_indicator_tail_eq_setIntegral_of_nonneg (hXint i) (hnonneg i) c
+-
+-lemma UniformIntegrable.add [NormedAddCommGroup E] {X Y : ι → Ω → E} {p : ℝ≥0∞} (hp : 1 ≤ p)
+-    (hX : UniformIntegrable X p μ) (hY : UniformIntegrable Y p μ) :
+-    UniformIntegrable (X + Y) p μ := by
 -  refine ⟨fun _ ↦ (hX.1 _).add (hY.1 _), ?_, ?_⟩
 -  · rcases hX with ⟨hX₁, hX₂, hX₃⟩
 -    rcases hY with ⟨hY₁, hY₂, hY₃⟩
@@ -1073,25 +1454,24 @@
 -    obtain ⟨C_Y, hC_Y⟩ := hY.2.2
 -    exact ⟨C_X + C_Y,
 -      fun i ↦ le_trans (eLpNorm_add_le (hX.1 i) (hY.1 i) hp) (add_le_add (hC_X i) (hC_Y i))⟩
-+  refine ⟨hX.unifIntegrable.add hY.unifIntegrable hp, ?_⟩
-+  obtain ⟨C_X, hC_X⟩ := hX.2
-+  obtain ⟨C_Y, hC_Y⟩ := hY.2
-+  exact ⟨C_X + C_Y, fun i ↦ (eLpNorm_add_le hp).trans (by simpa using add_le_add (hC_X i) (hC_Y i))⟩
- 
- lemma UniformIntegrable.neg [NormedAddCommGroup E] {X : ι → Ω → E} {p : ℝ≥0∞}
-     (hX : UniformIntegrable X p μ) :
-     UniformIntegrable (-X) p μ := by
+-
+-lemma UniformIntegrable.neg [NormedAddCommGroup E] {X : ι → Ω → E} {p : ℝ≥0∞}
+-    (hX : UniformIntegrable X p μ) :
+-    UniformIntegrable (-X) p μ := by
 -  refine ⟨fun i => (hX.1 i).neg, hX.unifIntegrable.neg, ?_⟩
 -  obtain ⟨C, hC⟩ := hX.2.2
-+  refine ⟨hX.unifIntegrable.neg, ?_⟩
-+  obtain ⟨C, hC⟩ := hX.2
-   exact ⟨C, by simp [hC]⟩
- 
- lemma UniformIntegrable.sub [NormedAddCommGroup E] {X Y : ι → Ω → E} {p : ℝ≥0∞}
-@@ -160,19 +171,16 @@
-     (hY : UniformIntegrable Y p μ) (mX : ∀ i, AEStronglyMeasurable (X i) μ)
-     (hX : ∀ i, ∃ j, ∀ᵐ ω ∂μ, ‖X i ω‖ ≤ ‖Y j ω‖) :
-     UniformIntegrable X p μ := by
+-  exact ⟨C, by simp [hC]⟩
+-
+-lemma UniformIntegrable.sub [NormedAddCommGroup E] {X Y : ι → Ω → E} {p : ℝ≥0∞}
+-    (hp : 1 ≤ p) (hX : UniformIntegrable X p μ) (hY : UniformIntegrable Y p μ) :
+-    UniformIntegrable (X - Y) p μ := by
+-  simpa [sub_eq_add_neg] using hX.add hp hY.neg
+-
+-lemma uniformIntegrable_of_dominated [NormedAddCommGroup E] [NormedAddCommGroup F]
+-    {X : ι → Ω → E} {Y : κ → Ω → F} {p : ℝ≥0∞}
+-    (hY : UniformIntegrable Y p μ) (mX : ∀ i, AEStronglyMeasurable (X i) μ)
+-    (hX : ∀ i, ∃ j, ∀ᵐ ω ∂μ, ‖X i ω‖ ≤ ‖Y j ω‖) :
+-    UniformIntegrable X p μ := by
 -  refine ⟨mX, fun ε hε ↦ ?_, ?_⟩
 -  · obtain ⟨δ, hδ, h⟩ := hY.2.1 hε
 -    refine ⟨δ, hδ, fun i s hs hμs ↦ let ⟨j, hj⟩ := hX i
@@ -1105,103 +1485,137 @@
 -  · obtain ⟨C, hC⟩ := hY.2.2
 -    exact ⟨C, fun i ↦ let ⟨j, hj⟩ := hX i
 -      le_trans (eLpNorm_mono_ae hj) <| hC j⟩
-+  refine ⟨unifIntegrable_iff.mpr ?_, ?_⟩
-+  · intro ε hε
-+    obtain ⟨δ, hδ, h⟩ := unifIntegrable_iff.mp hY.unifIntegrable ε hε
-+    refine ⟨δ, hδ, fun i s hμs ↦ ?_⟩
-+    obtain ⟨j, hj⟩ := hX i
-+    exact (eLpNorm_mono_ae (mX i).restrict (hj.filter_mono ae_restrict_le)).trans (h j s hμs)
-+  · obtain ⟨C, hC⟩ := hY.2
-+    refine ⟨C, fun i ↦ ?_⟩
-+    obtain ⟨j, hj⟩ := hX i
-+    exact (eLpNorm_mono_ae (mX i) hj).trans (hC j)
- 
- lemma UniformIntegrable.norm [NormedAddCommGroup E] {X : ι → Ω → E} {p : ℝ≥0∞}
-     (hY : UniformIntegrable X p μ) :
-@@ -225,10 +233,10 @@
-     (mX : ∀ i, AEStronglyMeasurable (X i) μ) (hX : ∀ i, ∀ᵐ ω ∂μ, ‖X i ω‖ₑ ≤ Y ω) :
-     UniformIntegrable X 1 μ := by
-   have : ∫⁻ x, Y x ∂μ ≠ ⊤ := by
+-
+-lemma UniformIntegrable.norm [NormedAddCommGroup E] {X : ι → Ω → E} {p : ℝ≥0∞}
+-    (hY : UniformIntegrable X p μ) :
+-    UniformIntegrable (fun t ω ↦ ‖X t ω‖) p μ := by
+-  refine uniformIntegrable_of_dominated hY ?_ (fun i ↦ ⟨i, by simp⟩)
+-  exact fun i ↦ (UniformIntegrable.aestronglyMeasurable hY i).norm
+-
+-lemma uniformIntegrable_iff_norm [NormedAddCommGroup E] {X : ι → Ω → E} {p : ℝ≥0∞}
+-    (mX : ∀ i, AEStronglyMeasurable (X i) μ) :
+-    UniformIntegrable X p μ ↔ UniformIntegrable (fun t ω ↦ ‖X t ω‖) p μ := by
+-  refine ⟨UniformIntegrable.norm, fun hNorm ↦ uniformIntegrable_of_dominated hNorm mX ?_⟩
+-  exact fun i ↦ ⟨i, by simp⟩
+-
+-lemma uniformIntegrable_of_dominated_singleton [NormedAddCommGroup E] {X : ι → Ω → E} {Y : Ω → ℝ}
+-    {p : ℝ≥0∞} (hp : 1 ≤ p) (hp_ne_top : p ≠ ∞) (hY : MemLp Y p μ)
+-    (mX : ∀ i, AEStronglyMeasurable (X i) μ) (hX : ∀ i, ∀ᵐ ω ∂μ, ‖X i ω‖ ≤ Y ω) :
+-    UniformIntegrable X p μ :=
+-  uniformIntegrable_of_dominated (κ := ι) (uniformIntegrable_const hp hp_ne_top hY) mX
+-    <| fun i ↦ ⟨i, by filter_upwards [hX i] with ω hω using hω.trans <| Real.le_norm_self _⟩
+-
+-lemma norm_le_toReal_of_enorm_le [NormedAddCommGroup E] {r : ℝ≥0∞} (hr : r ≠ ∞) {x : E}
+-    (hle : ‖x‖ₑ ≤ r) :
+-    ‖x‖ ≤ r.toReal := by
+-  -- `‖x‖ₑ = ENNReal.ofReal ‖x‖`; translate the bound via `ofReal_le_iff_le_toReal`.
+-  have hx : ENNReal.ofReal ‖x‖ ≤ r := by simpa using hle
+-  exact (ENNReal.ofReal_le_iff_le_toReal hr).1 hx
+-
+-lemma MemLp.enorm_ae_lt_top [TopologicalSpace E] [ContinuousENorm E]
+-    {f : Ω → E} {p : ℝ≥0∞} (hlp : MemLp f p μ) (hp_ne_zero : p ≠ 0) (hp_ne_top : p ≠ ∞) :
+-    ∀ᵐ x ∂μ, ‖f x‖ₑ < ∞ := by
+-  let f_to_p := fun x ↦ ‖f x‖ₑ ^ p.toReal
+-  have hf : Integrable f_to_p μ :=
+-    MemLp.integrable_enorm_rpow hlp hp_ne_zero hp_ne_top
+-  have hfin : ∀ᵐ ω ∂μ, f_to_p ω ≠ ∞ := by
+-    refine (ae_lt_top' hf.1.aemeasurable (ne_of_lt hf.2)).mono ?_
+-    intro ω hω; exact ne_of_lt hω
+-  have hpos : 0 < p.toReal := ENNReal.toReal_pos hp_ne_zero hp_ne_top
+-  have hpos_ne : p.toReal ≠ 0 := hpos.ne'
+-  refine hfin.mono ?_
+-  intro x hx
+-  have hne : ‖f x‖ₑ ≠ ∞ := by
+-    by_contra htop
+-    have hpow : (∞ : ℝ≥0∞) ^ p.toReal = ∞ := ENNReal.top_rpow_of_pos hpos
+-    have : f_to_p x = ∞ := by simpa [f_to_p, htop] using hpow
+-    exact hx this
+-  exact lt_of_le_of_ne le_top hne
+-
+-lemma uniformIntegrable_of_dominated_enorm_singleton [NormedAddCommGroup E] {X : ι → Ω → E}
+-    {Y : Ω → ℝ≥0∞} (hY : MemLp Y 1 μ)
+-    (mX : ∀ i, AEStronglyMeasurable (X i) μ) (hX : ∀ i, ∀ᵐ ω ∂μ, ‖X i ω‖ₑ ≤ Y ω) :
+-    UniformIntegrable X 1 μ := by
+-  have : ∫⁻ x, Y x ∂μ ≠ ⊤ := by
 -    simpa [eLpNorm_one_eq_lintegral_enorm, enorm_eq_self] using ne_of_lt hY.2
 -  have hY_fin : ∀ᵐ ω ∂μ, Y ω < ∞ := ae_lt_top' hY.1.aemeasurable this
-+    simpa [eLpNorm_one_eq_lintegral_enorm hY.aestronglyMeasurable, enorm_eq_self] using ne_of_lt hY
-+  have hY_fin : ∀ᵐ ω ∂μ, Y ω < ∞ := ae_lt_top' hY.aestronglyMeasurable.aemeasurable this
-   have hY_real : MemLp (fun ω => (Y ω).toReal) 1 μ := mem_L1_toReal_of_lintegral_ne_top
+-  have hY_real : MemLp (fun ω => (Y ω).toReal) 1 μ := mem_L1_toReal_of_lintegral_ne_top
 -    hY.1.aemeasurable this
-+    hY.aestronglyMeasurable.aemeasurable this
-   refine uniformIntegrable_of_dominated_singleton (by simp) (by simp) hY_real mX fun i => ?_
-   filter_upwards [hX i, hY_fin] with ω hbound hfin
-   exact norm_le_toReal_of_enorm_le hfin.ne hbound
-@@ -238,16 +246,21 @@
-     {𝓕 : κ → MeasurableSpace Ω} (h𝓕 : ∀ i, 𝓕 i ≤ mΩ) :
-     UniformIntegrable (fun (p : ι × κ) ↦ μ[X p.1 | 𝓕 p.2]) 1 μ := by
-   have hX' := hX
+-  refine uniformIntegrable_of_dominated_singleton (by simp) (by simp) hY_real mX fun i => ?_
+-  filter_upwards [hX i, hY_fin] with ω hbound hfin
+-  exact norm_le_toReal_of_enorm_le hfin.ne hbound
+-
+-lemma UniformIntegrable.condExp' {X : ι → Ω → E} [NormedAddCommGroup E] [NormedSpace ℝ E]
+-    [CompleteSpace E] (hX : UniformIntegrable X 1 μ)
+-    {𝓕 : κ → MeasurableSpace Ω} (h𝓕 : ∀ i, 𝓕 i ≤ mΩ) :
+-    UniformIntegrable (fun (p : ι × κ) ↦ μ[X p.1 | 𝓕 p.2]) 1 μ := by
+-  have hX' := hX
 -  obtain ⟨hX1, hX2, ⟨C, hC⟩⟩ := hX
 -  refine ⟨fun p ↦ (stronglyMeasurable_condExp.mono (h𝓕 p.2)).aestronglyMeasurable, ?_,
-+  obtain ⟨hX2, C, hC⟩ := hX
-+  refine ⟨?_,
-     ⟨C, fun p ↦ (eLpNorm_condExp_le_eLpNorm (X p.1) le_rfl).trans (hC p.1)⟩⟩
-   refine unifIntegrable_of le_rfl (by simp)
-     (fun p ↦ (stronglyMeasurable_condExp.mono (h𝓕 p.2)).aestronglyMeasurable) fun ε hε ↦ ?_
+-    ⟨C, fun p ↦ (eLpNorm_condExp_le_eLpNorm (X p.1) le_rfl).trans (hC p.1)⟩⟩
+-  refine unifIntegrable_of le_rfl (by simp)
+-    (fun p ↦ (stronglyMeasurable_condExp.mono (h𝓕 p.2)).aestronglyMeasurable) fun ε hε ↦ ?_
 -  obtain ⟨δ, δ_pos, hδ⟩ := hX2 hε
 -  lift δ to ℝ≥0 using δ_pos.le
 -  have hδ' : δ ≠ 0 := by
 -    convert δ_pos.ne'
 -    simp
-+  obtain ⟨δ₀, hδ₀, hδ₀spec⟩ := unifIntegrable_iff'.mp hX2 ε hε
-+  have hfinite : min δ₀ 1 < ∞ := lt_of_le_of_lt (min_le_right _ _) ENNReal.one_lt_top
-+  let δ : ℝ≥0 := (min δ₀ 1).toNNReal
-+  have hδcoe : (δ : ℝ≥0∞) = min δ₀ 1 := ENNReal.coe_toNNReal hfinite.ne
-+  have δ_pos : 0 < δ := ENNReal.toNNReal_pos (ne_of_gt (lt_min hδ₀ zero_lt_one)) hfinite.ne
-+  have hδ (i : ι) (s : Set Ω) (hs : MeasurableSet s) (hμs : μ s ≤ δ) :
-+      eLpNorm (s.indicator (X i)) 1 μ ≤ ε := by
-+    rw [eLpNorm_indicator_eq_eLpNorm_restrict hs]
-+    exact hδ₀spec i s hs (hμs.trans (hδcoe.le.trans (min_le_left _ _)))
-+  have hδ' : δ ≠ 0 := δ_pos.ne'
-   refine ⟨(⨆ i, eLpNorm (X i) 1 μ).toNNReal / δ + 1, fun p ↦ ?_⟩
-   rw [eLpNorm_congr_ae (condExp_indicator ?_ ?_).symm]
-   rotate_left
-@@ -260,7 +273,8 @@
-   _ ≤ eLpNorm μ[X p.1 | 𝓕 p.2] 1 μ / ((⨆ i, eLpNorm (X i) 1 μ).toNNReal / δ + 1) := by
-     simp_rw [← ENNReal.coe_le_coe, ← enorm_eq_nnnorm]
-     grw [meas_ge_le_lintegral_div (by fun_prop) (by simp) (by simp),
+-  refine ⟨(⨆ i, eLpNorm (X i) 1 μ).toNNReal / δ + 1, fun p ↦ ?_⟩
+-  rw [eLpNorm_congr_ae (condExp_indicator ?_ ?_).symm]
+-  rotate_left
+-  · exact memLp_one_iff_integrable.1 (hX'.memLp p.1)
+-  · exact stronglyMeasurable_const.measurableSet_le stronglyMeasurable_condExp.nnnorm
+-  grw [eLpNorm_condExp_le_eLpNorm _ le_rfl, hδ]
+-  · exact stronglyMeasurable_const.measurableSet_le <|
+-      stronglyMeasurable_condExp.mono (h𝓕 p.2) |>.nnnorm
+-  calc
+-  _ ≤ eLpNorm μ[X p.1 | 𝓕 p.2] 1 μ / ((⨆ i, eLpNorm (X i) 1 μ).toNNReal / δ + 1) := by
+-    simp_rw [← ENNReal.coe_le_coe, ← enorm_eq_nnnorm]
+-    grw [meas_ge_le_lintegral_div (by fun_prop) (by simp) (by simp),
 -      ← eLpNorm_one_eq_lintegral_enorm]
-+      ← eLpNorm_one_eq_lintegral_enorm
-+        (stronglyMeasurable_condExp.mono (h𝓕 p.2)).aestronglyMeasurable]
-     norm_cast
-   _ ≤ eLpNorm μ[X p.1 | 𝓕 p.2] 1 μ / ((⨆ i, eLpNorm (X i) 1 μ) / δ) := by
-     grw [ENNReal.coe_toNNReal (ne_top_of_le_ne_top (by simp) <| iSup_le hC),
-@@ -271,21 +285,17 @@
-   _ ≤ 1 * δ := by
-     grw [eLpNorm_condExp_le_eLpNorm _ le_rfl]
-     gcongr
+-    norm_cast
+-  _ ≤ eLpNorm μ[X p.1 | 𝓕 p.2] 1 μ / ((⨆ i, eLpNorm (X i) 1 μ) / δ) := by
+-    grw [ENNReal.coe_toNNReal (ne_top_of_le_ne_top (by simp) <| iSup_le hC),
+-      ENNReal.div_le_div_left (a := (⨆ i, eLpNorm (X i) 1 μ) / δ)]
+-    simp
+-  _ = eLpNorm μ[X p.1 | 𝓕 p.2] 1 μ / (⨆ i, eLpNorm (X i) 1 μ) * δ := by
+-    rw [← ENNReal.div_mul _ (Or.inr <| ENNReal.coe_ne_zero.2 hδ') (by simp)]
+-  _ ≤ 1 * δ := by
+-    grw [eLpNorm_condExp_le_eLpNorm _ le_rfl]
+-    gcongr
 -    exact ENNReal.div_le_one_of_le <| le_iSup (α := ℝ≥0∞) _ p.1
-+    apply ENNReal.div_le_one_of_le
-+    exact le_iSup (fun i ↦ eLpNorm (X i) 1 μ) p.1
-   _ = _ := by simp
- 
+-  _ = _ := by simp
+-
 -lemma UnifIntegrable.comp {κ : Type*} [NormedAddCommGroup E]
 -    {X : ι → Ω → E} {p : ℝ≥0∞} (hX : UnifIntegrable X p μ) (f : κ → ι) :
 -    UnifIntegrable (X ∘ f) p μ := by
 -  intro ε hε
 -  obtain ⟨δ, hδ, h⟩ := hX hε
 -  exact ⟨δ, ⟨hδ, fun i ↦ h (f i)⟩⟩
-+-- `UnifIntegrable.comp` is now provided by Mathlib.
- 
- lemma UniformIntegrable.comp {κ : Type*} [NormedAddCommGroup E]
-     {X : ι → Ω → E} {p : ℝ≥0∞} (hX : UniformIntegrable X p μ) (f : κ → ι) :
-     UniformIntegrable (X ∘ f) p μ := by
+-
+-lemma UniformIntegrable.comp {κ : Type*} [NormedAddCommGroup E]
+-    {X : ι → Ω → E} {p : ℝ≥0∞} (hX : UniformIntegrable X p μ) (f : κ → ι) :
+-    UniformIntegrable (X ∘ f) p μ := by
 -  obtain ⟨hX1, hX2, ⟨C, hC⟩⟩ := hX
 -  exact ⟨fun _ ↦ hX1 _, hX2.comp f, ⟨C, fun i ↦ hC (f i)⟩⟩
-+  obtain ⟨hX2, C, hC⟩ := hX
-+  exact ⟨hX2.comp f, ⟨C, fun i ↦ hC (f i)⟩⟩
- 
- lemma UniformIntegrable.condExp {X : ι → Ω → E} [NormedAddCommGroup E] [NormedSpace ℝ E]
-     [CompleteSpace E] (hX : UniformIntegrable X 1 μ) {𝓕 : ι → MeasurableSpace Ω}
-@@ -304,29 +314,32 @@
-   have hq' : q ≠ ∞ := by
-     contrapose hp
-     simp [hp]
+-
+-lemma UniformIntegrable.condExp {X : ι → Ω → E} [NormedAddCommGroup E] [NormedSpace ℝ E]
+-    [CompleteSpace E] (hX : UniformIntegrable X 1 μ) {𝓕 : ι → MeasurableSpace Ω}
+-    (h𝓕 : ∀ i, 𝓕 i ≤ mΩ) :
+-    UniformIntegrable (fun i ↦ μ[X i | 𝓕 i]) 1 μ :=
+-  (hX.condExp' h𝓕).comp (fun i ↦ (i, i))
+-
+-/-- If a a family of random variables in bounded in `Lp` for `p > q ≥ 1`, then it is uniformly
+-integrable in `Lq`. -/
+-lemma uniformIntegrable_of_eLpNorm_le {X : ι → Ω → E} [NormedAddCommGroup E] [NormedSpace ℝ E]
+-    [IsFiniteMeasure μ] (hX1 : ∀ i, AEStronglyMeasurable (X i) μ)
+-    (p q : ℝ≥0∞) (hp : q < p) (hq : 1 ≤ q) (C : ℝ≥0∞) (hC : C ≠ ∞)
+-    (hX2 : ∀ i, eLpNorm (X i) p μ ≤ C) :
+-    UniformIntegrable X q μ := by
+-  lift C to ℝ≥0 using hC
+-  have hq' : q ≠ ∞ := by
+-    contrapose hp
+-    simp [hp]
 -  refine ⟨hX1, fun ε hε ↦ ?_, ?_⟩
 -  · have {s : Set Ω} (hs : MeasurableSet s) (t : ι) :
 -        eLpNorm (s.indicator (X t)) q μ ≤
@@ -1225,818 +1639,940 @@
 -          simp_all
 -        · simpa [tsub_eq_zero_iff_le]
 -    refine ⟨(ε / (C + 1)) ^ (q⁻¹ - p⁻¹)⁻¹.toReal, by positivity, fun t s hs hμs ↦ ?_⟩
-+  refine ⟨unifIntegrable_iff'.mpr (fun ε hε ↦ ?_), ?_⟩
-+  · by_cases ht : ε = ∞
-+    · exact ⟨1, zero_lt_one, fun _ _ _ _ ↦ ht ▸ le_top⟩
-+    have hεreal : 0 < ε.toReal := ENNReal.toReal_pos hε.ne' ht
-+    have {s : Set Ω} (hs : MeasurableSet s) (t : ι) :
-+          eLpNorm (s.indicator (X t)) q μ ≤
-+            (eLpNorm (X t) p μ) * (μ s) ^ (q⁻¹ - p⁻¹).toReal := calc
-+        eLpNorm (s.indicator (X t)) q μ
-+          = eLpNorm ((s.indicator (fun _ ↦ 1 : Ω → ℝ)) • (X t)) q μ := by
-+          congr with ω
-+          simp [Set.indicator]
-+        _ ≤ eLpNorm (s.indicator (fun _ ↦ 1 : Ω → ℝ)) (q⁻¹ - p⁻¹)⁻¹ μ *
-+            eLpNorm (X t) p μ := by
-+          have : (q⁻¹ - p⁻¹)⁻¹.HolderTriple p q := ⟨by
-+            rw [inv_inv, tsub_add_cancel_of_le (by simp [hp.le])]⟩
-+          grw [← eLpNorm_smul_le_mul_eLpNorm (r := q) (aestronglyMeasurable_const.indicator hs) (hX1 t)]
-+        _ = (eLpNorm (X t) p μ) * (μ s) ^ (q⁻¹ - p⁻¹).toReal := by
-+          rw [eLpNorm_indicator_const hs.nullMeasurableSet, mul_comm]
-+          · simp
-+          · simp only [ne_eq, ENNReal.inv_eq_zero, ENNReal.sub_eq_top_iff, ENNReal.inv_eq_top,
-+              not_and, Decidable.not_not]
-+            intro
-+            simp_all
-+          · simpa [tsub_eq_zero_iff_le]
-+    refine ⟨ENNReal.ofReal ((ε.toReal / (C + 1)) ^ (q⁻¹ - p⁻¹)⁻¹.toReal), ENNReal.ofReal_pos.mpr (Real.rpow_pos_of_pos (div_pos hεreal (by positivity)) _), fun t s hs hμs ↦ ?_⟩
-+    rw [← eLpNorm_indicator_eq_eLpNorm_restrict hs, ← ENNReal.ofReal_toReal ht]
-     grw [this hs t, hμs, hX2, le_self_add (a := (C : ℝ≥0∞)) (b := 1), ENNReal.ofReal_rpow_of_nonneg,
-       ENNReal.toReal_inv,
-       Real.rpow_inv_rpow, show (C + 1 : ℝ≥0∞) = .ofReal (C + 1: ℝ) by simp [ENNReal.ofReal_add],
-@@ -410,7 +423,8 @@
-     (hf : ∀ n, AEStronglyMeasurable (f n) μ) : eLpNorm g p μ ≤ C := by
-   calc
-     _ ≤ atTop.liminf (fun (n : ℕ) => eLpNorm (f n) p μ) :=
+-    grw [this hs t, hμs, hX2, le_self_add (a := (C : ℝ≥0∞)) (b := 1), ENNReal.ofReal_rpow_of_nonneg,
+-      ENNReal.toReal_inv,
+-      Real.rpow_inv_rpow, show (C + 1 : ℝ≥0∞) = .ofReal (C + 1: ℝ) by simp [ENNReal.ofReal_add],
+-      ← ENNReal.ofReal_mul, mul_div_cancel₀]
+-    any_goals positivity
+-    refine ENNReal.toReal_ne_zero.2 ⟨LT.lt.ne' (by simpa), ?_⟩
+-    simp only [ne_eq, ENNReal.sub_eq_top_iff, ENNReal.inv_eq_top, not_and, Decidable.not_not]
+-    intro
+-    simp_all
+-  · let (eq := D_def) D : ℝ≥0∞ := μ Set.univ ^ (1 / q.toReal - 1 / p.toReal)
+-    have hD : D ≠ ⊤ := by
+-      refine ENNReal.rpow_ne_top_of_nonneg ?_ (by simp)
+-      by_cases hp' : p = ∞
+-      · simp [hp']
+-      simp only [one_div, sub_nonneg]
+-      rw [inv_le_inv₀, ENNReal.toReal_le_toReal hq' hp']
+-      · exact hp.le
+-      · exact ENNReal.toReal_pos (zero_le.trans_lt hp |>.ne') hp'
+-      · exact ENNReal.toReal_pos (zero_lt_one.trans_le hq |>.ne') hq'
+-    lift D to ℝ≥0 using hD with E
+-    refine ⟨E * C, fun t ↦ ?_⟩
+-    grw [eLpNorm_le_eLpNorm_mul_rpow_measure_univ hp.le (hX1 t), hX2]
+-    simp [D_def, mul_comm]
+-
+@@ -358,17 +35,0 @@
+-lemma Martingale.ae_eq_condExp_of_isStoppingTime {X : ι → Ω → E}
+-    (hX : Martingale X 𝓕 μ) {τ : Ω → WithTop ι} (hτ : IsStoppingTime 𝓕 τ) {n : ι}
+-    (hτ_le : ∀ ω, τ ω ≤ n) :
+-    stoppedValue X τ =ᵐ[μ] μ[X n | hτ.measurableSpace] :=
+-  stoppedValue_ae_eq_condExp_of_le hX (isStoppingTime_const 𝓕 n) hτ (n := n) hτ_le
+-    (fun _ ↦ le_rfl)
+-
+-lemma Martingale.uniformIntegrable_stoppedValue {X : ι → Ω → E} {𝓕 : Filtration ι mΩ}
+-    [SigmaFiniteFiltration μ 𝓕]
+-    (hX : Martingale X 𝓕 μ) (τ : ℕ → Ω → WithTop ι) (hτ : ∀ i, IsStoppingTime 𝓕 (τ i))
+-    {n : ι} (hτ_le : ∀ i ω, τ i ω ≤ n) :
+-    UniformIntegrable (fun i ↦ stoppedValue X (τ i)) 1 μ :=
+-  (((uniformIntegrable_subsingleton (f := fun _ : Unit ↦ X n) le_rfl (by simp)
+-    (fun _ ↦ memLp_one_iff_integrable.2 <| hX.integrable n)).condExp'
+-    (fun i ↦ (hτ i).measurableSpace_le)).ae_eq <| fun m ↦
+-      (hX.ae_eq_condExp_of_isStoppingTime (hτ m.2) (hτ_le m.2)).symm).comp (fun i ↦ ((), i))
+-
+@@ -382,46 +42,0 @@
+-omit [Countable ι]
+-
+-variable [FirstCountableTopology ι]
+-
+-lemma Martingale.uniformIntegrable_stoppedValue_of_countable_range
+-    {X : ι → Ω → E} {𝓕 : Filtration ι mΩ} [SigmaFiniteFiltration μ 𝓕]
+-    (hX : Martingale X 𝓕 μ) (τ : ℕ → Ω → WithTop ι) (hτ : ∀ i, IsStoppingTime 𝓕 (τ i))
+-    {n : ι} (hτ_le : ∀ i ω, τ i ω ≤ n) (hτ_countable : ∀ i, (Set.range <| τ i).Countable) :
+-    UniformIntegrable (fun i ↦ stoppedValue X (τ i)) 1 μ :=
+-  (((uniformIntegrable_subsingleton (f := fun _ : Unit ↦ X n) le_rfl (by simp)
+-    (fun _ ↦ memLp_one_iff_integrable.2 <| hX.integrable n)).condExp'
+-    (fun i ↦ (hτ i).measurableSpace_le)).ae_eq fun _ ↦
+-      (hX.stoppedValue_ae_eq_condExp_of_le_const_of_countable_range (hτ _) (hτ_le _)
+-      (hτ_countable _)).symm).comp (fun i ↦ ((), i))
+-
+-lemma Martingale.integrable_stoppedValue_of_countable_range
+-    {X : ι → Ω → E} {𝓕 : Filtration ι mΩ} [SigmaFiniteFiltration μ 𝓕]
+-    (hX : Martingale X 𝓕 μ) (τ : Ω → WithTop ι) (hτ : IsStoppingTime 𝓕 τ)
+-    {n : ι} (hτ_le : ∀ ω, τ ω ≤ n) (hτ_countable : (Set.range τ).Countable) :
+-    Integrable (stoppedValue X τ) μ := by
+-  rw [← memLp_one_iff_integrable]
+-  exact (hX.uniformIntegrable_stoppedValue_of_countable_range (fun _ ↦ τ)
+-    (fun _ ↦ hτ) (fun _ _ ↦ hτ_le _) (fun _ ↦ hτ_countable)).memLp 0
+-
+-lemma seq_tendsto_ae_bounded
+-    {α β : Type*} {m : MeasurableSpace α} {μ : Measure α} [NormedAddCommGroup β]
+-    {f : ℕ → α → β} {g : α → β} {C : ℝ≥0∞} (p : ℝ≥0∞) (bound : ∀ n, eLpNorm (f n) p μ ≤ C)
+-    (h_tendsto : ∀ᵐ (x : α) ∂μ, Tendsto (fun n => f n x) atTop (nhds (g x)))
+-    (hf : ∀ n, AEStronglyMeasurable (f n) μ) : eLpNorm g p μ ≤ C := by
+-  calc
+-    _ ≤ atTop.liminf (fun (n : ℕ) => eLpNorm (f n) p μ) :=
 -      Lp.eLpNorm_lim_le_liminf_eLpNorm (fun n => hf n) g h_tendsto
-+      Lp.eLpNorm_lim_le_liminf_eLpNorm (fun n => hf n) g
-+        (aestronglyMeasurable_of_tendsto_ae atTop hf h_tendsto) h_tendsto
-     _ ≤ C := by
-       refine liminf_le_of_le (by isBoundedDefault) (fun b hb => ?_)
-       obtain ⟨n, hn⟩ := Filter.eventually_atTop.mp hb
+-    _ ≤ C := by
+-      refine liminf_le_of_le (by isBoundedDefault) (fun b hb => ?_)
+-      obtain ⟨n, hn⟩ := Filter.eventually_atTop.mp hb
+-      exact le_trans (hn n (by linarith)) (bound n)
+-
+-lemma tendstoInMeasure_bounded
+-    {α β ι : Type*} {m : MeasurableSpace α} {μ : Measure α} [NormedAddCommGroup β]
+-    {u : Filter ι} [NeBot u] [IsCountablyGenerated u]
+-    {f : ι → α → β} {g : α → β} {C : ℝ≥0∞} (p : ℝ≥0∞) (bound : ∀ i, eLpNorm (f i) p μ ≤ C)
+-    (h_tendsto : TendstoInMeasure μ f u g)
+-    (hf : ∀ i, AEStronglyMeasurable (f i) μ) : eLpNorm g p μ ≤ C := by
+-  obtain ⟨l, hl⟩ := h_tendsto.exists_seq_tendsto_ae'
+-  exact seq_tendsto_ae_bounded p (fun n => bound (l n)) hl.2 (fun n => hf (l n))
+-
+@@ -432,2 +46,0 @@
+-/-! ### Uniformly integrable martingales -/
+-
+@@ -510,0 +124 @@
++
+--- a/BrownianMotion/StochasticIntegral/UniformIntegrableCore.lean
++++ b/BrownianMotion/StochasticIntegral/UniformIntegrableCore.lean
+@@ -7,0 +8,2 @@
++/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
++
+@@ -42 +44 @@
+-      (nullMeasurableSet_lt aemeasurable_const (h.1 i).nnnorm.aemeasurable)) fun x ↦ ?_).trans
++      (nullMeasurableSet_lt aemeasurable_const (h.1 i).nnNorm.aemeasurable)) fun x ↦ ?_).trans
+@@ -49 +51 @@
+-      (nullMeasurableSet_le aemeasurable_const (h.1 i).nnnorm.aemeasurable)) fun x ↦ ?_).trans
++      (nullMeasurableSet_le aemeasurable_const (h.1 i).nnNorm.aemeasurable)) fun x ↦ ?_).trans
+@@ -67,2 +69,2 @@
+-    refine fun c d hcd => iSup_mono fun k => eLpNorm_mono_enorm ((hX k).indicator₀
+-      (nullMeasurableSet_lt aemeasurable_const (hX k).nnnorm.aemeasurable)) fun ω => ?_
++    refine fun c d hcd => iSup_mono fun k => eLpNorm_mono_eNorm ((hX k).indicator₀
++      (nullMeasurableSet_lt aemeasurable_const (hX k).nnNorm.aemeasurable)) fun ω => ?_
+@@ -90,2 +92,2 @@
+-  rw [hs_eq, eLpNorm_one_eq_lintegral_enorm (hf.aestronglyMeasurable.indicator₀ hs),
+-    ← ofReal_integral_norm_eq_lintegral_enorm (hf.indicator₀ hs)]
++  rw [hs_eq, eLpNorm_one_eq_lintegral_eNorm (hf.aestronglyMeasurable.indicator₀ hs),
++    ← ofReal_integral_norm_eq_lintegral_eNorm (hf.indicator₀ hs)]
+@@ -198 +200 @@
+-    MemLp.integrable_enorm_rpow hlp hp_ne_zero hp_ne_top
++    MemLp.integrable_eNorm_rpow hlp hp_ne_zero hp_ne_top
+@@ -218 +220 @@
+-    simpa [eLpNorm_one_eq_lintegral_enorm hY.aestronglyMeasurable, enorm_eq_self] using
++    simpa [eLpNorm_one_eq_lintegral_eNorm hY.aestronglyMeasurable, eNorm_eq_self] using
+@@ -243 +245 @@
+-  · exact stronglyMeasurable_const.measurableSet_le stronglyMeasurable_condExp.nnnorm
++  · exact stronglyMeasurable_const.measurableSet_le stronglyMeasurable_condExp.nnNorm
+@@ -247 +249 @@
+-      stronglyMeasurable_condExp.mono (h𝓕 p.2) |>.nnnorm
++      stronglyMeasurable_condExp.mono (h𝓕 p.2) |>.nnNorm
+@@ -253 +255 @@
+-    simp_rw [← ENNReal.coe_le_coe, ← enorm_eq_nnnorm]
++    simp_rw [← ENNReal.coe_le_coe, ← eNorm_eq_nnNorm]
+@@ -255 +257 @@
+-      ← eLpNorm_one_eq_lintegral_enorm
++      ← eLpNorm_one_eq_lintegral_eNorm
+@@ -356,7 +357,0 @@
+-lemma Submartingale.uniformIntegrable_stoppedValue {X : ι → Ω → ℝ} {𝓕 : Filtration ι mΩ}
+-    [SigmaFiniteFiltration μ 𝓕]
+-    (hX : Submartingale X 𝓕 μ) (τ : ℕ → Ω → WithTop ι) (hτ : ∀ i, IsStoppingTime 𝓕 (τ i))
+-    {n : ι} (hτ_le : ∀ i ω, τ i ω ≤ n) :
+-    UniformIntegrable (fun i ↦ stoppedValue X (τ i)) 1 μ :=
+-  sorry
+-
+@@ -404,72 +398,0 @@
+-
+-/-- A càdlàg uniformly integrable martingale converges. -/
+-theorem Martingale.ae_tendsto_limitProcess
+-    (hX1 : Martingale X 𝓕 P) (hX2 : UniformIntegrable X 1 P)
+-    (hX3 : ∀ ω, IsRightContinuous (X · ω)) :
+-    ∀ᵐ ω ∂P, Tendsto (X · ω) atTop (𝓝 (𝓕.limitProcess X P ω)) := by
+-  sorry
+-
+-@[to_fun limitProcess_fun_add]
+-lemma Martingale.limitProcess_add [Nonempty ι]
+-    (hX1 : Martingale X 𝓕 P) (hX2 : UniformIntegrable X 1 P)
+-    (hX3 : ∀ ω, IsRightContinuous (X · ω))
+-    (hY1 : Martingale Y 𝓕 P) (hY2 : UniformIntegrable Y 1 P)
+-    (hY3 : ∀ ω, IsRightContinuous (Y · ω)) :
+-    𝓕.limitProcess (X + Y) P =ᵐ[P] 𝓕.limitProcess X P + 𝓕.limitProcess Y P := by
+-  apply 𝓕.limitProcess_ae_eq
+-    (𝓕.stronglyMeasurable_limitProcess.add 𝓕.stronglyMeasurable_limitProcess)
+-  filter_upwards [hX1.ae_tendsto_limitProcess hX2 hX3,
+-    hY1.ae_tendsto_limitProcess hY2 hY3] with ω h1 h2 using h1.add h2
+-
+-@[to_fun limitProcess_fun_sub]
+-lemma Martingale.limitProcess_sub [Nonempty ι]
+-    (hX1 : Martingale X 𝓕 P) (hX2 : UniformIntegrable X 1 P)
+-    (hX3 : ∀ ω, IsRightContinuous (X · ω))
+-    (hY1 : Martingale Y 𝓕 P) (hY2 : UniformIntegrable Y 1 P)
+-    (hY3 : ∀ ω, IsRightContinuous (Y · ω)) :
+-    𝓕.limitProcess (X - Y) P =ᵐ[P] 𝓕.limitProcess X P - 𝓕.limitProcess Y P := by
+-  apply 𝓕.limitProcess_ae_eq
+-    (𝓕.stronglyMeasurable_limitProcess.sub 𝓕.stronglyMeasurable_limitProcess)
+-  filter_upwards [hX1.ae_tendsto_limitProcess hX2 hX3,
+-    hY1.ae_tendsto_limitProcess hY2 hY3] with ω h1 h2 using h1.sub h2
+-
+-/-- For a càdlàg uniformly integrable martingale, `P[X ∞ | 𝓕 t] = X t`. -/
+-theorem Martingale.condExp_limitProcess_ae_eq
+-    (hX1 : Martingale X 𝓕 P) (hX2 : UniformIntegrable X 1 P)
+-    (hX3 : ∀ ω, IsRightContinuous (X · ω)) (t : ι) :
+-    P[𝓕.limitProcess X P | 𝓕 t] =ᵐ[P] X t := by
+-  sorry
+-
+-/-- For a càdlàg uniformly integrable martingale and a stopping time `τ`, `P[X ∞ | 𝓕 τ] = X τ`. -/
+-theorem Martingale.condExp_limitProcess_ae_eq'
+-    (hX1 : Martingale X 𝓕 P) (hX2 : UniformIntegrable X 1 P)
+-    (hX3 : ∀ ω, IsRightContinuous (X · ω)) (hτ : IsStoppingTime 𝓕 τ) :
+-    P[𝓕.limitProcess X P | hτ.measurableSpace] =ᵐ[P] 𝓕.stoppedValue' X τ P := by
+-  sorry
+-
+-/-- For a càdlàg uniformly integrable martingale, `⨆ t, ‖X t‖ₑ ≤ ‖X ∞‖ₑ`. -/
+-lemma iSup_eLpNorm_le_eLpNorm_limitProcess [CompleteSpace E]
+-    (hX1 : Martingale X 𝓕 P) (hX2 : UniformIntegrable X 1 P) (hX3 : ∀ ω, IsRightContinuous (X · ω))
+-     {p : ℝ≥0∞} (hp : 1 ≤ p) :
+-    ⨆ t, eLpNorm (X t) p P ≤ eLpNorm (𝓕.limitProcess X P) p P := by
+-  refine iSup_le fun t ↦ ?_
+-  rw [eLpNorm_congr_ae (hX1.condExp_limitProcess_ae_eq hX2 hX3 t).symm]
+-  exact eLpNorm_condExp_le_eLpNorm _ hp
+-
+-lemma Filtration.limitProcess_stoppedProcess [OrderBot ι] [OrderTopology ι]
+-    [SecondCountableTopology ι]
+-    (hX1 : Martingale X 𝓕 P) (hX2 : UniformIntegrable X 1 P)
+-    (hX3 : ∀ ω, _root_.IsRightContinuous (X · ω))
+-    (hτ : IsStoppingTime 𝓕 τ) :
+-    𝓕.limitProcess (stoppedProcess X τ) P =ᵐ[P] 𝓕.stoppedValue' X τ P := by
+-  borelize ι E
+-  apply 𝓕.limitProcess_ae_eq
+-  · exact 𝓕.stronglyMeasurable_stoppedValue'
+-      (hX1.stronglyAdapted.isStronglyProgressive_of_rightContinuous hX3) hX3 hτ |>.mono
+-      hτ.measurableSpace_le'
+-  filter_upwards [hX1.ae_tendsto_limitProcess hX2 hX3] with ω h
+-  cases h1 : τ ω with
+-  | top => simpa [h1]
+-  | coe t =>
+-    simp only [h1, WithTop.coe_inj, stoppedProcess_of_eq_coe, Filtration.stoppedValue'_of_eq_coe]
+-    exact tendsto_const_nhds.congr' (eventually_atTop.2 ⟨t, fun s hs ↦ by simp [hs]⟩)
 --- a/KolmogorovExtension4/CompactSystem.lean
 +++ b/KolmogorovExtension4/CompactSystem.lean
-@@ -4,6 +4,9 @@
- Authors: Rémy Degenne, Peter Pfaffelhuber
- -/
- module
-+
+@@ -7,0 +8,3 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import Mathlib.MeasureTheory.Constructions.ClosedCompactCylinders
- public import Mathlib.Topology.Compactness.CompactSystem
++
+@@ -18 +21 @@
+-variable {α : Type*} {p : Set α → Prop} {C : ℕ → Set α}
++variable {α : Type*} {p : Set (Set α)} {C : ℕ → Set α}
+@@ -21 +24 @@
+-subfamily with empty intersection-/
++subfamily with empty intersection. -/
+@@ -23 +26 @@
+-def IsCompactSystem.support (hp : IsCompactSystem p) (hC : ∀ i, p (C i)) (hC_empty : ⋂ i, C i = ∅) :
++def IsCompactSystem.support (hp : IsCompactSystem p) (hC : ∀ i, C i ∈ p) (hC_empty : ⋂ i, C i = ∅) :
+@@ -26 +29 @@
+-lemma IsCompactSystem.iInter_eq_empty (hp : IsCompactSystem p) (hC : ∀ i, p (C i))
++lemma IsCompactSystem.iInter_eq_empty (hp : IsCompactSystem p) (hC : ∀ i, C i ∈ p)
+@@ -46 +49 @@
+-def allProj (hs : ∀ n, s n ∈ closedCompactCylinders α) : Set ι := ⋃ n, Js (hs n)
++noncomputable def allProj (hs : ∀ n, s n ∈ closedCompactCylinders α) : Set ι := ⋃ n, Js (hs n)
+@@ -85 +88 @@
+-def projCylinder (hs : ∀ n, s n ∈ closedCompactCylinders α) (n : ℕ) :
++noncomputable def projCylinder (hs : ∀ n, s n ∈ closedCompactCylinders α) (n : ℕ) :
+@@ -204 +207 @@
+-      rw [if_pos]
++      rw [ite_eq_left]
+@@ -210 +213 @@
+-      exact biInter_subset_of_mem hi
++      exact iInter₂_subset i hi
+@@ -218 +221 @@
+-        exact biInter_subset_of_mem hi_le
++        exact iInter₂_subset m hi_le
+@@ -221 +224 @@
+-      simp_rw [z, if_pos hi_le]
++      simp_rw [z, ite_eq_left hi_le]
+@@ -226 +229 @@
+-      simp_rw [z, if_neg hi_le]
++      simp_rw [z, ite_eq_right hi_le]
+@@ -241,2 +244,2 @@
+-    fun n ↦ isClosed_biInter (fun i _ ↦ isClosed_projCylinder hs
+-      (fun n ↦ (closedCompactCylinders.isClosed (hs n))) i)
++    fun n ↦ isClosed_iInter fun i ↦ isClosed_iInter fun _ ↦
++      isClosed_projCylinder hs (fun n ↦ closedCompactCylinders.isClosed (hs n)) i
 --- a/KolmogorovExtension4/KolmogorovExtension.lean
 +++ b/KolmogorovExtension4/KolmogorovExtension.lean
-@@ -5,6 +5,10 @@
- -/
- module
- 
+@@ -7,0 +8,4 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
 +
 +public import Mathlib.Topology.MetricSpace.Polish
- public import KolmogorovExtension4.RegularContent
- public import Mathlib.MeasureTheory.Constructions.ProjectiveFamilyContent
- public import Mathlib.MeasureTheory.Measure.RegularityCompacts
 --- a/KolmogorovExtension4/RegularContent.lean
 +++ b/KolmogorovExtension4/RegularContent.lean
-@@ -4,6 +4,9 @@
- Authors: Rémy Degenne, Peter Pfaffelhuber
- -/
- module
-+
+@@ -7,0 +8,3 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import KolmogorovExtension4.CompactSystem
- public import Mathlib.MeasureTheory.Measure.AddContent
++
+@@ -35 +38 @@
+-  have ht_empty : ⋂ n, t n = ∅ := Set.subset_eq_empty (Set.iInter_mono ht_subset) hs_Inter
++  have ht_empty : ⋂ n, t n = ∅ := Set.eq_empty_of_subset (Set.iInter_mono ht_subset) hs_Inter
+@@ -42 +45 @@
+-    refine Set.subset_eq_empty ?_ hS
++    refine Set.eq_empty_of_subset ?_ hS
+@@ -69 +72 @@
+-    _ ≤ ∑' i, (δ i : ℝ≥0∞) := ENNReal.sum_le_tsum _
++    _ ≤ ∑' i, (δ i : ℝ≥0∞) := sum_le_tsum _
 --- a/MathFin/Foundations/BrownianCylinderGeneration.lean
 +++ b/MathFin/Foundations/BrownianCylinderGeneration.lean
-@@ -4,6 +4,9 @@
- Authors: Raphael Coelho
- -/
- module
-+
+@@ -7,0 +8,3 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import MathFin.Foundations.ItoIntegralL2
- 
++
 --- a/MathFin/Foundations/BrownianExpMoment.lean
 +++ b/MathFin/Foundations/BrownianExpMoment.lean
-@@ -4,6 +4,9 @@
- Authors: Raphael Coelho
- -/
- module
-+
+@@ -7,0 +8,3 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import MathFin.Foundations.ItoIntegralBrownian
- public import MathFin.Foundations.BrownianMartingale
++
 --- a/MathFin/Foundations/BrownianMartingale.lean
 +++ b/MathFin/Foundations/BrownianMartingale.lean
-@@ -4,6 +4,9 @@
- Authors: Raphael Coelho
- -/
- module
-+
+@@ -7,0 +8,3 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import Mathlib
- public import BrownianMotion.Gaussian.BrownianMotion
++
+@@ -48 +51 @@
+-  show mgf id (gaussianReal 0 v) α = _
++  change mgf id (gaussianReal 0 v) α = _
+@@ -279 +282 @@
+-    show ∫ ω, Real.exp (α * X t ω - α * X s ω) ∂P
++    change ∫ ω, Real.exp (α * X t ω - α * X s ω) ∂P
 --- a/MathFin/Foundations/DiscreteIto.lean
 +++ b/MathFin/Foundations/DiscreteIto.lean
-@@ -22,6 +22,9 @@
- Released under Apache 2.0 license as described in the file LICENSE.
- -/
- module
-+
+@@ -25,0 +26,3 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import Mathlib
- 
++
 --- a/MathFin/Foundations/DoleansStepRepresentation.lean
 +++ b/MathFin/Foundations/DoleansStepRepresentation.lean
-@@ -4,6 +4,9 @@
- Authors: Raphael Coelho
- -/
- module
-+
+@@ -7,0 +8,3 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import MathFin.Foundations.ItoFormulaGBM
- public import MathFin.Foundations.ItoIntegralLocality
++
 --- a/MathFin/Foundations/DoobLpMaximalInequality.lean
 +++ b/MathFin/Foundations/DoobLpMaximalInequality.lean
-@@ -4,6 +4,9 @@
- Authors: Raphael Coelho
- -/
- module
-+
+@@ -7,0 +8,4 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import Mathlib.Probability.Martingale.OptionalStopping
- public import Mathlib.MeasureTheory.Function.ConditionalExpectation.CondJensen
-@@ -46,6 +49,8 @@
- -/
- 
- @[expose] public section
 +
++import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+@@ -49,0 +54,2 @@
 +set_option backward.isDefEq.respectTransparency false
- 
- open ProbabilityTheory ENNReal Filter Set Finset
- open scoped NNReal
-@@ -822,14 +827,15 @@
- /-- Conversion lemma: for a non-negative `f : Ω → ℝ` and `1 < p`,
-     `eLpNorm f (ofReal p) μ = (∫⁻ ω, ofReal(f ω ^ p) ∂μ)^(1/p)`. -/
- private lemma eLpNorm_eq_lintegral_ofReal_pow
++
+@@ -281,3 +287,8 @@
+-    refine (Measurable.indicator ?_ ?_).aemeasurable
+-    · exact hF_meas
+-    · exact measurable_fst measurableSet_Ioi
++    have hS : MeasurableSet (Prod.fst ⁻¹' (Set.Ioi (0 : ℝ)) : Set (ℝ × Ω)) :=
++      measurable_fst (measurableSet_Ioi)
++    refine ((hF_meas.indicator hS).aemeasurable (μ := volume.prod μ)).congr ?_
++    filter_upwards [] with z
++    rcases z with ⟨t, ω⟩
++    by_cases ht : t ∈ (Set.Ioi (0 : ℝ))
++    · by_cases hw : t ≤ runMax f n ω <;> simp [Set.indicator, ht, hw, Function.uncurry]
++    · simp [Set.indicator, ht, Function.uncurry]
+@@ -507,3 +518,13 @@
+-    refine (Measurable.indicator ?_ ?_).aemeasurable
+-    · exact hF_meas
+-    · exact measurable_fst (measurableSet_Ioi.inter measurableSet_Iic)
++    have hS : MeasurableSet (Prod.fst ⁻¹' (Set.Ioi (0 : ℝ) ∩ Set.Iic K) : Set (ℝ × Ω)) :=
++      measurable_fst (measurableSet_Ioi.inter measurableSet_Iic)
++    refine ((hF_meas.indicator hS).aemeasurable (μ := volume.prod μ)).congr ?_
++    filter_upwards [] with z
++    rcases z with ⟨t, ω⟩
++    by_cases ht : t ∈ (Set.Ioi (0 : ℝ) ∩ Set.Iic K)
++    · change 0 < t ∧ t ≤ K at ht
++      by_cases hw : t ≤ runMax f n ω <;> simp [Set.indicator, ht.1, ht.2, hw, Function.uncurry]
++    · change ¬ (0 < t ∧ t ≤ K) at ht
++      by_cases hpos : 0 < t
++      · have hK : ¬ t ≤ K := fun h => ht ⟨hpos, h⟩
++        simp [Set.indicator, hK, Function.uncurry]
++      · simp [Set.indicator, hpos, Function.uncurry]
+@@ -592 +613 @@
+-    · simp only [hle, if_true]
++    · simp only [hle, ite_true]
+@@ -596 +617 @@
+-    · simp only [hle, if_false]
++    · simp only [hle, ite_false]
+@@ -641 +662 @@
+-      rw [h_ZK_set t ht.1, if_pos ht.2]
++      rw [h_ZK_set t ht.1, ite_eq_left ht.2]
+@@ -825 +846,2 @@
 -    {f : Ω → ℝ} (hf_nn : ∀ ω, 0 ≤ f ω) {p : ℝ} (hp : 1 < p) :
 +    {f : Ω → ℝ} (hf_nn : ∀ ω, 0 ≤ f ω) {p : ℝ} (hp : 1 < p)
 +    (hf_meas : AEStronglyMeasurable f μ) :
-     eLpNorm f (ENNReal.ofReal p) μ
-       = (∫⁻ ω, ENNReal.ofReal (f ω ^ p) ∂μ) ^ (1 / p) := by
-   have hp_pos : 0 < p := lt_trans zero_lt_one hp
-   have hp_ne_zero : (ENNReal.ofReal p) ≠ 0 := by
-     simp [hp_pos]
-   have hp_ne_top : (ENNReal.ofReal p) ≠ ⊤ := ENNReal.ofReal_ne_top
+@@ -832 +854 @@
 -  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp_ne_zero hp_ne_top]
-+  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp_ne_zero hp_ne_top hf_meas]
-   rw [ENNReal.toReal_ofReal hp_pos.le]
-   congr 1
-   apply lintegral_congr_ae
-@@ -946,8 +952,9 @@
-           eLpNorm (f n) (ENNReal.ofReal p) μ := by
-   -- `Finset.sup'` is definitionally `runMax f n`.
-   change eLpNorm (runMax f n) (ENNReal.ofReal p) μ ≤ _
++  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp_ne_zero hp_ne_top hf_meas]
+@@ -838 +860 @@
+-    rw [Real.enorm_eq_ofReal (hf_nn ω)]
++    rw [Real.eNorm_eq_ofReal (hf_nn ω)]
+@@ -949,2 +971,3 @@
 -  rw [eLpNorm_eq_lintegral_ofReal_pow (runMax_nonneg hnonneg n) hp,
 -      eLpNorm_eq_lintegral_ofReal_pow (hnonneg n) hp]
 +  rw [eLpNorm_eq_lintegral_ofReal_pow (runMax_nonneg hnonneg n) hp
 +      (runMax_measurable hsub n).aestronglyMeasurable,
 +      eLpNorm_eq_lintegral_ofReal_pow (hnonneg n) hp (hsub.integrable n).aestronglyMeasurable]
-   set A : ℝ≥0∞ := ∫⁻ ω, ENNReal.ofReal ((runMax f n ω) ^ p) ∂μ
-   set B : ℝ≥0∞ := ∫⁻ ω, ENNReal.ofReal ((f n ω) ^ p) ∂μ
-   set C : ℝ≥0∞ := ENNReal.ofReal (p / (p - 1)) with hC_def
-@@ -1015,7 +1022,7 @@
-       ≤ ENNReal.ofReal (p / (p - 1)) * eLpNorm (f n) (ENNReal.ofReal p) μ := by
-   have hsub := martingale_norm_submartingale hf
-   have hbound := maximal_ineq_Lp hsub (fun _ _ ↦ norm_nonneg _) hp n
+@@ -1018 +1041 @@
 -  rwa [eLpNorm_norm] at hbound
 +  rwa [eLpNorm_norm (f n) (hf.integrable n).aestronglyMeasurable] at hbound
- 
- /-! ## The `L^p` dominator of an `L^p`-bounded `ℕ`-indexed martingale
- 
-@@ -1093,7 +1100,10 @@
-   have hDoob : eLpNorm (fun ω ↦ runMaxNorm f n ω) (ENNReal.ofReal p) μ
-       ≤ ENNReal.ofReal (p / (p - 1)) * ENNReal.ofReal R :=
-     (Martingale.eLpNorm_norm_runMax_le hf hp n).trans (by gcongr; exact hbound _)
+@@ -1058 +1081 @@
+-  Measurable.iSup fun k ↦ (hf k).enorm
++  Measurable.iSup fun k ↦ (hf k).eNorm
+@@ -1096 +1119,4 @@
 -  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simp [hp_pos]) ENNReal.ofReal_ne_top,
-+  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simp [hp_pos]) ENNReal.ofReal_ne_top
++  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simp [hp_pos]) ENNReal.ofReal_ne_top
 +      (show AEStronglyMeasurable (runMaxNorm f n) μ from
 +        (Finset.measurable_range_sup'' (n := n) (fun k _ ↦
 +          (measurable_of_martingale hf k).norm)).aestronglyMeasurable),
-       ENNReal.toReal_ofReal hp_pos.le] at hDoob
-   have hpow := ENNReal.rpow_le_rpow hDoob hp_pos.le
-   rw [← ENNReal.rpow_mul, one_div, inv_mul_cancel₀ hp_pos.ne', ENNReal.rpow_one] at hpow
-@@ -1150,8 +1160,9 @@
-     (hbound : ∀ n, eLpNorm (f n) (ENNReal.ofReal p) μ ≤ ENNReal.ofReal R) :
-     MemLp (dominator f) (ENNReal.ofReal p) μ := by
-   have hp_pos : 0 < p := lt_trans zero_lt_one hp
+@@ -1101 +1127 @@
+-  rw [Real.enorm_of_nonneg (runMaxNorm_nonneg f n ω),
++  rw [Real.eNorm_of_nonneg (runMaxNorm_nonneg f n ω),
+@@ -1153,2 +1179,4 @@
 -  refine ⟨(measurable_dominator (measurable_of_martingale hf)).aestronglyMeasurable, ?_⟩
 -  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simp [hp_pos]) ENNReal.ofReal_ne_top,
-+  have hmeas : AEStronglyMeasurable (dominator f) μ := (measurable_dominator (measurable_of_martingale hf)).aestronglyMeasurable
++  have hmeas : AEStronglyMeasurable (dominator f) μ :=
++    (measurable_dominator (measurable_of_martingale hf)).aestronglyMeasurable
 +  change eLpNorm (dominator f) (ENNReal.ofReal p) μ < ⊤
-+  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simp [hp_pos]) ENNReal.ofReal_ne_top hmeas,
-       ENNReal.toReal_ofReal hp_pos.le]
-   refine ENNReal.rpow_lt_top_of_nonneg (by positivity) (lt_of_le_of_lt ?_
-     (enormSup_rpow_lintegral_lt_top hp hf hbound)).ne
++  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simp [hp_pos]) ENNReal.ofReal_ne_top hmeas,
+@@ -1159 +1187 @@
+-  rw [dominator, Real.enorm_of_nonneg ENNReal.toReal_nonneg]
++  rw [dominator, Real.eNorm_of_nonneg ENNReal.toReal_nonneg]
+@@ -1167 +1195 @@
+-    rw [Real.enorm_eq_ofReal_abs, ENNReal.toReal_ofReal (abs_nonneg _), Real.norm_eq_abs]]
++    rw [Real.eNorm_eq_ofReal_abs, ENNReal.toReal_ofReal (abs_nonneg _), Real.norm_eq_abs]]
 --- a/MathFin/Foundations/DriftProcessPredictable.lean
 +++ b/MathFin/Foundations/DriftProcessPredictable.lean
-@@ -4,6 +4,9 @@
- Authors: Raphael Coelho
- -/
- module
-+
+@@ -7,0 +8,3 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import MathFin.Foundations.ItoProcessPredictable
- public import MathFin.Foundations.FiniteMeasureCauchySchwarz
-@@ -329,11 +332,15 @@
-     -- ∫ (drift)² ∂prod ≤ (T:ℝ)² · ∫ (⇑V)² ∂prod
-     have hmemD_prod : MemLp (Function.uncurry (driftSimpleProcess hBmeas V.val)) 2
-         ((timeMeasure_T T).prod μ) :=
++
+@@ -332,2 +335,4 @@
 -      ⟨(hpredD.mono 𝓕.predictable_le_prod).aestronglyMeasurable, by
 -        rw [← eLpNorm_trim 𝓕.predictable_le_prod hpredD]; exact hmemD.2⟩
 +      by
 +        unfold MemLp
 +        rw [← eLpNorm_trim 𝓕.predictable_le_prod hpredD]
 +        exact hmemD.eLpNorm_lt_top
-     have hmemV_prod : MemLp (Function.uncurry ⇑V.val) 2 ((timeMeasure_T T).prod μ) :=
+@@ -335,2 +340,4 @@
 -      ⟨(V.val.isStronglyPredictable.mono 𝓕.predictable_le_prod).aestronglyMeasurable, by
 -        rw [← eLpNorm_trim 𝓕.predictable_le_prod V.val.isStronglyPredictable]; exact hmemV.2⟩
 +      by
 +        unfold MemLp
 +        rw [← eLpNorm_trim 𝓕.predictable_le_prod V.val.isStronglyPredictable]
 +        exact hmemV.eLpNorm_lt_top
-     have hintD := hmemD_prod.integrable_sq
-     have hintV := hmemV_prod.integrable_sq
-     rw [integral_prod _ hintD]
 --- a/MathFin/Foundations/ExpMartingaleIndepIncrements.lean
 +++ b/MathFin/Foundations/ExpMartingaleIndepIncrements.lean
-@@ -4,6 +4,9 @@
- Authors: Raphael Coelho
- -/
- module
-+
+@@ -7,0 +8,3 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import Mathlib
- 
++
+@@ -35 +38,4 @@
+-@[expose] public section
++public section
++
++open _root_.MeasureTheory
++open _root_.ProbabilityTheory
+@@ -58 +64 @@
+-    show Real.exp (X t ω) = Real.exp (X s ω) * Real.exp (X t ω - X s ω)
++    change Real.exp (X t ω) = Real.exp (X s ω) * Real.exp (X t ω - X s ω)
+@@ -97 +103 @@
+-  show P[fun ω ↦ Real.exp (X t ω - ψ t) | 𝓕 s] =ᵐ[P] fun ω ↦ Real.exp (X s ω - ψ s)
++  change P[fun ω ↦ Real.exp (X t ω - ψ t) | 𝓕 s] =ᵐ[P] fun ω ↦ Real.exp (X s ω - ψ s)
 --- a/MathFin/Foundations/ExtendOfNormIsometry.lean
 +++ b/MathFin/Foundations/ExtendOfNormIsometry.lean
-@@ -4,6 +4,9 @@
- Authors: Raphael Coelho
- -/
- module
-+
+@@ -7,0 +8,3 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import Mathlib
- 
++
 --- a/MathFin/Foundations/FiniteMeasureCauchySchwarz.lean
 +++ b/MathFin/Foundations/FiniteMeasureCauchySchwarz.lean
-@@ -4,6 +4,9 @@
- Authors: Raphael Coelho
- -/
- module
-+
+@@ -7,0 +8,3 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import Mathlib
- 
++
 --- a/MathFin/Foundations/GaussianMoments.lean
 +++ b/MathFin/Foundations/GaussianMoments.lean
-@@ -4,6 +4,9 @@
- Authors: Raphael Coelho
- -/
- module
-+
+@@ -7,0 +8,3 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import Mathlib
- public import BrownianMotion.Gaussian.Moment
++
 --- a/MathFin/Foundations/ItoFormulaGBM.lean
 +++ b/MathFin/Foundations/ItoFormulaGBM.lean
-@@ -4,6 +4,9 @@
- Authors: Raphael Coelho
- -/
- module
-+
+@@ -7,0 +8,3 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import MathFin.Foundations.ItoFormulaItoProcess
- 
++
 --- a/MathFin/Foundations/ItoFormulaItoProcess.lean
 +++ b/MathFin/Foundations/ItoFormulaItoProcess.lean
-@@ -4,6 +4,9 @@
- Authors: Raphael Coelho
- -/
- module
-+
+@@ -7,0 +8,3 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import MathFin.Foundations.ItoFormulaLocalized
- 
++
 --- a/MathFin/Foundations/ItoFormulaLocalized.lean
 +++ b/MathFin/Foundations/ItoFormulaLocalized.lean
-@@ -4,6 +4,9 @@
- Authors: Raphael Coelho
- -/
- module
-+
+@@ -7,0 +8,3 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import MathFin.Foundations.ItoFormulaTD
- public import MathFin.Foundations.BrownianExpMoment
++
 --- a/MathFin/Foundations/ItoFormulaRemainder.lean
 +++ b/MathFin/Foundations/ItoFormulaRemainder.lean
-@@ -4,6 +4,9 @@
- Authors: Raphael Coelho
- -/
- module
-+
+@@ -7,0 +8,3 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import MathFin.Foundations.GaussianMoments
- public import MathFin.Foundations.QuadraticVariationL2
++
+@@ -67 +70 @@
+-      convert h using 1 <;> first | rfl | ring
++      convert h using 1; ring
+@@ -86 +89 @@
+-    convert h using 1 <;> first | rfl | ring
++    convert h using 1; ring
+@@ -116 +119,2 @@
+-    have h := (memLp_id_gaussianReal (μ := (0 : ℝ)) (v := nndist (t₁ : ℝ) (t₀ : ℝ)) 6).integrable_norm_pow
++    have h := (memLp_id_gaussianReal (μ := (0 : ℝ)) (v :=
++      nndist (t₁ : ℝ) (t₀ : ℝ)) 6).integrable_norm_pow
+@@ -136 +140 @@
+-  haveI : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
++  have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
+@@ -138,3 +142,6 @@
+-  have hfm : Measurable f := (continuous_iff_continuousAt.mpr fun x ↦ (hf x).continuousAt).measurable
+-  have hf'm : Measurable f' := (continuous_iff_continuousAt.mpr fun x ↦ (hf' x).continuousAt).measurable
+-  have hf''m : Measurable f'' := (continuous_iff_continuousAt.mpr fun x ↦ (hf'' x).continuousAt).measurable
++  have hfm : Measurable f :=
++    (continuous_iff_continuousAt.mpr fun x ↦ (hf x).continuousAt).measurable
++  have hf'm : Measurable f' :=
++    (continuous_iff_continuousAt.mpr fun x ↦ (hf' x).continuousAt).measurable
++  have hf''m : Measurable f'' :=
++    (continuous_iff_continuousAt.mpr fun x ↦ (hf'' x).continuousAt).measurable
+@@ -161 +168,2 @@
+-            * |discreteTaylorRemainder f f' f'' (B (unifPart T n k) ω) (B (unifPart T n (k + 1)) ω)| := by
++            * |discreteTaylorRemainder f f' f'' (B (unifPart T n k) ω) (B (unifPart T n (k +
++              1)) ω)| := by
 --- a/MathFin/Foundations/ItoFormulaSquaredL2.lean
 +++ b/MathFin/Foundations/ItoFormulaSquaredL2.lean
-@@ -4,6 +4,9 @@
- Authors: Raphael Coelho
- -/
- module
-+
+@@ -7,0 +8,3 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- -- `import Mathlib` and `BrownianMotion.*` come transitively through
- -- `QuadraticVariationL2`; this file's own surface needs only:
++
+@@ -65 +68,2 @@
+-theorem itoSquared_L2_tendsto (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0) :
++theorem itoSquared_L2_tendsto (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t,
++    Measurable (B t)) (T : ℝ≥0) :
+@@ -103 +107,2 @@
+-theorem itoSquared_L2_tendsto_div2 (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0) :
++theorem itoSquared_L2_tendsto_div2 (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t,
++    Measurable (B t)) (T : ℝ≥0) :
 --- a/MathFin/Foundations/ItoFormulaTD.lean
 +++ b/MathFin/Foundations/ItoFormulaTD.lean
-@@ -4,6 +4,9 @@
- Authors: Raphael Coelho
- -/
- module
-+
+@@ -7,0 +8,3 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import MathFin.Foundations.WeightedQuadraticVariation
- public import MathFin.Foundations.ItoFormulaTDRemainder
++
 --- a/MathFin/Foundations/ItoFormulaTDRemainder.lean
 +++ b/MathFin/Foundations/ItoFormulaTDRemainder.lean
-@@ -4,6 +4,9 @@
- Authors: Raphael Coelho
- -/
- module
-+
+@@ -7,0 +8,3 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import MathFin.Foundations.ItoFormulaRemainder
- public import MathFin.Foundations.ItoLemma2D
++
 --- a/MathFin/Foundations/ItoIntegralBrownian.lean
 +++ b/MathFin/Foundations/ItoIntegralBrownian.lean
-@@ -4,6 +4,9 @@
- Authors: Raphael Coelho
- -/
- module
-+
+@@ -7,0 +8,3 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- -- `import Mathlib` + `BrownianMotion.*` come transitively through `ItoIntegralCLM`.
- public import MathFin.Foundations.ItoIntegralCLM
++
 --- a/MathFin/Foundations/ItoIntegralCLM.lean
 +++ b/MathFin/Foundations/ItoIntegralCLM.lean
-@@ -4,6 +4,9 @@
- Authors: Raphael Coelho
- -/
- module
-+
+@@ -7,0 +8,3 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import MathFin.Foundations.ItoIntegralL2
- public import BrownianMotion.StochasticIntegral.Predictable
++
+@@ -138 +141 @@
+-def predictableRect (hBmeas : ∀ t, Measurable (B t)) :
++noncomputable def predictableRect (hBmeas : ∀ t, Measurable (B t)) :
+@@ -204 +207 @@
+-  show ((timeMeasure_T T).prod μ).trim 𝓕.predictable_le_prod = _
++  change ((timeMeasure_T T).prod μ).trim 𝓕.predictable_le_prod = _
+@@ -260 +263 @@
+-  show ⇑V.val t ω = 0
++  change ⇑V.val t ω = 0
+@@ -350 +353 @@
+-    show simpleProcessL2_T T hBmeas ((V + W).val) = _
++    change simpleProcessL2_T T hBmeas ((V + W).val) = _
+@@ -357 +360 @@
+-    show simpleProcessL2_T T hBmeas ((c • V).val) = _
++    change simpleProcessL2_T T hBmeas ((c • V).val) = _
+@@ -376 +379 @@
+-  show ‖ItoIntegralL2.itoAssembly hB hBmeas V.val‖
++  change ‖ItoIntegralL2.itoAssembly hB hBmeas V.val‖
+@@ -423 +426,2 @@
+-      -- Sᶜ has zero trim_T-measure: trim_T = trim_full.restrict S, so trim_T Sᶜ = trim_full(Sᶜ∩S) = 0.
++      -- Sᶜ has zero trim_T-measure: trim_T = trim_full.restrict S, so trim_T Sᶜ = trim_full(Sᶜ∩S) =
++      -- 0.
+@@ -447 +451 @@
+-      show ∫ z, gf z ∂(trimMeasure_T (μ := μ) T hBmeas) = 0
++      change ∫ z, gf z ∂(trimMeasure_T (μ := μ) T hBmeas) = 0
+@@ -489,2 +493,2 @@
+-      show (if a ≤ b then ({(a, b)} : Finset _) else ∅) = _
+-      rw [if_pos hab]
++      change (if a ≤ b then ({(a, b)} : Finset _) else ∅) = _
++      rw [ite_eq_left hab]
+@@ -494 +498 @@
+-      show ((ElementaryPredictableSet.IocProd a b hF).indicator 1).value p = 0
++      change ((ElementaryPredictableSet.IocProd a b hF).indicator 1).value p = 0
+@@ -527 +531 @@
+-  letI : MeasurableSpace (ℝ≥0 × Ω) := 𝓕.predictable
++  let : MeasurableSpace (ℝ≥0 × Ω) := 𝓕.predictable
+@@ -549 +553 @@
+-    show (g : ℝ≥0 × Ω → ℝ) z * (Set.Ioc a b ×ˢ F).indicator (fun _ ↦ (1 : ℝ)) z
++    change (g : ℝ≥0 × Ω → ℝ) z * (Set.Ioc a b ×ˢ F).indicator (fun _ ↦ (1 : ℝ)) z
+@@ -573 +577 @@
+-  letI : MeasurableSpace (ℝ≥0 × Ω) := 𝓕.predictable
++  let : MeasurableSpace (ℝ≥0 × Ω) := 𝓕.predictable
+@@ -584 +588 @@
+-  show ∫ z, g z ∂((trimMeasure_T (μ := μ) T hBmeas).restrict R)
++  change ∫ z, g z ∂((trimMeasure_T (μ := μ) T hBmeas).restrict R)
+@@ -653 +657 @@
+-  letI : MeasurableSpace (ℝ≥0 × Ω) := 𝓕.predictable
++  let : MeasurableSpace (ℝ≥0 × Ω) := 𝓕.predictable
 --- a/MathFin/Foundations/ItoIntegralL2.lean
 +++ b/MathFin/Foundations/ItoIntegralL2.lean
-@@ -4,6 +4,9 @@
- Authors: Raphael Coelho
- -/
- module
-+
+@@ -7,0 +8,3 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import Mathlib
- public import BrownianMotion.Gaussian.BrownianMotion
-@@ -365,8 +368,10 @@
-     (V : SimpleProcess ℝ (natFiltration (mΩ := mΩ) hBmeas)) :
-     MemLp (Function.uncurry ⇑V) 2
-       ((timeMeasure.prod μ).trim (natFiltration hBmeas).predictable_le_prod) :=
++
+@@ -176 +179 @@
+-        show itoSimple hBmeas V ω ^ 2
++        change itoSimple hBmeas V ω ^ 2
+@@ -204 +207 @@
+-  show (g a) * (g a) = (g a) ^ 2
++  change (g a) * (g a) = (g a) ^ 2
+@@ -308 +311 @@
+-  haveI : IsFiniteMeasure (timeMeasure.restrict (Set.Ioc p.1 p.2)) :=
++  have : IsFiniteMeasure (timeMeasure.restrict (Set.Ioc p.1 p.2)) :=
+@@ -312 +315 @@
+-      memLp_indicator_iff_restrict (measurableSet_Ioc.prod MeasurableSet.univ),
++      memLp_indicator_iff_restrict (measurableSet_Ioc.prod MeasurableSet.univ).nullMeasurableSet,
+@@ -332 +335 @@
+-  show ⇑V z.1 z.2 = _
++  change ⇑V z.1 z.2 = _
+@@ -368,2 +371,4 @@
 -  ⟨V.isStronglyPredictable.aestronglyMeasurable,
 -   by rw [eLpNorm_trim _ V.isStronglyPredictable]; exact (memLp_uncurry_prod hBmeas V).2⟩
 +  by
 +    unfold MemLp
 +    rw [eLpNorm_trim _ V.isStronglyPredictable]
 +    exact memLp_uncurry_prod hBmeas V
- 
- /-- **The embedding** of a simple process into the predictable `L²` space, as the class of
- its uncurried version. The codomain `Lp ℝ 2 ((timeMeasure.prod μ).trim …)` is *definitionally*
+@@ -519 +524 @@
+-    show ‖(itoSimpleLp hB hBmeas V : Lp ℝ 2 μ)‖ ^ 2 = ‖simpleProcessL2 (μ := μ) hBmeas V‖ ^ 2
++    change ‖(itoSimpleLp hB hBmeas V : Lp ℝ 2 μ)‖ ^ 2 = ‖simpleProcessL2 (μ := μ) hBmeas V‖ ^ 2
 --- a/MathFin/Foundations/ItoIntegralLocality.lean
 +++ b/MathFin/Foundations/ItoIntegralLocality.lean
-@@ -4,6 +4,9 @@
- Authors: Raphael Coelho
- -/
- module
-+
+@@ -7,0 +8,3 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import MathFin.Foundations.ItoIntegralBrownian
- public import MathFin.Foundations.ItoIntegralProcessIsometry
-@@ -693,10 +696,10 @@
-           = ENNReal.ofReal ‖smulAdapted T a hBmeas _ (hZMm M) (M : ℝ) (hZMb M) φ‖ from by
-         rw [Lp.norm_def, ENNReal.ofReal_toReal (Lp.eLpNorm_ne_top _)]]
-       exact ENNReal.ofReal_le_ofReal (hbound M)
++
+@@ -696 +699 @@
 -    exact ⟨hmeas, lt_of_le_of_lt ((MeasureTheory.Lp.eLpNorm_lim_le_liminf_eLpNorm
 +    exact lt_of_le_of_lt ((MeasureTheory.Lp.eLpNorm_lim_le_liminf_eLpNorm
-       (fun M : ℕ ↦ Lp.aestronglyMeasurable
+@@ -698,2 +701,2 @@
 -        (smulAdapted T a hBmeas _ (hZMm M) (M : ℝ) (hZMb M) φ)) _ hlim).trans hle)
 -      ENNReal.ofReal_lt_top⟩
 +        (smulAdapted T a hBmeas _ (hZMm M) (M : ℝ) (hZMb M) φ)) _ hmeas hlim).trans hle)
 +      ENNReal.ofReal_lt_top
-   exact ⟨hZφ.toLp _, hZφ.coeFn_toLp,
-     itoIntegralCLM_T_smulAdapted_of_memLp hB T a hBmeas Z hZm φ hφ hZφ⟩
- 
 --- a/MathFin/Foundations/ItoIntegralProcess.lean
 +++ b/MathFin/Foundations/ItoIntegralProcess.lean
-@@ -4,6 +4,9 @@
- Authors: Raphael Coelho
- -/
- module
-+
+@@ -7,0 +8,3 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import MathFin.Foundations.ItoIntegralL2
- 
++
+@@ -143 +146 @@
+-  haveI : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
++  have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
+@@ -156 +159 @@
+-  haveI : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
++  have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
 --- a/MathFin/Foundations/ItoIntegralProcessContinuousModification.lean
 +++ b/MathFin/Foundations/ItoIntegralProcessContinuousModification.lean
-@@ -4,6 +4,9 @@
- Authors: Raphael Coelho
- -/
- module
-+
+@@ -7,0 +8,3 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import MathFin.Foundations.ItoIntegralProcessGeneral
- public import MathFin.Foundations.ItoIntegralProcessLocalMartingale
-@@ -104,8 +107,8 @@
-   have hL2 : ∫ ω, ‖f ω‖ ∂μ ≤ ‖itoSimpleProcessLp hB hBmeas V.val T‖ := by
-     rw [itoSimpleProcessLp, Lp.norm_toLp,
-       ← ENNReal.toReal_ofReal (integral_nonneg fun ω ↦ norm_nonneg _),
++
+@@ -10 +13 @@
+-public import BrownianMotion.StochasticIntegral.DoobLp
++public import BrownianMotion.StochasticIntegral.DoobLpCore
+@@ -107,2 +110,2 @@
 -      ofReal_integral_norm_eq_lintegral_enorm hfi, ← eLpNorm_one_eq_lintegral_enorm]
 -    exact ENNReal.toReal_mono hf.2.ne (eLpNorm_le_eLpNorm_of_exponent_le (by norm_num) hf.1)
 +      ofReal_integral_norm_eq_lintegral_enorm hfi, ← eLpNorm_one_eq_lintegral_enorm hf.aestronglyMeasurable]
 +    exact ENNReal.toReal_mono hf.eLpNorm_lt_top.ne (eLpNorm_le_eLpNorm_of_exponent_le (by norm_num))
-   -- terminal Itô isometry on the simple embedding
-   have hterm : ‖itoSimpleProcessLp hB hBmeas V.val T‖ = ‖simpleAssembly_T (μ := μ) T hBmeas V‖ := by
-     rw [← itoProcessCLM_simpleAssembly_T hB T T hBmeas V, itoProcessCLM_norm_terminal hB T hBmeas]
-@@ -287,7 +290,7 @@
-   have hV := (approxSeq T hBmeas φ).choose_spec
-   set F : ℕ → Ω → ℝ := fun n ω ↦ itoSimpleProcess hBmeas (V n).val t ω
-   have hFmeas : ∀ n, AEStronglyMeasurable (F n) μ :=
+@@ -290 +293 @@
 -    fun n ↦ (memLp_itoSimpleProcess hB hBmeas (V n).val t).1
 +    fun n ↦ (memLp_itoSimpleProcess hB hBmeas (V n).val t).aestronglyMeasurable
-   -- (a) F → itoContinuousMod a.e. ⟹ in measure
-   have hmeasG : TendstoInMeasure μ F atTop (fun ω ↦ itoContinuousMod T hBmeas φ t ω) := by
-     refine tendstoInMeasure_of_tendsto_ae hFmeas ?_
-@@ -311,8 +314,7 @@
-     simp only [Lp.toLp_coeFn]
-     exact hLp
-   have hmeasH : TendstoInMeasure μ F atTop (⇑(itoProcessCLM hB T t hBmeas φ)) :=
+@@ -314,2 +317 @@
 -    tendstoInMeasure_of_tendsto_eLpNorm (by norm_num) hFmeas
 -      (Lp.aestronglyMeasurable _) heLp
 +    tendstoInMeasure_of_tendsto_eLpNorm (by norm_num) heLp
-   exact tendstoInMeasure_ae_unique hmeasG hmeasH
- 
- omit hB in
 --- a/MathFin/Foundations/ItoIntegralProcessGeneral.lean
 +++ b/MathFin/Foundations/ItoIntegralProcessGeneral.lean
-@@ -4,6 +4,9 @@
- Authors: Raphael Coelho
- -/
- module
-+
+@@ -7,0 +8,3 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import MathFin.Foundations.ItoIntegralProcessMartingale
- public import MathFin.Foundations.ItoIntegralCLM
-@@ -87,7 +90,7 @@
-   simp only [hT'eq] at hcond
-   -- conditional expectation is an L² contraction.
-   simp only [itoSimpleProcessLp, itoSimpleLp, Lp.norm_toLp]
++
+@@ -90 +93 @@
 -  refine ENNReal.toReal_mono (memLp_itoSimple hB hBmeas V).2.ne ?_
 +  refine ENNReal.toReal_mono (memLp_itoSimple hB hBmeas V).eLpNorm_lt_top.ne ?_
-   calc eLpNorm (itoSimpleProcess hBmeas V t) 2 μ
-       = eLpNorm (μ[itoSimple hBmeas V | natFiltration hBmeas t]) 2 μ :=
-         (eLpNorm_congr_ae hcond).symm
-@@ -234,7 +237,7 @@
-       (𝕜 := ℝ) ((natFiltration hBmeas).le t)
-     rwa [Lp.toLp_coeFn] at h
-   rw [Lp.norm_def, ← itoIntegralCLM_T_norm hB T hBmeas φ, Lp.norm_def]
+@@ -237 +240 @@
 -  refine ENNReal.toReal_mono (Lp.memLp (itoIntegralCLM_T hB T hBmeas φ)).2.ne ?_
 +  refine ENNReal.toReal_mono (Lp.memLp (itoIntegralCLM_T hB T hBmeas φ)).eLpNorm_lt_top.ne ?_
-   rw [eLpNorm_congr_ae hae]
-   exact eLpNorm_condExp_le_eLpNorm _ (by simp)
- 
 --- a/MathFin/Foundations/ItoIntegralProcessIsometry.lean
 +++ b/MathFin/Foundations/ItoIntegralProcessIsometry.lean
-@@ -4,6 +4,9 @@
- Authors: Raphael Coelho
- -/
- module
-+
+@@ -7,0 +8,3 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import MathFin.Foundations.ItoIntegralProcessGeneral
- 
-@@ -240,7 +243,7 @@
-     1 (fun φ ↦ by
-       simp only [LinearMap.coe_mk, AddHom.coe_mk]
-       rw [one_mul, Lp.norm_toLp, Lp.norm_def]
++
+@@ -243 +246 @@
 -      exact ENNReal.toReal_mono (Lp.memLp φ).2.ne (eLpNorm_indicator_le _))
 +      exact ENNReal.toReal_mono (Lp.memLp φ).eLpNorm_lt_top.ne (eLpNorm_indicator_le _ (measurableSet_band t hBmeas)))
- 
- omit [IsProbabilityMeasure μ] hB in
- /-- **The truncation CLM realises the band energy.** `‖truncCLM T t φ‖² = ∫_{(0,t]×Ω} φ²`:
 --- a/MathFin/Foundations/ItoIntegralProcessLocalMartingale.lean
 +++ b/MathFin/Foundations/ItoIntegralProcessLocalMartingale.lean
-@@ -4,6 +4,9 @@
- Authors: Raphael Coelho
- -/
- module
-+
+@@ -7,0 +8,3 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import MathFin.Foundations.ItoIntegralProcessMartingale
- public import BrownianMotion.StochasticIntegral.LocalMartingale
++
+@@ -9 +12 @@
+-public import BrownianMotion.StochasticIntegral.LocalMartingale
++public import BrownianMotion.StochasticIntegral.LocalMartingaleCore
 --- a/MathFin/Foundations/ItoIntegralProcessMartingale.lean
 +++ b/MathFin/Foundations/ItoIntegralProcessMartingale.lean
-@@ -4,6 +4,9 @@
- Authors: Raphael Coelho
- -/
- module
-+
+@@ -7,0 +8,3 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import MathFin.Foundations.ItoIntegralProcess
- 
++
+@@ -82 +85 @@
+-  haveI : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
++  have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
+@@ -136 +139 @@
+-  haveI : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
++  have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
+@@ -208 +211 @@
+-  haveI : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
++  have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
+@@ -219 +222 @@
+-        show itoSimpleProcess hBmeas V t ω ^ 2
++        change itoSimpleProcess hBmeas V t ω ^ 2
+@@ -267 +270 @@
+-  haveI : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
++  have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
+@@ -365 +368 @@
+-        show (memLp_itoSimpleProcess hB hBmeas V t).toLp _ -
++        change (memLp_itoSimpleProcess hB hBmeas V t).toLp _ -
+@@ -373 +376 @@
+-      show (itoSimpleProcess hBmeas V t ω - itoSimpleProcess hBmeas V s ω)
++      change (itoSimpleProcess hBmeas V t ω - itoSimpleProcess hBmeas V s ω)
 --- a/MathFin/Foundations/ItoIntegralRiemannBridge.lean
 +++ b/MathFin/Foundations/ItoIntegralRiemannBridge.lean
-@@ -4,6 +4,9 @@
- Authors: Raphael Coelho
- -/
- module
-+
+@@ -7,0 +8,3 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import MathFin.Foundations.ItoIntegralBrownian
- 
++
 --- a/MathFin/Foundations/ItoIntegralRiemannBridgeTD.lean
 +++ b/MathFin/Foundations/ItoIntegralRiemannBridgeTD.lean
-@@ -4,6 +4,9 @@
- Authors: Raphael Coelho
- -/
- module
-+
+@@ -7,0 +8,3 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import MathFin.Foundations.ItoIntegralRiemannBridge
- 
++
 --- a/MathFin/Foundations/ItoIsometryAdapted.lean
 +++ b/MathFin/Foundations/ItoIsometryAdapted.lean
-@@ -4,6 +4,9 @@
- Authors: Raphael Coelho
- -/
- module
-+
+@@ -7,0 +8,3 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import Mathlib
- public import BrownianMotion.Gaussian.BrownianMotion
-@@ -87,7 +90,7 @@
- theorem AdaptedAt.measurable (hBmeas : ∀ t, Measurable (B t)) {t₀ : ℝ≥0}
-     {φ : Ω → ℝ} (hφ : AdaptedAt B t₀ φ) : Measurable φ := by
-   obtain ⟨g, hg, rfl⟩ := hφ
++
+@@ -90 +93 @@
 -  exact hg.comp (measurable_pi_lambda _ fun _ ↦ hBmeas _)
-+  exact hg.comp (measurable_pi_lambda fun _ ↦ hBmeas _)
- 
- /-! ### Adaptedness algebra (the natural Brownian filtration `𝓕_{t₀}`)
- 
-@@ -112,7 +115,7 @@
-     (hφ : AdaptedAt B t₀ φ) : AdaptedAt B t₁ φ := by
-   obtain ⟨g, hg, rfl⟩ := hφ
-   exact ⟨g ∘ fun p : Set.Iic t₁ → ℝ ↦ fun s : Set.Iic t₀ ↦ p ⟨(s : ℝ≥0), le_trans s.2 ht⟩,
++  exact hg.comp (Measurable.of_eval fun _ ↦ hBmeas _)
+@@ -115 +118 @@
 -    hg.comp (measurable_pi_lambda _ fun _ ↦ measurable_pi_apply _), rfl⟩
-+    hg.comp (measurable_pi_lambda fun _ ↦ measurable_pi_apply _), rfl⟩
- 
- /-- Products of adapted integrands are adapted. -/
- theorem AdaptedAt.mul {t₀ : ℝ≥0} {φ ψ : Ω → ℝ}
++    hg.comp (Measurable.of_eval fun _ ↦ measurable_pi_apply _), rfl⟩
+@@ -179 +182 @@
+-  haveI : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
++  have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
+@@ -281 +284 @@
+-  haveI : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
++  have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
+@@ -311 +314 @@
+-        show (∑ k ∈ Finset.range N, a k ω) * (∑ k ∈ Finset.range N, b k ω)
++        change (∑ k ∈ Finset.range N, a k ω) * (∑ k ∈ Finset.range N, b k ω)
+@@ -396 +399 @@
+-  haveI : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
++  have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
 --- a/MathFin/Foundations/ItoLemma.lean
 +++ b/MathFin/Foundations/ItoLemma.lean
-@@ -25,6 +25,9 @@
- Released under Apache 2.0 license as described in the file LICENSE.
- -/
- module
-+
+@@ -28,0 +29,3 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import Mathlib
- public import MathFin.Foundations.DiscreteIto
++
 --- a/MathFin/Foundations/ItoLemma2D.lean
 +++ b/MathFin/Foundations/ItoLemma2D.lean
-@@ -4,6 +4,9 @@
- Authors: Raphael Coelho
- -/
- module
-+
+@@ -7,0 +8,3 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- -- `import Mathlib` comes transitively through `ItoLemma`; this file's surface
- -- needs only the `Real.exp` chain rule + `Finset` sum lemmas it already pulls.
++
+@@ -152 +155 @@
+-  convert h using 1 <;> first | rfl | ring
++  convert h using 1; ring
+@@ -162 +165 @@
+-  convert h using 1 <;> first | rfl | ring
++  convert h using 1; ring
+@@ -170 +173 @@
+-  convert h using 1 <;> first | rfl | ring
++  convert h using 1; ring
 --- a/MathFin/Foundations/ItoProcessPredictable.lean
 +++ b/MathFin/Foundations/ItoProcessPredictable.lean
-@@ -4,6 +4,9 @@
- Authors: Raphael Coelho
- -/
- module
-+
+@@ -7,0 +8,3 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import MathFin.Foundations.ItoIntegralProcessContinuousModification
- public import MathFin.Foundations.ItoIntegralProcessIsometry
-@@ -123,11 +126,12 @@
-     (φ : Lp ℝ 2 (trimMeasure_T (μ := μ) T hBmeas)) :
-     MemLp (Function.uncurry (itoContinuousMod T hBmeas φ)) 2 (trimMeasure_T (μ := μ) T hBmeas) := by
-   have hpred := itoContinuousMod_isStronglyPredictable hB T hBmeas hBcont φ
++
+@@ -126 +129 @@
 -  refine ⟨hpred.aestronglyMeasurable, ?_⟩
 +  change eLpNorm _ 2 _ < ⊤
-   rw [show trimMeasure_T (μ := μ) T hBmeas
-         = ((timeMeasure_T T).prod μ).trim (natFiltration hBmeas).predictable_le_prod from rfl,
-       eLpNorm_trim _ hpred,
+@@ -130 +133,2 @@
 -      eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top (by norm_num) (by norm_num),
 +      eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top (by norm_num) (by norm_num)
 +        (hpred.mono (natFiltration hBmeas).predictable_le_prod).aestronglyMeasurable,
-       lintegral_prod _
-         ((hpred.mono (natFiltration hBmeas).predictable_le_prod).measurable.enorm.pow_const _
-           |>.aemeasurable)]
-@@ -143,7 +147,7 @@
-       rw [hω]
-     rw [hmod, lintegral_rpow_enorm_eq_rpow_eLpNorm' (by norm_num : (0 : ℝ) < (2 : ℝ≥0∞).toReal)]
-     gcongr
+@@ -146 +150 @@
 -    rw [← eLpNorm_eq_eLpNorm' (by norm_num) (by norm_num), ← Lp.enorm_def, ← ofReal_norm]
 +    rw [← eLpNorm_eq_eLpNorm' (by norm_num) (by norm_num) (Lp.aestronglyMeasurable _), ← Lp.enorm_def, ← ofReal_norm]
-     exact ENNReal.ofReal_le_ofReal (itoProcessCLM_norm_le hB T t hBmeas φ)
-   refine lt_of_le_of_lt
-     (lintegral_mono_ae (g := fun _ ↦ (ENNReal.ofReal ‖φ‖) ^ (2 : ℝ≥0∞).toReal) ?_) ?_
-@@ -179,9 +183,9 @@
-   have hmem := memLp_itoContinuousMod hB T hBmeas hBcont φ
-   have hmem_prod : MemLp (Function.uncurry (itoContinuousMod T hBmeas φ)) 2
-       ((timeMeasure_T T).prod μ) := by
+@@ -182 +186 @@
 -    refine ⟨(hpred.mono (natFiltration hBmeas).predictable_le_prod).aestronglyMeasurable, ?_⟩
 +    change eLpNorm _ 2 _ < ⊤
-     rw [← eLpNorm_trim (natFiltration hBmeas).predictable_le_prod hpred]
+@@ -184 +188 @@
 -    exact hmem.2
 +    exact hmem.eLpNorm_lt_top
-   have hint : Integrable (fun z ↦ (Function.uncurry (itoContinuousMod T hBmeas φ) z) ^ 2)
-       ((timeMeasure_T T).prod μ) := by
-     refine (hmem_prod.integrable_mul hmem_prod).congr ?_
 --- a/MathFin/Foundations/ItoSquaringIdentity.lean
 +++ b/MathFin/Foundations/ItoSquaringIdentity.lean
-@@ -4,6 +4,9 @@
- Authors: Raphael Coelho
- -/
- module
-+
+@@ -7,0 +8,3 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import MathFin.Foundations.DiscreteIto
- 
++
 --- a/MathFin/Foundations/QuadraticVariationL2.lean
 +++ b/MathFin/Foundations/QuadraticVariationL2.lean
-@@ -4,6 +4,9 @@
- Authors: Raphael Coelho
- -/
- module
-+
+@@ -7,0 +8,3 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import Mathlib
- public import BrownianMotion.Gaussian.BrownianMotion
-@@ -287,9 +290,7 @@
-       simpa using memLp_increment_sq_centered_two hB (unifPart T n k) (unifPart T n (k + 1)) 0
-     exact hsum.sub (memLp_const (T : ℝ))
-   refine tendstoInMeasure_of_tendsto_eLpNorm (by norm_num : (2 : ℝ≥0∞) ≠ 0)
++
+@@ -121 +124 @@
+-  haveI : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
++  have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
+@@ -138,2 +141,2 @@
+-  haveI : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
+-  haveI : ENNReal.HolderTriple 4 4 2 := ⟨by
++  have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
++  have : ENNReal.HolderTriple 4 4 2 := ⟨by
+@@ -167 +170 @@
+-  haveI : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
++  have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
+@@ -194 +197 @@
+-        show (∑ k ∈ Finset.range n, (B (s (k + 1)) ω - B (s k) ω) ^ 2 - (s n : ℝ)) ^ 2
++        change (∑ k ∈ Finset.range n, (B (s (k + 1)) ω - B (s k) ω) ^ 2 - (s n : ℝ)) ^ 2
+@@ -199 +202 @@
+-        show (∑ k ∈ Finset.range n, Y k ω) ^ 2
++        change (∑ k ∈ Finset.range n, Y k ω) ^ 2
+@@ -247 +250 @@
+-  haveI : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
++  have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
+@@ -278 +281 @@
+-  haveI : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
++  have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
+@@ -290,3 +293 @@
 -    (fun n ↦ (Finset.measurable_sum _ fun k _ ↦
 -      ((hBmeas _).sub (hBmeas _)).pow_const 2).aestronglyMeasurable)
 -    aestronglyMeasurable_const ?_
 +    ?_
-   -- `eLpNorm (Sₙ − T) 2 = ofReal √(∫ (Sₙ − T)²) → 0`, the L² convergence `tendsto_qv`
-   have hconv : ∀ n : ℕ, eLpNorm (fun ω ↦ (∑ k ∈ Finset.range n,
-         (B (unifPart T n (k + 1)) ω - B (unifPart T n k) ω) ^ 2) - (T : ℝ)) 2 μ
+@@ -303 +304 @@
+-    show ‖(∑ k ∈ Finset.range n,
++    change ‖(∑ k ∈ Finset.range n,
 --- a/MathFin/Foundations/SDEExistence.lean
 +++ b/MathFin/Foundations/SDEExistence.lean
-@@ -4,6 +4,9 @@
- Authors: Raphael Coelho
- -/
- module
-+
+@@ -7,0 +8,3 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import MathFin.Foundations.DriftProcessPredictable
- 
++
 --- a/MathFin/Foundations/WeightedQuadraticVariation.lean
 +++ b/MathFin/Foundations/WeightedQuadraticVariation.lean
-@@ -4,6 +4,9 @@
- Authors: Raphael Coelho
- -/
- module
-+
+@@ -7,0 +8,3 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import MathFin.Foundations.QuadraticVariationL2
- public import MathFin.Foundations.ItoIntegralL2
++
+@@ -56 +59 @@
+-  haveI : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
++  have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
+@@ -82 +85 @@
+-  haveI : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
++  have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
+@@ -143 +146 @@
+-        show (∑ k ∈ Finset.range n, a k ω) ^ 2
++        change (∑ k ∈ Finset.range n, a k ω) ^ 2
+@@ -203 +206 @@
+-  haveI hfin : IsFiniteMeasure (ν.restrict (Set.Ioc 0 T)) :=
++  have hfin : IsFiniteMeasure (ν.restrict (Set.Ioc 0 T)) :=
+@@ -289 +292,2 @@
+-      = ∑ k ∈ Finset.range n, h (unifPart T n k) * ((unifPart T n (k + 1) : ℝ) - unifPart T n k) := by
++      = ∑ k ∈ Finset.range n, h (unifPart T n k) * ((unifPart T n (k +
++        1) : ℝ) - unifPart T n k) := by
+@@ -513 +517 @@
+-  haveI : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
++  have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
+@@ -520 +524 @@
+-  show Tendsto (fun n ↦ ∫ ω, (Ssum n ω - Ipath ω) ^ 2 ∂μ) atTop (𝓝 0)
++  change Tendsto (fun n ↦ ∫ ω, (Ssum n ω - Ipath ω) ^ 2 ∂μ) atTop (𝓝 0)
+@@ -526 +530 @@
+-    show (∑ k ∈ Finset.range n, w (unifPart T n k) ω
++    change (∑ k ∈ Finset.range n, w (unifPart T n k) ω
+@@ -654 +658 @@
+-  haveI : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
++  have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
 --- a/MathFin/Foundations/WienerExponentialTotality.lean
 +++ b/MathFin/Foundations/WienerExponentialTotality.lean
-@@ -4,6 +4,9 @@
- Authors: Raphael Coelho
- -/
- module
-+
+@@ -7,0 +8,3 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import MathFin.Foundations.BrownianCylinderGeneration
- public import MathFin.Foundations.DoleansStepRepresentation
-@@ -278,7 +281,7 @@
-   have hfaeneg : AEMeasurable (fun ω ↦ -f ω) μ := hfae.neg
-   have hfint : Integrable f μ := memLp_one_iff_integrable.mp (hfL2.mono_exponent one_le_two)
-   have hXmeas : Measurable fun (ω : Ω) (i : ι) ↦ B (τ i) ω :=
++
+@@ -281 +284 @@
 -    measurable_pi_lambda _ fun i ↦ hBmeas (τ i)
 +    measurable_pi_lambda fun i ↦ hBmeas (τ i)
-   obtain ⟨G, hGmeas, hGA⟩ :
-       ∃ G : Set (ι → ℝ), MeasurableSet G ∧ (fun (ω : Ω) (i : ι) ↦ B (τ i) ω) ⁻¹' G = A := by
-     rw [← MeasurableSpace.comap_process_pi fun i ↦ B (τ i)] at hA
-@@ -463,7 +466,7 @@
-     rw [eLpNorm_congr_ae hsub, eLpNorm_neg]
-   simp only [heq] at hlim
-   have hf0ae : f =ᵐ[μ] 0 :=
+@@ -466 +469 @@
 -    (eLpNorm_eq_zero_iff hfL2.aestronglyMeasurable one_ne_zero).mp
 +    (eLpNorm_eq_zero_iff one_ne_zero).mp
-       (tendsto_nhds_unique hlim tendsto_const_nhds).symm
-   exact Lp.ext_iff.mpr ((hfae.trans hf0ae).trans (Lp.coeFn_zero ℝ 2 μ).symm)
- 
 --- a/MathFin/Foundations/WienerIntegralL2.lean
 +++ b/MathFin/Foundations/WienerIntegralL2.lean
-@@ -4,6 +4,9 @@
- Authors: Raphael Coelho
- -/
- module
-+
+@@ -7,0 +8,3 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
- 
- public import Mathlib
- public import BrownianMotion.Gaussian.BrownianMotion
++
+@@ -248 +251 @@
+-      show (B j.1.2 ω - B j.1.1 ω) * (B i.1.2 ω - B i.1.1 ω) = _
++      change (B j.1.2 ω - B j.1.1 ω) * (B i.1.2 ω - B i.1.1 ω) = _
+@@ -331 +334 @@
+-      show ∫ x, _ ∂((volume.restrict _).restrict i.interval) = _
++      change ∫ x, _ ∂((volume.restrict _).restrict i.interval) = _
+@@ -333 +336 @@
+-      show ∫ x in i.interval ∩ Set.Ioc (0 : ℝ) (T : ℝ), g x ∂volume = _
++      change ∫ x in i.interval ∩ Set.Ioc (0 : ℝ) (T : ℝ), g x ∂volume = _
+@@ -335 +338 @@
+-            show Set.Ioc (max a 0) (min b (T : ℝ)) ∩ Set.Ioc (0 : ℝ) (T : ℝ) = _
++            change Set.Ioc (max a 0) (min b (T : ℝ)) ∩ Set.Ioc (0 : ℝ) (T : ℝ) = _
+@@ -352 +355 @@
+-  haveI : IsFiniteMeasure (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))) := by
++  have : IsFiniteMeasure (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))) := by
+@@ -391 +394 @@
+-  haveI : IsFiniteMeasure (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))) :=
++  have : IsFiniteMeasure (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))) :=
+@@ -435 +438 @@
+-  show (g ω) * (g ω) = (g ω) ^ 2
++  change (g ω) * (g ω) = (g ω) ^ 2
