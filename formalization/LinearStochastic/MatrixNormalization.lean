@@ -4,33 +4,31 @@ public import LinearStochastic.LMINormalization
 public import LinearStochastic.MatrixFeedback
 public import Mathlib.Analysis.Matrix.Normed
 
-@[expose] public section
+public section
 
-set_option maxHeartbeats 800000
-set_option synthInstance.maxHeartbeats 200000
+
 noncomputable section
 namespace LinearStochastic.MatrixNormalization
-open scoped BigOperators InnerProductSpace
+open scoped _root_.BigOperators _root_.InnerProductSpace
 open LMIMatrixCoordinates
 variable {n r m : ℕ}
 
 local instance blockNormedSpace {ι : Type*} [Fintype ι] :
     NormedSpace ℝ (ConeBlocks.BlockSpace (EuclideanSpace ℝ (Fin n)) ι) :=
   PiLp.normedSpace 2 ℝ (fun _ : ι => EuclideanSpace ℝ (Fin n))
-set_option synthInstance.maxHeartbeats 1000000 in
 local instance blockContinuousSMul :
     ContinuousSMul ℝ (ConeBlocks.BlockSpace (EuclideanSpace ℝ (Fin n)) (Option (Fin m))) := by
-  change ContinuousSMul ℝ (PiLp 2 (fun _ : Option (Fin m) => EuclideanSpace ℝ (Fin n)))
-  infer_instance
+  exact IsBoundedSMul.continuousSMul
 
 /-- Literal normalized matrix feasible set from the manuscript. -/
-def Feasible (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin r) ℝ)
+@[expose] def Feasible (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin r) ℝ)
     (C : Fin m → Matrix (Fin n) (Fin n) ℝ) (D : Fin m → Matrix (Fin n) (Fin r) ℝ)
     (ρ : ℝ) (P : Matrix (Fin n) (Fin n) ℝ) (K : Matrix (Fin r) (Fin n) ℝ) : Prop :=
   P.IsSymm ∧ (-matrixLMI A B C D ρ P K - 1).PosSemidef
 
 theorem blockMatrix_id {ι : Type*} [Fintype ι] [DecidableEq ι] :
-    blockMatrix (LinearMap.id : ConeBlocks.BlockSpace (EuclideanSpace ℝ (Fin n)) ι →ₗ[ℝ] _) = 1 := by
+    blockMatrix (LinearMap.id : ConeBlocks.BlockSpace (EuclideanSpace ℝ (Fin n)) ι →ₗ[ℝ] _) =
+      1 := by
   apply Matrix.toEuclideanLin.injective
   ext x
   simp only [blockMatrix_action, LinearMap.id_apply, LinearIsometryEquiv.apply_symm_apply,
@@ -156,8 +154,6 @@ theorem feasible_inverse_norm_le_one
   change ‖(P⁻¹).toEuclideanLin x‖ ≤ 1 * ‖x‖
   simpa only [one_mul] using feasible_inverse_bound A B C D ρ P K h i x
 
-#print axioms feasible_inverse_norm_le_one
-#print axioms feasible_strict_lmi
-#print axioms feasible_of_zero_flag
-#print axioms feasible_ge_one
 end LinearStochastic.MatrixNormalization
+
+end

@@ -3,19 +3,25 @@ module
 public import LinearStochastic.CommonItoCLM
 public import MathFin.Foundations.ItoIntegralCLM
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 noncomputable section
 namespace LinearStochastic.CommonNaturalIntegral
 open MeasureTheory ProbabilityTheory
-open scoped NNReal
+open scoped _root_.NNReal
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (hBm : ∀ t, Measurable (B t))
 
+include hB
+
+omit [IsProbabilityMeasure μ] in
 /-- The whole future process is independent of the actual scalar natural past. -/
-def naturalForward : CommonItoIsometry.ForwardIndependent B
+theorem naturalForward : CommonItoIsometry.ForwardIndependent B
     (MathFin.ItoIntegralL2.natFiltration hBm) μ where
-  adapted := (hB.isFilteredPreBrownian hBm).stronglyAdapted
+  adapted := (ProbabilityTheory.IsPreBrownianReal.isFilteredPreBrownian hB hBm).stronglyAdapted
   indep s := by
     have h := (hB.indepFun_shift s).symm
     apply indep_of_indep_of_le_left h
@@ -34,3 +40,5 @@ theorem common_eq_natural (T : ℝ≥0) :
   rfl
 
 end LinearStochastic.CommonNaturalIntegral
+
+end

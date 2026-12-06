@@ -3,13 +3,12 @@ module
 public import LinearStochastic.PositiveFinite
 public import LinearStochastic.LMIFeedback
 
-@[expose] public section
+public section
 
-set_option maxHeartbeats 800000
-set_option synthInstance.maxHeartbeats 200000
+
 noncomputable section
 namespace LinearStochastic.MatrixFeedback
-open scoped BigOperators InnerProductSpace
+open scoped _root_.BigOperators _root_.InnerProductSpace
 open LMIMatrixCoordinates LMIFeedback
 variable {n r m : ℕ}
 
@@ -17,11 +16,9 @@ local instance blockNormedSpace {ι : Type*} [Fintype ι] :
     NormedSpace ℝ (ConeBlocks.BlockSpace (EuclideanSpace ℝ (Fin n)) ι) :=
   PiLp.normedSpace 2 ℝ (fun _ : ι => EuclideanSpace ℝ (Fin n))
 
-set_option synthInstance.maxHeartbeats 1000000 in
 local instance blockContinuousSMul :
     ContinuousSMul ℝ (ConeBlocks.BlockSpace (EuclideanSpace ℝ (Fin n)) (Option (Fin m))) := by
-  change ContinuousSMul ℝ (PiLp 2 (fun _ : Option (Fin m) => EuclideanSpace ℝ (Fin n)))
-  infer_instance
+  exact IsBoundedSMul.continuousSMul
 
 /-- The inverse used in the operator proof is the ordinary matrix inverse. -/
 theorem inverse_matrix (P : Matrix (Fin n) (Fin n) ℝ) (hP : P.PosDef) :
@@ -75,6 +72,7 @@ theorem matrix_closed_loop_quadratic
   simpa only [map_add, Matrix.toLpLin_mul_same, LinearMap.add_apply, LinearMap.comp_apply] using hc
 
 /-- The manuscript closed-loop Lyapunov matrix, in ordinary matrix operations. -/
+@[expose]
 def lyapunovMatrix (F : Matrix (Fin n) (Fin n) ℝ)
     (N : Fin m → Matrix (Fin n) (Fin n) ℝ) (H : Matrix (Fin n) (Fin n) ℝ) (ρ : ℝ) :=
   F.transpose*H + H*F + ρ • H + ∑ i, (N i).transpose*H*N i
@@ -110,7 +108,8 @@ theorem lyapunovMatrix_quadratic (F : Matrix (Fin n) (Fin n) ℝ)
       inner ℝ (F.toEuclideanLin x) (H.toEuclideanLin x) := real_inner_comm _ _
   have hsecond : inner ℝ (H.toEuclideanLin (F.toEuclideanLin x)) x =
       inner ℝ (F.toEuclideanLin x) (H.toEuclideanLin x) := hs _ _
-  have hscalar : inner ℝ (H.toEuclideanLin x) x = inner ℝ x (H.toEuclideanLin x) := real_inner_comm _ _
+  have hscalar : inner ℝ (H.toEuclideanLin x) x = inner ℝ x (H.toEuclideanLin x) :=
+    real_inner_comm _ _
   have hsum : (∑ i, inner ℝ (H.toEuclideanLin ((N i).toEuclideanLin x)) ((N i).toEuclideanLin x)) =
       ∑ i, inner ℝ ((N i).toEuclideanLin x) (H.toEuclideanLin ((N i).toEuclideanLin x)) := by
     apply Finset.sum_congr rfl
@@ -137,7 +136,8 @@ theorem matrix_closed_loop_negative
   have hp : 0 < inner ℝ ((-lyapunovMatrix (A+B*(K*P⁻¹))
       (fun i => C i + D i*(K*P⁻¹)) P⁻¹ ρ).toEuclideanLin x) x := by
     simpa only [map_neg, LinearMap.neg_apply, inner_neg_left, neg_pos] using hc
-  simpa only [x, PiLp.inner_apply, Matrix.toLpLin_apply, dotProduct, RCLike.inner_apply, conj_trivial, WithLp.ofLp_toLp, star_trivial, mul_comm] using hp
+  simpa only [x, PiLp.inner_apply, Matrix.toLpLin_apply, dotProduct, RCLike.inner_apply,
+    conj_trivial, WithLp.ofLp_toLp, star_trivial, mul_comm] using hp
 
 /-- Original coefficient flag vanishing yields an actual matrix feedback and
 an actual positive Lyapunov matrix at every requested rate. -/
@@ -150,9 +150,6 @@ theorem arbitrary_rate_matrix_feedback (hm : 0 < m)
   obtain ⟨P,K,hP,hneg⟩ := arbitrary_rate_positive_matrix_feasible hm A B C D hflag ρ
   exact ⟨P⁻¹,K*P⁻¹,hP.inv,matrix_closed_loop_negative A B C D ρ P K hP hneg⟩
 
-#print axioms arbitrary_rate_matrix_feedback
-#print axioms inverse_matrix
-#print axioms lmi_uniformPositive
-#print axioms matrix_closed_loop_quadratic
-#print axioms matrix_closed_loop_negative
 end LinearStochastic.MatrixFeedback
+
+end

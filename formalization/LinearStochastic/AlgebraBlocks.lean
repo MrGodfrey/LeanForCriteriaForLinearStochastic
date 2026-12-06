@@ -2,7 +2,8 @@ module
 
 public import LinearStochastic.AlgebraRank
 
-@[expose] public section
+public section
+
 
 /-!
 # Recursive block pair of paper (eq:pair)
@@ -15,7 +16,7 @@ noncomputable section
 
 namespace LinearStochastic
 open Module
-open scoped BigOperators
+open scoped _root_.BigOperators
 
 /-- A finite-dimensional pair of linear maps with a common row space. -/
 structure BlockPair (E : Type) [AddCommGroup E] [Module ℝ E] where
@@ -44,11 +45,14 @@ variable {E U ι : Type} [AddCommGroup E] [Module ℝ E]
 variable (s : AdjointCoefficients (𝕜 := ℝ) (E := E) (U := U) (ι := ι))
 
 /-- The sum of the adjoint state-noise maps applied to their respective channel variables. -/
+@[expose]
 def sumC : (ι → E) →ₗ[ℝ] E := ∑ i, (s.C i).comp (LinearMap.proj i)
 /-- The sum of the adjoint control-noise maps applied to their respective channel variables. -/
+@[expose]
 def sumD : (ι → E) →ₗ[ℝ] U := ∑ i, (s.D i).comp (LinearMap.proj i)
 
 /-- Initial pair `(Bᵀ, Dᵀ)` from (eq:pair-start). -/
+@[expose]
 def firstPair : BlockPair E where
   Aux := ι → E
   Rows := U
@@ -56,6 +60,7 @@ def firstPair : BlockPair E where
   N := s.sumD
 
 /-- Literal three-by-three block recursion from (eq:pair). -/
+@[expose]
 def nextPair (p : BlockPair E) : BlockPair E where
   Aux := (ι → E) × ((ι → p.Aux) × p.Aux)
   Rows := U × ((ι → p.Rows) × p.Rows)
@@ -72,6 +77,7 @@ def nextPair (p : BlockPair E) : BlockPair E where
       ((p.K.comp (s.sumC.comp w)) + p.N.comp b))
 
 /-- No stopping or rank assumptions are built into this recursive construction. -/
+@[expose]
 def blockPair (k : ℕ) : BlockPair E := Nat.rec s.firstPair (fun _ p => s.nextPair p) k
 
 omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ U] in
@@ -204,7 +210,7 @@ theorem matrix_blockPair_rank_codimension {n r m : ℕ}
       finrank ℝ (s.blockPair k).N.range = n - finrank ℝ (s.flag (k + 1)) := by
   simpa using (fromMatrices A B C D).blockPair_rank_codimension k
 
-#print axioms blockPair_represents_flag
-#print axioms blockPair_rank_codimension
 end AdjointCoefficients
 end LinearStochastic
+
+end

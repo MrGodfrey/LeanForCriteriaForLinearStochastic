@@ -3,16 +3,19 @@ module
 public import LinearStochastic.SectionLinearDuality
 public import LinearStochastic.CommonItoVersion
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Actual vector integral solutions are invariant under indistinguishable
 versions of the Brownian drivers, with the same filtration and original L²
 classes. Only proved Itô operator equality is used. -/
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.SectionDriverTransport
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel VectorItoProduct LinearDuality SectionLinearDuality
 
 variable {Ω E κ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -35,12 +38,15 @@ theorem vectorProcess_ae (T t : ℝ≥0) (φ : ι → Lp E 2 (spacetimeMeasure �
       CommonItoMartingaleVersion.integralProcess (hV i) T (hVm i) (coordinate b a (φ i)) t ω := by
     simp only [ae_all_iff]
     intro a i
-    have hi := CommonItoVersion.process_congr (hW i) (hV i) (hWm i) (hVm i) (he i) T t (coordinate b a (φ i))
+    have hi := CommonItoVersion.process_congr (hW i) (hV i) (hWm i) (hVm i)
+      (he i) T t (coordinate b a (φ i))
     exact (CommonItoMartingaleVersion.integralProcess_ae_eq (hW i) T t (hWm i) _).trans
       ((Filter.EventuallyEq.of_eq (congrArg (fun f : Lp ℝ 2 μ => (f : Ω → ℝ)) hi)).trans
         (CommonItoMartingaleVersion.integralProcess_ae_eq (hV i) T t (hVm i) _).symm)
   filter_upwards [hall] with ω hω
-  simp only [vectorProcess,ItoExpectedProduct.sumProcess,hω]
+  simp only [vectorProcess,ItoExpectedProduct.sumProcess]
+  exact Finset.sum_congr rfl fun a _ =>
+    congrArg (fun z : ℝ => z • b a) (Finset.sum_congr rfl fun i _ => hω a i)
 
 include he in
 omit [CompleteSpace E] in
@@ -66,3 +72,5 @@ theorem solution (T : ℝ≥0) (ξ XT : Ω → E)
   · exact hX.terminal.trans (integralState_ae b hW hV hWm hVm he T T ξ f φ)
 
 end LinearStochastic.SectionDriverTransport
+
+end

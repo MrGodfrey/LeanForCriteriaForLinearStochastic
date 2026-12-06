@@ -13,24 +13,30 @@ The two-variable dense extension and multichannel interface are local additions.
 -/
 public import LinearStochastic.CommonItoCLM
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 noncomputable section
 namespace LinearStochastic.CommonItoCross
 open MeasureTheory ProbabilityTheory CommonItoIsometry CommonItoL2 CommonItoCLM
-open scoped NNReal ENNReal InnerProductSpace
+open scoped _root_.NNReal _root_.ENNReal _root_.InnerProductSpace
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   [IsProbabilityMeasure μ] {B C : ℝ≥0 → Ω → ℝ} {𝓕 : Filtration ℝ≥0 mΩ}
   [hFB : ForwardIndependent B 𝓕 μ] [hFC : ForwardIndependent C 𝓕 μ]
   (hB : IsPreBrownianReal B μ) (hC : IsPreBrownianReal C μ)
 
 /-- Actual joint future independence, containing no integral conclusion. -/
+@[expose]
 def PairForwardIndependent (B C : ℝ≥0 → Ω → ℝ) (𝓕 : Filtration ℝ≥0 mΩ)
     (μ : Measure Ω) : Prop := ∀ s, Indep (𝓕 s)
       (MeasurableSpace.comap (fun ω ↦
         ((fun u ↦ B (s+u) ω - B s ω), (fun u ↦ C (s+u) ω - C s ω))) inferInstance) μ
 
-theorem PairForwardIndependent.symm (h : PairForwardIndependent B C 𝓕 μ) :
+omit [IsProbabilityMeasure μ] hFB hFC in
+theorem PairForwardIndependent.symm
+    [ForwardIndependent B 𝓕 μ] [ForwardIndependent C 𝓕 μ] (h : PairForwardIndependent B C 𝓕 μ) :
     PairForwardIndependent C B 𝓕 μ := by
   intro s
   exact indep_of_indep_of_le_right (h s)
@@ -38,7 +44,9 @@ theorem PairForwardIndependent.symm (h : PairForwardIndependent B C 𝓕 μ) :
       (comap_measurable (fun ω ↦
         ((fun u ↦ B (s+u) ω - B s ω), (fun u ↦ C (s+u) ω - C s ω))))).comap_le)
 
-theorem adapted_indepFun_pair (hp : PairForwardIndependent B C 𝓕 μ)
+omit [IsProbabilityMeasure μ] hFB hFC in
+theorem adapted_indepFun_pair
+    [ForwardIndependent B 𝓕 μ] [ForwardIndependent C 𝓕 μ] (hp : PairForwardIndependent B C 𝓕 μ)
     {s : ℝ≥0} {φ : Ω → ℝ} (hφ : AdaptedAt 𝓕 s φ)
     {H : (ℝ≥0 → ℝ) × (ℝ≥0 → ℝ) → ℝ} (hH : Measurable H) :
     IndepFun φ (fun ω ↦ H ((fun u ↦ B (s+u) ω - B s ω),
@@ -50,8 +58,9 @@ theorem adapted_indepFun_pair (hp : PairForwardIndependent B C 𝓕 μ)
 
 include hB hC
 
+omit [IsProbabilityMeasure μ] hC in
 /-- Independent actual Brownian paths have zero mixed increment covariance. -/
-theorem integral_cross_increment
+theorem integral_cross_increment (_hC : IsPreBrownianReal C μ)
     (hBC : IndepFun (fun ω t ↦ B t ω) (fun ω t ↦ C t ω) μ)
     (hBm : ∀ t, Measurable (B t)) (hCm : ∀ t, Measurable (C t))
     (a b c d : ℝ≥0) :
@@ -67,6 +76,7 @@ theorem integral_cross_increment
     rwa [integral_id_gaussianReal] at h
   rw [hz, zero_mul]
 
+omit [IsProbabilityMeasure μ] in
 lemma integrable_bdd_cross_increment
     {f : Ω → ℝ} (hf : Measurable f) {K : ℝ} (hfb : ∀ ω, |f ω| ≤ K)
     (a b c d : ℝ≥0) :
@@ -77,6 +87,7 @@ lemma integrable_bdd_cross_increment
   exact hi.bdd_mul hf.aestronglyMeasurable
     (Filter.Eventually.of_forall fun ω ↦ by rw [Real.norm_eq_abs];exact hfb ω)
 
+omit [IsProbabilityMeasure μ] in
 /-- Cross-channel rectangle pairing, including overlapping time intervals. -/
 lemma rect_cross_pairing_aux
     (hp : PairForwardIndependent B C 𝓕 μ)
@@ -124,6 +135,7 @@ lemma rect_cross_pairing_aux
       exact integral_congr_ae (Filter.Eventually.of_forall fun ω ↦ by ring)
     rw [heq,hT1,hT2,zero_add]
 
+omit [IsProbabilityMeasure μ] in
 theorem rect_cross_pairing
     (hp : PairForwardIndependent B C 𝓕 μ)
     (hBC : IndepFun (fun ω t ↦ B t ω) (fun ω t ↦ C t ω) μ)
@@ -206,7 +218,7 @@ theorem itoIntegral_cross_inner
     (hp : PairForwardIndependent B C 𝓕 μ)
     (hBC : IndepFun (fun ω t ↦ B t ω) (fun ω t ↦ C t ω) μ)
     (hBm : ∀ t, Measurable (B t)) (hCm : ∀ t, Measurable (C t)) (T : ℝ≥0)
-    (f g : Lp ℝ 2 (trimMeasure_T (𝓕:=𝓕) (μ:=μ) T hBm)) :
+    (f g : Lp ℝ 2 (trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBm)) :
     ⟪itoIntegralCLM_T (𝓕:=𝓕) hB T hBm f,
       itoIntegralCLM_T (𝓕:=𝓕) hC T hCm g⟫_ℝ = 0 := by
   have hs (V : TBoundedSP (𝓕:=𝓕) T hBm) :
@@ -228,3 +240,5 @@ theorem itoIntegral_cross_inner
   exact hs V g
 
 end LinearStochastic.CommonItoCross
+
+end
