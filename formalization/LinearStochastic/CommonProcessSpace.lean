@@ -33,7 +33,11 @@ theorem progressive_spacetime_measurable [SFinite μ] {E : Type*} [NormedAddComm
   have ht : ∀ᵐ t ∂timeMeasure_T T, t ≤ T := by
     filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht using ht.2
   apply hs.aestronglyMeasurable.congr
-  filter_upwards [Measure.quasiMeasurePreserving_fst.ae ht] with z hz
+  have htProd := (Measure.ae_prod_iff_ae_ae (ν := μ)
+    (p := fun z : ℝ≥0 × Ω ↦ z.1 ≤ T)
+    ((show MeasurableSet (Set.Iic T) from measurableSet_Iic).preimage measurable_fst)).2
+    (ht.mono fun t h ↦ ae_of_all μ fun _ ↦ h)
+  filter_upwards [htProd] with z hz
   exact congrArg (fun t ↦ R t z.2) (min_eq_left hz)
 
 /-- An actual S² maximal bound yields square integrability on time×probability. -/

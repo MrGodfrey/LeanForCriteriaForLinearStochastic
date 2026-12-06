@@ -192,7 +192,8 @@ theorem pathSup_aestronglyMeasurable {Ω E : Type*} {mΩ : MeasurableSpace Ω}
   · intro n
     apply Measurable.aestronglyMeasurable
     convert (Finset.measurable_sup' (sampleSet_nonempty T q n)
-      (fun t _ ↦ ((hX t).mono (𝓕.le t)).norm.measurable)) using 1
+      (fun t _ ↦ (((norm_withSeminorms ℝ E).continuous_seminorm 0).comp_stronglyMeasurable
+        ((hX t).mono (𝓕.le t))).measurable)) using 1
     funext ω
     exact (Finset.sup'_apply (sampleSet_nonempty T q n) (fun t ω ↦ ‖X t ω‖) ω).symm
   · exact ae_of_all _ fun ω ↦ sampled_max_tendsto X T q hq ω (hc ω)

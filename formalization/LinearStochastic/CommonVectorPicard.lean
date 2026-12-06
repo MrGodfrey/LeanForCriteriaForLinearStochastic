@@ -32,18 +32,30 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
 abbrev H2 (𝓕 : Filtration ℝ≥0 mΩ) (μ : Measure Ω) (T : ℝ≥0) :=
   Lp ℝ 2 (spacetimeMeasure 𝓕 μ T)
 
+/-- Assemble finitely many bounded coordinate operators using the sum of their operator norms. -/
+@[expose] def finiteCoordinateMap {κ G H : Type*} [Fintype κ]
+    [NormedAddCommGroup G] [NormedSpace ℝ G] [NormedAddCommGroup H] [NormedSpace ℝ H]
+    (row : κ → G →L[ℝ] H) : G →L[ℝ] (κ → H) :=
+  (LinearMap.pi fun a ↦ (row a).toLinearMap).mkContinuous (∑ a, ‖row a‖) fun x ↦ by
+    apply (pi_norm_le_iff_of_nonneg (mul_nonneg (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _)
+      (norm_nonneg x))).mpr
+    intro a
+    exact ((row a).le_opNorm x).trans (mul_le_mul_of_nonneg_right
+      (Finset.single_le_sum (fun i _ ↦ norm_nonneg (row i)) (Finset.mem_univ a)) (norm_nonneg x))
+
 /-- The actual finite matrix action on predictable coordinate processes. -/
 @[expose]
 def matrixAction {κ ν : Type*} [Fintype κ] [Fintype ν]
     (T : ℝ≥0) (A : Matrix κ ν ℝ) :
     (ν → H2 𝓕 μ T) →L[ℝ] (κ → H2 𝓕 μ T) :=
-  ContinuousLinearMap.pi fun a ↦ ∑ b, A a b • ContinuousLinearMap.proj b
+  finiteCoordinateMap fun a ↦ ∑ b, A a b • ContinuousLinearMap.proj b
 
 omit [IsProbabilityMeasure μ] in
 @[simp] theorem matrixAction_apply {κ ν : Type*} [Fintype κ] [Fintype ν]
     (T : ℝ≥0) (A : Matrix κ ν ℝ) (X : ν → H2 𝓕 μ T) (a : κ) :
     matrixAction T A X a = ∑ b, A a b • X b := by
-  simp only [matrixAction, ContinuousLinearMap.pi_apply, sum_apply,
+  change (∑ b, A a b • ContinuousLinearMap.proj b) X = _
+  simp only [sum_apply,
     smul_apply, ContinuousLinearMap.proj_apply]
 
 variable {ι : Type*} [Fintype ι] {W : ι → ℝ≥0 → Ω → ℝ}
@@ -55,7 +67,7 @@ variable {ι : Type*} [Fintype ι] {W : ι → ℝ≥0 → Ω → ℝ}
 selects the existing common-domain presentation and is not used in its increments. -/
 @[expose] def driftVector {κ : Type*} [Fintype κ] (i₀ : ι) (T : ℝ≥0) :
     (κ → H2 𝓕 μ T) →L[ℝ] (κ → H2 𝓕 μ T) :=
-  ContinuousLinearMap.pi fun a ↦
+  finiteCoordinateMap fun a ↦
     (CommonDriftPredictable.driftProcessAssembled (𝓕:=𝓕) T (hWm i₀)).comp
       (ContinuousLinearMap.proj a)
 
@@ -68,11 +80,20 @@ theorem driftVector_norm_le {κ : Type*} [Fintype κ] (i₀ : ι) (T : ℝ≥0)
   exact (CommonDriftPredictable.driftProcessAssembled_norm_le T (hWm i₀) (X a)).trans
     (mul_le_mul_of_nonneg_left (norm_le_pi_norm X a) T.coe_nonneg)
 
+/-- The coordinatewise Itô operator with its finite-product norm estimate. -/
+@[expose] def boundedItoVector {κ : Type*} [Fintype κ] (i : ι) (T : ℝ≥0)
+    (X : κ → H2 𝓕 μ T) : {Y : κ → H2 𝓕 μ T // ‖Y‖ ≤ Real.sqrt T * ‖X‖} := by
+  refine ⟨fun a ↦ CommonItoPredictable.itoProcessAssembled (hW i) T (hWm i) (hWc i) (X a), ?_⟩
+  apply (pi_norm_le_iff_of_nonneg (mul_nonneg (Real.sqrt_nonneg _) (norm_nonneg X))).mpr
+  intro a
+  exact (CommonItoPredictable.itoProcessAssembled_norm_le (hW i) T (hWm i) (hWc i) (X a)).trans
+    (mul_le_mul_of_nonneg_left (norm_le_pi_norm X a) (Real.sqrt_nonneg _))
+
 /-- The actual Itô process assembled in predictable H², one Brownian channel
 at a time and one literal state coordinate at a time. -/
 @[expose] def itoVector {κ : Type*} [Fintype κ] (i : ι) (T : ℝ≥0)
     (X : κ → H2 𝓕 μ T) : κ → H2 𝓕 μ T :=
-  fun a ↦ CommonItoPredictable.itoProcessAssembled (hW i) T (hWm i) (hWc i) (X a)
+  (boundedItoVector hW hWm hWc i T X).val
 
 omit [Fintype ι] in
 theorem itoVector_add {κ : Type*} [Fintype κ] (i : ι) (T : ℝ≥0)
@@ -91,10 +112,7 @@ theorem itoVector_sub {κ : Type*} [Fintype κ] (i : ι) (T : ℝ≥0)
 omit [Fintype ι] in
 theorem itoVector_norm_le {κ : Type*} [Fintype κ] (i : ι) (T : ℝ≥0)
     (X : κ → H2 𝓕 μ T) : ‖itoVector hW hWm hWc i T X‖ ≤ Real.sqrt (T : ℝ) * ‖X‖ := by
-  apply (pi_norm_le_iff_of_nonneg (mul_nonneg (Real.sqrt_nonneg _) (norm_nonneg X))).mpr
-  intro a
-  exact (CommonItoPredictable.itoProcessAssembled_norm_le (hW i) T (hWm i) (hWc i) (X a)).trans
-    (mul_le_mul_of_nonneg_left (norm_le_pi_norm X a) (Real.sqrt_nonneg _))
+  exact (boundedItoVector hW hWm hWc i T X).property
 
 variable {κ ν : Type*} [Fintype κ] [Fintype ν]
 

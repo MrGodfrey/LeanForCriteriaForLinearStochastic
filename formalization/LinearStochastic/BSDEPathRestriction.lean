@@ -126,13 +126,17 @@ theorem h2_ext {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProb
     (hpre : restriction (hWm i₀) (show a ≤ a + δ from le_add_right le_rfl) f =
       restriction (hWm i₀) (show a ≤ a + δ from le_add_right le_rfl) g)
     (hshift : shiftCLM a δ (a + δ) le_rfl f = shiftCLM a δ (a + δ) le_rfl g) : f = g := by
+  have hAdapt : StronglyAdapted 𝓕 (W i₀) :=
+    (inferInstance : CommonItoIsometry.ForwardIndependent (W i₀) 𝓕 μ).adapted
+  have hMeas : ∀ t, Measurable ((W i₀) t) :=
+    fun t ↦ (hAdapt t).measurable.mono (𝓕.le t) le_rfl
   have hp : (f : ℝ≥0 × Ω → ℝ) =ᵐ[(timeMeasure_T a).prod μ] g := by
     have hf : (restriction (hWm i₀) (show a ≤ a+δ from le_add_right le_rfl) f : ℝ≥0 × Ω → ℝ)
         =ᵐ[(timeMeasure_T a).prod μ] f :=
-      ae_of_ae_trim (predictable_le_prod 𝓕) (restriction_ae (hWm i₀) (le_add_right le_rfl) f)
+      ae_of_ae_trim (predictable_le_prod 𝓕) (restriction_ae hMeas (le_add_right le_rfl) f)
     have hg : (restriction (hWm i₀) (show a ≤ a+δ from le_add_right le_rfl) g : ℝ≥0 × Ω → ℝ)
         =ᵐ[(timeMeasure_T a).prod μ] g :=
-      ae_of_ae_trim (predictable_le_prod 𝓕) (restriction_ae (hWm i₀) (le_add_right le_rfl) g)
+      ae_of_ae_trim (predictable_le_prod 𝓕) (restriction_ae hMeas (le_add_right le_rfl) g)
     rw [hpre] at hf
     exact hf.symm.trans hg
   have hs : (fun z : ℝ≥0 × Ω ↦ f (a+z.1,z.2)) =ᵐ[(timeMeasure_T δ).prod μ]

@@ -89,11 +89,21 @@ theorem feasible_eq_residual_ker
     [FiniteDimensional ℝ X] (L : X →ₗ[ℝ] G) (M : F →ₗ[ℝ] G)
     (U₀ : H →ₗ[ℝ] G) (hU : U₀.range = M.adjoint.ker) :
     feasibleSpace L M = (U₀.adjoint.comp L).ker := by
-  have hk : U₀.adjoint.ker = M.range := by
-    rw [← U₀.orthogonal_range, hU, M.adjoint.orthogonal_ker,
-      LinearMap.adjoint_adjoint]
-  rw [LinearMap.ker_comp, hk]
-  rfl
+  have hR : U₀.rangeᗮ = M.range := by
+    rw [hU, M.adjoint.orthogonal_ker, LinearMap.adjoint_adjoint]
+  have hD : (L.adjoint.comp U₀).rangeᗮ = (U₀.adjoint.comp L).ker := by
+    rw [LinearMap.orthogonal_range, LinearMap.adjoint_comp, LinearMap.adjoint_adjoint]
+  rw [← hD]
+  ext x
+  change L x ∈ M.range ↔ x ∈ (L.adjoint.comp U₀).rangeᗮ
+  rw [← hR, Submodule.mem_orthogonal, Submodule.mem_orthogonal]
+  constructor
+  · intro h y hy
+    obtain ⟨z, rfl⟩ := hy
+    exact (L.adjoint_inner_left x (U₀ z)).trans (h (U₀ z) ⟨z, rfl⟩)
+  · intro h y hy
+    obtain ⟨z, rfl⟩ := hy
+    exact (L.adjoint_inner_left x (U₀ z)).symm.trans (h ((L.adjoint.comp U₀) z) ⟨z, rfl⟩)
 
 /-- The residual rank is precisely the dimension removed at this step. -/
 theorem residual_rank_eq_dimension_drop (L : X →ₗ[ℝ] G) (M : F →ₗ[ℝ] G)

@@ -37,8 +37,14 @@ theorem inject_adjoint (i : ι) : (inject (E := E) i).adjoint = project i := by
 omit instFiniteDimensionalℝE in
 theorem sum_inject_project
     [FiniteDimensional ℝ E] (x : BlockSpace E ι) : ∑ i, inject i (project i x) = x := by
-  ext j
-  simp [inject, project]
+  apply ext_inner_right ℝ
+  intro y
+  change inner ℝ (∑ i, inject i (project i x)) y = ∑ i, inner ℝ (x i) (y i)
+  rw [sum_inner]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [← LinearMap.adjoint_inner_right, inject_adjoint]
+  rfl
 
 @[expose] def block (Z : BlockSpace E ι →ₗ[ℝ] BlockSpace E ι) (i j : ι) : E →ₗ[ℝ] E :=
   (project i).comp (Z.comp (inject j))
@@ -116,9 +122,16 @@ omit instFiniteDimensionalℝE instDecidableEqι in
 theorem positive_sum
     [FiniteDimensional ℝ E] (R : ι → E →ₗ[ℝ] E) (hR : ∀ i, (R i).IsPositive) :
     (∑ i, R i).IsPositive := by
-  exact Finset.sum_induction R LinearMap.IsPositive (fun _ _ ha hb
-      => ha.add hb) LinearMap.isPositive_zero
-    (fun i _ => hR i)
+  rw [LinearMap.isPositive_iff]
+  constructor
+  · intro x y
+    simp only [LinearMap.sum_apply, sum_inner, inner_sum]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [← LinearMap.adjoint_inner_right, (hR i).adjoint_eq]
+  · intro x
+    simp only [LinearMap.sum_apply, sum_inner]
+    exact Finset.sum_nonneg fun i _ => (hR i).inner_nonneg_left x
 
 omit instDecidableEqι in
 theorem positive_summands_zero

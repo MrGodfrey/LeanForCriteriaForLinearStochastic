@@ -32,6 +32,10 @@ theorem restriction_paste {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure 
     (hX : (X : ℝ≥0 × Ω → ℝ) =ᵐ[(timeMeasure_T a).prod μ] Function.uncurry R)
     (hZ : (Z : ℝ≥0 × Ω → ℝ) =ᵐ[(timeMeasure_T (a + δ)).prod μ] Function.uncurry (paste a R S)) :
     restriction hWm (show a ≤ a+δ from le_add_right le_rfl) Z = X := by
+  have hAdapt : StronglyAdapted 𝓕 W :=
+    (inferInstance : CommonItoIsometry.ForwardIndependent W 𝓕 μ).adapted
+  have hMeas : ∀ t, Measurable (W t) :=
+    fun t ↦ (hAdapt t).measurable.mono (𝓕.le t) le_rfl
   apply Lp.ext
   apply (Lp.stronglyMeasurable _).ae_eq_trim_of_stronglyMeasurable (predictable_le_prod 𝓕)
       (Lp.stronglyMeasurable _)
@@ -40,7 +44,7 @@ theorem restriction_paste {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure 
         ⟨ht.1,ht.2.trans (le_add_right le_rfl)⟩) le_rfl) le_rfl
   have ht : ∀ᵐ t ∂timeMeasure_T a, t ≤ a := by
     filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht using ht.2
-  filter_upwards [ae_of_ae_trim (predictable_le_prod 𝓕) (restriction_ae hWm (show a ≤
+  filter_upwards [ae_of_ae_trim (predictable_le_prod 𝓕) (restriction_ae hMeas (show a ≤
     a+δ from le_add_right le_rfl) Z),
     hZ.filter_mono (ae_mono hm),hX,Measure.quasiMeasurePreserving_fst.ae ht] with z hr hz hx ht
   exact hr.trans (hz.trans ((ite_eq_left ht).trans hx.symm))

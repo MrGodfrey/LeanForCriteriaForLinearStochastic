@@ -76,16 +76,26 @@ theorem approximate_iff_dense {Ω E U κ τ ι : Type*} [mΩ : MeasurableSpace �
     ActualControlProperties.Approximate (𝓕:=𝓕) b (fun i=>(hW i).toIsPreBrownianReal) hWm T A B C D ↔
       Dense (Set.range (terminalCLM (𝓕:=𝓕) b c hW hWm i₀ T A B C D)) := by
   constructor
-  · intro h η
-    apply Metric.mem_closure_iff.mpr
-    intro ε hε
-    obtain ⟨u,X,XT,hX,he⟩ := h 0 η (lpMeas.aestronglyMeasurable η) (ε^2) (sq_pos_of_pos hε)
-    refine ⟨terminalCLM (𝓕:=𝓕) b c hW hWm i₀ T A B C D u,⟨u,rfl⟩,?_⟩
+  · intro h
+    let L := terminalCLM (𝓕:=𝓕) b c hW hWm i₀ T A B C D
+    change Dense (L.range : Set (lpMeas E ℝ (𝓕 T) 2 μ))
+    apply Submodule.dense_iff_topologicalClosure_eq_top.mpr
+    apply (HilbertDuality.dense_range_iff_adjoint_ker_eq_bot L).mpr
+    apply eq_bot_iff.mpr
+    intro η hη
+    change η = 0
+    by_contra hne
+    have hpos : 0 < ‖η‖^2 := sq_pos_of_pos (norm_pos_iff.mpr hne)
+    obtain ⟨u,X,XT,hX,he⟩ := h 0 η (lpMeas.aestronglyMeasurable η) (‖η‖^2) hpos
     have ht := terminal_eq (𝓕:=𝓕) b c hW hWm i₀ T A B C D u X XT hX
-    rw [dist_comm,dist_eq_norm]
-    change ‖(terminal (𝓕:=𝓕) b c hW hWm i₀ T A B C D u : Lp E 2 μ)-(η:Lp E 2 μ)‖<ε
-    rw [ht]
-    nlinarith [norm_nonneg (XT-(η:Lp E 2 μ))]
+    have hdist : ‖L u-η‖^2 < ‖η‖^2 := by
+      change ‖(terminal (𝓕:=𝓕) b c hW hWm i₀ T A B C D u : Lp E 2 μ)-(η:Lp E 2 μ)‖^2 < _
+      rw [ht]
+      exact he
+    have hz : inner ℝ (L u) η = 0 := by
+      rw [← L.adjoint_inner_right, (show L.adjoint η = 0 from hη), inner_zero_right]
+    rw [norm_sub_sq_real, hz] at hdist
+    nlinarith only [hdist, sq_nonneg ‖L u‖]
   · intro hd
     have hd' : Dense (relativeTerminals (𝓕:=𝓕) b (fun i=>(hW i).toIsPreBrownianReal) hWm T A B C D :
         Set (lpMeas E ℝ (𝓕 T) 2 μ)) := by

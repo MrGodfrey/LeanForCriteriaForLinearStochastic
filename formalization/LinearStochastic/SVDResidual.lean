@@ -20,10 +20,21 @@ variable {E F X ι : Type*}
 /-- Actual selected rows of an orthogonal coordinate transform. -/
 @[expose]
 def rows (b : OrthonormalBasis ι ℝ F) (s : Set ι) [DecidablePred (· ∈ s)]
-    (L : X →ₗ[ℝ] F) : X →ₗ[ℝ] EuclideanSpace ℝ s where
-  toFun x := WithLp.toLp 2 (fun i => b.repr (L x) i.val)
-  map_add' x y := by ext i; simp
-  map_smul' a x := by ext i; simp
+    (L : X →ₗ[ℝ] F) : X →ₗ[ℝ] EuclideanSpace ℝ s :=
+  let selected := Finset.univ.filter (fun i => i ∈ s)
+  let embedding := EuclideanSpace.restrict₂ (𝕜 := ℝ) (Finset.subset_univ selected)
+  let input (x : X) : EuclideanSpace ℝ (Finset.univ : Finset ι) :=
+    WithLp.toLp 2 (fun i => b.repr (L x) i.val)
+  let row (i : s) : selected := ⟨i.val, Finset.mem_filter.mpr ⟨Finset.mem_univ _, i.property⟩⟩
+  { toFun := fun x => WithLp.toLp 2 (fun i => embedding (input x) (row i))
+    map_add' := by
+      intro x y
+      ext i
+      simp [embedding, input, row]
+    map_smul' := by
+      intro a x
+      ext i
+      simp [embedding, input, row] }
 
 omit [FiniteDimensional ℝ F] [FiniteDimensional ℝ X] in
 theorem rows_ker (b : OrthonormalBasis ι ℝ F) (s : Set ι) [DecidablePred (· ∈ s)]

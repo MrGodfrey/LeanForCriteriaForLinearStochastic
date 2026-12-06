@@ -44,11 +44,22 @@ theorem uniformPositive_of_norm_sub_lt
     [CompleteSpace E] (T S : E →L[ℝ] E) (ε : ℝ)
     (_hε : 0 < ε) (hT : ∀ x, ε * ‖x‖ ^ 2 ≤ inner ℝ (T x) x)
     (hclose : ‖S - T‖ < ε) : UniformPositive S := by
-  refine ⟨ε - ‖S - T‖, sub_pos.mpr hclose, ?_⟩
+  let D := S - T
+  let δ := ‖D‖ / ε
+  have hδ : δ < 1 := (div_lt_one _hε).mpr hclose
+  refine ⟨ε * (1 - δ), mul_pos _hε (sub_pos.mpr hδ), ?_⟩
   intro x
-  have hinner := neg_le_of_abs_le (abs_real_inner_le_norm ((S - T) x) x)
-  have hop := mul_le_mul_of_nonneg_right ((S - T).le_opNorm x) (norm_nonneg x)
-  simp only [sub_apply, inner_sub_left] at hinner hop
+  have he : ε * (1 - δ) = ε - ‖D‖ := by
+    dsimp only [δ]
+    field_simp
+  rw [he]
+  have hdual := abs_real_inner_le_norm x (D.adjoint x)
+  rw [ContinuousLinearMap.adjoint_inner_right] at hdual
+  have hop := mul_le_mul_of_nonneg_left (D.adjoint.le_opNorm x) (norm_nonneg x)
+  rw [ContinuousLinearMap.adjoint.norm_map] at hop
+  have hind := neg_le_of_abs_le (hdual.trans hop)
+  change -(‖x‖ * (‖D‖ * ‖x‖)) ≤ inner ℝ ((S - T) x) x at hind
+  rw [sub_apply, inner_sub_left] at hind
   nlinarith [hT x]
 
 /-- The actual cone lives in the real vector space of symmetric operators. -/

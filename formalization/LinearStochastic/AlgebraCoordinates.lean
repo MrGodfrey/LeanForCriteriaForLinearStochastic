@@ -73,12 +73,14 @@ theorem identity_kronecker_mulVec [Fintype σ]
     (K : Matrix ρ (Fin n) ℝ) (N : Matrix ρ α ℝ) :
     Matrix (Fin r ⊕ ((Fin m × ρ) ⊕ ρ))
       ((Fin m × Fin n) ⊕ ((Fin m × α) ⊕ α)) ℝ :=
+  let join := (IsometryEquiv.sumArrowIsometryEquivProdArrow
+    (α := Fin m × α) (β := α) (γ := ℝ)).symm
   Matrix.fromRows
-    (Matrix.fromCols (joint (fun j => (D j).transpose)) (Matrix.fromCols 0 0))
+    (Matrix.fromCols (joint (fun j => (D j).transpose)) (fun _ => join (0, 0)))
     (Matrix.fromRows
       (Matrix.fromCols ((1 : Matrix (Fin m) (Fin m) ℝ).kronecker K)
-        (Matrix.fromCols ((1 : Matrix (Fin m) (Fin m) ℝ).kronecker N) 0))
-      (Matrix.fromCols (K * joint (fun j => (C j).transpose)) (Matrix.fromCols 0 N)))
+        (fun i => join (((1 : Matrix (Fin m) (Fin m) ℝ).kronecker N) i, 0)))
+      (Matrix.fromCols (K * joint (fun j => (C j).transpose)) (fun i => join (0, N i))))
 
 /-- Exact action of the three-by-three block pair on its coordinate vectors. -/
 theorem next_action [Fintype α]
@@ -96,12 +98,20 @@ theorem next_action [Fintype α]
         (K.mulVec (A.transpose.mulVec v +
           ∑ j, (C j).transpose.mulVec (fun i => a (.inl (j, i)))) +
           N.mulVec (fun i => a (.inr (.inr i))))) := by
+  have blocks : nextN C D K N =
+    Matrix.fromRows
+      (Matrix.fromCols (joint (fun j => (D j).transpose)) (Matrix.fromCols 0 0))
+      (Matrix.fromRows
+        (Matrix.fromCols ((1 : Matrix (Fin m) (Fin m) ℝ).kronecker K)
+          (Matrix.fromCols ((1 : Matrix (Fin m) (Fin m) ℝ).kronecker N) 0))
+        (Matrix.fromCols (K * joint (fun j => (C j).transpose)) (Matrix.fromCols 0 N))) := rfl
+  rw [blocks]
   ext i
   rcases i with i | (⟨j, i⟩ | i)
-  · simp [nextK, nextN, -Matrix.fromRows_fromCols_eq_fromBlocks, joint_mulVec, Function.comp_def]
-  · simp [nextK, nextN, -Matrix.fromRows_fromCols_eq_fromBlocks, identity_kronecker_mulVec,
+  · simp [nextK, -Matrix.fromRows_fromCols_eq_fromBlocks, joint_mulVec, Function.comp_def]
+  · simp [nextK, -Matrix.fromRows_fromCols_eq_fromBlocks, identity_kronecker_mulVec,
     Function.comp_def]
-  · simp [nextK, nextN, -Matrix.fromRows_fromCols_eq_fromBlocks, ← Matrix.mulVec_mulVec,
+  · simp [nextK, -Matrix.fromRows_fromCols_eq_fromBlocks, ← Matrix.mulVec_mulVec,
     joint_mulVec, Matrix.mulVec_add,
       Function.comp_def, add_assoc]
 

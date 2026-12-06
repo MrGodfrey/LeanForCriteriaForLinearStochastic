@@ -192,7 +192,11 @@ theorem driftContinuousMod_indistinguishable {B : ℝ≥0 → Ω → ℝ}
     (T : ℝ≥0) (hBm : ∀ t, Measurable (B t)) (g : H2 𝓕 μ T) :
     ∀ᵐ ω ∂μ, ∀ t, t ≤ T → CommonDriftPredictable.driftContinuousMod T hBm g t ω =
       ∫ s in Ioc (0 : ℝ≥0) t, g (s,ω) ∂timeMeasure := by
-  have hc := CommonDriftPathwise.driftContinuousMod_continuousOn T hBm g
+  have hAdapt : StronglyAdapted 𝓕 B :=
+    (inferInstance : CommonItoIsometry.ForwardIndependent B 𝓕 μ).adapted
+  have hMeas : ∀ t, Measurable (B t) :=
+    fun t ↦ (hAdapt t).measurable.mono (𝓕.le t) le_rfl
+  have hc := CommonDriftPathwise.driftContinuousMod_continuousOn T hMeas g
   have hset : Icc (0 : ℝ≥0) T = Iic T := by ext t; simp
   rw [hset] at hc
   have he : ∀ᵐ ω ∂μ, ∀ t, t ≤ T →

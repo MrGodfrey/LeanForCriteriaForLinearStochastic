@@ -35,8 +35,12 @@ theorem product_ae_of_horizon_indistinguishable [SFinite μ] (T : ℝ≥0)
   have ht : ∀ᵐ t ∂timeMeasure_T T, t ≤ T := by
     filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht
     exact ht.2
+  have htProd := (Measure.ae_prod_iff_ae_ae (ν := μ)
+    (p := fun z : ℝ≥0 × Ω ↦ z.1 ≤ T)
+    ((show MeasurableSet (Set.Iic T) from measurableSet_Iic).preimage measurable_fst)).2
+    (ht.mono fun t h ↦ ae_of_all μ fun _ ↦ h)
   filter_upwards [Measure.quasiMeasurePreserving_snd.ae h,
-    Measure.quasiMeasurePreserving_fst.ae ht] with z hz ht
+    htProd] with z hz ht
   exact hz z.1 ht
 
 variable {ι κ ν : Type*} [Fintype ι] [Fintype κ] [Fintype ν]

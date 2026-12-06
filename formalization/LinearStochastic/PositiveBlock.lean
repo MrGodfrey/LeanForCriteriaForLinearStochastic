@@ -24,15 +24,19 @@ theorem factor_of_kernel_le
     [FiniteDimensional ℝ E] [FiniteDimensional ℝ F] (Q : E →ₗ[ℝ] E) (S : E →ₗ[ℝ] F)
     (h : Q.ker ≤ S.ker) : ∃ Γ : E →ₗ[ℝ] F, Γ.comp Q = S := by
   let g := (Q.ker.liftQ S h).comp Q.quotKerEquivRange.symm.toLinearMap
-  obtain ⟨Γ, hΓ⟩ := g.exists_extend
-  refine ⟨Γ, ?_⟩
-  ext x
-  change Γ (Q x) = S x
-  have hx := LinearMap.congr_fun hΓ ⟨Q x, ⟨x, rfl⟩⟩
-  simp only [g, LinearMap.comp_apply, Submodule.subtype_apply,
-    LinearEquiv.coe_coe] at hx
-  rw [Q.quotKerEquivRange_symm_apply_image x ⟨x, rfl⟩] at hx
-  simpa only [Submodule.liftQ_apply, Submodule.mkQ_apply] using hx
+  have hg (x : E) : g (Q.rangeRestrict x) = S x := by
+    change Q.ker.liftQ S h (Q.quotKerEquivRange.symm ⟨Q x, ⟨x, rfl⟩⟩) = S x
+    rw [Q.quotKerEquivRange_symm_apply_image x ⟨x, rfl⟩]
+    rfl
+  refine ⟨(Q.range.subtype.comp g.adjoint).adjoint, ?_⟩
+  apply LinearMap.ext
+  intro x
+  apply ext_inner_right ℝ
+  intro y
+  change inner ℝ ((Q.range.subtype.comp g.adjoint).adjoint (Q x)) y = inner ℝ (S x) y
+  rw [LinearMap.adjoint_inner_left]
+  change inner ℝ (Q.rangeRestrict x) (g.adjoint y) = _
+  rw [LinearMap.adjoint_inner_right, hg]
 
 omit instFiniteDimensionalℝE instFiniteDimensionalℝF in
 /-- Positivity of the actual two-by-two quadratic form forces the
@@ -44,16 +48,15 @@ theorem positive_block_kernel_le
     Q.ker ≤ S.ker := by
   intro x hx
   change Q x = 0 at hx
-  change S x = 0
-  apply ext_inner_right ℝ
-  intro y
-  simp only [inner_zero_left]
+  rw [← S.ker.orthogonal_orthogonal, S.orthogonal_ker]
+  intro u hu
+  obtain ⟨y, rfl⟩ := hu
+  rw [LinearMap.adjoint_inner_left, real_inner_comm]
   have hlin : ∀ t : ℝ, 0 ≤ 0 * (t * t) + (2 * inner ℝ (S x) y) * t +
       inner ℝ (R y) y := by
     intro t
     have h := hblock (t • x) y
-    simp only [map_smul, hx, smul_zero, inner_zero_left, zero_add,
-      real_inner_smul_left] at h
+    simp only [map_smul, hx, smul_zero, inner_zero_left, zero_add, real_inner_smul_left] at h
     nlinarith
   have hd := discrim_le_zero hlin
   simp only [discrim, mul_zero, zero_mul, sub_zero] at hd

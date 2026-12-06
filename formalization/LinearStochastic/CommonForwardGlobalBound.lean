@@ -53,9 +53,13 @@ theorem restriction_norm {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure �
     [∀ i, CommonItoIsometry.ForwardIndependent (W i) 𝓕 μ]
     (hWm : ∀ i t, Measurable (W i t)) (i₀ : ι) {t T : ℝ≥0} (h : t ≤ T) (f : H2 𝓕 μ T) :
     ‖restriction (hWm i₀) h f‖ ≤ ‖f‖ := by
+  have hAdapt : StronglyAdapted 𝓕 (W i₀) :=
+    (inferInstance : CommonItoIsometry.ForwardIndependent (W i₀) 𝓕 μ).adapted
+  have hMeas : ∀ t, Measurable ((W i₀) t) :=
+    fun t ↦ (hAdapt t).measurable.mono (𝓕.le t) le_rfl
   simp only [Lp.norm_def]
   apply ENNReal.toReal_mono (Lp.memLp f).eLpNorm_lt_top.ne
-  rw [eLpNorm_congr_ae (restriction_ae (hWm i₀) h f)]
+  rw [eLpNorm_congr_ae (restriction_ae hMeas h f)]
   exact eLpNorm_mono_measure _ (measure_le (hWm i₀) h)
 
 include hWc in

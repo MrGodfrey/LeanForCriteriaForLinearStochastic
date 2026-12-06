@@ -51,8 +51,17 @@ theorem linear_combination {Ω E U κ τ ι : Type*} [mΩ : MeasurableSpace Ω]
   have hh := SectionSolutionLinearity.SectionIntegralSolution.add b (fun i =>
       (hW i).toIsPreBrownianReal) hWm T (a • ξ) (d • η)
     _ _ _ _ _ _ (a • R T) (d • S T) hx' hy'
+  let L := B.compLpL 2 (spacetimeMeasure 𝓕 μ T)
+  have hcontrol : L (a • u+d • z) = a • L u+d • L z := by
+    apply ext_inner_right ℝ
+    intro ψ
+    rw [← L.adjoint_inner_right, inner_add_left, real_inner_smul_left, real_inner_smul_left,
+      inner_add_left, real_inner_smul_left, real_inner_smul_left,
+      L.adjoint_inner_right,L.adjoint_inner_right]
   have hd : A.compLp (a • X+d • Y)+B.compLp (a • u+d • z) =
       a • (A.compLp X+B.compLp u)+d • (A.compLp Y+B.compLp z) := by
+    change A.compLp (a • X+d • Y)+L (a • u+d • z) = a • (A.compLp X+L u)+d • (A.compLp Y+L z)
+    rw [hcontrol]
     simp only [←ContinuousLinearMap.compLpₗ_apply,map_add,map_smul,smul_add]
     abel
   have hz : (fun i => (C i).compLp (a • X+d • Y)+(D i).compLp (a • u+d • z)) =

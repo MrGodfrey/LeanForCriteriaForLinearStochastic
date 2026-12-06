@@ -119,11 +119,30 @@ theorem memLp_value
     [CommonItoIsometry.ForwardIndependent B 𝓕 μ] (_hBmeas : ∀ t, Measurable (B t))
     (V : SimpleProcess ℝ (𝓕))
     (p : ℝ≥0 × ℝ≥0) : MemLp (V.value p) 2 μ := by
-  have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
-  exact MemLp.of_bound
-    ((V.measurable_value p).mono ((𝓕).le p.1)
-      le_rfl).aestronglyMeasurable
-    V.valueBound (ae_of_all _ (V.value_le_valueBound p))
+  let D := fun ω => B (p.1 + 1) ω - B p.1 ω
+  have ht : p.1 ≤ p.1 + 1 := by simp
+  have hV := (V.measurable_value p).mono (𝓕.le p.1) le_rfl
+  have hD : Measurable D := (_hBmeas _).sub (_hBmeas _)
+  have hi := CommonItoIsometry.adapted_indepFun_increment hB _hBmeas ht (V.measurable_value p)
+  have hi2 : IndepFun (fun ω => V.value p ω ^ 2) (fun ω => D ω ^ 2) μ :=
+    hi.comp (φ := fun x : ℝ => x ^ 2) (ψ := fun x : ℝ => x ^ 2) (by fun_prop) (by fun_prop)
+  have hD2 : Integrable (fun ω => D ω ^ 2) μ :=
+    hB.isGaussianProcess.hasGaussianLaw_sub.memLp_two.integrable_sq
+  have hw : Integrable (fun ω => V.value p ω ^ 2 * D ω ^ 2) μ :=
+    hD2.bdd_mul (hV.pow_const 2).aestronglyMeasurable
+      (Filter.Eventually.of_forall fun ω => by
+        rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
+        exact sq_le_sq' (abs_le.mp (V.value_le_valueBound p ω)).1
+          (abs_le.mp (V.value_le_valueBound p ω)).2)
+  have hnonzero : ¬(fun ω => D ω ^ 2) =ᵐ[μ] 0 := by
+    intro hz
+    have hnorm := CommonItoIsometry.integral_increment_sq hB ht
+    change ∫ ω, D ω ^ 2 ∂μ = _ at hnorm
+    rw [integral_congr_ae hz] at hnorm
+    simp at hnorm
+  apply (memLp_two_iff_integrable_sq hV.aestronglyMeasurable).mpr
+  exact hi2.integrable_left_of_integrable_op (· * ·) 1 one_ne_zero (by simp [eNorm_mul])
+    hw (hV.pow_const 2).aestronglyMeasurable (hD.pow_const 2).aestronglyMeasurable hnonzero
 
 /-- Each truncated summand `V(p)·(B_{p.2∧t} − B_{p.1∧t})` is in `L²`: for `p.1 ≤ t`
 an adapted coefficient times the increment over `[p.1, p.2∧t]`; past `t` the zero

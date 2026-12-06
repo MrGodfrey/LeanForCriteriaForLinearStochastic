@@ -31,8 +31,12 @@ theorem primitive_restriction {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Meas
     ∀ᵐ ω ∂μ, ∀ t, t ≤ a →
       (∫ s in Ioc (0 : ℝ≥0) t, CommonHorizonRestriction.restriction hWm h g (s,ω) ∂timeMeasure) =
       ∫ s in Ioc (0 : ℝ≥0) t, g (s,ω) ∂timeMeasure := by
+  have hAdapt : StronglyAdapted 𝓕 W :=
+    (inferInstance : CommonItoIsometry.ForwardIndependent W 𝓕 μ).adapted
+  have hMeas : ∀ t, Measurable (W t) :=
+    fun t ↦ (hAdapt t).measurable.mono (𝓕.le t) le_rfl
   exact CommonLocalCoefficients.primitive_congr_spacetime a
-    (ae_of_ae_trim (predictable_le_prod 𝓕) (CommonHorizonRestriction.restriction_ae hWm h g))
+    (ae_of_ae_trim (predictable_le_prod 𝓕) (CommonHorizonRestriction.restriction_ae hMeas h g))
 
 /-- The actual shifted H² representative has precisely the translated primitive. -/
 theorem primitive_shift (a δ T : ℝ≥0) (h : a + δ ≤ T) (g : H2 𝓕 μ T) :

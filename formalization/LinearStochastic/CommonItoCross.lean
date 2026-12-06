@@ -34,15 +34,37 @@ def PairForwardIndependent (B C : ℝ≥0 → Ω → ℝ) (𝓕 : Filtration ℝ
       (MeasurableSpace.comap (fun ω ↦
         ((fun u ↦ B (s+u) ω - B s ω), (fun u ↦ C (s+u) ω - C s ω))) inferInstance) μ
 
+omit [IsProbabilityMeasure μ] in
+include hFB hFC in
+private theorem measurable_forward_pair (s : ℝ≥0) :
+    Measurable (fun ω ↦ ((fun u ↦ B (s+u) ω - B s ω), (fun u ↦ C (s+u) ω - C s ω))) := by
+  have hB' (t : ℝ≥0) : Measurable (B t) := (hFB.adapted t).measurable.mono (𝓕.le t) le_rfl
+  have hC' (t : ℝ≥0) : Measurable (C t) := (hFC.adapted t).measurable.mono (𝓕.le t) le_rfl
+  exact (Measurable.of_eval (fun t => (hB' (s+t)).sub (hB' s))).prodMk
+    (Measurable.of_eval (fun t => (hC' (s+t)).sub (hC' s)))
+
+private theorem swap_indep {α β γ δ : Type*} [MeasurableSpace α] [MeasurableSpace β]
+    [MeasurableSpace γ] [MeasurableSpace δ] {ν : Measure α} {f : α → β} {g : α → γ × δ}
+    (hf : Measurable f) (hg : Measurable g) (hi : IndepFun f g ν) :
+    IndepFun f (Prod.swap ∘ g) ν :=
+  hi.comp₀ hf.aemeasurable hg.aemeasurable measurable_id.aemeasurable measurable_swap.aemeasurable
+
 omit [IsProbabilityMeasure μ] hFB hFC in
 theorem PairForwardIndependent.symm
     [ForwardIndependent B 𝓕 μ] [ForwardIndependent C 𝓕 μ] (h : PairForwardIndependent B C 𝓕 μ) :
     PairForwardIndependent C B 𝓕 μ := by
   intro s
-  exact indep_of_indep_of_le_right (h s)
-    (((measurable_snd.prodMk measurable_fst).comp
-      (comap_measurable (fun ω ↦
-        ((fun u ↦ B (s+u) ω - B s ω), (fun u ↦ C (s+u) ω - C s ω))))).comap_le)
+  let Z := fun ω ↦ ((fun u ↦ B (s+u) ω - B s ω), (fun u ↦ C (s+u) ω - C s ω))
+  have hZ : Measurable Z := measurable_forward_pair (𝓕 := 𝓕) (μ := μ) s
+  have hi : @IndepFun Ω Ω _ mΩ (𝓕 s) _ id Z μ := by
+    change Indep (MeasurableSpace.comap id (𝓕 s)) (MeasurableSpace.comap Z _) μ
+    rw [MeasurableSpace.comap_id]
+    exact h s
+  have hι : @Measurable Ω Ω mΩ (𝓕 s) id := measurable_id.mono (𝓕.le s) le_rfl
+  have hs := @swap_indep Ω Ω (ℝ≥0 → ℝ) (ℝ≥0 → ℝ) mΩ (𝓕 s) _ _ μ id Z hι hZ hi
+  change Indep (MeasurableSpace.comap id (𝓕 s)) (MeasurableSpace.comap (Prod.swap ∘ Z) _) μ at hs
+  rw [MeasurableSpace.comap_id] at hs
+  exact hs
 
 omit [IsProbabilityMeasure μ] hFB hFC in
 theorem adapted_indepFun_pair
@@ -54,7 +76,9 @@ theorem adapted_indepFun_pair
   have h := indep_of_indep_of_le_left (hp s) (measurable_iff_comap_le.mp hφ)
   have hi : IndepFun φ (fun ω ↦ ((fun u ↦ B (s+u) ω - B s ω),
       (fun u ↦ C (s+u) ω - C s ω))) μ := h
-  exact hi.comp measurable_id hH
+  have hφ' : Measurable φ := Measurable.mono hφ (𝓕.le s) le_rfl
+  exact hi.comp₀ hφ'.aemeasurable (measurable_forward_pair (𝓕 := 𝓕) (μ := μ) s).aemeasurable
+    measurable_id.aemeasurable hH.aemeasurable
 
 include hB hC
 

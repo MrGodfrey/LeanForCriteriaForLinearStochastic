@@ -52,14 +52,13 @@ theorem input_dimension_lower_bound
     [FiniteDimensional ℝ E] [FiniteDimensional ℝ W] (B : U →ₗ[ℝ] E) (D : U →ₗ[ℝ] W)
     (hD : Function.Surjective D) (hB : D.ker.map B ≠ ⊥) :
     finrank ℝ W + 1 ≤ finrank ℝ U := by
-  have hk : D.ker ≠ ⊥ := by
-    intro h
-    apply hB
-    simp [h]
-  have hpos : 0 < finrank ℝ D.ker := by
-    exact Nat.pos_of_ne_zero (fun h => hk (Submodule.finrank_eq_zero.mp h))
-  have hdim := D.finrank_range_add_finrank_ker
-  rw [LinearMap.range_eq_top.mpr hD, finrank_top] at hdim
+  let _ : FiniteDimensional ℝ (D.ker.map B) :=
+    FiniteDimensional.of_injective (D.ker.map B).subtype Subtype.val_injective
+  have hpos : 0 < finrank ℝ (D.ker.map B) :=
+    Nat.pos_of_ne_zero (fun h => hB (Submodule.finrank_eq_zero.mp h))
+  have hker := Submodule.finrank_map_le B D.ker
+  have hdim := D.ker.finrank_add_finrank_orthogonal
+  rw [D.orthogonal_ker, D.finrank_range_adjoint, LinearMap.range_eq_top.mpr hD, finrank_top] at hdim
   omega
 
 omit instFiniteDimensionalℝU instFiniteDimensionalℝW in
@@ -69,14 +68,14 @@ theorem range_id_sub_rightInverse_comp
     [FiniteDimensional ℝ U] [FiniteDimensional ℝ W] (D : U →ₗ[ℝ] W) (J : W →ₗ[ℝ] U)
     (hJ : D.comp J = LinearMap.id) :
     (LinearMap.id - J.comp D).range = D.ker := by
-  ext u
-  constructor
-  · rintro ⟨v, rfl⟩
-    change D (v - J (D v)) = 0
-    have h := LinearMap.congr_fun hJ (D v)
-    change D (J (D v)) = D v at h
+  apply le_antisymm
+  · rw [← D.ker_adjoint_comp_self]
+    rintro _ ⟨u, rfl⟩
+    change D.adjoint (D (u - J (D u))) = 0
+    have h := LinearMap.congr_fun hJ (D u)
+    change D (J (D u)) = D u at h
     simp [h]
-  · intro hu
+  · intro u hu
     refine ⟨u, ?_⟩
     change u - J (D u) = u
     change D u = 0 at hu
@@ -88,7 +87,23 @@ theorem effective_drift_range
     [FiniteDimensional ℝ E] (B : U →ₗ[ℝ] E) (D : U →ₗ[ℝ] W)
     (J : W →ₗ[ℝ] U) (hJ : D.comp J = LinearMap.id) :
     (B.comp (LinearMap.id - J.comp D)).range = D.ker.map B := by
-  rw [LinearMap.range_comp, range_id_sub_rightInverse_comp D J hJ]
+  let P := LinearMap.id - J.comp D
+  have hr : P.range = D.ker := range_id_sub_rightInverse_comp D J hJ
+  have hpol : (B.comp P).rangeᗮ = (D.ker.map B)ᗮ := by
+    rw [(B.comp P).orthogonal_range, LinearMap.adjoint_comp, LinearMap.ker_comp,
+      ← P.orthogonal_range, hr]
+    ext y
+    simp only [Submodule.mem_comap, Submodule.mem_orthogonal, Submodule.mem_map]
+    constructor
+    · intro h z hz
+      obtain ⟨u, hu, rfl⟩ := hz
+      rw [← B.adjoint_inner_right]
+      exact h u hu
+    · intro h u hu
+      rw [B.adjoint_inner_right]
+      exact h (B u) ⟨u, hu, rfl⟩
+  exact (Submodule.orthogonal_orthogonal (B.comp P).range).symm.trans
+    ((congrArg Submodule.orthogonal hpol).trans (Submodule.orthogonal_orthogonal _))
 
 omit instFiniteDimensionalℝU instFiniteDimensionalℝW in
 /-- The same projection is idempotent; this does not by itself assert
@@ -98,11 +113,13 @@ theorem id_sub_rightInverse_comp_idempotent
     (J : W →ₗ[ℝ] U) (hJ : D.comp J = LinearMap.id) :
     (LinearMap.id - J.comp D).comp (LinearMap.id - J.comp D) =
       LinearMap.id - J.comp D := by
+  let P := LinearMap.id - J.comp D
+  have hr : P.range = D.ker := range_id_sub_rightInverse_comp D J hJ
   ext u
-  have h := LinearMap.congr_fun hJ (D u)
-  change D (J (D u)) = D u at h
-  change (u - J (D u)) - J (D (u - J (D u))) = u - J (D u)
-  simp [h]
+  have hu : P u ∈ D.ker := hr.le ⟨u, rfl⟩
+  change D (P u) = 0 at hu
+  change P u - J (D (P u)) = P u
+  simp [hu]
 
 /-- The joint diffusion Gram operator is invertible when the diffusion is onto. -/
 @[expose]

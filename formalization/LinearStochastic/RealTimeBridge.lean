@@ -91,9 +91,20 @@ The embedding theorem also handles the totalized integral convention correctly. 
 theorem integral_real_extension [CompleteSpace E] (T : ℝ≥0) (f : ℝ≥0 → E) :
     (∫ s in Ioc 0 (T : ℝ), f s.toNNReal) =
       ∫ s, f s ∂(CommonItoCLM.timeMeasure_T T) := by
-  simpa only [Real.toNNReal_coe] using
-    ((coe_measurePreserving T).integral_comp CommonItoL2.measurableEmbedding_nnrealCoe
-      (fun s => f s.toNNReal)).symm
+  let ν := volume.restrict (Ioc 0 (T : ℝ))
+  let g (s : ℝ) := f s.toNNReal
+  have hint : Integrable f (CommonItoCLM.timeMeasure_T T) ↔ Integrable g ν := by
+    simpa only [Function.comp_def, g, Real.toNNReal_coe] using
+      ((coe_measurePreserving T).integrable_comp_emb CommonItoL2.measurableEmbedding_nnrealCoe
+        (g := g))
+  by_cases hf : Integrable f (CommonItoCLM.timeMeasure_T T)
+  · apply (SeparatingDual.eq_iff_forall_dual_eq (R := ℝ)).2
+    intro φ
+    rw [← φ.integral_comp_comm (hint.mp hf), ← φ.integral_comp_comm hf]
+    simpa only [g, Real.toNNReal_coe] using
+      ((coe_measurePreserving T).integral_comp CommonItoL2.measurableEmbedding_nnrealCoe
+        (fun s => φ (g s))).symm
+  · rw [integral_undef (mt hint.mpr hf), integral_undef hf]
 
 omit [NormedSpace ℝ E] in
 /-- The actual predictable L² representative has the manuscript's spacetime

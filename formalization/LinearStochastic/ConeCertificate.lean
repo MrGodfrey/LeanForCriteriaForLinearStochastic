@@ -26,25 +26,24 @@ omit instFiniteDimensionalℝE in
 theorem positive_quadratic_zero_iff
     [FiniteDimensional ℝ E] (Q : E →ₗ[ℝ] E) (hQ : Q.IsPositive) (v : E) :
     inner ℝ (Q v) v = 0 ↔ Q v = 0 := by
+  obtain ⟨m, u, he⟩ := ContinuousLinearMap.isPositive_iff_eq_sum_rankOne.mp
+    (Q.isPositive_toContinuousLinearMap_iff.mpr hQ)
+  have spectral (x : E) : Q x = ∑ i, inner ℝ (u i) x • u i := by
+    simpa only [LinearMap.coe_toContinuousLinearMap', _root_.sum_apply,
+      InnerProductSpace.rankOne_apply] using
+      congrArg (fun T : E →L[ℝ] E => T x) he
   constructor
   · intro hv
-    apply ext_inner_right ℝ
-    intro y
-    simp only [inner_zero_left]
-    have hs : inner ℝ (Q y) v = inner ℝ (Q v) y := by
-      rw [hQ.isSymmetric y v, real_inner_comm]
-    have hquad : ∀ t : ℝ, 0 ≤ inner ℝ (Q y) y * (t * t) +
-        (2 * inner ℝ (Q v) y) * t + 0 := by
-      intro t
-      have hp := hQ.inner_nonneg_left (v + t • y)
-      simp only [map_add, map_smul, inner_add_left, inner_add_right,
-        real_inner_smul_left, real_inner_smul_right, hv, hs] at hp
-      nlinarith
-    have hd := discrim_le_zero hquad
-    simp only [discrim, mul_zero, sub_zero] at hd
-    nlinarith [sq_nonneg (inner ℝ (Q v) y)]
+    rw [spectral, sum_inner] at hv
+    simp only [real_inner_smul_left] at hv
+    have hz (i : Fin m) : inner ℝ (u i) v = 0 := by
+      have h := (Finset.sum_eq_zero_iff_of_nonneg
+        (fun j _ => mul_self_nonneg (inner ℝ (u j) v))).mp hv i (Finset.mem_univ i)
+      exact (mul_self_eq_zero.mp h)
+    rw [spectral]
+    simp only [hz, zero_smul, Finset.sum_const_zero]
   · intro hv
-    simp [hv]
+    rw [hv, inner_zero_left]
 
 /-- Kernel invariance for the adjoint is equivalent to range invariance for
 the map, with respect to a symmetric positive certificate. -/
