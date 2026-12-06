@@ -19,7 +19,9 @@ open scoped BigOperators
 
 /-- A finite-dimensional pair of linear maps with a common row space. -/
 structure BlockPair (E : Type) [AddCommGroup E] [Module ℝ E] where
+  /-- The space of auxiliary variables in the block equations at this step of the recursion. -/
   Aux : Type
+  /-- The common codomain in which the two block operators impose their constraints. -/
   Rows : Type
   [auxGroup : AddCommGroup Aux]
   [auxModule : Module ℝ Aux]
@@ -27,7 +29,9 @@ structure BlockPair (E : Type) [AddCommGroup E] [Module ℝ E] where
   [rowsModule : Module ℝ Rows]
   [auxFinite : FiniteDimensional ℝ Aux]
   [rowsFinite : FiniteDimensional ℝ Rows]
+  /-- The block operator applied to the state vector in the current constraint. -/
   K : E →ₗ[ℝ] Rows
+  /-- The block operator applied to the auxiliary variables in the same constraint. -/
   N : Aux →ₗ[ℝ] Rows
 
 attribute [instance] BlockPair.auxGroup BlockPair.auxModule BlockPair.rowsGroup
@@ -39,7 +43,9 @@ variable {E U ι : Type} [AddCommGroup E] [Module ℝ E]
   [FiniteDimensional ℝ E] [FiniteDimensional ℝ U]
 variable (s : AdjointCoefficients (𝕜 := ℝ) (E := E) (U := U) (ι := ι))
 
+/-- The sum of the adjoint state-noise maps applied to their respective channel variables. -/
 def sumC : (ι → E) →ₗ[ℝ] E := ∑ i, (s.C i).comp (LinearMap.proj i)
+/-- The sum of the adjoint control-noise maps applied to their respective channel variables. -/
 def sumD : (ι → E) →ₗ[ℝ] U := ∑ i, (s.D i).comp (LinearMap.proj i)
 
 /-- Initial pair `(Bᵀ, Dᵀ)` from (eq:pair-start). -/
