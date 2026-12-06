@@ -3,14 +3,17 @@ module
 public import LinearStochastic.DeterministicGramian
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.Set
 
 /-! The classical exponential Gramian steering kernel and its exact terminal
 integral identity, before random delayed targets are substituted into it. -/
 noncomputable section
 namespace LinearStochastic.DeterministicGramianControl
 open MeasureTheory Set
-open scoped InnerProductSpace
+open scoped _root_.InnerProductSpace
 open DeterministicGramian
 variable {E U : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
   [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
@@ -29,7 +32,8 @@ theorem observation_adjoint (t : ℝ) :
 /-- The integrated operator is literally the usual exponential Gramian. -/
 theorem gramian_classical (h : ℝ) :
     gramian A B h = ∫ t in Icc 0 h,
-      (NormedSpace.exp (t • A)).comp (B.comp (B.adjoint.comp (NormedSpace.exp (t • A.adjoint)))) := by
+      (NormedSpace.exp (t • A)).comp (B.comp (B.adjoint.comp (NormedSpace.exp (t • A.adjoint))))
+        := by
   unfold gramian
   apply integral_congr_ae
   filter_upwards [] with t
@@ -38,10 +42,10 @@ theorem gramian_classical (h : ℝ) :
 
 variable [FiniteDimensional ℝ E]
   (h : ℝ) (hh : 0 < h)
-  (hK : ∀ v : E, (∀ k : ℕ, B.adjoint ((A.adjoint^k) v) = 0) → v=0)
+  (hK : ∀ v : E, (∀ k : ℕ, B.adjoint ((A.adjoint ^ k) v) = 0) → v = 0)
 
 /-- The actual last-interval steering kernel B†e^{(h−t)A†}G_h⁻¹. -/
-def kernel (t : ℝ) : E →L[ℝ] U :=
+@[expose] def kernel (t : ℝ) : E →L[ℝ] U :=
   (observation A B (h-t)).comp (gramianEquiv A B h hh hK).symm.toContinuousLinearMap
 
 theorem kernel_continuous : Continuous (kernel A B h hh hK) :=
@@ -53,7 +57,8 @@ theorem terminal_integral (v : E) :
     (∫ t in Icc 0 h, (NormedSpace.exp ((h-t) • A)) (B (kernel A B h hh hK t v))) = v := by
   let w := (gramianEquiv A B h hh hK).symm v
   let f := fun t : ℝ => ((observation A B t).adjoint.comp (observation A B t)) w
-  have hi : IntegrableOn (fun t => (observation A B t).adjoint.comp (observation A B t)) (Icc 0 h) :=
+  have hi : IntegrableOn (fun t => (observation A B t).adjoint.comp (observation A B t)) (Icc 0 h)
+    :=
     (integrand_continuous A B).continuousOn.integrableOn_Icc
   have he : (fun t => (NormedSpace.exp ((h-t) • A)) (B (kernel A B h hh hK t v))) =
       fun t => f (h-t) := by
@@ -74,6 +79,9 @@ theorem terminal_integral (v : E) :
 bound; no assertion of uniformity as h tends to zero is used. -/
 theorem kernel_square_integrable (v : E) :
     IntegrableOn (fun t : ℝ => ‖kernel A B h hh hK t v‖^2) (Icc 0 h) :=
-  (((kernel_continuous A B h hh hK).clm_apply continuous_const).norm.pow 2).continuousOn.integrableOn_Icc
+  (((kernel_continuous A B h hh hK).clm_apply continuous_const).norm.pow
+      2).continuousOn.integrableOn_Icc
 
 end LinearStochastic.DeterministicGramianControl
+
+end

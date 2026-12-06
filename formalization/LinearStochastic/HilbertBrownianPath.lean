@@ -4,14 +4,19 @@ public import LinearStochastic.CoordinatePathSolution
 public import LinearStochastic.CommonBrownianGlobal
 public import LinearStochastic.SectionTerminalSpace
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! Arbitrary finite-horizon existence for the original Hilbert coefficient
 maps, obtained from actual globally pasted coordinate SDE solutions. -/
 noncomputable section
 namespace LinearStochastic.HilbertBrownianPath
 open MeasureTheory ProbabilityTheory
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel CommonVectorPicard CommonLocalSolution LpOrthonormalCoordinates
 open HilbertLocalSolution CoordinatePathSolution LinearDuality SectionLinearDuality
 
@@ -41,10 +46,12 @@ theorem exists_full_solution (i₀ : ι) (T : ℝ≥0)
       MemLp (ContinuousDoobL2.pathSup R T) 2 μ ∧
       ((X : ℝ≥0 × Ω → E) =ᵐ[(CommonItoCLM.timeMeasure_T T).prod μ] Function.uncurry R) ∧
       (R 0 =ᵐ[μ] ξ) ∧
-      SectionIntegralSolution b (fun i => (hW i).toIsPreBrownianReal) hWm T ξ (A.compLp X+B.compLp u)
+      SectionIntegralSolution b (fun i => (hW i).toIsPreBrownianReal) hWm T ξ
+          (A.compLp X+B.compLp u)
         (fun i => (C i).compLp X+(D i).compLp u) X (R T) ∧
       Nonempty (ContinuousRealization T ξ X (R T)) ∧
-      (∀ t, t ≤ T → R t =ᵐ[μ] integralState b (fun i => (hW i).toIsPreBrownianReal) hWm T ξ (A.compLp X+B.compLp u)
+      (∀ t, t ≤ T → R t =ᵐ[μ] integralState b (fun i => (hW i).toIsPreBrownianReal) hWm T ξ
+          (A.compLp X+B.compLp u)
         (fun i => (C i).compLp X+(D i).compLp u) (t:ℝ)) := by
   let a := coefficientMatrix b b A
   let β := coefficientMatrix b c B
@@ -58,7 +65,8 @@ theorem exists_full_solution (i₀ : ι) (T : ℝ≥0)
   obtain ⟨q⟩ := CommonBrownianGlobal.exists_global hW hWm i₀ T a β γ δ η hη hη2 v
   let f := driftInput T a β v q.X
   let φ := noiseInput T γ δ v q.X
-  have hs := section_solution b (fun i => (hW i).toIsPreBrownianReal) hWm T η f φ q.X q.path q.representative q.equation
+  have hs := section_solution b (fun i => (hW i).toIsPreBrownianReal) hWm T η f φ q.X q.path
+      q.representative q.equation
   have hr := continuousRealization b T η q.X q.path q.representative q.continuous q.initial
   have hηeq : (fun ω => ∑ j, η j ω • b j) = ξ := funext (fun ω => b.sum_repr' (ξ ω))
   have hv : assemble (mΛ:=𝓕.predictable) c v = u := assemble_coordinates (mΛ:=𝓕.predictable) c u
@@ -78,11 +86,13 @@ theorem exists_full_solution (i₀ : ι) (T : ℝ≥0)
       rw [ae_all_iff]; exact q.continuous
     filter_upwards [hall] with ω hω
     exact continuousOn_finsetSum _ (fun j _ => (hω j).smul continuousOn_const)
-  have hspace : ((assemble (mΛ:=𝓕.predictable) b q.X : Lp E 2 (spacetimeMeasure 𝓕 μ T)) : ℝ≥0 × Ω → E)
+  have hspace : ((assemble (mΛ:=𝓕.predictable) b q.X : Lp E 2 (spacetimeMeasure 𝓕 μ T)) : ℝ≥0 × Ω →
+    E)
       =ᵐ[(CommonItoCLM.timeMeasure_T T).prod μ] Function.uncurry (reconstruct b q.path) := by
     have hall : ∀ᵐ z ∂(CommonItoCLM.timeMeasure_T T).prod μ, ∀ j, q.X j z = q.path j z.1 z.2 := by
       rw [ae_all_iff]; exact q.representative
-    filter_upwards [ae_of_ae_trim 𝓕.predictable_le_prod (assemble_ae (mΛ:=𝓕.predictable) b q.X),hall]
+    filter_upwards [ae_of_ae_trim (predictable_le_prod 𝓕) (assemble_ae (mΛ:=𝓕.predictable) b q.X),
+        hall]
       with z ha hq
     rw [ha]
     exact Finset.sum_congr rfl (fun j _ => congrArg (fun x : ℝ => x • b j) (hq j))
@@ -93,7 +103,8 @@ theorem exists_full_solution (i₀ : ι) (T : ℝ≥0)
     simpa only [reconstruct,hω,η] using b.sum_repr' (ξ ω)
   refine ⟨assemble (mΛ:=𝓕.predictable) b q.X,reconstruct b q.path,
     reconstruct_progressive b q.path (fun j => (q.progressive j).isStronglyProgressive),hcont,
-    reconstruct_S2 b T q.path (fun j => (q.progressive j).isStronglyProgressive) q.continuous q.squareSup,
+    reconstruct_S2 b T q.path (fun j => (q.progressive j).isStronglyProgressive) q.continuous
+        q.squareSup,
     hspace,hinitial,hs,⟨hr⟩,?_⟩
   intro t ht
   have he := integral_ae b (fun i => (hW i).toIsPreBrownianReal) hWm T t ht η f φ q.path q.equation
@@ -101,3 +112,5 @@ theorem exists_full_solution (i₀ : ι) (T : ℝ≥0)
   exact he
 
 end LinearStochastic.HilbertBrownianPath
+
+end

@@ -5,15 +5,17 @@ public import LinearStochastic.RawControlProperties
 public import LinearStochastic.ControlDriverTransport
 public import LinearStochastic.HilbertDuality
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! The manuscript's density criterion for the actual SDE terminal operator,
 with original Brownian drivers and ordinary progressive raw controls. -/
 noncomputable section
-set_option maxHeartbeats 1000000
 namespace LinearStochastic.ActualTerminalDensity
 open MeasureTheory ProbabilityTheory
-open scoped NNReal InnerProductSpace
+open scoped _root_.NNReal _root_.InnerProductSpace
 open CommonItoMultichannel SectionLinearDuality ActualTerminalOperator
 open ActualReachableDensity CommonBrownianRepair
 variable {Ω E U κ τ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -103,3 +105,5 @@ theorem raw_approximate_iff_adjoint_ker :
   (RawControlProperties.approximate_iff b c hW hWm T A B C D i₀).trans
     (approximate_iff_adjoint_ker b c hW hWm i₀ T A B C D)
 end LinearStochastic.ActualTerminalDensity
+
+end

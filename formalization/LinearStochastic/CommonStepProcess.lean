@@ -8,18 +8,22 @@ Adapted to a specified common filtration; original pinned MathFin source retaine
 -/
 public import LinearStochastic.CommonItoCLM
 
-@[expose] public section
+public section
+
+open _root_.Filter
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 noncomputable section
 namespace LinearStochastic.CommonItoLocality
 open MeasureTheory ProbabilityTheory Filter CommonItoCLM CommonItoL2
-open scoped NNReal ENNReal Topology
+open scoped _root_.NNReal _root_.ENNReal _root_.Topology
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ} {𝓕 : Filtration ℝ≥0 mΩ}
   [CommonItoIsometry.ForwardIndependent B 𝓕 μ] (hB : IsPreBrownianReal B μ)
 /-- The single-step simple process `φ · 𝟙_{(a,b]}` with `φ` bounded by `M` and
 `𝓕_a`-measurable. Its terminal Itô integral is `φ·(B_b − B_a)`. -/
-noncomputable def stepSP {T : ℝ≥0} (hBmeas : ∀ t, Measurable (B t)) {a b : ℝ≥0}
+@[expose] noncomputable def stepSP {T : ℝ≥0} (hBmeas : ∀ t, Measurable (B t)) {a b : ℝ≥0}
     (hab : a ≤ b) (hbT : b ≤ T) {φ : Ω → ℝ}
     (hφ : Measurable[𝓕 a] φ) {M : ℝ} (hφM : ∀ ω, |φ ω| ≤ M) :
     TBoundedSP (𝓕 := 𝓕) T hBmeas :=
@@ -46,7 +50,7 @@ lemma itoSimple_stepSP {T : ℝ≥0} (hBmeas : ∀ t, Measurable (B t)) {a b : �
     (hφ : Measurable[𝓕 a] φ) {M : ℝ} (hφM : ∀ ω, |φ ω| ≤ M) (ω : Ω) :
     itoSimple hBmeas (stepSP hBmeas hab hbT hφ hφM).val ω = φ ω * (B b ω - B a ω) := by
   rw [itoSimple_apply]
-  show (Finsupp.single (a, b) φ).sum (fun p v ↦ v ω * (B p.2 ω - B p.1 ω))
+  change (Finsupp.single (a, b) φ).sum (fun p v ↦ v ω * (B p.2 ω - B p.1 ω))
       = φ ω * (B b ω - B a ω)
   rw [Finsupp.sum_single_index (by simp)]
 
@@ -62,3 +66,5 @@ lemma itoSimple_sum (hBmeas : ∀ t, Measurable (B t)) {ι' : Type*} (s : Finset
 
 
 end LinearStochastic.CommonItoLocality
+
+end

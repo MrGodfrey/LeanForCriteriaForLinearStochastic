@@ -4,14 +4,18 @@ public import LinearStochastic.ProcessQuadraticInner
 public import LinearStochastic.ExpectedQuadraticGenerator
 public import LinearStochastic.SectionQuadraticEnergy
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! The full time-indexed expected energy identity is deduced from the
 actual integral equation on every prefix, with the same continuous S² path. -/
 noncomputable section
 namespace LinearStochastic.SectionExpectedEnergy
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel LinearDuality SectionLinearDuality VectorHorizonRestriction
 open ProcessQuadraticInner ExpectedQuadraticGenerator
 variable {Ω E κ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -30,7 +34,7 @@ theorem prefix_energy
     (hX : SectionIntegralSolution b hW hWm T ξ (A.compLp X) (fun i => (C i).compLp X) X (R T))
     (hr : X =ᵐ[(CommonItoCLM.timeMeasure_T T).prod μ] Function.uncurry R)
     (he : ∀ t, t ≤ T → R t =ᵐ[μ] integralState b hW hWm T ξ
-      (A.compLp X) (fun i => (C i).compLp X) (t:ℝ))
+      (A.compLp X) (fun i => (C i).compLp X) (t : ℝ))
     (hm : ∀ t, AEStronglyMeasurable (R t) μ)
     (hc : ∀ᵐ ω ∂μ, ContinuousOn (fun t => R t ω) (Iic T))
     (h2 : MemLp (ContinuousDoobL2.pathSup R T) 2 μ) (t : ℝ≥0) (ht : t ≤ T) :
@@ -53,3 +57,5 @@ theorem prefix_energy
   simpa only [ContinuousLinearMap.comp_apply,add_assoc] using hi
 
 end LinearStochastic.SectionExpectedEnergy
+
+end

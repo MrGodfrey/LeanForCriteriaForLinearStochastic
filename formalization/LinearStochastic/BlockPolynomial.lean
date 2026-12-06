@@ -3,19 +3,19 @@ module
 public import LinearStochastic.AlgebraCoordinates
 public import Mathlib.Algebra.MvPolynomial.Eval
 
-@[expose] public section
+public section
+
 
 /-! Every literal recursively constructed matrix entry is a polynomial in
 exactly the original finite coefficient entries. Evaluation yields the actual
 paper matrices, including the final ordered Fin-indexed flattening. -/
-set_option maxHeartbeats 1000000
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.BlockPolynomial
-open scoped BigOperators
+open scoped _root_.BigOperators
 open MvPolynomial Coordinates
 variable {n r m : ℕ} {σ : Type*}
 
+@[expose]
 def pair (A : Matrix (Fin n) (Fin n) (MvPolynomial σ ℝ))
     (B : Matrix (Fin n) (Fin r) (MvPolynomial σ ℝ))
     (C : Fin m → Matrix (Fin n) (Fin n) (MvPolynomial σ ℝ))
@@ -31,7 +31,8 @@ def pair (A : Matrix (Fin n) (Fin n) (MvPolynomial σ ℝ))
         (Matrix.fromRows
           (Matrix.fromCols ((1 : Matrix (Fin m) (Fin m) (MvPolynomial σ ℝ)).kronecker p.1)
             (Matrix.fromCols ((1 : Matrix (Fin m) (Fin m) (MvPolynomial σ ℝ)).kronecker p.2) 0))
-          (Matrix.fromCols (p.1*(show Matrix (Fin n) (Fin m × Fin n) (MvPolynomial σ ℝ) from fun i j => C j.1 j.2 i)) (Matrix.fromCols 0 p.2))))
+          (Matrix.fromCols (p.1*(show Matrix (Fin n) (Fin m × Fin n) (MvPolynomial σ ℝ) from fun i j
+              => C j.1 j.2 i)) (Matrix.fromCols 0 p.2))))
 
 theorem eval_pair (A : Matrix (Fin n) (Fin n) (MvPolynomial σ ℝ))
     (B : Matrix (Fin n) (Fin r) (MvPolynomial σ ℝ))
@@ -49,18 +50,48 @@ theorem eval_pair (A : Matrix (Fin n) (Fin n) (MvPolynomial σ ℝ))
     · ext i j
       rcases i with i | (⟨c,i⟩ | i)
       · rfl
-      · simp [pair,matrixPair,nextK]
-      · simp only [pair,matrixPair,nextK,Matrix.fromRows_apply_inr,Matrix.map_apply,
-          Matrix.mul_apply,map_sum,map_mul,Matrix.transpose_apply]
+      · change eval v 0 = 0
+        exact map_zero _
+      · change eval v (∑ a, (pair A B C D k).1 i a * A j a) =
+            ∑ a, (matrixPair _ _ _ _ k).1 i a * eval v (A j a)
+        rw [map_sum]
+        simp only [map_mul]
         exact Finset.sum_congr rfl (fun a _ =>
           congrArg (fun z : ℝ => z * eval v (A j a)) (congrFun (congrFun hK i) a))
-    · ext i j
-      rcases i with i | (⟨c,i⟩ | i) <;>
-        rcases j with ⟨d,j⟩ | (⟨d,j⟩ | j) <;>
-        simp [pair,matrixPair,nextN,joint,Matrix.kroneckerMap,Matrix.one_apply,
-          Matrix.mul_apply,Matrix.map_apply,map_sum,map_mul,←hK,←hN]
-      all_goals split_ifs <;> simp_all
+    · have hk (i j) : eval v ((pair A B C D k).1 i j) =
+          (matrixPair (A.map (eval v)) (B.map (eval v))
+            (fun l => (C l).map (eval v)) (fun l => (D l).map (eval v)) k).1 i j :=
+        congrFun (congrFun hK i) j
+      have hn (i j) : eval v ((pair A B C D k).2 i j) =
+          (matrixPair (A.map (eval v)) (B.map (eval v))
+            (fun l => (C l).map (eval v)) (fun l => (D l).map (eval v)) k).2 i j :=
+        congrFun (congrFun hN i) j
+      ext i j
+      rcases i with i | (⟨c, i⟩ | i) <;> rcases j with ⟨d, j⟩ | (⟨d, j⟩ | j)
+      · rfl
+      · change eval v 0 = 0
+        exact map_zero _
+      · change eval v 0 = 0
+        exact map_zero _
+      · change eval v ((1 : Matrix (Fin m) (Fin m) (MvPolynomial σ ℝ)) c d *
+          (pair A B C D k).1 i j) = (1 : Matrix (Fin m) (Fin m) ℝ) c d * _
+        rw [map_mul, hk]
+        by_cases h : c = d <;> simp [Matrix.one_apply, h]
+      · change eval v ((1 : Matrix (Fin m) (Fin m) (MvPolynomial σ ℝ)) c d *
+          (pair A B C D k).2 i j) = (1 : Matrix (Fin m) (Fin m) ℝ) c d * _
+        rw [map_mul, hn]
+        by_cases h : c = d <;> simp [Matrix.one_apply, h]
+      · change eval v 0 = 0
+        exact map_zero _
+      · change eval v (∑ a, (pair A B C D k).1 i a * C d j a) =
+            ∑ a, (matrixPair _ _ _ _ k).1 i a * eval v (C d j a)
+        rw [map_sum]
+        simp only [map_mul, hk]
+      · change eval v 0 = 0
+        exact map_zero _
+      · exact hn i j
 
+@[expose]
 def CoeffIndex (n r m : ℕ) :=
   ((Fin n × Fin n) ⊕ (Fin n × Fin r)) ⊕
     (Fin m × ((Fin n × Fin n) ⊕ (Fin n × Fin r)))
@@ -69,6 +100,7 @@ instance : Fintype (CoeffIndex n r m) := inferInstanceAs (Fintype
   (((Fin n × Fin n) ⊕ (Fin n × Fin r)) ⊕
     (Fin m × ((Fin n × Fin n) ⊕ (Fin n × Fin r)))))
 
+@[expose]
 def values (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin r) ℝ)
     (C : Fin m → Matrix (Fin n) (Fin n) ℝ) (D : Fin m → Matrix (Fin n) (Fin r) ℝ) :
     CoeffIndex n r m → ℝ
@@ -77,6 +109,7 @@ def values (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin r) ℝ)
   | .inr (a,.inl (i,j)) => C a i j
   | .inr (a,.inr (i,j)) => D a i j
 
+@[expose]
 def universal (n r m k : ℕ) := pair
   (fun i j => X (.inl (.inl (i,j)) : CoeffIndex n r m))
   (fun i j => X (.inl (.inr (i,j)) : CoeffIndex n r m))
@@ -94,7 +127,9 @@ theorem universal_eval (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin
       (fun a i j => X (.inr (a,.inl (i,j)) : CoeffIndex n r m))
       (fun a i j => X (.inr (a,.inr (i,j)) : CoeffIndex n r m)) (values A B C D) k
   apply Eq.trans hh
-  congr 1 <;> ext <;> simp [Matrix.map_apply,MvPolynomial.eval_X,values]
+  congr 1 <;> funext i j <;> first
+    | exact MvPolynomial.eval_X _
+    | funext l; exact MvPolynomial.eval_X _
 
 /-- Exact finite block entries have fixed coefficient polynomials, even at
 rank deficient or zero coefficients. -/
@@ -115,3 +150,5 @@ theorem finite_entries_polynomial (k : ℕ) :
     exact congrFun (congrFun (congrArg Prod.snd (universal_eval A B C D k)) _) _
 
 end LinearStochastic.BlockPolynomial
+
+end

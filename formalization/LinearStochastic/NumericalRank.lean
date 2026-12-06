@@ -3,7 +3,8 @@ module
 public import Mathlib.Analysis.InnerProductSpace.SingularValues
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 
-@[expose] public section
+public section
+
 
 /-! Literal singular-value threshold contract. This is the mathematical
 numerical-rank rule, not a theorem that floating-point outputs certify exact
@@ -12,14 +13,16 @@ are proved with the actual singular values, not a supplied spectrum. -/
 noncomputable section
 namespace LinearStochastic.NumericalRank
 open Module
-open scoped NNReal
+open scoped _root_.NNReal
 variable {E F : Type*}
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
 
+@[expose]
 def threshold (T : E →ₗ[ℝ] F) (τabs τrel : ℝ≥0) : ℝ :=
   τabs + τrel * ‖T.toContinuousLinearMap‖
 
+@[expose]
 def rank (T : E →ₗ[ℝ] F) (τabs τrel : ℝ≥0) : ℕ :=
   (T.singularValues.support.filter (fun i => threshold T τabs τrel < T.singularValues i)).card
 
@@ -74,7 +77,8 @@ theorem positive_threshold_can_disagree (T : E →ₗ[ℝ] F) (hT : T ≠ 0) :
   intro i hi
   rw [selected_iff] at hi
   have hh := T.singularValues_antitone (show 0 ≤ i from Nat.zero_le i)
-  have he : threshold T τabs 0 = T.singularValues 0 := by simp only [threshold,NNReal.coe_zero,zero_mul,add_zero]; rfl
+  have he : threshold T τabs 0 = T.singularValues 0 := by
+    simp only [threshold,NNReal.coe_zero,zero_mul,add_zero]; rfl
   rw [he] at hi
   exact (not_lt_of_ge hh) hi
 
@@ -83,3 +87,5 @@ def matrixRank {n r : ℕ} (X : Matrix (Fin n) (Fin r) ℝ) (τabs τrel : ℝ�
   rank X.toEuclideanLin τabs τrel
 
 end LinearStochastic.NumericalRank
+
+end

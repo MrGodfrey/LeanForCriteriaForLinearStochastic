@@ -3,27 +3,30 @@ module
 public import LinearStochastic.CommonFiltrationCompletion
 public import LinearStochastic.ProgressivePredictable
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Deterministic restarts on the original probability space and common
 filtration. Only Brownian and measurability data are transported here; integral
 concatenation is a separate statement. -/
-set_option autoImplicit false
 noncomputable section
 namespace LinearStochastic.CommonTimeShift
 open MeasureTheory ProbabilityTheory Set
 open CommonItoIsometry
-open scoped NNReal
+open scoped _root_.NNReal
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
 
 /-- The actual original filtration seen after deterministic time a. -/
-def filtration (𝓕 : Filtration ℝ≥0 mΩ) (a : ℝ≥0) : Filtration ℝ≥0 mΩ where
+@[expose] def filtration (𝓕 : Filtration ℝ≥0 mΩ) (a : ℝ≥0) : Filtration ℝ≥0 mΩ where
   seq t := 𝓕 (a+t)
   mono' _ _ h := 𝓕.mono (add_le_add le_rfl h)
   le' t := 𝓕.le (a+t)
 
 /-- Actual future increments, on the same Ω and measure. -/
-def driver (W : ℝ≥0 → Ω → ℝ) (a : ℝ≥0) (t : ℝ≥0) (ω : Ω) : ℝ :=
+@[expose] def driver (W : ℝ≥0 → Ω → ℝ) (a : ℝ≥0) (t : ℝ≥0) (ω : Ω) : ℝ :=
   W (a+t) ω - W a ω
 
 instance complete (𝓕 : Filtration ℝ≥0 mΩ) [𝓕.IsComplete μ] (a : ℝ≥0) :
@@ -62,10 +65,12 @@ theorem progressive {E : Type*} [MeasurableSpace E] {R : ℝ≥0 → Ω → E}
   intro t
   have he : (fun p : Iic t × Ω ↦ R (a+p.1.val) p.2) =
       (fun p : Iic (a+t) × Ω ↦ R p.1.val p.2) ∘
-        (fun p : Iic t × Ω ↦ ((⟨a+p.1.val,show a+p.1.val ≤ a+t from add_le_add le_rfl p.1.property⟩ : Iic (a+t)),p.2)) := rfl
+        (fun p : Iic t × Ω ↦ ((⟨a+p.1.val,show a+p.1.val ≤
+          a+t from add_le_add le_rfl p.1.property⟩ : Iic (a+t)),p.2)) := rfl
   rw [he]
   exact (hR (a+t)).comp
-    ((measurable_const.add (measurable_subtype_coe.comp measurable_fst)).subtype_mk.prodMk measurable_snd)
+    ((measurable_const.add (measurable_subtype_coe.comp measurable_fst)).subtype_mk.prodMk
+        measurable_snd)
 
 /-- The strong version also transports, without a separability assumption. -/
 theorem stronglyProgressive {E : Type*} [TopologicalSpace E] {R : ℝ≥0 → Ω → E}
@@ -74,8 +79,12 @@ theorem stronglyProgressive {E : Type*} [TopologicalSpace E] {R : ℝ≥0 → Ω
   intro t
   have he : (fun p : Iic t × Ω ↦ R (a+p.1.val) p.2) =
       (fun p : Iic (a+t) × Ω ↦ R p.1.val p.2) ∘
-        (fun p : Iic t × Ω ↦ ((⟨a+p.1.val,show a+p.1.val ≤ a+t from add_le_add le_rfl p.1.property⟩ : Iic (a+t)),p.2)) := rfl
+        (fun p : Iic t × Ω ↦ ((⟨a+p.1.val,show a+p.1.val ≤
+          a+t from add_le_add le_rfl p.1.property⟩ : Iic (a+t)),p.2)) := rfl
   rw [he]
   exact (hR (a+t)).comp_measurable
-    ((measurable_const.add (measurable_subtype_coe.comp measurable_fst)).subtype_mk.prodMk measurable_snd)
+    ((measurable_const.add (measurable_subtype_coe.comp measurable_fst)).subtype_mk.prodMk
+        measurable_snd)
 end LinearStochastic.CommonTimeShift
+
+end

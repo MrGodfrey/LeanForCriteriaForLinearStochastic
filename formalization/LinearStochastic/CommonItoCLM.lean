@@ -13,11 +13,20 @@ integrals, with a specified common filtration replacing the scalar natural one.
 public import LinearStochastic.CommonItoL2
 public import BrownianMotion.StochasticIntegral.Predictable
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.ENNReal
+open _root_.Filter
+open _root_.MeasureTheory
+open _root_.NNReal
+open _root_.ProbabilityTheory
+open _root_.Topology
 
 noncomputable section
 open MeasureTheory Filter Topology NNReal ENNReal ProbabilityTheory
-open scoped MeasureTheory NNReal ENNReal InnerProductSpace
+open scoped _root_.MeasureTheory _root_.NNReal _root_.ENNReal _root_.InnerProductSpace
 
 namespace LinearStochastic
 namespace CommonItoCLM
@@ -30,7 +39,7 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
 
 /-- The restriction of `timeMeasure` (the σ-finite Lebesgue pushforward to
 `ℝ≥0`, defined in `CommonItoL2.lean`) to `Ioc 0 T`. Finite of total mass `T`. -/
-noncomputable def timeMeasure_T (T : ℝ≥0) : Measure ℝ≥0 :=
+@[expose] noncomputable def timeMeasure_T (T : ℝ≥0) : Measure ℝ≥0 :=
   CommonItoL2.timeMeasure.restrict (Set.Ioc 0 T)
 
 /-- `timeMeasure_T T` has finite total mass `T`. The acceptance of bounded
@@ -51,10 +60,10 @@ which is exactly the σ-algebra hypothesis `extendOfNorm` consumes.
 The return type is left implicit so the σ-algebra is the predictable one (the
 `trim` result), not the default `Prod.instMeasurableSpace` — annotating the
 return type would force the default and cause an `Application type mismatch`. -/
-noncomputable def trimMeasure_T (T : ℝ≥0)
-    (hBmeas : ∀ t, Measurable (B t)) :=
+@[expose] noncomputable def trimMeasure_T (T : ℝ≥0)
+    (_hBmeas : ∀ t, Measurable (B t)) :=
   ((timeMeasure_T T).prod μ).trim
-    (𝓕).predictable_le_prod
+    (predictable_le_prod (𝓕))
 
 /-! ### Basic predictable rectangles: the π-system
 
@@ -78,9 +87,10 @@ and `(⊥ : ℝ≥0) = 0`) or `Ioc a b ×ˢ F` (`F ∈ ℱₐ`, `a < b`). This i
 upstreamed to BrownianMotion, so we consume it rather than restate it, and get
 `IsSetSemiring` (strictly more than the π-system this tower needs) for free. No
 `T` constraint at the σ-algebra level: T enters only via `timeMeasure_T`. -/
-def predictableRect (hBmeas : ∀ t, Measurable (B t)) :
+@[expose]
+noncomputable def predictableRect (_hBmeas : ∀ t, Measurable (B t)) :
     Set (Set (ℝ≥0 × Ω)) :=
-  (𝓕).predictableRectangles
+  MeasureTheory.Filtration.predictableRectangles 𝓕
 
 /-- The basic predictable rectangles form a **π-system**, which is all Dynkin
 needs downstream. Projected from Degenne's `IsSetSemiring`: upstream proves the
@@ -132,6 +142,7 @@ submodule of `SimpleProcess`; on this submodule, the existing Itô isometry
 (`assembly_isometry`) directly gives the T-Itô isometry — no separate
 T-truncation machinery needed. -/
 
+omit [CommonItoIsometry.ForwardIndependent B 𝓕 μ] in
 /-- **Bridge.** The T-restricted predictable trim equals the restriction of the
 full predictable trim to `Ioc 0 T × univ`. Proof: `prod_restrict_eq_prod_univ`
 moves the time-restrict out of the product, then `restrict_trim` swaps `restrict`
@@ -140,16 +151,18 @@ predictable-measurable). -/
 lemma trimMeasure_T_eq_restrict (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) :
     trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBmeas =
       ((CommonItoL2.timeMeasure.prod μ).trim
-        (𝓕).predictable_le_prod).restrict
+        (predictable_le_prod (𝓕))).restrict
         (Set.Ioc 0 T ×ˢ Set.univ) := by
-  show ((timeMeasure_T T).prod μ).trim 𝓕.predictable_le_prod = _
+  change ((timeMeasure_T T).prod μ).trim (predictable_le_prod 𝓕) = _
   unfold timeMeasure_T
   rw [Measure.restrict_prod_eq_prod_univ,
-      ← MeasureTheory.restrict_trim 𝓕.predictable_le_prod _
+      ← MeasureTheory.restrict_trim (predictable_le_prod 𝓕) _
         (MeasureTheory.measurableSet_predictable_Ioc_prod (𝓕 := 𝓕) 0 T MeasurableSet.univ)]
 
+omit [CommonItoIsometry.ForwardIndependent B 𝓕 μ] in
 /-- **The `T`-trim lives on `(0, T] × Ω`**: trim-a.e. `z`, the time coordinate `z.1` lies in
-`Ioc 0 T`. The pointwise reading of `trimMeasure_T_eq_restrict (𝓕 := 𝓕)` — a restriction charges nothing
+`Ioc 0 T`. The pointwise reading of `trimMeasure_T_eq_restrict (𝓕 :=
+𝓕)` — a restriction charges nothing
 outside the set it restricts to. What an integrand does past the horizon is therefore invisible
 to the trim, so a time cutoff that is the identity on `[0, T]` may be erased from any
 trim-a.e. statement. -/
@@ -162,6 +175,7 @@ lemma ae_fst_mem_Ioc_trimMeasure_T (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B 
 
 variable (hB : IsPreBrownianReal B μ)
 
+omit [CommonItoIsometry.ForwardIndependent B 𝓕 μ] in
 /-- `uncurry V ∈ L²` in the T-restricted trim. Mirrors
 `CommonItoL2.memLp_uncurry_trim` via the bridge + `MemLp.restrict`. -/
 lemma memLp_uncurry_trim_T (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
@@ -171,6 +185,7 @@ lemma memLp_uncurry_trim_T (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
   exact (CommonItoL2.memLp_uncurry_trim hBmeas V).restrict _
 
 /-- The simple process's `L²` class in the T-restricted trim. -/
+@[expose]
 noncomputable def simpleProcessL2_T (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (V : SimpleProcess ℝ (𝓕)) :
     Lp ℝ 2 (trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBmeas) :=
@@ -182,7 +197,8 @@ noncomputable def simpleProcessL2_T (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B
 `≤ T`. The discrete Itô integral `∑ V(p)(B_{p.2}−B_{p.1})` on such a `V`
 automatically lives in `[0,T]`, so the existing `assembly_isometry` directly
 gives the T-Itô isometry. -/
-def TBoundedSP (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) :
+@[expose]
+def TBoundedSP (T : ℝ≥0) (_hBmeas : ∀ t, Measurable (B t)) :
     Submodule ℝ (SimpleProcess ℝ (𝓕)) where
   carrier := { V | ∀ p ∈ V.value.support, p.2 ≤ T }
   add_mem' {V W} hV hW p hp := by
@@ -198,7 +214,7 @@ because `t > T ≥ ⊥` rules out `t = ⊥`; each interval piece
 lemma uncurry_eq_zero_of_lt {T : ℝ≥0} {hBmeas : ∀ t, Measurable (B t)}
     (V : TBoundedSP (𝓕 := 𝓕) T hBmeas) {t : ℝ≥0} (ht : T < t) (ω : Ω) :
     Function.uncurry ⇑V.val (t, ω) = 0 := by
-  show ⇑V.val t ω = 0
+  change ⇑V.val t ω = 0
   rw [SimpleProcess.apply_eq]
   have ht0 : t ≠ ⊥ := by
     intro h
@@ -214,6 +230,7 @@ lemma uncurry_eq_zero_of_lt {T : ℝ≥0} {hBmeas : ∀ t, Measurable (B t)}
   intro _
   exact lt_of_le_of_lt (V.property p hp) ht
 
+omit [CommonItoIsometry.ForwardIndependent B 𝓕 μ] in
 /-- For T-bounded `V`, the `L²` norm of `uncurry V` in `trim_T` equals the norm
 in the full trim. Both integrate `|uncurry V|²` over the same effective support:
 trim_T integrates over `[0,T] × Ω`, and `uncurry V` vanishes off it (the bot
@@ -224,7 +241,7 @@ lemma eLpNorm_uncurry_trim_T_eq_trim (T : ℝ≥0) (hBmeas : ∀ t, Measurable (
     eLpNorm (Function.uncurry ⇑V.val) 2 (trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBmeas)
       = eLpNorm (Function.uncurry ⇑V.val) 2
           ((CommonItoL2.timeMeasure.prod μ).trim
-            (𝓕).predictable_le_prod) := by
+            (predictable_le_prod (𝓕))) := by
   -- `Ioc 0 T × univ` is predictable-measurable (the natural σ-algebra of the
   -- trimmed measure). The `eLpNorm_indicator_eq_eLpNorm_restrict` lemma uses
   -- the trim's σ-algebra (via the file-level variable binding), so we need the
@@ -232,22 +249,22 @@ lemma eLpNorm_uncurry_trim_T_eq_trim (T : ℝ≥0) (hBmeas : ∀ t, Measurable (
   have hS_pred : MeasurableSet[𝓕.predictable] (Set.Ioc 0 T ×ˢ (Set.univ : Set Ω)) :=
     MeasureTheory.measurableSet_predictable_Ioc_prod (𝓕 := 𝓕) 0 T MeasurableSet.univ
   -- The bot fibre `{0} × Ω` has zero predictable-trim-measure (timeMeasure {0} = 0).
-  have hnull : ((CommonItoL2.timeMeasure.prod μ).trim 𝓕.predictable_le_prod)
+  have hnull : ((CommonItoL2.timeMeasure.prod μ).trim (predictable_le_prod 𝓕))
       ({(0 : ℝ≥0)} ×ˢ (Set.univ : Set Ω)) = 0 := by
     have hbot_meas : MeasurableSet[𝓕.predictable] ({(0 : ℝ≥0)} ×ˢ (Set.univ : Set Ω)) :=
       MeasureTheory.measurableSet_predictable_singleton_bot_prod
         (𝓕 := 𝓕) (s := (Set.univ : Set Ω)) MeasurableSet.univ
-    rw [MeasureTheory.trim_measurableSet_eq 𝓕.predictable_le_prod hbot_meas,
+    rw [MeasureTheory.trim_measurableSet_eq (predictable_le_prod 𝓕) hbot_meas,
         Measure.prod_prod, CommonItoL2.timeMeasure_singleton, zero_mul]
   -- For T-bounded V: indicator over `Ioc 0 T × univ` of `uncurry V` is a.e. equal
   -- to `uncurry V` itself (the difference is supported on the null bot fibre).
   have hae : {z : ℝ≥0 × Ω | z.1 ≠ 0} ∈ MeasureTheory.ae
-      ((CommonItoL2.timeMeasure.prod μ).trim 𝓕.predictable_le_prod) := by
+      ((CommonItoL2.timeMeasure.prod μ).trim (predictable_le_prod 𝓕)) := by
     rw [show {z : ℝ≥0 × Ω | z.1 ≠ 0} = ({(0 : ℝ≥0)} ×ˢ (Set.univ : Set Ω))ᶜ by
           ext ⟨t, ω⟩; simp]
     exact compl_mem_ae_iff.mpr hnull
   have h_ae_eq : (Set.Ioc 0 T ×ˢ (Set.univ : Set Ω)).indicator (Function.uncurry ⇑V.val)
-      =ᵐ[((CommonItoL2.timeMeasure.prod μ).trim 𝓕.predictable_le_prod)]
+      =ᵐ[((CommonItoL2.timeMeasure.prod μ).trim (predictable_le_prod 𝓕))]
         Function.uncurry ⇑V.val := by
     filter_upwards [hae] with z hz
     -- hz : z.1 ≠ 0
@@ -263,15 +280,16 @@ lemma eLpNorm_uncurry_trim_T_eq_trim (T : ℝ≥0) (hBmeas : ∀ t, Measurable (
   -- Chain: trim_T → restrict (bridge) → indicator (lemma, .symm) → uncurry V (a.e.).
   calc eLpNorm (Function.uncurry ⇑V.val) 2 (trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBmeas)
       = eLpNorm (Function.uncurry ⇑V.val) 2
-          (((CommonItoL2.timeMeasure.prod μ).trim 𝓕.predictable_le_prod).restrict
+          (((CommonItoL2.timeMeasure.prod μ).trim (predictable_le_prod 𝓕)).restrict
             (Set.Ioc 0 T ×ˢ Set.univ)) := by rw [trimMeasure_T_eq_restrict (𝓕 := 𝓕)]
     _ = eLpNorm ((Set.Ioc 0 T ×ˢ (Set.univ : Set Ω)).indicator (Function.uncurry ⇑V.val)) 2
-          ((CommonItoL2.timeMeasure.prod μ).trim 𝓕.predictable_le_prod) :=
-        (MeasureTheory.eLpNorm_indicator_eq_eLpNorm_restrict hS_pred).symm
+          ((CommonItoL2.timeMeasure.prod μ).trim (predictable_le_prod 𝓕)) :=
+        (MeasureTheory.eLpNorm_indicator_eq_eLpNorm_restrict hS_pred.nullMeasurableSet).symm
     _ = eLpNorm (Function.uncurry ⇑V.val) 2
-          ((CommonItoL2.timeMeasure.prod μ).trim 𝓕.predictable_le_prod) :=
+          ((CommonItoL2.timeMeasure.prod μ).trim (predictable_le_prod 𝓕)) :=
         MeasureTheory.eLpNorm_congr_ae h_ae_eq
 
+omit [CommonItoIsometry.ForwardIndependent B 𝓕 μ] in
 /-- The T-restricted simple-process `L²` norm equals the full-trim norm for
 T-bounded `V`. -/
 lemma simpleProcessL2_T_norm_eq (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
@@ -283,18 +301,18 @@ lemma simpleProcessL2_T_norm_eq (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
   rw [Lp.norm_toLp, Lp.norm_toLp, h]
 
 /-- **The T-restricted simple-process `L²` embedding** as a linear map. -/
-noncomputable def simpleAssembly_T (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) :
+@[expose] noncomputable def simpleAssembly_T (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) :
     TBoundedSP (𝓕 := 𝓕) T hBmeas →ₗ[ℝ] Lp ℝ 2 (trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBmeas) where
   toFun V := simpleProcessL2_T (𝓕 := 𝓕) T hBmeas V.val
   map_add' V W := by
-    show simpleProcessL2_T (𝓕 := 𝓕) T hBmeas ((V + W).val) = _
+    change simpleProcessL2_T (𝓕 := 𝓕) T hBmeas ((V + W).val) = _
     rw [Submodule.coe_add,simpleProcessL2_T,simpleProcessL2_T,simpleProcessL2_T,
         ← MemLp.toLp_add (memLp_uncurry_trim_T (𝓕 := 𝓕) T hBmeas V.val)
           (memLp_uncurry_trim_T (𝓕 := 𝓕) T hBmeas W.val)]
     congr 1
     exact CommonItoL2.uncurry_coe_add hBmeas V.val W.val
   map_smul' c V := by
-    show simpleProcessL2_T (𝓕 := 𝓕) T hBmeas ((c • V).val) = _
+    change simpleProcessL2_T (𝓕 := 𝓕) T hBmeas ((c • V).val) = _
     rw [Submodule.coe_smul,simpleProcessL2_T,simpleProcessL2_T, RingHom.id_apply,
         ← MemLp.toLp_const_smul c (memLp_uncurry_trim_T (𝓕 := 𝓕) T hBmeas V.val)]
     congr 1
@@ -303,6 +321,7 @@ noncomputable def simpleAssembly_T (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B 
 /-- The Itô assembly composed with the inclusion `TBoundedSP (𝓕 := 𝓕) T ↪ SimpleProcess`.
 For T-bounded `V`, the discrete Itô integral `∑ V(p)(B_{p.2}−B_{p.1})`
 automatically lives in `[0,T]`. -/
+@[expose]
 noncomputable def itoAssembly_T (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) :
     TBoundedSP (𝓕 := 𝓕) T hBmeas →ₗ[ℝ] Lp ℝ 2 μ :=
@@ -313,7 +332,7 @@ isometry (`CommonItoL2.assembly_isometry`) via the trim-norm equality. -/
 theorem assembly_isometry_T (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) (V : TBoundedSP (𝓕 := 𝓕) T hBmeas) :
     ‖itoAssembly_T (𝓕 := 𝓕) hB T hBmeas V‖ = ‖simpleAssembly_T (𝓕 := 𝓕) (μ := μ) T hBmeas V‖ := by
-  show ‖CommonItoL2.itoAssembly hB hBmeas V.val‖
+  change ‖CommonItoL2.itoAssembly hB hBmeas V.val‖
       = ‖simpleProcessL2_T (𝓕 := 𝓕) (μ := μ) T hBmeas V.val‖
   rw [simpleProcessL2_T_norm_eq (𝓕 := 𝓕) T hBmeas V]
   exact CommonItoL2.assembly_isometry hB hBmeas V.val
@@ -335,6 +354,7 @@ instance (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) :
   unfold trimMeasure_T
   infer_instance
 
+omit [CommonItoIsometry.ForwardIndependent B 𝓕 μ] in
 /-- The heart of the density argument, reused by the unbounded-horizon CLM
 (`ItoIntegralL2Dense`): a function `g ∈ L²(trim_T)` whose set-integral over every
 basic predictable rectangle vanishes has vanishing set-integral over every
@@ -359,7 +379,8 @@ lemma setIntegral_eq_zero_of_orthogonal_pred (T : ℝ≥0)
         Or.inr ⟨0, T, hT, Set.univ, MeasurableSet.univ, rfl⟩
       have hS_pred : MeasurableSet[𝓕.predictable] (Set.Ioc 0 T ×ˢ (Set.univ : Set Ω)) :=
         MeasureTheory.measurableSet_predictable_Ioc_prod (𝓕 := 𝓕) 0 T MeasurableSet.univ
-      -- Sᶜ has zero trim_T-measure: trim_T = trim_full.restrict S, so trim_T Sᶜ = trim_full(Sᶜ∩S) = 0.
+      -- Sᶜ has zero trim_T-measure: trim_T = trim_full.restrict S, so trim_T Sᶜ = trim_full(Sᶜ∩S) =
+      -- 0.
       have hSc_null :
           (trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBmeas) (Set.Ioc 0 T ×ˢ (Set.univ : Set Ω))ᶜ = 0 := by
         rw [trimMeasure_T_eq_restrict (𝓕 := 𝓕),
@@ -383,7 +404,7 @@ lemma setIntegral_eq_zero_of_orthogonal_pred (T : ℝ≥0)
             MeasureTheory.zero_trim]
       -- Extract `g` as a standalone function to avoid the motive issue.
       let gf : ℝ≥0 × Ω → ℝ := (g : ℝ≥0 × Ω → ℝ)
-      show ∫ z, gf z ∂(trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBmeas) = 0
+      change ∫ z, gf z ∂(trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBmeas) = 0
       rw [h_zero]
       exact integral_zero_measure gf
   -- π-system induction over `predictableRect (𝓕 := 𝓕)` (Phase 2 + Phase 3).
@@ -418,6 +439,7 @@ concludes `g = 0`. The CLM `itoIntegralCLM_T (𝓕 := 𝓕)` is then the `extend
 built from upstream `ElementaryPredictableSet.IocProd.indicator`. We require
 `a ≤ b` (so the IocProd's index set `I` is `{(a, b)}`) and `b ≤ T` (so the only
 interval is in `[0, T]`). -/
+@[expose]
 noncomputable def iocSP_T {T : ℝ≥0} (hBmeas : ∀ t, Measurable (B t))
     {a b : ℝ≥0} (hab : a ≤ b) (hbT : b ≤ T) {F : Set Ω}
     (hF : MeasurableSet[(𝓕) a] F) :
@@ -425,12 +447,12 @@ noncomputable def iocSP_T {T : ℝ≥0} (hBmeas : ∀ t, Measurable (B t))
   ⟨(ElementaryPredictableSet.IocProd a b hF).indicator (1 : ℝ), fun p hp ↦ by
     -- The value is `Finsupp.onFinset I (...)` so its support is contained in I.
     have h_I_eq : (ElementaryPredictableSet.IocProd a b hF).I = {(a, b)} := by
-      show (if a ≤ b then ({(a, b)} : Finset _) else ∅) = _
-      rw [if_pos hab]
+      change (if a ≤ b then ({(a, b)} : Finset _) else ∅) = _
+      rw [ite_eq_left hab]
     have h_in_I : p ∈ (ElementaryPredictableSet.IocProd a b hF).I := by
       by_contra hp_not
       apply Finsupp.mem_support_iff.mp hp
-      show ((ElementaryPredictableSet.IocProd a b hF).indicator 1).value p = 0
+      change ((ElementaryPredictableSet.IocProd a b hF).indicator 1).value p = 0
       simp [ElementaryPredictableSet.indicator, Finsupp.onFinset_apply, hp_not]
     rw [h_I_eq, Finset.mem_singleton] at h_in_I
     rcases h_in_I with rfl
@@ -451,6 +473,7 @@ lemma uncurry_iocSP_T_eq {T : ℝ≥0} (hBmeas : ∀ t, Measurable (B t))
       ElementaryPredictableSet.coe_IocProd a b hF]
   rfl
 
+omit [CommonItoIsometry.ForwardIndependent B 𝓕 μ] in
 /-- Inner product of `simpleAssembly_T (𝓕 := 𝓕) (iocSP_T (𝓕 := 𝓕) ...)` with `g` equals the
 set-integral of `g` over the rectangle. -/
 lemma inner_simpleAssembly_T_iocSP_T {T : ℝ≥0} (hBmeas : ∀ t, Measurable (B t))
@@ -462,7 +485,7 @@ lemma inner_simpleAssembly_T_iocSP_T {T : ℝ≥0} (hBmeas : ∀ t, Measurable (
   -- The Lp inner product takes its typeclass MeasurableSpace from trim_T's σ-alg
   -- (which is predictable, not the default product σ-alg). Make it explicit so
   -- `L2.inner_def` synthesises correctly.
-  letI : MeasurableSpace (ℝ≥0 × Ω) := 𝓕.predictable
+  let : MeasurableSpace (ℝ≥0 × Ω) := 𝓕.predictable
   rw [L2.inner_def]
   -- The L² inner product unfolds to ∫ ⟪f z, g z⟫_ℝ = ∫ g z * f z (Mathlib's
   -- real inner product convention `⟪x, y⟫_ℝ = y * x`).
@@ -471,20 +494,25 @@ lemma inner_simpleAssembly_T_iocSP_T {T : ℝ≥0} (hBmeas : ∀ t, Measurable (
       (iocSP_T (𝓕 := 𝓕) hBmeas hab hbT hF : TBoundedSP (𝓕 := 𝓕) T hBmeas).val)
   have h_uncurry_eq := uncurry_iocSP_T_eq (𝓕 := 𝓕) hBmeas hab hbT hF
   have h_ae_eq : ∀ᵐ z ∂(trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBmeas),
-      (⟪(simpleAssembly_T (𝓕 := 𝓕) (μ := μ) T hBmeas (iocSP_T (𝓕 := 𝓕) hBmeas hab hbT hF) : ℝ≥0 × Ω → ℝ) z,
+      (⟪(simpleAssembly_T (𝓕 := 𝓕) (μ := μ) T hBmeas (iocSP_T (𝓕 :=
+        𝓕) hBmeas hab hbT hF) : ℝ≥0 × Ω → ℝ) z,
         (g : ℝ≥0 × Ω → ℝ) z⟫_ℝ : ℝ)
         = (Set.Ioc a b ×ˢ F).indicator (fun z ↦ (g : ℝ≥0 × Ω → ℝ) z) z := by
     filter_upwards [h_coe] with z hz
-    -- Rewrite simpleAssembly_T (𝓕 := 𝓕) V into uncurry V via h_coe; then uncurry V via h_uncurry_eq.
+    -- Rewrite simpleAssembly_T (𝓕 := 𝓕) V into uncurry V via h_coe; then uncurry V via
+    -- h_uncurry_eq.
     have hSA_eq :
-        (simpleAssembly_T (𝓕 := 𝓕) (μ := μ) T hBmeas (iocSP_T (𝓕 := 𝓕) hBmeas hab hbT hF) : ℝ≥0 × Ω → ℝ) z
+        (simpleAssembly_T (𝓕 := 𝓕) (μ := μ) T hBmeas (iocSP_T (𝓕 :=
+          𝓕) hBmeas hab hbT hF) : ℝ≥0 × Ω → ℝ) z
           = (Set.Ioc a b ×ˢ F).indicator (fun _ ↦ (1 : ℝ)) z := by
-      calc (simpleAssembly_T (𝓕 := 𝓕) (μ := μ) T hBmeas (iocSP_T (𝓕 := 𝓕) hBmeas hab hbT hF) : ℝ≥0 × Ω → ℝ) z
-          = Function.uncurry ⇑(iocSP_T (𝓕 := 𝓕) hBmeas hab hbT hF : TBoundedSP (𝓕 := 𝓕) T hBmeas).val z := hz
+      calc (simpleAssembly_T (𝓕 := 𝓕) (μ := μ) T hBmeas (iocSP_T (𝓕 :=
+        𝓕) hBmeas hab hbT hF) : ℝ≥0 × Ω → ℝ) z
+          = Function.uncurry ⇑(iocSP_T (𝓕 := 𝓕) hBmeas hab hbT hF : TBoundedSP (𝓕 :=
+            𝓕) T hBmeas).val z := hz
         _ = (Set.Ioc a b ×ˢ F).indicator (fun _ ↦ (1 : ℝ)) z := by rw [h_uncurry_eq]
     rw [hSA_eq]
     -- Real inner product: ⟪x, y⟫_ℝ = y * x for x, y : ℝ.
-    show (g : ℝ≥0 × Ω → ℝ) z * (Set.Ioc a b ×ˢ F).indicator (fun _ ↦ (1 : ℝ)) z
+    change (g : ℝ≥0 × Ω → ℝ) z * (Set.Ioc a b ×ˢ F).indicator (fun _ ↦ (1 : ℝ)) z
         = (Set.Ioc a b ×ˢ F).indicator (fun z ↦ (g : ℝ≥0 × Ω → ℝ) z) z
     by_cases hz_in : z ∈ Set.Ioc a b ×ˢ F
     · rw [Set.indicator_of_mem hz_in, Set.indicator_of_mem hz_in, mul_one]
@@ -496,6 +524,7 @@ lemma inner_simpleAssembly_T_iocSP_T {T : ℝ≥0} (hBmeas : ∀ t, Measurable (
 
 /-! ### Density of `simpleAssembly_T (𝓕 := 𝓕)` -/
 
+omit [CommonItoIsometry.ForwardIndependent B 𝓕 μ] in
 /-- Bridge lemma: integrating any `g : Lp 2 trim_T` over a predictable-measurable
 `R` equals the integral over `R ∩ (Ioc 0 T × univ)`. The complement of
 `Ioc 0 T × univ` is `trim_T`-null because `trim_T = trim_full.restrict
@@ -507,7 +536,7 @@ lemma setIntegral_eq_setIntegral_inter_supp {T : ℝ≥0}
     ∫ z in R, g z ∂(trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBmeas) =
       ∫ z in R ∩ (Set.Ioc 0 T ×ˢ Set.univ), g z ∂(trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBmeas) := by
   -- Reset the typeclass to predictable σ-alg locally (trim_T's natural σ-alg).
-  letI : MeasurableSpace (ℝ≥0 × Ω) := 𝓕.predictable
+  let : MeasurableSpace (ℝ≥0 × Ω) := 𝓕.predictable
   have hS_pred : MeasurableSet (Set.Ioc 0 T ×ˢ (Set.univ : Set Ω)) :=
     MeasureTheory.measurableSet_predictable_Ioc_prod (𝓕 := 𝓕) 0 T MeasurableSet.univ
   -- (trim_T).restrict R = (trim_full.restrict S).restrict R = trim_full.restrict (R ∩ S)
@@ -518,10 +547,12 @@ lemma setIntegral_eq_setIntegral_inter_supp {T : ℝ≥0}
         Measure.restrict_restrict hR,
         Measure.restrict_restrict (hR.inter hS_pred),
         Set.inter_assoc, Set.inter_self]
-  show ∫ z, g z ∂((trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBmeas).restrict R)
-      = ∫ z, g z ∂((trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBmeas).restrict (R ∩ Set.Ioc 0 T ×ˢ Set.univ))
+  change ∫ z, g z ∂((trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBmeas).restrict R)
+      = ∫ z, g z ∂((trimMeasure_T (𝓕 := 𝓕) (μ :=
+        μ) T hBmeas).restrict (R ∩ Set.Ioc 0 T ×ˢ Set.univ))
   rw [h1]
 
+omit [CommonItoIsometry.ForwardIndependent B 𝓕 μ] in
 /-- **Density**: the image of `simpleAssembly_T (𝓕 := 𝓕)` is dense in `Lp 2 trim_T`.
 Proof outline: take `g ⊥ range(simpleAssembly_T (𝓕 := 𝓕))`. For every basic predictable
 rect `R`, derive `∫_R g d trim_T = 0`:
@@ -586,7 +617,7 @@ theorem simpleAssembly_T_denseRange (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B
         rw [Set.Ioc_eq_empty (not_lt.mpr hab'.le), Set.empty_prod, setIntegral_empty]
   -- Apply Phase 5 + Lp.ae_eq_zero_of_forall_setIntegral_eq_zero. Use letI to make
   -- trim_T's σ-alg (predictable) the ambient typeclass.
-  letI : MeasurableSpace (ℝ≥0 × Ω) := 𝓕.predictable
+  let : MeasurableSpace (ℝ≥0 × Ω) := 𝓕.predictable
   refine (Lp.eq_zero_iff_ae_eq_zero (f := g)).mpr ?_
   exact Lp.ae_eq_zero_of_forall_setIntegral_eq_zero g
     (by norm_num : (2 : ℝ≥0∞) ≠ 0) (by norm_num : (2 : ℝ≥0∞) ≠ ∞)
@@ -598,6 +629,7 @@ theorem simpleAssembly_T_denseRange (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B
 
 /-- **The continuous Itô integral as a CLM on `[0,T]`.** Built from
 `itoAssembly_T (𝓕 := 𝓕)` along `simpleAssembly_T (𝓕 := 𝓕)` via `LinearMap.extendOfNorm`. -/
+@[expose]
 noncomputable def itoIntegralCLM_T (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) :
     Lp ℝ 2 (trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBmeas) →L[ℝ] Lp ℝ 2 μ :=
@@ -615,7 +647,8 @@ theorem itoIntegralCLM_T_simpleAssembly_T (hB : IsPreBrownianReal B μ) (T : ℝ
     (hBmeas : ∀ t, Measurable (B t)) (V : TBoundedSP (𝓕 := 𝓕) T hBmeas) :
     itoIntegralCLM_T (𝓕 := 𝓕) hB T hBmeas (simpleAssembly_T (𝓕 := 𝓕) (μ := μ) T hBmeas V)
       = CommonItoL2.itoSimpleLp hB hBmeas V.val := by
-  rw [itoIntegralCLM_T, LinearMap.extendOfNorm_eq (simpleAssembly_T_denseRange (𝓕 := 𝓕) (μ := μ) T hBmeas)
+  rw [itoIntegralCLM_T, LinearMap.extendOfNorm_eq (simpleAssembly_T_denseRange (𝓕 := 𝓕) (μ :=
+    μ) T hBmeas)
     ⟨1, fun W ↦ by rw [one_mul]; exact (assembly_isometry_T (𝓕 := 𝓕) hB T hBmeas W).le⟩]
   rfl
 
@@ -627,9 +660,11 @@ theorem itoIntegralCLM_T_norm (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     ‖itoIntegralCLM_T (𝓕 := 𝓕) hB T hBmeas f‖ = ‖f‖ := by
   rw [itoIntegralCLM_T]
   exact LinearMap.norm_extendOfNorm_eq_of_isometry
-    (simpleAssembly_T_denseRange (𝓕 := 𝓕) (μ := μ) T hBmeas) (assembly_isometry_T (𝓕 := 𝓕) hB T hBmeas) f
+    (simpleAssembly_T_denseRange (𝓕 := 𝓕) (μ := μ) T hBmeas) (assembly_isometry_T (𝓕 :=
+      𝓕) hB T hBmeas) f
 
 /-- The constructed common-filtration integral, bundled as a linear isometry. -/
+@[expose]
 def itoIntegralIsometry_T (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) :
     Lp ℝ 2 (trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBmeas) →ₗᵢ[ℝ] Lp ℝ 2 μ where
@@ -646,3 +681,5 @@ theorem itoIntegralCLM_T_inner (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
 
 end CommonItoCLM
 end LinearStochastic
+
+end

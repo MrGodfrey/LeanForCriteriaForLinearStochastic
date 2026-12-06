@@ -2,7 +2,9 @@ module
 
 public import LinearStochastic.RealQEGapIntervals
 
-@[expose] public section
+public section
+
+open _root_.Set
 
 /-!
 # Refining an ordered sign table by one polynomial
@@ -36,6 +38,7 @@ structure RefinedCuts {C D : Finset ℝ} (e : C ≃o D) (P Q : ℝ[X]) where
 
 /-- No root-order oracle is assumed: it is assembled from both local witness
 directions and the actual derivative-root separation proved by Rolle. -/
+@[expose]
 def refinePolynomialCuts {C D : Finset ℝ} (e : C ≃o D) (P Q : ℝ[X])
     (hP : P.derivative ≠ 0) (hQ : Q.derivative ≠ 0)
     (hPC : ∀ r ∈ P.derivative.roots.toFinset, r ∈ C)
@@ -56,7 +59,8 @@ def refinePolynomialCuts {C D : Finset ℝ} (e : C ≃o D) (P Q : ℝ[X])
     obtain ⟨x,hx,hs⟩ := hback y
     exact ⟨x,refined_cut_mem Q P hPn hy hx.symm hs.symm,hx⟩
   let e' := refineOrderIso e hsepP hsepQ hfw hbw
-  have he' : ∀ c : ↥(C ∪ P.roots.toFinset), Position e c (e' c) := refineOrderIso_position e hsepP hsepQ hfw hbw
+  have he' : ∀ c : ↥(C ∪ P.roots.toFinset), Position e c (e' c) :=
+    refineOrderIso_position e hsepP hsepQ hfw hbw
   refine ⟨e',he',?_⟩
   intro c
   obtain ⟨y,hy,hs⟩ := hforward c
@@ -65,6 +69,7 @@ def refinePolynomialCuts {C D : Finset ℝ} (e : C ≃o D) (P Q : ℝ[X])
   simpa only [heq] using hs
 
 /-- The actual lower-degree hypotheses supply both local witness directions. -/
+@[expose]
 def polynomialRefinement {C D : Finset ℝ} (e : C ≃o D) (P Q : ℝ[X])
     (hP : P.derivative ≠ 0) (hQ : Q.derivative ≠ 0)
     (hPC : ∀ r ∈ P.derivative.roots.toFinset, r ∈ C)
@@ -205,7 +210,8 @@ theorem RefinedCuts.signs_on_positions {C D : Finset ℝ} {e : C ≃o D} {P Q : 
       have hnon : ∀ a ∈ {a | Position e x a}, Q.eval a ≠ 0 := by
         intro a ha hzero
         exact hroot ⟨a,ha,hzero⟩
-      exact hs.trans (sameSign_of_no_roots Q _ (position_ordConnected e x).isPreconnected hnon hz hbase)
+      exact hs.trans (sameSign_of_no_roots Q _ (position_ordConnected e x).isPreconnected hnon hz
+          hbase)
 
 /-- Add one higher-degree polynomial to an entire ordered family sign table.
 All root order and point/gap signs are proved, then the actual root set is restored. -/
@@ -232,9 +238,6 @@ def addPolynomialTable (ps qs : List ℝ[X]) (t : SignTableEquivalence ps qs) (P
     exact List.Forall₂.cons (r.signs_on_positions hP hQ hPC hderiv hforward hxy)
       (t.signs x y (r.base_position hxy))
 
-#print axioms addPolynomialTable
-#print axioms RefinedCuts.signs_on_positions
-#print axioms polynomialRefinement
-#print axioms RefinedCuts.base_position
-#print axioms RefinedCuts.zero_iff
 end LinearStochastic.RealQETableRefinement
+
+end

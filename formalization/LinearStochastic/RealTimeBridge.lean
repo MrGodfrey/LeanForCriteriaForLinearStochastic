@@ -3,7 +3,12 @@ module
 public import LinearStochastic.CommonItoCLM
 public import LinearStochastic.ExpectedProduct
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.Set
 
 /-!
 # Actual real-time transport for the common-filtration stochastic integral
@@ -15,7 +20,7 @@ spacetime L² functions, and pull genuine martingales back along max(t,0).
 noncomputable section
 namespace LinearStochastic.RealTimeBridge
 open MeasureTheory Set
-open scoped NNReal
+open scoped _root_.NNReal
 
 /-- The actual finite-horizon time measure agrees under the ordinary inclusion
 with Lebesgue measure on the manuscript interval (0,T]. -/
@@ -62,6 +67,7 @@ theorem memLp_real_extension (T : ℝ≥0) (P : Measure Ω) [SFinite P]
 
 /-- Extension of a nonnegative-time filtration to real time by freezing the
 past at time zero. On every nonnegative time it is exactly the given filtration. -/
+@[expose]
 def filtration (𝓕 : Filtration ℝ≥0 mΩ) : Filtration ℝ mΩ where
   seq t := 𝓕 t.toNNReal
   mono' _ _ h := 𝓕.mono (Real.toNNReal_mono h)
@@ -94,18 +100,18 @@ omit [NormedSpace ℝ E] in
 L² integrability after conversion to real time. -/
 theorem predictable_memLp_real_extension (T : ℝ≥0) (P : Measure Ω) [SFinite P]
     (𝓕 : Filtration ℝ≥0 mΩ)
-    (f : Lp E 2 (((CommonItoCLM.timeMeasure_T T).prod P).trim 𝓕.predictable_le_prod)) :
+    (f : Lp E 2 (((CommonItoCLM.timeMeasure_T T).prod P).trim (predictable_le_prod 𝓕))) :
     MemLp (fun z : ℝ × Ω => f (z.1.toNNReal,z.2)) 2
       ((volume.restrict (Ioc 0 (T : ℝ))).prod P) :=
   memLp_real_extension T P (Function.curry f)
-    (memLp_of_memLp_trim 𝓕.predictable_le_prod (Lp.memLp f))
+    (memLp_of_memLp_trim (predictable_le_prod 𝓕) (Lp.memLp f))
 
 omit [NormedSpace ℝ E] in
 /-- A predictable L² representative is actually strongly adapted at each
 time, after the same clock extension. No a.e. version is silently substituted. -/
 theorem predictable_real_stronglyAdapted (T : ℝ≥0) (P : Measure Ω)
     (𝓕 : Filtration ℝ≥0 mΩ)
-    (f : Lp E 2 (((CommonItoCLM.timeMeasure_T T).prod P).trim 𝓕.predictable_le_prod)) :
+    (f : Lp E 2 (((CommonItoCLM.timeMeasure_T T).prod P).trim (predictable_le_prod 𝓕))) :
     StronglyAdapted (filtration 𝓕) (fun t : ℝ => fun ω => f (t.toNNReal,ω)) := by
   have hp : IsStronglyPredictable 𝓕 (Function.curry f) := Lp.stronglyMeasurable f
   exact fun t => hp.stronglyAdapted t.toNNReal
@@ -122,7 +128,7 @@ end LinearStochastic.RealTimeBridge
 
 namespace LinearStochastic.RealTimeBridge
 open MeasureTheory Set
-open scoped NNReal InnerProductSpace
+open scoped _root_.NNReal _root_.InnerProductSpace
 variable {Ω E : Type*} [mΩ : MeasurableSpace Ω]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
 
@@ -134,7 +140,7 @@ theorem predictable_expected_product (T : ℝ≥0) (P : Measure Ω) [IsFiniteMea
     (𝓕 : Filtration ℝ≥0 mΩ) (M N : ℝ≥0 → Ω → E)
     (hM : Martingale M 𝓕 P) (hN : Martingale N 𝓕 P)
     (hMT : MemLp (M T) 2 P) (hNT : MemLp (N T) 2 P)
-    (f g : Lp E 2 (((CommonItoCLM.timeMeasure_T T).prod P).trim 𝓕.predictable_le_prod)) :
+    (f g : Lp E 2 (((CommonItoCLM.timeMeasure_T T).prod P).trim (predictable_le_prod 𝓕))) :
     (∫ ω, inner ℝ ((∫ s in Ioc 0 (T : ℝ), f (s.toNNReal,ω)) + M T ω)
       ((∫ s in Ioc 0 (T : ℝ), g (s.toNNReal,ω)) + N T ω) ∂P) =
       (∫ ω, inner ℝ (M T ω) (N T ω) ∂P) +
@@ -173,3 +179,5 @@ theorem predictable_expected_product (T : ℝ≥0) (P : Measure Ω) [IsFiniteMea
     exact ae_of_all _ fun ω => by simp only [ν, past_integral_real T s hs]
 
 end LinearStochastic.RealTimeBridge
+
+end

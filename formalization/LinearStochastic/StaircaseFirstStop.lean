@@ -3,17 +3,18 @@ module
 public import LinearStochastic.StaircaseControlClassification
 public import Mathlib.Data.Nat.Find
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! The first-return semantics of the exact orthogonal-elimination loop.
 Every earlier state is live, so a zero residual returns a nonzero obstruction;
 a zero retained width first occurs after a genuine update. -/
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1500000
 noncomputable section
 namespace LinearStochastic.StaircaseFirstStop
 open MeasureTheory ProbabilityTheory Module
-open scoped NNReal
+open scoped _root_.NNReal
 open Staircase StaircaseControlClassification PaperControlProperties
 
 section General
@@ -24,6 +25,7 @@ variable {E U ι : Type}
 
 /-- Either condition is literally checked by the loop, in the state before
 its next update (zero width having already returned after the previous update). -/
+@[expose]
 def Stops (k : ℕ) : Prop :=
   (iterate s k).V.range=⊥ ∨ finrank ℝ (residual s (iterate s k).Q (iterate s k).V).range=0
 
@@ -31,7 +33,8 @@ def Stops (k : ℕ) : Prop :=
 are nonzero and all residual ranks are positive. The failed branch is checked
 at k<n; the successful branch occurs after 1,...,n updates. -/
 theorem first_stop (hinit : s.flag 0≠⊥) : ∃ k≤finrank ℝ E,
-    (∀ j<k, (iterate s j).V.range≠⊥ ∧ 0<finrank ℝ (residual s (iterate s j).Q (iterate s j).V).range) ∧
+    (∀ j<k, (iterate s j).V.range≠⊥ ∧
+      0<finrank ℝ (residual s (iterate s j).Q (iterate s j).V).range) ∧
     (((iterate s k).V.range=⊥ ∧ 0<k) ∨
       (finrank ℝ (residual s (iterate s k).Q (iterate s k).V).range=0 ∧
         (iterate s k).V.range≠⊥ ∧ k<finrank ℝ E)) := by
@@ -40,7 +43,8 @@ theorem first_stop (hinit : s.flag 0≠⊥) : ∃ k≤finrank ℝ E,
   let k := Nat.find hex
   have hk : k≤finrank ℝ E := Nat.find_min' hex (Or.inr (iterate_residual_zero_at_dimension s))
   have hs : Stops s k := Nat.find_spec hex
-  have hprev : ∀ j<k, (iterate s j).V.range≠⊥ ∧ 0<finrank ℝ (residual s (iterate s j).Q (iterate s j).V).range := by
+  have hprev : ∀ j<k, (iterate s j).V.range≠⊥ ∧
+    0<finrank ℝ (residual s (iterate s j).Q (iterate s j).V).range := by
     intro j hj
     have hn := Nat.find_min hex hj
     exact ⟨fun hz=>hn (Or.inl hz),Nat.pos_of_ne_zero (fun hz=>hn (Or.inr hz))⟩
@@ -70,7 +74,8 @@ theorem matrix_first_stop {n r m : ℕ} (hn : 0 < n)
     (C : Fin m → Matrix (Fin n) (Fin n) ℝ) (D : Fin m → Matrix (Fin n) (Fin r) ℝ) :
     let s := systemCoefficients A B C D
     ∃ k≤n,
-      (∀ j<k, (iterate s j).V.range≠⊥ ∧ 0<finrank ℝ (residual s (iterate s j).Q (iterate s j).V).range) ∧
+      (∀ j<k, (iterate s j).V.range≠⊥ ∧
+        0<finrank ℝ (residual s (iterate s j).Q (iterate s j).V).range) ∧
       (((iterate s k).V.range=⊥ ∧ 0<k) ∨
         (finrank ℝ (residual s (iterate s k).Q (iterate s k).V).range=0 ∧
           (iterate s k).V.range≠⊥ ∧ k<n)) := by
@@ -83,3 +88,5 @@ theorem matrix_first_stop {n r m : ℕ} (hn : 0 < n)
   simpa only [finrank_euclideanSpace_fin] using hh
 
 end LinearStochastic.StaircaseFirstStop
+
+end

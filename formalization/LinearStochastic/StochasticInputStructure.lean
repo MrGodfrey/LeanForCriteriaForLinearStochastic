@@ -2,14 +2,17 @@ module
 
 public import LinearStochastic.PaperControlProperties
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! The input-structure restriction is a necessary condition for the actual
 four stochastic properties, not only for an auxiliary algebraic flag. -/
 noncomputable section
 namespace LinearStochastic.StochasticInputStructure
 open MeasureTheory ProbabilityTheory Module
-open scoped NNReal
+open scoped _root_.NNReal
 open PaperControlProperties
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
   [IsProbabilityMeasure μ] [μ.IsComplete] {n r m : ℕ}
@@ -53,3 +56,5 @@ theorem none_of_drift_kernel_zero (hn : 0 < n) (hm : 0 < m) (T : ℝ≥0) (hT : 
   fun p hp=>drift_kernel_nonzero hW hWm hInd hn hm T hT A B C D p hp h
 
 end LinearStochastic.StochasticInputStructure
+
+end

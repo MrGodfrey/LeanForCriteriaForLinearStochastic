@@ -3,7 +3,8 @@ module
 public import LinearStochastic.SemialgebraicCoordinates
 public import Mathlib.Algebra.MvPolynomial.CommRing
 
-@[expose] public section
+public section
+
 
 noncomputable section
 namespace LinearStochastic.SemialgebraicCoordinates
@@ -11,6 +12,7 @@ open MvPolynomial
 variable {σ τ : Type*}
 
 /-- Literal polynomial substitution in a finite sign formula. -/
+@[expose]
 def SignFormula.subst (p : σ → MvPolynomial τ ℝ) : SignFormula σ → SignFormula τ
   | .falsum => .falsum
   | .zero q => .zero (MvPolynomial.eval₂ (MvPolynomial.C) p q)
@@ -46,7 +48,8 @@ theorem IsSemialgebraic.polynomial_preimage {S : Set (σ → ℝ)} (h : IsSemial
 
 theorem IsSemialgebraic.rename_preimage {S : Set (σ → ℝ)} (h : IsSemialgebraic S)
     (f : σ → τ) : IsSemialgebraic {v | (v ∘ f) ∈ S} := by
-  simpa only [MvPolynomial.eval_X,Function.comp_def] using h.polynomial_preimage (fun i => MvPolynomial.X (f i))
+  simpa only [MvPolynomial.eval_X,Function.comp_def] using h.polynomial_preimage (fun i
+      => MvPolynomial.X (f i))
 
 theorem isSemialgebraic_empty : IsSemialgebraic (∅ : Set (σ → ℝ)) :=
   ⟨.falsum,fun _ => Iff.rfl⟩
@@ -105,10 +108,13 @@ theorem isSemialgebraic_finset_all {ι : Type*} (s : Finset ι)
     simpa only [Finset.mem_insert,forall_eq_or_imp,Set.ofPred_and,Set.ofPred_mem_eq] using
       (h i (Finset.mem_insert_self i s)).inter hs
 
-theorem isSemialgebraic_fintype_all {ι : Type*} [Fintype ι]
+theorem isSemialgebraic_fintype_all {ι : Type*} [Finite ι]
     (S : ι → Set (σ → ℝ)) (h : ∀ i, IsSemialgebraic (S i)) :
     IsSemialgebraic {v | ∀ i, v ∈ S i} := by
+  let := Fintype.ofFinite ι
   simpa only [Finset.mem_univ,forall_const] using
     isSemialgebraic_finset_all Finset.univ S (fun i _ => h i)
 
 end LinearStochastic.SemialgebraicCoordinates
+
+end

@@ -56,7 +56,7 @@ private theorem integral_adapted_mul_centered_sq
     (hBmeas : ∀ t, Measurable (B t)) {t₀ t₁ : ℝ≥0} (ht : t₀ ≤ t₁)
     {χ : Ω → ℝ} (hχ : AdaptedAt B t₀ χ) :
     ∫ ω, χ ω * ((B t₁ ω - B t₀ ω) ^ 2 - ((t₁ : ℝ) - t₀)) ∂μ = 0 := by
-  haveI : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
+  have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
   have hχm : Measurable χ := hχ.measurable hBmeas
   have hYm : Measurable (fun ω ↦ (B t₁ ω - B t₀ ω) ^ 2 - ((t₁ : ℝ) - t₀)) := by fun_prop
   have hindep : IndepFun χ (fun ω ↦ (B t₁ ω - B t₀ ω) ^ 2 - ((t₁ : ℝ) - t₀)) μ := by
@@ -82,7 +82,7 @@ private theorem weighted_fluctuation_integral_le
              - ((unifPart T n (k + 1) : ℝ) - unifPart T n k))) ^ 2 ∂μ
       ≤ ∑ k ∈ Finset.range n,
           C ^ 2 * (2 * ((unifPart T n (k + 1) : ℝ) - unifPart T n k) ^ 2) := by
-  haveI : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
+  have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
   have hmono : Monotone (unifPart T n) := fun i j hij ↦ by simp only [unifPart]; gcongr
   set t : ℕ → ℝ≥0 := unifPart T n
   set Y : ℕ → Ω → ℝ := fun k ω ↦ (B (t (k + 1)) ω - B (t k) ω) ^ 2 - ((t (k + 1) : ℝ) - t k)
@@ -143,7 +143,7 @@ private theorem weighted_fluctuation_integral_le
   calc ∫ ω, (∑ k ∈ Finset.range n, a k ω) ^ 2 ∂μ
       = ∫ ω, ∑ k ∈ Finset.range n, ∑ l ∈ Finset.range n, a k ω * a l ω ∂μ := by
         refine integral_congr_ae (Filter.Eventually.of_forall fun ω ↦ ?_)
-        show (∑ k ∈ Finset.range n, a k ω) ^ 2
+        change (∑ k ∈ Finset.range n, a k ω) ^ 2
           = ∑ k ∈ Finset.range n, ∑ l ∈ Finset.range n, a k ω * a l ω
         rw [sq, Finset.sum_mul_sum]
     _ = ∑ k ∈ Finset.range n, ∑ l ∈ Finset.range n, ∫ ω, a k ω * a l ω ∂μ := by
@@ -203,7 +203,7 @@ theorem tendsto_riemann_continuous {h : ℝ≥0 → ℝ} (hcont : Continuous h)
       atTop (𝓝 (∫ s in Set.Ioc 0 T, h s ∂ItoIntegralL2.timeMeasure)) := by
   have hC0 : (0 : ℝ) ≤ C := le_trans (abs_nonneg _) (hbdd 0 (by positivity))
   set ν := ItoIntegralL2.timeMeasure with hν
-  haveI hfin : IsFiniteMeasure (ν.restrict (Set.Ioc 0 T)) :=
+  have hfin : IsFiniteMeasure (ν.restrict (Set.Ioc 0 T)) :=
     ⟨by rw [Measure.restrict_apply MeasurableSet.univ, Set.univ_inter, hν,
         ItoIntegralL2.timeMeasure_Ioc]; exact ENNReal.ofReal_lt_top⟩
   -- partition facts
@@ -289,7 +289,8 @@ theorem tendsto_riemann_continuous {h : ℝ≥0 → ℝ} (hcont : Continuous h)
           exact (div_lt_iff₀ hδ).mp hn_gt
   -- the step function integrates to the Riemann sum
   have hstep_integ : ∀ n, ∫ s in Set.Ioc 0 T, F n s ∂ν
-      = ∑ k ∈ Finset.range n, h (unifPart T n k) * ((unifPart T n (k + 1) : ℝ) - unifPart T n k) := by
+      = ∑ k ∈ Finset.range n, h (unifPart T n k) * ((unifPart T n (k +
+        1) : ℝ) - unifPart T n k) := by
     intro n
     have hInt : ∀ k ∈ Finset.range n,
         Integrable ((Set.Ioc (unifPart T n k) (unifPart T n (k + 1))).indicator
@@ -513,20 +514,20 @@ theorem tendsto_weighted_qv_process_of_ae_continuous
                   * (B (unifPart T n (k + 1)) ω - B (unifPart T n k) ω) ^ 2
               - ∫ s in Set.Ioc 0 T, w s ω ∂ItoIntegralL2.timeMeasure) ^ 2 ∂μ)
       atTop (𝓝 0) := by
-  haveI : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
+  have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
   have hw_meas : ∀ s, Measurable (w s) := fun s ↦ (hw_adapt s).measurable hBmeas
   set Ssum : ℕ → Ω → ℝ := fun n ω ↦ ∑ k ∈ Finset.range n,
       w (unifPart T n k) ω * (B (unifPart T n (k + 1)) ω - B (unifPart T n k) ω) ^ 2 with hSsum
   set Rsum : ℕ → Ω → ℝ := fun n ω ↦ ∑ k ∈ Finset.range n,
       w (unifPart T n k) ω * ((unifPart T n (k + 1) : ℝ) - unifPart T n k) with hRsum
   set Ipath : Ω → ℝ := fun ω ↦ ∫ s in Set.Ioc 0 T, w s ω ∂ItoIntegralL2.timeMeasure with hIpath
-  show Tendsto (fun n ↦ ∫ ω, (Ssum n ω - Ipath ω) ^ 2 ∂μ) atTop (𝓝 0)
+  change Tendsto (fun n ↦ ∫ ω, (Ssum n ω - Ipath ω) ^ 2 ∂μ) atTop (𝓝 0)
   -- **Term I**: the fluctuation `Ssum − Rsum → 0` in `L²` (= `tendsto_weighted_fluctuation`)
   have hTermI : Tendsto (fun n ↦ ∫ ω, (Ssum n ω - Rsum n ω) ^ 2 ∂μ) atTop (𝓝 0) := by
     refine (tendsto_congr fun n ↦ ?_).mp
       (tendsto_weighted_fluctuation hB hBmeas hw_adapt hC0 hw_bdd T)
     refine integral_congr_ae (Eventually.of_forall fun ω ↦ ?_)
-    show (∑ k ∈ Finset.range n, w (unifPart T n k) ω
+    change (∑ k ∈ Finset.range n, w (unifPart T n k) ω
           * ((B (unifPart T n (k + 1)) ω - B (unifPart T n k) ω) ^ 2
             - ((unifPart T n (k + 1) : ℝ) - unifPart T n k))) ^ 2 = (Ssum n ω - Rsum n ω) ^ 2
     have hbase : (∑ k ∈ Finset.range n, w (unifPart T n k) ω
@@ -654,7 +655,7 @@ theorem memLp_pathIntegral (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous (fun s : ℝ≥0 ↦ B s ω)) {g : ℝ → ℝ} (hg_cont : Continuous g)
     {C : ℝ} (hg_bdd : ∀ x, |g x| ≤ C) (T : ℝ≥0) :
     MemLp (fun ω ↦ ∫ s in Set.Ioc 0 T, g (B s ω) ∂ItoIntegralL2.timeMeasure) 2 μ := by
-  haveI : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
+  have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
   exact memLp_pathIntegral_process (μ := μ)
     (w := fun s ω ↦ g (B s ω))
     (fun s ↦ hg_cont.measurable.comp (hBmeas s))

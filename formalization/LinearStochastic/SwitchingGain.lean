@@ -3,18 +3,24 @@ module
 public import LinearStochastic.SwitchingTimeMesh
 public import Mathlib.MeasureTheory.Constructions.Polish.Basic
 
-@[expose] public section
+public section
+
+open _root_.Filter
+open _root_.MeasureTheory
+open _root_.Set
+open _root_.Topology
 
 /-! An actual deterministic measurable gain schedule with the manuscript's
 half-open intervals. It is bounded on every compact prefix strictly before T. -/
 noncomputable section
 namespace LinearStochastic.SwitchingGain
 open MeasureTheory Set Filter Topology
-open scoped NNReal BigOperators
+open scoped _root_.NNReal _root_.BigOperators
 open SwitchingTimeMesh
 variable {G : Type*} [NormedAddCommGroup G] [CompleteSpace G]
   [MeasurableSpace G] [BorelSpace G] [SecondCountableTopology G]
 
+@[expose]
 def gain (T : ℝ≥0) (K : ℕ → G) (t : ℝ≥0) : G :=
   ∑' j, (Ico (time T j) (time T (j+1))).indicator (fun _ => K j) t
 
@@ -44,7 +50,7 @@ theorem measurable_gain (T : ℝ≥0) (K : ℕ → G) : Measurable (gain T K) :=
 
 omit [CompleteSpace G] [MeasurableSpace G] [BorelSpace G] [SecondCountableTopology G] in
 theorem gain_on (T : ℝ≥0) (hT : 0 < T) (K : ℕ → G) (j : ℕ) (t : ℝ≥0)
-    (ht : t ∈ Ico (time T j) (time T (j+1))) : gain T K t = K j := by
+    (ht : t ∈ Ico (time T j) (time T (j + 1))) : gain T K t = K j := by
   unfold gain
   rw [tsum_eq_single j,indicator_of_mem ht]
   intro k hkj
@@ -87,3 +93,5 @@ theorem prefix_bound (T : ℝ≥0) (K : ℕ → G) (s : ℝ≥0) (hs : s < T) :
     exact norm_nonneg _
 
 end LinearStochastic.SwitchingGain
+
+end

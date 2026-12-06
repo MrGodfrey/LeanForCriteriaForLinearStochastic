@@ -2,7 +2,8 @@ module
 
 public import LinearStochastic.AlgebraBlocks
 
-@[expose] public section
+public section
+
 
 /-!
 # Literal coordinate matrices for the rank theorem
@@ -15,14 +16,16 @@ noncomputable section
 namespace LinearStochastic
 namespace Coordinates
 open Module
-open scoped BigOperators
+open scoped _root_.BigOperators
 
 /-- Ordered row blocks: r, then m copies of the old rows, then old rows. -/
+@[expose]
 def RowIndex (r m : ℕ) : ℕ → Type
   | 0 => Fin r
   | k + 1 => Fin r ⊕ ((Fin m × RowIndex r m k) ⊕ RowIndex r m k)
 
 /-- Ordered column blocks: mn, then m copies of old columns, then old columns. -/
+@[expose]
 def AuxIndex (n m : ℕ) : ℕ → Type
   | 0 => Fin m × Fin n
   | k + 1 => (Fin m × Fin n) ⊕ ((Fin m × AuxIndex n m k) ⊕ AuxIndex n m k)
@@ -41,7 +44,7 @@ instance auxIndexFintype (n m : ℕ) : (k : ℕ) → Fintype (AuxIndex n m k)
 variable {n r m : ℕ} {ρ α σ : Type*}
 
 /-- Horizontal concatenation of m coefficient matrices. -/
-def joint (M : Fin m → Matrix ρ σ ℝ) : Matrix ρ (Fin m × σ) ℝ :=
+@[expose] def joint (M : Fin m → Matrix ρ σ ℝ) : Matrix ρ (Fin m × σ) ℝ :=
   fun i j => M j.1 i j.2
 
 theorem joint_mulVec [Fintype σ] (M : Fin m → Matrix ρ σ ℝ)
@@ -59,12 +62,12 @@ theorem identity_kronecker_mulVec [Fintype σ]
     Fintype.sum_prod_type]
 
 /-- Literal column of three blocks Bᵀ, 0, K Aᵀ. -/
-def nextK (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin r) ℝ)
+@[expose] def nextK (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin r) ℝ)
     (K : Matrix ρ (Fin n) ℝ) : Matrix (Fin r ⊕ ((Fin m × ρ) ⊕ ρ)) (Fin n) ℝ :=
   Matrix.fromRows B.transpose (Matrix.fromRows 0 (K * A.transpose))
 
 /-- Literal three-by-three matrix in paper (eq:pair), including both Iₘ⊗ blocks. -/
-def nextN [Fintype α]
+@[expose] def nextN [Fintype α]
     (C : Fin m → Matrix (Fin n) (Fin n) ℝ)
     (D : Fin m → Matrix (Fin n) (Fin r) ℝ)
     (K : Matrix ρ (Fin n) ℝ) (N : Matrix ρ α ℝ) :
@@ -96,11 +99,14 @@ theorem next_action [Fintype α]
   ext i
   rcases i with i | (⟨j, i⟩ | i)
   · simp [nextK, nextN, -Matrix.fromRows_fromCols_eq_fromBlocks, joint_mulVec, Function.comp_def]
-  · simp [nextK, nextN, -Matrix.fromRows_fromCols_eq_fromBlocks, identity_kronecker_mulVec, Function.comp_def]
-  · simp [nextK, nextN, -Matrix.fromRows_fromCols_eq_fromBlocks, ← Matrix.mulVec_mulVec, joint_mulVec, Matrix.mulVec_add,
+  · simp [nextK, nextN, -Matrix.fromRows_fromCols_eq_fromBlocks, identity_kronecker_mulVec,
+    Function.comp_def]
+  · simp [nextK, nextN, -Matrix.fromRows_fromCols_eq_fromBlocks, ← Matrix.mulVec_mulVec,
+    joint_mulVec, Matrix.mulVec_add,
       Function.comp_def, add_assoc]
 
 /-- Recursively constructed polynomial matrices of the paper. -/
+@[expose]
 def matrixPair
     (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin r) ℝ)
     (C : Fin m → Matrix (Fin n) (Fin n) ℝ)
@@ -127,7 +133,8 @@ theorem matrixPair_feasible_iff
       v ∈ s.obstruction (⊤ : Submodule ℝ (Fin n → ℝ))
     constructor
     · rintro ⟨a, ha⟩
-      refine ⟨Submodule.mem_top, fun j i => a (j, i), fun _ => Submodule.mem_top, ?_, Submodule.mem_top⟩
+      refine ⟨Submodule.mem_top, fun j i => a (j, i), fun _ => Submodule.mem_top, ?_,
+        Submodule.mem_top⟩
       simpa [s, AdjointCoefficients.fromMatrices, Matrix.toLin'_apply, joint_mulVec] using ha
     · rintro ⟨_, w, _, hB, _⟩
       refine ⟨fun p => w p.1 p.2, ?_⟩
@@ -184,10 +191,11 @@ theorem range_fromCols [Fintype α]
     exact ⟨Sum.elim a v, Matrix.fromCols_mulVec_sumElim N K a v⟩
 
 /-- Matrix.rank, not an assumed abstract rank, obeys the proved codimension identity. -/
-theorem matrix_rank_difference [Fintype ρ] [Fintype α]
+theorem matrix_rank_difference [Finite ρ] [Fintype α]
     (K : Matrix ρ (Fin n) ℝ) (N : Matrix ρ α ℝ) :
     (Matrix.fromCols N K).rank - N.rank =
       n - finrank ℝ (feasibleSpace K.mulVecLin N.mulVecLin) := by
+  let := Fintype.ofFinite ρ
   rw [Matrix.rank, range_fromCols, Matrix.rank]
   simpa using rank_difference_eq_codimension K.mulVecLin N.mulVecLin
 
@@ -209,9 +217,11 @@ theorem matrixPair_rank_codimension
   rw [hspace]
 
 /-- The manuscript's a_{k+1}. -/
+@[expose]
 def rowWidth (r m k : ℕ) : ℕ := r * ∑ l ∈ Finset.range (k + 1), (m + 1) ^ l
 
 /-- The manuscript's b_{k+1}. -/
+@[expose]
 def auxWidth (n m k : ℕ) : ℕ := (m * n) * ∑ l ∈ Finset.range (k + 1), (m + 1) ^ l
 
 @[simp] theorem rowWidth_zero (r m : ℕ) : rowWidth r m 0 = r := by simp [rowWidth]
@@ -294,6 +304,7 @@ theorem fromCols_reindex (er : ρ ≃ ρ') (ea : α ≃ α')
   rcases j with j | j <;> rfl
 
 /-- The rectangular Fin-indexed matrices with exactly the paper's a_{k+1},b_{k+1}. -/
+@[expose]
 def finitePair
     (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin r) ℝ)
     (C : Fin m → Matrix (Fin n) (Fin n) ℝ)
@@ -325,8 +336,8 @@ theorem finitePair_rank_codimension
   simp only [finitePair, fromCols_reindex, Matrix.rank_reindex]
   exact matrixPair_rank_codimension A B C D k
 
-#print axioms finitePair_feasible_iff
-#print axioms finitePair_rank_codimension
 
 end Coordinates
 end LinearStochastic
+
+end

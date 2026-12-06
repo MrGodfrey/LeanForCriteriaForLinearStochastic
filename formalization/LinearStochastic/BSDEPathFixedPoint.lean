@@ -4,17 +4,20 @@ public import LinearStochastic.BSDEPathData
 public import LinearStochastic.BSDEUniqueness
 public import LinearStochastic.CommonProgressiveComparison
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Arbitrary actual backward paths imply the genuine H² Picard equation.
 Neither the initial conditional value nor the fixed-point identity is assumed. -/
-set_option autoImplicit false
-set_option maxHeartbeats 1200000
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.BSDEPathFixedPoint
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal BigOperators
+open scoped _root_.NNReal _root_.BigOperators
 open CommonItoL2 CommonItoCLM CommonVectorPicard BSDEMatrixPicard BSDEPathData
 open BSDEProcessLift BSDEIntegralRange CommonInitialPredictable CommonPicardRealization
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -60,9 +63,9 @@ theorem solution_fixedPoint (i₀ : ι) (T : ℝ≥0)
       exact hh
     apply Lp.ext
     apply (Lp.stronglyMeasurable _).ae_eq_trim_of_stronglyMeasurable
-      𝓕.predictable_le_prod (Lp.stronglyMeasurable _)
-    filter_upwards [ae_of_ae_trim 𝓕.predictable_le_prod (initialH2_ae (hs b).1 (hs b).2 T),
-      ae_of_ae_trim 𝓕.predictable_le_prod (initialLift_ae (𝓕:=𝓕) T (ξ b)),
+      (predictable_le_prod 𝓕) (Lp.stronglyMeasurable _)
+    filter_upwards [ae_of_ae_trim (predictable_le_prod 𝓕) (initialH2_ae (hs b).1 (hs b).2 T),
+      ae_of_ae_trim (predictable_le_prod 𝓕) (initialLift_ae (𝓕:=𝓕) T (ξ b)),
       Measure.quasiMeasurePreserving_snd.ae hce] with z hi hl hc
     exact hi.trans (hc.symm.trans hl.symm)
   have hstate (b : κ) : q.X.1 b = initialLift T (ξ b) + drift hWm i₀ T (-(driver T A C q.X b)) +
@@ -73,17 +76,19 @@ theorem solution_fixedPoint (i₀ : ι) (T : ℝ≥0)
       exact (q.equation b t ht).trans
         (realization_integral_identity hW hWm hWc i₀ T (q.path b 0) _ _ ht).symm
     have hp := CommonProgressiveComparison.product_ae_of_modification T (q.progressive b)
-      ((realization_predictable hW hWm hWc i₀ T (hs b).1 _ _).isStronglyProgressive.isProgressive) he
+      ((realization_predictable hW hWm hWc i₀ T (hs b).1 _ _).isStronglyProgressive.isProgressive)
+          he
     have hc := assembled_ae_realization hW hWm hWc i₀ T (hs b).1 (hs b).2
       (-(driver T A C q.X b)) (fun i ↦ q.X.2 b i)
     rw [hilift b] at hc
     apply Lp.ext
     apply (Lp.stronglyMeasurable _).ae_eq_trim_of_stronglyMeasurable
-      𝓕.predictable_le_prod (Lp.stronglyMeasurable _)
+      (predictable_le_prod 𝓕) (Lp.stronglyMeasurable _)
     have ha : (initialLift T (ξ b) + drift hWm i₀ T (-(driver T A C q.X b)) +
-        ∑ i, CommonItoPredictable.itoProcessAssembled (hW i) T (hWm i) (hWc i) (q.X.2 b i) : H2 𝓕 μ T)
+        ∑ i, CommonItoPredictable.itoProcessAssembled (hW i) T (hWm i) (hWc i) (q.X.2 b i)
+          : H2 𝓕 μ T)
         =ᵐ[(timeMeasure_T T).prod μ] Function.uncurry R :=
-      ae_of_ae_trim 𝓕.predictable_le_prod hc
+      ae_of_ae_trim (predictable_le_prod 𝓕) hc
     exact (q.representative b).trans (hp.trans ha.symm)
   have hterminal (b : κ) : η b = ξ b + BSDETerminal.terminal 𝓕 T (-(driver T A C q.X b)) +
       integral hW hWm hpair hchannels T (q.X.2 b) := by
@@ -105,7 +110,8 @@ theorem local_classes_unique (i₀ : ι) (T : ℝ≥0)
     (A : Matrix κ κ ℝ) (C : ι → Matrix κ κ ℝ) (η : κ → Lp ℝ 2 μ)
     (q r : Solution (𝓕:=𝓕) hW hWm T A C η)
     (hc : BSDEMatrixPicard.rate T A C < 1) : q.X = r.X := by
-  obtain ⟨X,_,hu⟩ := BSDEMatrixPicard.exists_unique_fixedPoint hW hWm hWc hpair hchannels i₀ T A C η hc
+  obtain ⟨X,_,hu⟩ :=
+    BSDEMatrixPicard.exists_unique_fixedPoint hW hWm hWc hpair hchannels i₀ T A C η hc
   exact (hu q.X (solution_fixedPoint hW hWm hWc hpair hchannels i₀ T A C η q)).trans
     (hu r.X (solution_fixedPoint hW hWm hWc hpair hchannels i₀ T A C η r)).symm
 
@@ -135,3 +141,5 @@ theorem local_paths_unique (i₀ : ι) (T : ℝ≥0)
     exact hq.trans hr.symm
 
 end LinearStochastic.BSDEPathFixedPoint
+
+end

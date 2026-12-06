@@ -5,26 +5,29 @@ public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 public import Mathlib.MeasureTheory.Function.L2Space
 public import Mathlib.MeasureTheory.Function.LocallyIntegrable
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.Set
 
 /-! The actual exponential controllability Gramian, its positivity under
 Kalman observability, and the resulting genuine finite-dimensional inverse. -/
 noncomputable section
 namespace LinearStochastic.DeterministicGramian
 open MeasureTheory Set
-open scoped InnerProductSpace
+open scoped _root_.InnerProductSpace
 variable {E U : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
   [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
   (A : E →L[ℝ] E) (B : U →L[ℝ] E)
 
 /-- The literal adjoint exponential observation B†e^{tA†}. -/
-def observation (t : ℝ) : E →L[ℝ] U := B.adjoint.comp (NormedSpace.exp (t • A.adjoint))
+@[expose] def observation (t : ℝ) : E →L[ℝ] U := B.adjoint.comp (NormedSpace.exp (t • A.adjoint))
 
 theorem observation_continuous : Continuous (observation A B) :=
   continuous_const.clm_comp (differentiable_exp_smul_const ℝ A.adjoint).continuous
 
 /-- The actual finite-interval Gramian, as a Bochner integral of operators. -/
-def gramian (h : ℝ) : E →L[ℝ] E :=
+@[expose] def gramian (h : ℝ) : E →L[ℝ] E :=
   ∫ t in Icc 0 h, (observation A B t).adjoint.comp (observation A B t)
 
 theorem integrand_continuous : Continuous (fun t : ℝ =>
@@ -35,14 +38,17 @@ theorem integrand_continuous : Continuous (fun t : ℝ =>
 /-- The Gramian quadratic form equals the integrated squared observation. -/
 theorem quadratic (h : ℝ) (v : E) :
     inner ℝ v (gramian A B h v) = ∫ t in Icc 0 h, ‖observation A B t v‖^2 := by
-  have hi : IntegrableOn (fun t => (observation A B t).adjoint.comp (observation A B t)) (Icc 0 h) :=
+  have hi : IntegrableOn (fun t => (observation A B t).adjoint.comp (observation A B t)) (Icc 0 h)
+    :=
     (integrand_continuous A B).continuousOn.integrableOn_Icc
   have ha := (ContinuousLinearMap.apply ℝ E v).integrable_comp hi
-  change Integrable (fun t => ((observation A B t).adjoint.comp (observation A B t)) v) (volume.restrict (Icc 0 h)) at ha
+  change Integrable (fun t => ((observation A B t).adjoint.comp (observation A B t)) v)
+    (volume.restrict (Icc 0 h)) at ha
   rw [gramian,ContinuousLinearMap.integral_apply hi v,←integral_inner ha]
   apply integral_congr_ae
   exact Filter.Eventually.of_forall (fun t => by
-    simp only [ContinuousLinearMap.comp_apply,ContinuousLinearMap.adjoint_inner_right,real_inner_self_eq_norm_sq])
+    simp only [ContinuousLinearMap.comp_apply,ContinuousLinearMap.adjoint_inner_right,
+        real_inner_self_eq_norm_sq])
 
 /-- Zero Gramian quadratic form forces all actual Kalman power observations
 to vanish; positivity is not included among the assumptions. -/
@@ -67,7 +73,7 @@ theorem powers_zero_of_quadratic_zero (h : ℝ) (hh : 0 < h) (v : E)
 /-- The actual Gramian is strictly positive under the Kalman kernel condition,
 which will be supplied by the literal finite Kalman matrix rank. -/
 theorem quadratic_pos (h : ℝ) (hh : 0 < h)
-    (hK : ∀ v : E, (∀ k : ℕ, B.adjoint ((A.adjoint^k) v) = 0) → v=0)
+    (hK : ∀ v : E, (∀ k : ℕ, B.adjoint ((A.adjoint ^ k) v) = 0) → v = 0)
     (v : E) (hv : v ≠ 0) : 0 < inner ℝ v (gramian A B h v) := by
   have hn : 0 ≤ inner ℝ v (gramian A B h v) := by
     rw [quadratic]
@@ -78,7 +84,7 @@ theorem quadratic_pos (h : ℝ) (hh : 0 < h)
 
 /-- Injectivity of the concrete integrated operator is proved from positivity. -/
 theorem gramian_injective (h : ℝ) (hh : 0 < h)
-    (hK : ∀ v : E, (∀ k : ℕ, B.adjoint ((A.adjoint^k) v) = 0) → v=0) :
+    (hK : ∀ v : E, (∀ k : ℕ, B.adjoint ((A.adjoint ^ k) v) = 0) → v = 0) :
     Function.Injective (gramian A B h) := by
   intro v w hvw
   apply sub_eq_zero.mp
@@ -88,18 +94,22 @@ theorem gramian_injective (h : ℝ) (hh : 0 < h)
 
 variable [FiniteDimensional ℝ E]
 /-- The genuine Gramian inverse, justified by its already proved injectivity. -/
+@[expose]
 def gramianEquiv (h : ℝ) (hh : 0 < h)
-    (hK : ∀ v : E, (∀ k : ℕ, B.adjoint ((A.adjoint^k) v) = 0) → v=0) : E ≃L[ℝ] E :=
+    (hK : ∀ v : E, (∀ k : ℕ, B.adjoint ((A.adjoint ^ k) v) = 0) → v = 0) : E ≃L[ℝ] E :=
   ContinuousLinearEquiv.ofBijective (gramian A B h)
     (LinearMap.ker_eq_bot.mpr (gramian_injective A B h hh hK))
-    (LinearMap.range_eq_top.mpr ((LinearMap.injective_iff_surjective (f:=(gramian A B h).toLinearMap)).mp
+    (LinearMap.range_eq_top.mpr ((LinearMap.injective_iff_surjective
+        (f:=(gramian A B h).toLinearMap)).mp
       (gramian_injective A B h hh hK)))
 
 /-- Applying the concrete Gramian to the constructed inverse recovers the
 requested displacement exactly. -/
 theorem gramian_inverse (h : ℝ) (hh : 0 < h)
-    (hK : ∀ v : E, (∀ k : ℕ, B.adjoint ((A.adjoint^k) v) = 0) → v=0) (v : E) :
+    (hK : ∀ v : E, (∀ k : ℕ, B.adjoint ((A.adjoint ^ k) v) = 0) → v = 0) (v : E) :
     gramian A B h ((gramianEquiv A B h hh hK).symm v) = v :=
   (gramianEquiv A B h hh hK).apply_symm_apply v
 
 end LinearStochastic.DeterministicGramian
+
+end

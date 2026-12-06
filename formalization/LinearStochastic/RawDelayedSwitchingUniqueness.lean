@@ -3,17 +3,18 @@ module
 public import LinearStochastic.HilbertDelayedSwitchingUniqueness
 public import LinearStochastic.ProgressiveControlSection
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Ordinary progressive raw S² solutions of the literal delayed singular feedback
 have a unique state path and control class. No equality of controls is presumed. -/
-set_option autoImplicit false
-set_option maxHeartbeats 1000000
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.RawDelayedSwitchingUniqueness
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace
+open scoped _root_.NNReal _root_.InnerProductSpace
 open CommonItoMultichannel ProgressiveControlSection
 variable {Ω E U κ τ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
@@ -30,9 +31,10 @@ variable {Ω E U κ τ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} 
 omit [CompleteSpace U] in
 include c i₀ hξ hξ2 in
 /-- True uniqueness of the closed-loop equation with a possibly singular
-piecewise gain after any waiting interval: two arbitrary raw progressive S² solutions have the same path
+piecewise gain after any waiting interval: two arbitrary raw progressive S² solutions have the same
+path
 on a single full-probability event and the same actual predictable control. -/
-theorem unique (a δ : ℝ≥0) (h : a+δ = T) (hδ : 0 < δ) (K : ℕ → E →L[ℝ] U) (R S : ℝ≥0 → Ω → E)
+theorem unique (a δ : ℝ≥0) (h : a + δ = T) (hδ : 0 < δ) (K : ℕ → E →L[ℝ] U) (R S : ℝ≥0 → Ω → E)
     (u v : Lp U 2 (spacetimeMeasure 𝓕 μ T)) (X Y : Lp E 2 (spacetimeMeasure 𝓕 μ T))
     (q : RawSolution b (fun i => (hW i).toIsPreBrownianReal) hWm T ξ A B C D
       (fun t ω => ShiftedSwitchingGain.gain a δ K t (R t ω)) R u X)
@@ -45,3 +47,5 @@ theorem unique (a δ : ℝ≥0) (h : a+δ = T) (hδ : 0 < δ) (K : ℕ → E →
     a δ h hδ K R S q.state_rep r.state_rep q.continuous r.continuous q.control_rep r.control_rep
 
 end LinearStochastic.RawDelayedSwitchingUniqueness
+
+end

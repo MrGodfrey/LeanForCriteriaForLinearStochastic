@@ -4,15 +4,16 @@ public import LinearStochastic.ConeBlocks
 public import LinearStochastic.InputStructure
 public import LinearStochastic.SectionSolutionLinearity
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
 
 /-! The canonical joint-diffusion right inverse produces the literal feedback
 used in the exact-terminal BSDE construction, including its actual L² maps. -/
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.ExactDiffusionAlgebra
 open MeasureTheory
-open scoped InnerProductSpace BigOperators
+open scoped _root_.InnerProductSpace _root_.BigOperators
 variable {E U ι : Type*}
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [NormedAddCommGroup U] [InnerProductSpace ℝ U] [FiniteDimensional ℝ U] [Fintype ι]
@@ -20,15 +21,18 @@ variable {E U ι : Type*}
   (hD : Function.Surjective (InputStructure.jointDiffusion (fun i => (D i).toLinearMap)))
 
 /-- The i-th column of J=D†(DD†)⁻¹, as an actual continuous linear map. -/
+@[expose]
 def rightColumn (i : ι) : E →L[ℝ] U := by
   classical
-  exact ((InputStructure.canonicalRightInverse (InputStructure.jointDiffusion (fun j => (D j).toLinearMap)) hD).comp
+  exact ((InputStructure.canonicalRightInverse (InputStructure.jointDiffusion (fun j =>
+      (D j).toLinearMap)) hD).comp
     (ConeBlocks.inject i)).toContinuousLinearMap
 
 /-- Recombining all actual channel columns gives the true joint right inverse. -/
 theorem rightColumn_sum (z : ι → E) (j : ι) : D j (∑ i, rightColumn D hD i (z i)) = z j := by
   classical
-  let J := InputStructure.canonicalRightInverse (InputStructure.jointDiffusion (fun i => (D i).toLinearMap)) hD
+  let J := InputStructure.canonicalRightInverse (InputStructure.jointDiffusion (fun i =>
+      (D i).toLinearMap)) hD
   let w : PiLp 2 (fun _ : ι => E) := WithLp.toLp 2 z
   have hsum : (∑ i, rightColumn D hD i (z i)) = J w := by
     change (∑ i, J (ConeBlocks.inject i (w i))) = J w
@@ -44,6 +48,7 @@ variable {Λ : Type*} [mΛ : MeasurableSpace Λ] {ν : Measure Λ}
 
 /-- Genuine predictable finite-energy control assembled from actual L² state
 and diffusion classes. -/
+@[expose]
 def control (C : ι → E →L[ℝ] E) (X : Lp E 2 ν) (Z : ι → Lp E 2 ν) : Lp U 2 ν :=
   ∑ i, (rightColumn D hD i).compLp (Z i-(C i).compLp X)
 
@@ -51,7 +56,8 @@ def control (C : ι → E →L[ℝ] E) (X : Lp E 2 ν) (Z : ι → Lp E 2 ν) : 
 theorem control_ae (C : ι → E →L[ℝ] E) (X : Lp E 2 ν) (Z : ι → Lp E 2 ν) :
     control D hD C X Z =ᵐ[ν] fun ω => ∑ i, rightColumn D hD i (Z i ω-C i (X ω)) := by
   have hall : ∀ᵐ ω ∂ν, ∀ i,
-      (rightColumn D hD i).compLp (Z i-(C i).compLp X) ω = rightColumn D hD i (Z i ω-C i (X ω)) := by
+      (rightColumn D hD i).compLp (Z i-(C i).compLp X) ω =
+        rightColumn D hD i (Z i ω-C i (X ω)) := by
     rw [ae_all_iff]
     intro i
     filter_upwards [(rightColumn D hD i).coeFn_compLp (Z i-(C i).compLp X),
@@ -74,9 +80,11 @@ theorem diffusion_control (C : ι → E →L[ℝ] E) (X : Lp E 2 ν) (Z : ι →
   abel
 
 /-- The effective drift A−BJ C, written without any dropped noise channel. -/
+@[expose]
 def effectiveDrift (A : E →L[ℝ] E) (B : U →L[ℝ] E) (C : ι → E →L[ℝ] E) : E →L[ℝ] E :=
   A-∑ i, B.comp ((rightColumn D hD i).comp (C i))
 
+@[expose]
 def noiseDrift (B : U →L[ℝ] E) (i : ι) : E →L[ℝ] E := B.comp (rightColumn D hD i)
 
 /-- The original drift with the constructed control equals precisely the
@@ -102,3 +110,5 @@ theorem drift_control (A : E →L[ℝ] E) (B : U →L[ℝ] E) (C : ι → E →L
   abel
 
 end LinearStochastic.ExactDiffusionAlgebra
+
+end

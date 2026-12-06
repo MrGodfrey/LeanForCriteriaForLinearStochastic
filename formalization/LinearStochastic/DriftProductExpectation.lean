@@ -3,12 +3,15 @@ module
 public import LinearStochastic.DriftMartingaleDuality
 public import LinearStochastic.DriftProduct
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.Set
 
 noncomputable section
 namespace LinearStochastic.DriftProductExpectation
 open MeasureTheory Set
-open scoped InnerProductSpace
+open scoped _root_.InnerProductSpace
 
 variable {Ω E : Type*} [MeasurableSpace Ω]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
@@ -120,7 +123,6 @@ theorem drift_product_expectation (ν : Measure ℝ) [IsFiniteMeasure ν] [NullS
       apply integral_congr_ae
       exact ae_of_all _ fun s => integral_congr_ae (ae_of_all _ fun ω => real_inner_comm _ _)
 
-#print axioms terminal_drift_product
-#print axioms drift_product_expectation
-#print axioms cross_product_integrable
 end LinearStochastic.DriftProductExpectation
+
+end

@@ -3,7 +3,9 @@ module
 public import LinearStochastic.RealQECutTransport
 public import LinearStochastic.RealQECellComposition
 
-@[expose] public section
+public section
+
+open _root_.Set
 
 /-!
 # Canonical intervals of a finite cut set
@@ -132,7 +134,8 @@ theorem increasing_position_transfer {C D : Finset ℝ} (e : C ≃o D)
     | some c =>
       have hxc : x < (c : ℝ) := by simpa only [hl,hr,true_and,OrderIso.refl_apply] using hxb
       obtain ⟨y,hy,hs⟩ := increasing_left_cells_transfer P Q c (e c)
-        (fun z hz => hP z ((hsource z).mpr (by simpa only [hl,hr,true_and,OrderIso.refl_apply] using hz)))
+        (fun z hz => hP z ((hsource z).mpr (by
+          simpa only [hl,hr,true_and,OrderIso.refl_apply] using hz)))
         (fun y hy => hQ y ((htarget y).mpr (by simpa only [hl,hr,true_and] using hy)))
         (hpoints c) hreflect x hxc
       exact ⟨y,(htarget y).mpr (by simpa only [hl,hr,true_and] using hy),hs⟩
@@ -141,7 +144,8 @@ theorem increasing_position_transfer {C D : Finset ℝ} (e : C ≃o D)
     | none =>
       have hax : (a : ℝ) < x := by simpa only [hl,hr,and_true,OrderIso.refl_apply] using hxb
       obtain ⟨y,hy,hs⟩ := increasing_right_cells_transfer P Q a (e a)
-        (fun z hz => hP z ((hsource z).mpr (by simpa only [hl,hr,and_true,OrderIso.refl_apply] using hz)))
+        (fun z hz => hP z ((hsource z).mpr (by
+          simpa only [hl,hr,and_true,OrderIso.refl_apply] using hz)))
         (fun y hy => hQ y ((htarget y).mpr (by simpa only [hl,hr,and_true] using hy)))
         (hpoints a) hlead x hax
       exact ⟨y,(htarget y).mpr (by simpa only [hl,hr,and_true] using hy),hs⟩
@@ -150,7 +154,8 @@ theorem increasing_position_transfer {C D : Finset ℝ} (e : C ≃o D)
         simpa only [hl,hr,OrderIso.refl_apply] using hxb
       have hac : (a : ℝ) < c := haxc.1.trans haxc.2
       obtain ⟨y,hy,hs⟩ := increasing_cells_transfer P Q a c (e a) (e c) hac (e.strictMono hac)
-        (fun z hz => hP z ((hsource z).mpr (by simpa only [hl,hr,OrderIso.refl_apply,Set.mem_Ioo] using hz)))
+        (fun z hz => hP z ((hsource z).mpr (by
+          simpa only [hl,hr,OrderIso.refl_apply,Set.mem_Ioo] using hz)))
         (fun y hy => hQ y ((htarget y).mpr (by simpa only [hl,hr,Set.mem_Ioo] using hy)))
         (hpoints a) (hpoints c) x haxc
       exact ⟨y,(htarget y).mpr (by simpa only [hl,hr,Set.mem_Ioo] using hy),hs⟩
@@ -202,8 +207,6 @@ theorem polynomial_position_transfer {C D : Finset ℝ} (e : C ≃o D) (P Q : �
         (fun z hz => (hconst z hz).2.mp hp)
         (fun y hy => (hderiv x y hy).2.mp hp) hpoints hlead hreflect
 
-#print axioms polynomial_position_transfer
-#print axioms gapBounds
-#print axioms position_iff_bounds
-#print axioms increasing_position_transfer
 end LinearStochastic.RealQEGapIntervals
+
+end

@@ -8,14 +8,22 @@ Authors: Raphael Coelho
 Adapted from DriftProcessPredictable.lean at MathFin commit
 99b836298731c432a6242fdb6cb51c1c97f37902 for an arbitrary specified filtration.
 The genuine elementary Lebesgue integrals, energy bound and dense continuous
-extension are retained. The deterministic drift estimates are proved explicitly; the packaging reuses
+extension are retained. The deterministic drift estimates are proved explicitly; the packaging
+reuses
 the common-filtration simple-process dense embedding.
 -/
 
 public import LinearStochastic.CommonItoPredictable
 public import MathFin.Foundations.FiniteMeasureCauchySchwarz
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.Filter
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Topology
 
 /-! # Predictable L² extension of the actual elementary drift integral
 
@@ -34,11 +42,12 @@ the deterministic integral estimates.
 
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open scoped NNReal ENNReal
+open scoped _root_.NNReal _root_.ENNReal
 
 namespace LinearStochastic
 namespace CommonDriftPredictable
-open CommonItoL2 CommonItoCLM CommonItoProcess CommonItoProcessGeneral CommonItoContinuous CommonItoPredictable
+open CommonItoL2 CommonItoCLM CommonItoProcess CommonItoProcessGeneral CommonItoContinuous
+    CommonItoPredictable
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} {𝓕 : Filtration ℝ≥0 mΩ}
@@ -57,7 +66,7 @@ private instance isFiniteMeasure_timeMeasure_restrict_Ioc (a b : ℝ≥0) :
 increment `(p.2 ∧ t) − (p.1 ∧ t)` is the Lebesgue length of `(p.1, p.2] ∩ (0, t]`.
 (The clamp `min · t` is taken in `ℝ≥0` and then coerced, so the increment matches
 `timeMeasure_Ioc_inter`'s `ℝ≥0`-valued endpoints definitionally in the bridge below.) -/
-noncomputable def driftSimpleProcess (hBmeas : ∀ t, Measurable (B t))
+@[expose] noncomputable def driftSimpleProcess (_hBmeas : ∀ t, Measurable (B t))
     (V : SimpleProcess ℝ 𝓕) (t : ℝ≥0) (ω : Ω) : ℝ :=
   V.value.sum fun p v ↦ v ω * (((min p.2 t : ℝ≥0) : ℝ) - ((min p.1 t : ℝ≥0) : ℝ))
 
@@ -106,10 +115,11 @@ theorem driftSimpleProcess_isStronglyPredictable (hBmeas : ∀ t, Measurable (B 
 /-- The pathwise drift-limit process: for each `t, ω` the limit (junk off the
 convergence set) of the elementary drifts of a fixed approximating sequence `Vₙ`
 (`approxSeq`'s choice for `φ`). -/
-noncomputable def driftContinuousMod (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
+@[expose] noncomputable def driftContinuousMod (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (φ : Lp ℝ 2 (trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBmeas)) (t : ℝ≥0) (ω : Ω) : ℝ :=
   limUnder atTop fun n ↦ driftSimpleProcess hBmeas ((approxSeq T hBmeas φ).choose n).val t ω
 
+omit [CommonItoIsometry.ForwardIndependent B 𝓕 μ] in
 /-- **The assembled drift is predictable** (general integrand). By construction
 `driftContinuousMod` is the pointwise `limUnder` of the elementary drifts of a fixed
 approximating sequence; each is predictable (`driftSimpleProcess_isStronglyPredictable`),
@@ -124,12 +134,14 @@ theorem driftContinuousMod_isStronglyPredictable (T : ℝ≥0) (hBmeas : ∀ t, 
             ((approxSeq T hBmeas φ).choose n).val) z) := by
     funext z; rfl
   rw [hrw]
-  letI : MeasurableSpace (ℝ≥0 × Ω) := 𝓕.predictable
+  let : MeasurableSpace (ℝ≥0 × Ω) := 𝓕.predictable
   exact StronglyMeasurable.limUnder (fun n ↦
     driftSimpleProcess_isStronglyPredictable hBmeas
       ((approxSeq T hBmeas φ).choose n).val)
 
-/-- **The assembled drift is fixed-time `𝓕`-adapted.** At each `t`, `driftContinuousMod T φ t` is the
+omit [CommonItoIsometry.ForwardIndependent B 𝓕 μ] in
+/-- **The assembled drift is fixed-time `𝓕`-adapted.** At each `t`,
+   `driftContinuousMod T φ t` is the
 pointwise `limUnder` of the elementary drifts `driftSimpleProcess (approxSeq φ)ₙ t`, each
 `𝓕 t`-strongly-measurable (`driftSimpleProcess_stronglyAdapted`), and `StronglyMeasurable.limUnder`
 lifts adaptedness to the limit — the pointwise-in-time companion of
@@ -139,7 +151,7 @@ theorem driftContinuousMod_stronglyAdapted (T : ℝ≥0) (hBmeas : ∀ t, Measur
     (φ : Lp ℝ 2 (trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBmeas)) :
     StronglyAdapted 𝓕 (driftContinuousMod T hBmeas φ) := by
   intro t
-  letI : MeasurableSpace Ω := (𝓕 t : MeasurableSpace Ω)
+  let : MeasurableSpace Ω := (𝓕 t : MeasurableSpace Ω)
   exact StronglyMeasurable.limUnder fun n ↦
     driftSimpleProcess_stronglyAdapted hBmeas ((approxSeq T hBmeas φ).choose n).val t
 
@@ -188,13 +200,15 @@ theorem driftSimpleProcess_eq_setIntegral (hBmeas : ∀ t, Measurable (B t))
   rw [setIntegral_indicator measurableSet_Ioc, setIntegral_const, smul_eq_mul,
       measureReal_def, htoReal p (V.le_of_mem_support_value p hp), mul_comm]
 
+omit [CommonItoIsometry.ForwardIndependent B 𝓕 μ] in
 /-- **The elementary drift is `L²`** — indeed bounded. Each term satisfies
 `|V(p)(ω)·((p.2 ∧ t) − (p.1 ∧ t))| ≤ valueBound·p.2` (the coefficient is bounded and the
 time-increment lies in `[0, p.2]`), so the finite sum is bounded by the constant
 `∑_p valueBound·p.2`; being predictable on the finite measure `trimMeasure_T T`, it is `MemLp`. -/
 theorem memLp_uncurry_driftSimpleProcess (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (V : SimpleProcess ℝ 𝓕) :
-    MemLp (Function.uncurry (driftSimpleProcess hBmeas V)) 2 (trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBmeas) := by
+    MemLp (Function.uncurry (driftSimpleProcess hBmeas V)) 2 (trimMeasure_T (𝓕 := 𝓕) (μ :=
+      μ) T hBmeas) := by
   refine MemLp.of_bound (driftSimpleProcess_isStronglyPredictable hBmeas V).aestronglyMeasurable
     (∑ p ∈ V.value.support, V.valueBound * (p.2 : ℝ)) (ae_of_all _ fun z ↦ ?_)
   rw [Function.uncurry_apply_pair, driftSimpleProcess, Finsupp.sum, Real.norm_eq_abs]
@@ -214,11 +228,11 @@ theorem memLp_uncurry_driftSimpleProcess (T : ℝ≥0) (hBmeas : ∀ t, Measurab
 
 /-- **The elementary-drift slice is `L²` in the time variable** (bounded step process on the
 finite measure `timeMeasure.restrict (Ioc 0 T)`). -/
-theorem memLp_slice (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
+theorem memLp_slice (T : ℝ≥0) (_hBmeas : ∀ t, Measurable (B t))
     (V : SimpleProcess ℝ 𝓕) (ω : Ω) :
     MemLp (fun s ↦ ⇑V s ω) 2 (timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) T)) := by
   refine MemLp.of_bound
-    (((V.isStronglyPredictable.mono 𝓕.predictable_le_prod).comp_measurable
+    (((V.isStronglyPredictable.mono (predictable_le_prod 𝓕)).comp_measurable
         (measurable_id.prodMk measurable_const)).aestronglyMeasurable)
     (V.valueBotBound + ∑ p ∈ V.value.support, V.valueBound) (ae_of_all _ fun s ↦ ?_)
   rw [SimpleProcess.apply_eq, Real.norm_eq_abs]
@@ -241,7 +255,8 @@ theorem driftSimpleProcess_sq_le (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)
     (driftSimpleProcess hBmeas V t ω) ^ 2
       ≤ (T : ℝ) * ∫ s in Set.Ioc (0 : ℝ≥0) T, (⇑V s ω) ^ 2 ∂timeMeasure := by
   rw [driftSimpleProcess_eq_setIntegral]
-  have hCS := MathFin.sq_integral_le_measureReal_mul (ν := timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) t))
+  have hCS := MathFin.sq_integral_le_measureReal_mul (ν :=
+    timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) t))
     (f := fun s ↦ ⇑V s ω) ((memLp_slice T hBmeas V ω).mono_measure (Measure.restrict_mono
       (Set.Ioc_subset_Ioc_right htT) le_rfl))
   rw [Measure.restrict_apply_univ, timeMeasure_Ioc,
@@ -250,7 +265,7 @@ theorem driftSimpleProcess_sq_le (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)
   refine hCS.trans (mul_le_mul (by exact_mod_cast htT) ?_ (integral_nonneg fun s ↦ sq_nonneg _)
     T.coe_nonneg)
   exact setIntegral_mono_set ((memLp_slice T hBmeas V ω).integrable_sq)
-    (ae_of_all _ fun s ↦ sq_nonneg _) (Set.Ioc_subset_Ioc_right htT).eventuallyLE
+    (ae_of_all _ fun s ↦ sq_nonneg _) (ae_of_all _ fun _ hs ↦ Set.Ioc_subset_Ioc_right htT hs)
 
 /-- **Additivity** of the elementary drift in the simple process (`Finsupp.sum_add_index'`,
 the summand being linear in the coefficient). -/
@@ -275,22 +290,30 @@ theorem driftSimpleProcess_smul (hBmeas : ∀ t, Measurable (B t)) (c : ℝ)
   rw [SimpleProcess.coe_smul, Pi.smul_apply, Pi.smul_apply, smul_eq_mul]
 
 /-- The elementary drift assembled as an element of `E = Lp ℝ 2 (trimMeasure_T T)`. -/
+@[expose]
 noncomputable def driftSimpleProcessLp (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (V : SimpleProcess ℝ 𝓕) :
     Lp ℝ 2 (trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBmeas) :=
-  (memLp_uncurry_driftSimpleProcess T hBmeas V).toLp (Function.uncurry (driftSimpleProcess hBmeas V))
+  (memLp_uncurry_driftSimpleProcess T hBmeas V).toLp (Function.uncurry
+      (driftSimpleProcess hBmeas V))
 
+omit [CommonItoIsometry.ForwardIndependent B 𝓕 μ] in
 /-- **The drift energy bound** — the relative `L²` bound that makes the drift a bounded operator
 on `E`: `‖driftSimpleProcessLp V‖ ≤ T·‖simpleAssembly_T V‖`. Tonelli turns the `E`-norm into
 `∫₀ᵀ∫_Ω (drift)² `; the pointwise Cauchy–Schwarz bound `(drift)² ≤ T·∫₀ᵀ(⇑V)²` and Fubini
-collapse the inner double integral to `T·‖simpleAssembly_T V‖²`; the outer `∫₀ᵀ` adds the last `T`. -/
-theorem driftSimpleProcessLp_norm_le (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) (V : TBoundedSP (𝓕 := 𝓕) T hBmeas) :
-    ‖driftSimpleProcessLp (μ := μ) T hBmeas V.val‖ ≤ (T : ℝ) * ‖simpleAssembly_T (𝓕 := 𝓕) (μ := μ) T hBmeas V‖ := by
+collapse the inner double integral to `T·‖simpleAssembly_T V‖²`; the outer `∫₀ᵀ` adds the last `T`.
+-/
+theorem driftSimpleProcessLp_norm_le (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) (V : TBoundedSP
+    (𝓕 :=
+    𝓕) T hBmeas) :
+    ‖driftSimpleProcessLp (μ := μ) T hBmeas V.val‖ ≤ (T : ℝ) * ‖simpleAssembly_T (𝓕 := 𝓕) (μ :=
+      μ) T hBmeas V‖ := by
   have hpredD := driftSimpleProcess_isStronglyPredictable hBmeas V.val
   have hmemD := memLp_uncurry_driftSimpleProcess (μ := μ) T hBmeas V.val
   have hmemV := memLp_uncurry_trim_T (μ := μ) T hBmeas V.val
   -- both `E`-norms², via `lp_two_norm_sq` + `coeFn_toLp` + `integral_trim`, as product integrals.
-  have hnorm : ∀ (g : ℝ≥0 → Ω → ℝ) (hg : MemLp (Function.uncurry g) 2 (trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBmeas)),
+  have hnorm : ∀ (g : ℝ≥0 → Ω → ℝ) (hg : MemLp (Function.uncurry g) 2 (trimMeasure_T (𝓕 := 𝓕) (μ :=
+    μ) T hBmeas)),
       StronglyMeasurable[𝓕.predictable] (Function.uncurry g) →
       ‖hg.toLp (Function.uncurry g)‖ ^ 2
         = ∫ z, (Function.uncurry g z) ^ 2 ∂((timeMeasure_T T).prod μ) := by
@@ -298,10 +321,11 @@ theorem driftSimpleProcessLp_norm_le (T : ℝ≥0) (hBmeas : ∀ t, Measurable (
     rw [lp_two_norm_sq, integral_congr_ae (g := fun z ↦ (Function.uncurry g z) ^ 2)
       (by filter_upwards [hg.coeFn_toLp] with z hz; rw [hz]),
       show trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBmeas
-          = ((timeMeasure_T T).prod μ).trim 𝓕.predictable_le_prod from rfl,
-      ← integral_trim 𝓕.predictable_le_prod
+          = ((timeMeasure_T T).prod μ).trim (predictable_le_prod 𝓕) from rfl,
+      ← integral_trim (predictable_le_prod 𝓕)
         (f := fun z ↦ (Function.uncurry g z) ^ 2) (hgp.pow 2)]
-  have hsAsm : simpleAssembly_T (𝓕 := 𝓕) (μ := μ) T hBmeas V = hmemV.toLp (Function.uncurry ⇑V.val) := rfl
+  have hsAsm : simpleAssembly_T (𝓕 := 𝓕) (μ :=
+    μ) T hBmeas V = hmemV.toLp (Function.uncurry ⇑V.val) := rfl
   have hsq : ‖driftSimpleProcessLp (μ := μ) T hBmeas V.val‖ ^ 2
       ≤ ((T : ℝ) * ‖simpleAssembly_T (𝓕 := 𝓕) (μ := μ) T hBmeas V‖) ^ 2 := by
     rw [driftSimpleProcessLp, hnorm _ hmemD hpredD, mul_pow, hsAsm,
@@ -311,12 +335,12 @@ theorem driftSimpleProcessLp_norm_le (T : ℝ≥0) (hBmeas : ∀ t, Measurable (
         ((timeMeasure_T T).prod μ) :=
       by
         unfold MemLp
-        rw [← eLpNorm_trim 𝓕.predictable_le_prod hpredD]
+        rw [← eLpNorm_trim (predictable_le_prod 𝓕) hpredD]
         exact hmemD.eLpNorm_lt_top
     have hmemV_prod : MemLp (Function.uncurry ⇑V.val) 2 ((timeMeasure_T T).prod μ) :=
       by
         unfold MemLp
-        rw [← eLpNorm_trim 𝓕.predictable_le_prod V.val.isStronglyPredictable]
+        rw [← eLpNorm_trim (predictable_le_prod 𝓕) V.val.isStronglyPredictable]
         exact hmemV.eLpNorm_lt_top
     have hintD := hmemD_prod.integrable_sq
     have hintV := hmemV_prod.integrable_sq
@@ -353,11 +377,12 @@ theorem driftSimpleProcessLp_norm_le (T : ℝ≥0) (hBmeas : ∀ t, Measurable (
 
 /-- **The elementary drift as a linear map** on the `T`-bounded simple processes,
 `V ↦ driftSimpleProcessLp V` (the target of the `extendOfNorm` extension). -/
+@[expose]
 noncomputable def driftProcessLM (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) :
     TBoundedSP (𝓕 := 𝓕) T hBmeas →ₗ[ℝ] Lp ℝ 2 (trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBmeas) where
   toFun V := driftSimpleProcessLp (μ := μ) T hBmeas V.val
   map_add' V W := by
-    show driftSimpleProcessLp (μ := μ) T hBmeas ((V + W).val) = _
+    change driftSimpleProcessLp (μ := μ) T hBmeas ((V + W).val) = _
     rw [Submodule.coe_add, driftSimpleProcessLp, driftSimpleProcessLp, driftSimpleProcessLp,
         ← MemLp.toLp_add (memLp_uncurry_driftSimpleProcess T hBmeas V.val)
           (memLp_uncurry_driftSimpleProcess T hBmeas W.val)]
@@ -365,7 +390,7 @@ noncomputable def driftProcessLM (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)
     funext z
     exact congrFun (driftSimpleProcess_add hBmeas V.val W.val z.1) z.2
   map_smul' c V := by
-    show driftSimpleProcessLp (μ := μ) T hBmeas ((c • V).val) = _
+    change driftSimpleProcessLp (μ := μ) T hBmeas ((c • V).val) = _
     rw [Submodule.coe_smul, driftSimpleProcessLp, driftSimpleProcessLp, RingHom.id_apply,
         ← MemLp.toLp_const_smul c (memLp_uncurry_driftSimpleProcess T hBmeas V.val)]
     congr 1
@@ -377,20 +402,25 @@ along the dense embedding `simpleAssembly_T`, via `LinearMap.extendOfNorm` with 
 bound `driftSimpleProcessLp_norm_le`. For `g ∈ E`, this is `t ↦ ∫₀ᵗ g(s,·) ds` — the drift term of
 the Picard iterate — landing back in the predictable `L²` space `E`. Being a CLM it is linear,
 bounded (`‖·‖ ≤ T‖·‖`), and predictable-by-construction, all for free. -/
+@[expose]
 noncomputable def driftProcessAssembled (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) :
-    Lp ℝ 2 (trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBmeas) →L[ℝ] Lp ℝ 2 (trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBmeas) :=
+    Lp ℝ 2 (trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBmeas) →L[ℝ] Lp ℝ 2 (trimMeasure_T (𝓕 := 𝓕) (μ :=
+      μ) T hBmeas) :=
   (driftProcessLM (μ := μ) T hBmeas).extendOfNorm (simpleAssembly_T (𝓕 := 𝓕) (μ := μ) T hBmeas)
 
+omit [CommonItoIsometry.ForwardIndependent B 𝓕 μ] in
 /-- **The bridge (definitional).** On the embedding of a `T`-bounded simple process, the
 assembled drift reproduces the elementary drift `driftSimpleProcessLp V`. -/
 theorem driftProcessAssembled_simpleAssembly (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (V : TBoundedSP (𝓕 := 𝓕) T hBmeas) :
     driftProcessAssembled (μ := μ) T hBmeas (simpleAssembly_T (𝓕 := 𝓕) (μ := μ) T hBmeas V)
       = driftSimpleProcessLp (μ := μ) T hBmeas V.val := by
-  rw [driftProcessAssembled, LinearMap.extendOfNorm_eq (simpleAssembly_T_denseRange (𝓕 := 𝓕) (μ := μ) T hBmeas)
+  rw [driftProcessAssembled, LinearMap.extendOfNorm_eq (simpleAssembly_T_denseRange (𝓕 := 𝓕) (μ :=
+    μ) T hBmeas)
     ⟨(T : ℝ), fun W ↦ driftSimpleProcessLp_norm_le T hBmeas W⟩]
   rfl
 
+omit [CommonItoIsometry.ForwardIndependent B 𝓕 μ] in
 /-- **The drift operator bound** `‖driftProcessAssembled φ‖ ≤ T‖φ‖` for general `φ ∈ E` — the
 witness of the `‖·‖ ≤ T‖·‖` the CLM advertises: the `extendOfNorm` operator norm inherited from the
 elementary energy bound `driftSimpleProcessLp_norm_le`. -/
@@ -398,7 +428,8 @@ theorem driftProcessAssembled_norm_le (T : ℝ≥0) (hBmeas : ∀ t, Measurable 
     (φ : Lp ℝ 2 (trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBmeas)) :
     ‖driftProcessAssembled (μ := μ) T hBmeas φ‖ ≤ (T : ℝ) * ‖φ‖ := by
   rw [driftProcessAssembled]
-  exact LinearMap.norm_extendOfNorm_apply_le (simpleAssembly_T_denseRange (𝓕 := 𝓕) (μ := μ) T hBmeas)
+  exact LinearMap.norm_extendOfNorm_apply_le (simpleAssembly_T_denseRange (𝓕 := 𝓕) (μ :=
+    μ) T hBmeas)
     (T : ℝ) (fun W ↦ driftSimpleProcessLp_norm_le T hBmeas W) φ
 
 end CommonDriftPredictable

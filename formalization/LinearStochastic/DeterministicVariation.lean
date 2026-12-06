@@ -4,14 +4,16 @@ public import LinearStochastic.DeterministicExponential
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
 
 /-! The actual variation-of-constants formula for a continuous forcing term,
 with a proved derivative and original drift integral equation. -/
 noncomputable section
 namespace LinearStochastic.DeterministicVariation
 open MeasureTheory
-open scoped Topology
+open scoped _root_.Topology
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
   (A : E →L[ℝ] E) (x : E) (f : ℝ → E)
 
@@ -26,7 +28,7 @@ theorem exp_add (s t : ℝ) :
     exact edist_lt_top _ _
 
 /-- The actual exponential-integral state, not a solution predicate. -/
-def state (t : ℝ) : E :=
+@[expose] def state (t : ℝ) : E :=
   (NormedSpace.exp (t • A)) (x + ∫ s in 0..t, (NormedSpace.exp ((-s) • A)) (f s))
 
 theorem exp_inverse_apply (t : ℝ) (v : E) :
@@ -53,7 +55,8 @@ theorem continuous_state (hf : Continuous f) : Continuous (state A x f) :=
 
 omit [CompleteSpace E] in
 theorem initial : state A x f 0 = x := by
-  simp only [state,zero_smul,NormedSpace.exp_zero,intervalIntegral.integral_same,add_zero,one_apply_eq_self]
+  simp only [state,zero_smul,NormedSpace.exp_zero,intervalIntegral.integral_same,add_zero,
+      one_apply_eq_self]
 
 /-- This is the actual original integral equation, not just a terminal
 convolution formula. -/
@@ -73,7 +76,8 @@ theorem convolution (hf : Continuous f) (t : ℝ) :
       ∫ s in 0..t, (NormedSpace.exp ((t-s) • A)) (f s) := by
   have hg : Continuous (fun s : ℝ => (NormedSpace.exp ((-s) • A)) (f s)) :=
     (((differentiable_exp_smul_const ℝ A).continuous.comp continuous_neg).clm_apply hf)
-  rw [state,map_add,←(NormedSpace.exp (t • A)).intervalIntegral_comp_comm (hg.intervalIntegrable 0 t)]
+  rw [state,map_add,←(NormedSpace.exp (t • A)).intervalIntegral_comp_comm
+      (hg.intervalIntegrable 0 t)]
   congr 1
   apply intervalIntegral.integral_congr
   intro s _
@@ -82,3 +86,5 @@ theorem convolution (hf : Continuous f) (t : ℝ) :
   simp only [sub_eq_add_neg]
 
 end LinearStochastic.DeterministicVariation
+
+end

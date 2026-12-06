@@ -4,16 +4,17 @@ public import LinearStochastic.ExactDiffusionNecessity
 public import LinearStochastic.SectionDriverTransport
 public import LinearStochastic.JointUsualBrownianGlobal
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! The joint-diffusion necessity theorem for the original Brownian paths,
 without strengthening their almost-sure continuity to everywhere continuity. -/
 noncomputable section
-set_option maxHeartbeats 1200000
-set_option backward.isDefEq.respectTransparency false
 namespace LinearStochastic.BrownianExactNecessity
 open MeasureTheory ProbabilityTheory
-open scoped NNReal
+open scoped _root_.NNReal
 open CommonBrownianRepair ActualControlProperties
 variable {Ω E U κ τ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
@@ -43,7 +44,8 @@ theorem joint_surjective (i₀ : ι) (T : ℝ≥0) (hT : 0 < T)
     exact SectionDriverTransport.solution b (fun i ↦ (hW i).toIsPreBrownianReal)
       (fun i ↦ (repaired_brownian hW i).toIsPreBrownianReal) hWm (repaired_measurable hW)
       (fun i ↦ (hW i).mk_ae_forall_eq.mono (fun _ he t ↦ (he t).symm)) T _ _ _ _ _ hX
-  have hch : ∀ i j, i ≠ j → IndepFun (fun ω t ↦ repaired hW i t ω) (fun ω t ↦ repaired hW j t ω) μ := by
+  have hch : ∀ i j, i ≠ j →
+    IndepFun (fun ω t ↦ repaired hW i t ω) (fun ω t ↦ repaired hW j t ω) μ := by
     intro i j hij
     exact (hchannels i j hij).congr (repaired_paths_ae hW i).symm (repaired_paths_ae hW j).symm
   exact ExactDiffusionNecessity.joint_surjective b c (repaired_brownian hW) (repaired_measurable hW)
@@ -57,12 +59,16 @@ include c in
 positive prescribed horizon, with no extra representation or continuity input. -/
 theorem usual_joint_surjective (i₀ : ι) (T : ℝ≥0) (hT : 0 < T)
     (A : E →L[ℝ] E) (B : U →L[ℝ] E) (C : ι → E →L[ℝ] E) (D : ι → U →L[ℝ] E) :
-    letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+    letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
+      (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
       JointUsualBrownianGlobal.coordinateForward hW hWm hInd
-    Exact (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm) b (fun i ↦ (hW i).toIsPreBrownianReal) hWm T A B C D →
+    Exact (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm) b (fun i ↦
+        (hW i).toIsPreBrownianReal) hWm T A B C D →
       Function.Surjective (InputStructure.jointDiffusion (fun i ↦ (D i).toLinearMap)) := by
   letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     JointUsualBrownianGlobal.coordinateForward hW hWm hInd
   exact joint_surjective b c hW hWm (JointUsualBrownianGlobal.pairForward hW hWm hInd)
     (fun i j hij ↦ hInd.indepFun hij) i₀ T hT A B C D
 end LinearStochastic.BrownianExactNecessity
+
+end

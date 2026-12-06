@@ -3,12 +3,17 @@ module
 public import LinearStochastic.JointCylinderGeneration
 public import LinearStochastic.FiniteExponentialTotality
 
-@[expose] public section
+public section
+
+open _root_.Filter
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Topology
 
 noncomputable section
 namespace LinearStochastic.JointExponentialTotality
 open MeasureTheory ProbabilityTheory Filter Topology JointCylinderGeneration
-open scoped NNReal ENNReal
+open scoped _root_.NNReal _root_.ENNReal
 variable {Ω ι : Type*} [mΩ : MeasurableSpace Ω] [Fintype ι]
   {μ : Measure Ω} [IsProbabilityMeasure μ]
   (W : ι → ℝ≥0 → Ω → ℝ) (hW : ∀ i, IsPreBrownianReal (W i) μ)
@@ -64,3 +69,5 @@ theorem eq_zero_of_orthogonal_finite_exponentials
   exact Lp.ext_iff.mpr ((hfae.trans hf0).trans (Lp.coeFn_zero ℝ 2 μ).symm)
 
 end LinearStochastic.JointExponentialTotality
+
+end

@@ -4,7 +4,9 @@ public import LinearStochastic.RealQESignCells
 public import LinearStochastic.RealQEFiniteCells
 public import LinearStochastic.RealQERecursiveProjection
 
-@[expose] public section
+public section
+
+open _root_.Set
 
 /-!
 # Combining lower-degree signs into higher-degree cells
@@ -255,12 +257,6 @@ theorem zero_leading_branch_transfer (P : R[X]) (qs : List R[X]) (f g : R →+* 
 
 end Parameters
 
-#print axioms increasing_left_cells_transfer
-#print axioms increasing_line_transfer
-#print axioms projected_natDegree_eq
-#print axioms projected_leading_signs
-#print axioms boundary_signs_transfer
-#print axioms zero_leading_branch_transfer
-#print axioms increasing_cells_transfer
-#print axioms bounded_cell_extension
 end LinearStochastic.RealQECellComposition
+
+end

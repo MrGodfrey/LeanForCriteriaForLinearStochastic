@@ -3,18 +3,22 @@ module
 public import LinearStochastic.CommonGlobalUniqueness
 public import LinearStochastic.RealTimeBridge
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! An actual H² solution given only in almost-everywhere time sections has a
 canonical continuous S² version. Measurability is established for the continuous
 realization before applying Fubini; no joint measurability of raw conditional
 expectation representatives is presumed. -/
-set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.CommonSectionSolution
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal ENNReal BigOperators
+open scoped _root_.NNReal _root_.ENNReal _root_.BigOperators
 open CommonItoL2 CommonItoCLM CommonVectorPicard CommonLocalSolution
 open CommonSolutionData CommonPicardRealization CommonInitialPredictable
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -26,6 +30,7 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
   (hWc : ∀ i ω, Continuous fun t ↦ W i t ω)
 
 /-- Actual scalar integral sections, with the literal coefficient functions. -/
+@[expose]
 def Sections (T : ℝ≥0) (A : Matrix κ κ ℝ) (B : Matrix κ ν ℝ)
     (C : ι → Matrix κ κ ℝ) (D : ι → Matrix κ ν ℝ)
     (ξ : κ → Ω → ℝ) (u : ν → H2 𝓕 μ T) (X : κ → H2 𝓕 μ T) : Prop :=
@@ -85,15 +90,16 @@ theorem sections_representative (i₀ : ι) (T : ℝ≥0)
     (hX : Sections hW hWm T A B C D ξ u X) (b : κ) :
     (X b : ℝ≥0 × Ω → ℝ) =ᵐ[(timeMeasure_T T).prod μ]
       Function.uncurry (stateProcess hWm i₀ T A B C D ξ u X b) := by
-  have hx := (Lp.stronglyMeasurable (X b)).mono 𝓕.predictable_le_prod
+  have hx := (Lp.stronglyMeasurable (X b)).mono (predictable_le_prod 𝓕)
   have hr := (realization_predictable hW hWm hWc i₀ T (hξ b)
-    (driftInput T A B u X b) (fun i ↦ noiseInput T C D u X i b)).mono 𝓕.predictable_le_prod
+    (driftInput T A B u X b) (fun i ↦ noiseInput T C D u X i b)).mono (predictable_le_prod 𝓕)
   apply (Measure.ae_prod_iff_ae_ae (measurableSet_eq_fun hx.measurable hr.measurable)).mpr
   filter_upwards [hX b, ae_restrict_mem measurableSet_Ioc] with t ht htime
   exact ht.trans (realization_integral_identity hW hWm hWc i₀ T (ξ b) _ _ htime.2).symm
 
 /-- Genuine construction of an actual progressive continuous S² solution from
 H² sections. Its class is exactly the supplied class, not a replacement input. -/
+@[expose]
 def ofSections (i₀ : ι) (T : ℝ≥0)
     (A : Matrix κ κ ℝ) (B : Matrix κ ν ℝ) (C : ι → Matrix κ κ ℝ) (D : ι → Matrix κ ν ℝ)
     (ξ : κ → Ω → ℝ) (hξ : ∀ b, StronglyMeasurable[𝓕 0] (ξ b))
@@ -101,7 +107,8 @@ def ofSections (i₀ : ι) (T : ℝ≥0)
     (hX : Sections hW hWm T A B C D ξ u X) : Solution hW hWm T A B C D ξ u where
   X := X
   path := stateProcess hWm i₀ T A B C D ξ u X
-  progressive b := (realization_predictable hW hWm hWc i₀ T (hξ b) _ _).isStronglyProgressive.isProgressive
+  progressive b :=
+    (realization_predictable hW hWm hWc i₀ T (hξ b) _ _).isStronglyProgressive.isProgressive
   continuous b := by
     simpa only [stateProcess,←NNReal.bot_eq_zero,Icc_bot] using
       realization_continuousOn hW hWm hWc i₀ T (ξ b) (driftInput T A B u X b)
@@ -127,3 +134,5 @@ theorem terminal_ofSections (i₀ : ι) (T : ℝ≥0)
   (hXT b).trans (realization_integral_identity hW hWm hWc i₀ T (ξ b) _ _ le_rfl).symm
 
 end LinearStochastic.CommonSectionSolution
+
+end

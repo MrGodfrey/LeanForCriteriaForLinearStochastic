@@ -8,13 +8,15 @@ Authors: Raphael Coelho
 The finite-grid Abel argument is adapted from MathFin WienerExponentialTotality
 and separated as a purely algebraic vector-valued time-grid statement.
 -/
-public import MathFin.Foundations.WienerExponentialTotality
+public import MathFin.Foundations.BrownianCylinderGeneration
+public import MathFin.Foundations.DoleansStepRepresentation
 
-@[expose] public section
+public section
+
 
 noncomputable section
 namespace LinearStochastic.FiniteStepAbel
-open scoped NNReal BigOperators
+open scoped _root_.NNReal _root_.BigOperators
 
 /-- Every finite vector coordinate linear form at times in `[0,T]` is a
 vector step-increment linear form, on a common monotone grid starting at zero.
@@ -69,7 +71,7 @@ theorem exists_step_sum {ι J : Type*} [Fintype ι] [Fintype J]
       (∑ k ∈ Finset.range N, (if s k < t j then lam i j else 0) *
         (X i (s (k+1)) - X i (s k))) = lam i j * (X i (t j) - X i (s 0)) := by
     obtain ⟨q,hq⟩ : ∃ q : Fin m, e q = t j := by
-      show t j ∈ Set.range e
+      change t j ∈ Set.range e
       rw [he,Finset.range_orderEmbOfFin S rfl]
       exact htS j
     have hqlt := q.isLt
@@ -95,7 +97,8 @@ theorem exists_step_sum {ι J : Type*} [Fintype ι] [Fintype J]
       _ = ∑ k ∈ {k ∈ Finset.range N | s k < t j},
           lam i j * (X i (s (k+1)) - X i (s k)) := (Finset.sum_filter _ _).symm
       _ = ∑ k ∈ Finset.range (q : ℕ), lam i j * (X i (s (k+1)) - X i (s k)) := by rw [hfilter]
-      _ = lam i j * ∑ k ∈ Finset.range (q : ℕ), (X i (s (k+1)) - X i (s k)) := by rw [Finset.mul_sum]
+      _ = lam i j * ∑ k ∈ Finset.range (q : ℕ), (X i (s (k+1)) - X i (s k)) := by
+        rw [Finset.mul_sum]
       _ = lam i j * (X i (s (q : ℕ)) - X i (s 0)) := by
         rw [Finset.sum_range_sub (fun k => X i (s k))]
       _ = _ := by rw [hsq]
@@ -114,3 +117,5 @@ theorem exists_step_sum {ι J : Type*} [Fintype ι] [Fintype J]
     _ = _ := by rw [hs0,hX0 i]; simp
 
 end LinearStochastic.FiniteStepAbel
+
+end

@@ -3,12 +3,18 @@ module
 public import LinearStochastic.ItoExpectedProduct
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 noncomputable section
 namespace LinearStochastic.VectorItoProduct
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel ItoExpectedProduct
 
 section Basic
@@ -45,7 +51,7 @@ variable {Ω E κ : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
   [Fintype κ] (b : OrthonormalBasis κ ℝ E)
 
-def coordinate (a : κ) (f : Lp E 2 μ) : Lp ℝ 2 μ :=
+@[expose] def coordinate (a : κ) (f : Lp E 2 μ) : Lp ℝ 2 μ :=
   (innerSL ℝ (b a)).compLp f
 
 omit [CompleteSpace E] in
@@ -57,7 +63,8 @@ omit [CompleteSpace E] in
 theorem coordinate_inner_sum (f g : Lp E 2 μ) :
     (∑ a, inner ℝ (coordinate b a f) (coordinate b a g)) = inner ℝ f g := by
   simp only [L2.inner_def]
-  rw [← integral_finsetSum Finset.univ (fun a _ => L2.integrable_inner (coordinate b a f) (coordinate b a g))]
+  rw [← integral_finsetSum Finset.univ (fun a _ => L2.integrable_inner (coordinate b a f)
+      (coordinate b a g))]
   apply integral_congr_ae
   have hf : ∀ᵐ ω ∂μ, ∀ a, coordinate b a f ω = inner ℝ (b a) (f ω) := by
     rw [ae_all_iff]; exact fun a => coordinate_ae b a f
@@ -89,7 +96,7 @@ variable {Ω E κ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsPr
 
 /-- Actual vector stochastic integral reconstructed from an orthonormal basis;
 each coordinate is the previously constructed multi-channel Itô integral. -/
-def vectorProcess (T : ℝ≥0) (φ : ι → Lp E 2 (spacetimeMeasure 𝓕 μ T))
+@[expose] def vectorProcess (T : ℝ≥0) (φ : ι → Lp E 2 (spacetimeMeasure 𝓕 μ T))
     (t : ℝ≥0) (ω : Ω) : E :=
   ∑ a, sumProcess hW hWm T (fun i => coordinate b a (φ i)) t ω • b a
 
@@ -135,10 +142,11 @@ theorem predictable_inner_real_vector (T : ℝ≥0)
       ∫ ω, inner ℝ (f (s.toNNReal,ω)) (g (s.toNNReal,ω)) ∂μ := by
   have hi : Integrable (fun z => inner ℝ (f z) (g z))
       ((CommonItoCLM.timeMeasure_T T).prod μ) :=
-    integrable_of_integrable_trim 𝓕.predictable_le_prod (L2.integrable_inner f g)
+    integrable_of_integrable_trim (predictable_le_prod 𝓕) (L2.integrable_inner f g)
   rw [L2.inner_def]
-  change (∫ z, inner ℝ (f z) (g z) ∂(((CommonItoCLM.timeMeasure_T T).prod μ).trim 𝓕.predictable_le_prod)) = _
-  rw [← integral_trim (μ := (CommonItoCLM.timeMeasure_T T).prod μ) 𝓕.predictable_le_prod
+  change (∫ z, inner ℝ (f z)
+    (g z) ∂(((CommonItoCLM.timeMeasure_T T).prod μ).trim (predictable_le_prod 𝓕))) = _
+  rw [← integral_trim (μ := (CommonItoCLM.timeMeasure_T T).prod μ) (predictable_le_prod 𝓕)
     ((Lp.stronglyMeasurable f).inner (Lp.stronglyMeasurable g)), integral_prod _ hi]
   exact (RealTimeBridge.integral_real_extension T
     (fun s => ∫ ω, inner ℝ (f (s,ω)) (g (s,ω)) ∂μ)).symm
@@ -172,3 +180,5 @@ theorem expected_vector_ito_product
 
 end Processes
 end LinearStochastic.VectorItoProduct
+
+end

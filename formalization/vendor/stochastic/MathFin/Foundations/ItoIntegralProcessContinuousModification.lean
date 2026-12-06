@@ -10,7 +10,7 @@ module
 
 public import MathFin.Foundations.ItoIntegralProcessGeneral
 public import MathFin.Foundations.ItoIntegralProcessLocalMartingale
-public import BrownianMotion.StochasticIntegral.DoobLp
+public import BrownianMotion.StochasticIntegral.DoobLpCore
 
 /-!
 # Continuous modification of the general-integrand Itô process (the gate)

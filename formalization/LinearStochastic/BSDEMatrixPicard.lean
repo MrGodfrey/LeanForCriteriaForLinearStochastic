@@ -3,17 +3,18 @@ module
 public import LinearStochastic.BSDEProcessLift
 public import LinearStochastic.CommonPicardHorizon
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! The literal finite-dimensional adjoint BSDE iteration. This constructs the
 actual predictable H² fixed point. Its terminal identification still requires
 martingale representation and is deliberately not asserted by this module. -/
-set_option maxHeartbeats 1000000
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.BSDEMatrixPicard
 open MeasureTheory ProbabilityTheory
-open scoped NNReal BigOperators
+open scoped _root_.NNReal _root_.BigOperators
 open CommonItoMultichannel CommonVectorPicard BSDEIntegralRange BSDEProcessLift
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {𝓕 : Filtration ℝ≥0 mΩ} {ι κ : Type*} [Fintype ι] [Fintype κ]
@@ -22,20 +23,20 @@ abbrev PairH2 (T : ℝ≥0) :=
   (κ → H2 𝓕 μ T) × (κ → ChannelH2 (ι:=ι) (𝓕:=𝓕) (μ:=μ) T)
 
 /-- The actual coordinate driver AᵀY + ∑ CᵢᵀZᵢ of the adjoint BSDE. -/
-def driver (T : ℝ≥0) (A : Matrix κ κ ℝ) (C : ι → Matrix κ κ ℝ)
-    (X : PairH2 (κ:=κ) (ι:=ι) (𝓕:=𝓕) (μ:=μ) T) : κ → H2 𝓕 μ T :=
+@[expose] def driver (T : ℝ≥0) (A : Matrix κ κ ℝ) (C : ι → Matrix κ κ ℝ)
+    (X : PairH2 (κ := κ) (ι := ι) (𝓕 := 𝓕) (μ := μ) T) : κ → H2 𝓕 μ T :=
   matrixAction T A.transpose X.1 + ∑ i, matrixAction T (C i).transpose (fun a ↦ X.2 a i)
 
 omit [IsProbabilityMeasure μ] in
 theorem driver_apply (T : ℝ≥0) (A : Matrix κ κ ℝ) (C : ι → Matrix κ κ ℝ)
-    (X : PairH2 (κ:=κ) (ι:=ι) (𝓕:=𝓕) (μ:=μ) T) (a : κ) :
+    (X : PairH2 (κ := κ) (ι := ι) (𝓕 := 𝓕) (μ := μ) T) (a : κ) :
     driver T A C X a = (∑ b, A b a • X.1 b) + ∑ i, ∑ b, C i b a • X.2 b i := by
   simp only [driver, Pi.add_apply, CommonVectorPicard.matrixAction_apply,
     Matrix.transpose_apply, Finset.sum_apply]
 
 omit [IsProbabilityMeasure μ] in
 theorem driver_sub (T : ℝ≥0) (A : Matrix κ κ ℝ) (C : ι → Matrix κ κ ℝ)
-    (X Y : PairH2 (κ:=κ) (ι:=ι) (𝓕:=𝓕) (μ:=μ) T) :
+    (X Y : PairH2 (κ := κ) (ι := ι) (𝓕 := 𝓕) (μ := μ) T) :
     driver T A C (X-Y) = driver T A C X - driver T A C Y := by
   funext a
   simp only [driver_apply, Prod.fst_sub, Prod.snd_sub, Pi.sub_apply, PiLp.sub_apply,
@@ -43,6 +44,7 @@ theorem driver_sub (T : ℝ≥0) (A : Matrix κ κ ℝ) (C : ι → Matrix κ κ
   abel
 
 /-- A genuine uniform bound in literal entries, independent of the horizon. -/
+@[expose]
 def coefficientSize (A : Matrix κ κ ℝ) (C : ι → Matrix κ κ ℝ) : ℝ :=
   CommonPicardHorizon.matrixSize A.transpose + ∑ i, CommonPicardHorizon.matrixSize (C i).transpose
 
@@ -53,7 +55,7 @@ theorem coefficientSize_nonneg (A : Matrix κ κ ℝ) (C : ι → Matrix κ κ �
 
 omit [IsProbabilityMeasure μ] in
 theorem channel_norm_le (T : ℝ≥0)
-    (X : PairH2 (κ:=κ) (ι:=ι) (𝓕:=𝓕) (μ:=μ) T) (i : ι) :
+    (X : PairH2 (κ := κ) (ι := ι) (𝓕 := 𝓕) (μ := μ) T) (i : ι) :
     ‖fun a ↦ X.2 a i‖ ≤ ‖X‖ := by
   apply (pi_norm_le_iff_of_nonneg (norm_nonneg X)).mpr
   intro a
@@ -61,7 +63,7 @@ theorem channel_norm_le (T : ℝ≥0)
 
 omit [IsProbabilityMeasure μ] in
 theorem driver_norm_le (T : ℝ≥0) (A : Matrix κ κ ℝ) (C : ι → Matrix κ κ ℝ)
-    (X : PairH2 (κ:=κ) (ι:=ι) (𝓕:=𝓕) (μ:=μ) T) :
+    (X : PairH2 (κ := κ) (ι := ι) (𝓕 := 𝓕) (μ := μ) T) :
     ‖driver T A C X‖ ≤ coefficientSize A C * ‖X‖ := by
   have hm (M : Matrix κ κ ℝ) (Y : κ → H2 𝓕 μ T) :
       ‖matrixAction T M Y‖ ≤ CommonPicardHorizon.matrixSize M * ‖Y‖ :=
@@ -75,21 +77,22 @@ theorem driver_norm_le (T : ℝ≥0) (A : Matrix κ κ ℝ) (C : ι → Matrix �
       add_le_add (hm _ _) ((norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ hm _ _))
     _ ≤ CommonPicardHorizon.matrixSize A.transpose * ‖X‖ +
         ∑ i, CommonPicardHorizon.matrixSize (C i).transpose * ‖X‖ := by
-      exact add_le_add (mul_le_mul_of_nonneg_left (norm_fst_le X) (CommonPicardHorizon.matrixSize_nonneg _))
+      exact add_le_add (mul_le_mul_of_nonneg_left (norm_fst_le X)
+          (CommonPicardHorizon.matrixSize_nonneg _))
         (Finset.sum_le_sum fun i _ ↦ mul_le_mul_of_nonneg_left (channel_norm_le T X i)
           (CommonPicardHorizon.matrixSize_nonneg _))
     _ = _ := by rw [← Finset.sum_mul, ← add_mul]; rfl
 
 omit [IsProbabilityMeasure μ] in
 theorem driver_difference (T : ℝ≥0) (A : Matrix κ κ ℝ) (C : ι → Matrix κ κ ℝ)
-    (X Y : PairH2 (κ:=κ) (ι:=ι) (𝓕:=𝓕) (μ:=μ) T) :
+    (X Y : PairH2 (κ := κ) (ι := ι) (𝓕 := 𝓕) (μ := μ) T) :
     ‖driver T A C X - driver T A C Y‖ ≤ coefficientSize A C * ‖X-Y‖ := by
   rw [← driver_sub]
   exact driver_norm_le T A C (X-Y)
 
 /-- Explicit backward contraction rate for the actual product of predictable
 state and diffusion spaces. -/
-def rate (T : ℝ≥0) (A : Matrix κ κ ℝ) (C : ι → Matrix κ κ ℝ) : ℝ :=
+@[expose] def rate (T : ℝ≥0) (A : Matrix κ κ ℝ) (C : ι → Matrix κ κ ℝ) : ℝ :=
   ((T : ℝ) * (2 + Fintype.card ι) + Real.sqrt (T : ℝ)) * coefficientSize A C
 
 theorem rate_nonneg (T : ℝ≥0) (A : Matrix κ κ ℝ) (C : ι → Matrix κ κ ℝ) :
@@ -103,14 +106,15 @@ variable {W : ι → ℝ≥0 → Ω → ℝ}
   (hchannels : ∀ i j, i ≠ j → IndepFun (fun ω t ↦ W i t ω) (fun ω t ↦ W j t ω) μ)
 
 /-- The actual terminal-input, conditional-projection and Itô-adjoint iteration. -/
+@[expose]
 def picardMap (i₀ : ι) (T : ℝ≥0) (A : Matrix κ κ ℝ) (C : ι → Matrix κ κ ℝ)
-    (η : κ → Lp ℝ 2 μ) (X : PairH2 (κ:=κ) (ι:=ι) (𝓕:=𝓕) (μ:=μ) T) :
+    (η : κ → Lp ℝ 2 μ) (X : PairH2 (κ := κ) (ι := ι) (𝓕 := 𝓕) (μ := μ) T) :
     PairH2 (κ:=κ) (ι:=ι) (𝓕:=𝓕) (μ:=μ) T :=
   (fun a ↦ stateStep hW hWm hWc hpair hchannels i₀ T (η a) (driver T A C X a),
    fun a ↦ diffusionStep hW hWm hpair hchannels T (η a) (driver T A C X a))
 
 theorem picardMap_contraction (i₀ : ι) (T : ℝ≥0) (A : Matrix κ κ ℝ) (C : ι → Matrix κ κ ℝ)
-    (η : κ → Lp ℝ 2 μ) (X Y : PairH2 (κ:=κ) (ι:=ι) (𝓕:=𝓕) (μ:=μ) T) :
+    (η : κ → Lp ℝ 2 μ) (X Y : PairH2 (κ := κ) (ι := ι) (𝓕 := 𝓕) (μ := μ) T) :
     ‖picardMap hW hWm hWc hpair hchannels i₀ T A C η X -
       picardMap hW hWm hWc hpair hchannels i₀ T A C η Y‖ ≤ rate T A C * ‖X-Y‖ := by
   have hr : 0 ≤ rate T A C * ‖X-Y‖ := mul_nonneg (rate_nonneg T A C) (norm_nonneg _)
@@ -129,7 +133,8 @@ theorem picardMap_contraction (i₀ : ι) (T : ℝ≥0) (A : Matrix κ κ ℝ) (
         unfold rate
         rw [← mul_assoc]
         exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
-          (le_add_of_nonneg_right (Real.sqrt_nonneg _)) (coefficientSize_nonneg A C)) (norm_nonneg _)
+          (le_add_of_nonneg_right (Real.sqrt_nonneg _)) (coefficientSize_nonneg A C))
+            (norm_nonneg _)
   · apply (pi_norm_le_iff_of_nonneg hr).mpr
     intro a
     calc
@@ -146,7 +151,7 @@ theorem picardMap_contraction (i₀ : ι) (T : ℝ≥0) (A : Matrix κ κ ℝ) (
 theorem exists_unique_fixedPoint (i₀ : ι) (T : ℝ≥0) (A : Matrix κ κ ℝ) (C : ι → Matrix κ κ ℝ)
     (η : κ → Lp ℝ 2 μ) (hc : rate T A C < 1) :
     ∃! X, picardMap hW hWm hWc hpair hchannels i₀ T A C η X = X := by
-  letI : CompleteSpace (PairH2 (κ:=κ) (ι:=ι) (𝓕:=𝓕) (μ:=μ) T) := by
+  let : CompleteSpace (PairH2 (κ:=κ) (ι:=ι) (𝓕:=𝓕) (μ:=μ) T) := by
     unfold PairH2 H2
     infer_instance
   have hr := rate_nonneg T A C
@@ -192,3 +197,5 @@ theorem exists_positive_contraction_horizon (A : Matrix κ κ ℝ) (C : ι → M
   exact hr.trans_lt hstrict
 
 end LinearStochastic.BSDEMatrixPicard
+
+end

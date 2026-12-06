@@ -4,17 +4,19 @@ public import LinearStochastic.UsualControlClassification
 public import LinearStochastic.ControlDriverTransport
 public import LinearStochastic.JointUsualBrownianGlobal
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! Full approximate/approximate-null classification on the original complete
 probability space and the original Brownian usual filtration. No everywhere
 path-continuity, representation, local-rate or solution-existence premise is
 present; actual version transport preserves every control and terminal error. -/
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.BrownianControlClassification
 open MeasureTheory ProbabilityTheory
-open scoped NNReal
+open scoped _root_.NNReal
 open ActualControlProperties CommonBrownianRepair
 variable {Ω E U κ τ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
   [IsProbabilityMeasure μ] [μ.IsComplete]
@@ -29,11 +31,14 @@ include c in
 vanishing of the true terminal flag, under the paper's Brownian assumptions. -/
 theorem classification (i₀ : ι) (T : ℝ≥0) (hT : 0 < T)
     (A : E →L[ℝ] E) (B : U →L[ℝ] E) (C : ι → E →L[ℝ] E) (D : ι → U →L[ℝ] E) :
-    letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+    letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
+      (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
       JointUsualBrownianGlobal.coordinateForward hW hWm hInd
-    (Approximate (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm) b (fun i => (hW i).toIsPreBrownianReal) hWm T A B C D ↔
+    (Approximate (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm) b (fun i =>
+        (hW i).toIsPreBrownianReal) hWm T A B C D ↔
       (ZeroObservationFlag.coefficients A B C D).flag (Module.finrank ℝ E) = ⊥) ∧
-    (ApproximateNull (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm) b (fun i => (hW i).toIsPreBrownianReal) hWm T A B C D ↔
+    (ApproximateNull (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm) b (fun i =>
+        (hW i).toIsPreBrownianReal) hWm T A B C D ↔
       (ZeroObservationFlag.coefficients A B C D).flag (Module.finrank ℝ E) = ⊥) := by
   letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     JointUsualBrownianGlobal.coordinateForward hW hWm hInd
@@ -72,3 +77,5 @@ theorem classification (i₀ : ι) (T : ℝ≥0) (hT : 0 < T)
       hWm (repaired_measurable hW) he T A B C D).trans hr'.2⟩
 
 end LinearStochastic.BrownianControlClassification
+
+end

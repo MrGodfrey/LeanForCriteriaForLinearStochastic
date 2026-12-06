@@ -15,7 +15,14 @@ public import LinearStochastic.CommonItoContinuous
 
 public import BrownianMotion.StochasticIntegral.Predictable
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.Filter
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Topology
 
 /-! # Predictable space-time L² assembly on a specified common filtration
 
@@ -32,7 +39,7 @@ a version on the same probability space.
 
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open scoped NNReal ENNReal
+open scoped _root_.NNReal _root_.ENNReal
 
 namespace LinearStochastic
 namespace CommonItoPredictable
@@ -93,7 +100,7 @@ theorem itoContinuousMod_isStronglyPredictable (T : ℝ≥0) (hBmeas : ∀ t, Me
             ((approxSeq T hBmeas φ).choose n).val) z) := by
     funext z; rfl
   rw [hrw]
-  letI : MeasurableSpace (ℝ≥0 × Ω) := 𝓕.predictable
+  let : MeasurableSpace (ℝ≥0 × Ω) := 𝓕.predictable
   exact StronglyMeasurable.limUnder (fun n ↦
     itoSimpleProcess_isStronglyPredictable hB hBmeas hBcont
       ((approxSeq T hBmeas φ).choose n).val)
@@ -106,16 +113,17 @@ drops the trim, then Tonelli splits the product and each time-slice is bounded b
 theorem memLp_itoContinuousMod (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
     (φ : Lp ℝ 2 (trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBmeas)) :
-    MemLp (Function.uncurry (itoContinuousMod T hBmeas φ)) 2 (trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBmeas) := by
+    MemLp (Function.uncurry (itoContinuousMod T hBmeas φ)) 2 (trimMeasure_T (𝓕 := 𝓕) (μ :=
+      μ) T hBmeas) := by
   have hpred := itoContinuousMod_isStronglyPredictable hB T hBmeas hBcont φ
   change eLpNorm _ 2 _ < ⊤
   rw [show trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBmeas
-        = ((timeMeasure_T T).prod μ).trim 𝓕.predictable_le_prod from rfl,
+        = ((timeMeasure_T T).prod μ).trim (predictable_le_prod 𝓕) from rfl,
       eLpNorm_trim _ hpred,
-      eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top (by norm_num) (by norm_num)
-        (hpred.mono 𝓕.predictable_le_prod).aestronglyMeasurable,
+      eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top (by norm_num) (by norm_num)
+        (hpred.mono (predictable_le_prod 𝓕)).aestronglyMeasurable,
       lintegral_prod _
-        ((hpred.mono 𝓕.predictable_le_prod).measurable.enorm.pow_const _
+        ((hpred.mono (predictable_le_prod 𝓕)).measurable.eNorm.pow_const _
           |>.aemeasurable)]
   -- per-time energy bound: for `t ≤ T` the slice energy is `≤ ‖φ‖²`
   have key : ∀ t : ℝ≥0, t ≤ T →
@@ -127,9 +135,10 @@ theorem memLp_itoContinuousMod (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
       refine lintegral_congr_ae ?_
       filter_upwards [itoContinuousMod_modification hB T hBmeas hBcont φ htT] with ω hω
       rw [hω]
-    rw [hmod, lintegral_rpow_enorm_eq_rpow_eLpNorm' (by norm_num : (0 : ℝ) < (2 : ℝ≥0∞).toReal)]
+    rw [hmod, lintegral_rpow_eNorm_eq_rpow_eLpNorm' (by norm_num : (0 : ℝ) < (2 : ℝ≥0∞).toReal)]
     gcongr
-    rw [← eLpNorm_eq_eLpNorm' (by norm_num) (by norm_num) (Lp.aestronglyMeasurable _), ← Lp.enorm_def, ← ofReal_norm]
+    rw [← eLpNorm_eq_eLpNorm' (by norm_num) (by norm_num) (Lp.aestronglyMeasurable _),
+      ← Lp.eNorm_def, ← ofReal_norm]
     exact ENNReal.ofReal_le_ofReal (itoProcessCLM_norm_le hB T t hBmeas φ)
   refine lt_of_le_of_lt
     (lintegral_mono_ae (g := fun _ ↦ (ENNReal.ofReal ‖φ‖) ^ (2 : ℝ≥0∞).toReal) ?_) ?_
@@ -144,11 +153,13 @@ theorem memLp_itoContinuousMod (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
 /-- **The assembled Itô process as an element of the predictable `L²` space `E`.**
 The space-time function `(t,ω) ↦ (φ ● B)_t(ω)` (the continuous modification), packaged as a
 class in `Lp ℝ 2 (trimMeasure_T T)` — the object a Picard iterate for the SDE lands in. -/
+@[expose]
 noncomputable def itoProcessAssembled (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
     (φ : Lp ℝ 2 (trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBmeas)) :
     Lp ℝ 2 (trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBmeas) :=
-  (memLp_itoContinuousMod hB T hBmeas hBcont φ).toLp (Function.uncurry (itoContinuousMod T hBmeas φ))
+  (memLp_itoContinuousMod hB T hBmeas hBcont φ).toLp (Function.uncurry
+      (itoContinuousMod T hBmeas φ))
 
 /-- **The energy identity.** `‖itoProcessAssembled φ‖²_E = ∫₀ᵀ ‖(φ ● B)_t‖² dt` — the squared
 `E`-norm of the assembled process is the time-integral of the per-time Itô `L²`-norms. Slice by
@@ -165,7 +176,7 @@ theorem itoProcessAssembled_norm_sq (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B
   have hmem_prod : MemLp (Function.uncurry (itoContinuousMod T hBmeas φ)) 2
       ((timeMeasure_T T).prod μ) := by
     change eLpNorm _ 2 _ < ⊤
-    rw [← eLpNorm_trim 𝓕.predictable_le_prod hpred]
+    rw [← eLpNorm_trim (predictable_le_prod 𝓕) hpred]
     exact hmem.eLpNorm_lt_top
   have hint : Integrable (fun z ↦ (Function.uncurry (itoContinuousMod T hBmeas φ) z) ^ 2)
       ((timeMeasure_T T).prod μ) := by
@@ -179,7 +190,7 @@ theorem itoProcessAssembled_norm_sq (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B
         ∂(trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBmeas))
       = ∫ z, (Function.uncurry (itoContinuousMod T hBmeas φ) z) ^ 2 ∂((timeMeasure_T T).prod μ) :=
     (integral_trim (μ := (timeMeasure_T T).prod μ)
-      𝓕.predictable_le_prod (hpred.pow 2)).symm
+      (predictable_le_prod 𝓕) (hpred.pow 2)).symm
   rw [lp_two_norm_sq,
       integral_congr_ae (g := fun z ↦ (Function.uncurry (itoContinuousMod T hBmeas φ) z) ^ 2)
         (by filter_upwards [hcoe] with z hz; rw [hz]),
@@ -245,13 +256,13 @@ theorem itoProcessAssembled_add (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
         (Function.uncurry (itoContinuousMod T hBmeas φ)
           + Function.uncurry (itoContinuousMod T hBmeas ψ)) := by
     refine hpredS'.ae_eq_trim_of_stronglyMeasurable
-      𝓕.predictable_le_prod hgSM ?_
+      (predictable_le_prod 𝓕) hgSM ?_
     have hset : MeasurableSet {z : ℝ≥0 × Ω |
         Function.uncurry (itoContinuousMod T hBmeas (φ + ψ)) z
           = (Function.uncurry (itoContinuousMod T hBmeas φ)
               + Function.uncurry (itoContinuousMod T hBmeas ψ)) z} :=
-      measurableSet_eq_fun (hpredS'.mono 𝓕.predictable_le_prod).measurable
-        (hgSM.mono 𝓕.predictable_le_prod).measurable
+      measurableSet_eq_fun (hpredS'.mono (predictable_le_prod 𝓕)).measurable
+        (hgSM.mono (predictable_le_prod 𝓕)).measurable
     rw [Filter.EventuallyEq, Measure.ae_prod_iff_ae_ae hset]
     have hsub : ∀ᵐ t ∂(timeMeasure_T T), t ≤ T := by
       rw [timeMeasure_T]
@@ -265,7 +276,8 @@ theorem itoProcessAssembled_add (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     simp only [Function.uncurry, Pi.add_apply]
     rw [hωS, map_add, hωadd, Pi.add_apply, ← hωφ, ← hωψ]
   have hcoeS : ⇑(itoProcessAssembled hB T hBmeas hBcont (φ + ψ))
-      =ᵐ[trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBmeas] Function.uncurry (itoContinuousMod T hBmeas (φ + ψ)) :=
+      =ᵐ[trimMeasure_T (𝓕 := 𝓕) (μ :=
+        μ) T hBmeas] Function.uncurry (itoContinuousMod T hBmeas (φ + ψ)) :=
     (memLp_itoContinuousMod hB T hBmeas hBcont (φ + ψ)).coeFn_toLp
   have hcoeφ : ⇑(itoProcessAssembled hB T hBmeas hBcont φ)
       =ᵐ[trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBmeas] Function.uncurry (itoContinuousMod T hBmeas φ) :=
@@ -281,7 +293,8 @@ theorem itoProcessAssembled_add (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
   simp only [Pi.add_apply, hzφ, hzψ]
 
 /-- **Subtractivity** of the assembled Itô process (the SDE contraction consumes this: it turns
-`itoProcessAssembled (σ∘X) − itoProcessAssembled (σ∘Y)` into `itoProcessAssembled (σ∘X − σ∘Y)`, whose
+`itoProcessAssembled (σ∘X) − itoProcessAssembled (σ∘Y)` into `itoProcessAssembled (σ∘X − σ∘Y)`,
+whose
 energy is `∫₀ᵀ ‖itoProcessCLM T t (σ∘X − σ∘Y)‖² dt`). -/
 theorem itoProcessAssembled_sub (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
@@ -302,13 +315,13 @@ theorem itoProcessAssembled_sub (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
         (Function.uncurry (itoContinuousMod T hBmeas φ)
           - Function.uncurry (itoContinuousMod T hBmeas ψ)) := by
     refine hpredS'.ae_eq_trim_of_stronglyMeasurable
-      𝓕.predictable_le_prod hgSM ?_
+      (predictable_le_prod 𝓕) hgSM ?_
     have hset : MeasurableSet {z : ℝ≥0 × Ω |
         Function.uncurry (itoContinuousMod T hBmeas (φ - ψ)) z
           = (Function.uncurry (itoContinuousMod T hBmeas φ)
               - Function.uncurry (itoContinuousMod T hBmeas ψ)) z} :=
-      measurableSet_eq_fun (hpredS'.mono 𝓕.predictable_le_prod).measurable
-        (hgSM.mono 𝓕.predictable_le_prod).measurable
+      measurableSet_eq_fun (hpredS'.mono (predictable_le_prod 𝓕)).measurable
+        (hgSM.mono (predictable_le_prod 𝓕)).measurable
     rw [Filter.EventuallyEq, Measure.ae_prod_iff_ae_ae hset]
     have hsub : ∀ᵐ t ∂(timeMeasure_T T), t ≤ T := by
       rw [timeMeasure_T]
@@ -322,7 +335,8 @@ theorem itoProcessAssembled_sub (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     simp only [Function.uncurry, Pi.sub_apply]
     rw [hωS, map_sub, hωsub, Pi.sub_apply, ← hωφ, ← hωψ]
   have hcoeS : ⇑(itoProcessAssembled hB T hBmeas hBcont (φ - ψ))
-      =ᵐ[trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBmeas] Function.uncurry (itoContinuousMod T hBmeas (φ - ψ)) :=
+      =ᵐ[trimMeasure_T (𝓕 := 𝓕) (μ :=
+        μ) T hBmeas] Function.uncurry (itoContinuousMod T hBmeas (φ - ψ)) :=
     (memLp_itoContinuousMod hB T hBmeas hBcont (φ - ψ)).coeFn_toLp
   have hcoeφ : ⇑(itoProcessAssembled hB T hBmeas hBcont φ)
       =ᵐ[trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBmeas] Function.uncurry (itoContinuousMod T hBmeas φ) :=

@@ -3,16 +3,18 @@ module
 public import LinearStochastic.CommonSectionSolution
 public import LinearStochastic.CommonBrownianGlobal
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Canonical continuous S² versions of actual section solutions for the
 original Brownian motion, without an all-sample continuous-path assumption. -/
-set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.CommonBrownianSections
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal BigOperators
+open scoped _root_.NNReal _root_.BigOperators
 open CommonVectorPicard CommonLocalSolution CommonSolutionData CommonBrownianRepair
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {𝓕 : Filtration ℝ≥0 mΩ} {ι κ ν : Type*} [Fintype ι] [Fintype κ] [Fintype ν]
@@ -47,6 +49,7 @@ variable [𝓕.IsComplete μ] {W : ι → ℝ≥0 → Ω → ℝ}
 
 /-- Construct a continuous S² solution of the original-driver equation from
 its genuine H² sections. The original predictable state class is retained. -/
+@[expose]
 def ofSections (i₀ : ι) (T : ℝ≥0)
     (A : Matrix κ κ ℝ) (B : Matrix κ ν ℝ) (C : ι → Matrix κ κ ℝ) (D : ι → Matrix κ ν ℝ)
     (ξ : κ → Ω → ℝ) (hξ : ∀ b, StronglyMeasurable[𝓕 0] (ξ b))
@@ -90,3 +93,5 @@ theorem terminal_ofSections (i₀ : ι) (T : ℝ≥0)
   exact (hXT b).trans ((ofSections hW hWm i₀ T A B C D ξ hξ hξ2 u X hX).equation b T le_rfl).symm
 
 end LinearStochastic.CommonBrownianSections
+
+end

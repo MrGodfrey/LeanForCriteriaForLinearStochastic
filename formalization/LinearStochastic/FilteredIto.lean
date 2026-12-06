@@ -3,7 +3,10 @@ module
 public import LinearStochastic.StochasticFoundation
 public import Mathlib.Probability.Process.Filtration
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-!
 The finite adapted-increment integral for an arbitrary common filtration.
@@ -13,7 +16,7 @@ and L² coefficients. This is a discrete construction, not yet its L² closure.
 -/
 namespace LinearStochastic.FilteredIto
 open MeasureTheory ProbabilityTheory
-open scoped BigOperators NNReal
+open scoped _root_.BigOperators _root_.NNReal
 open StochasticFoundation
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
@@ -21,12 +24,13 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
   (𝓕 : Filtration ℕ mΩ)
   (φ Δ : ℕ → Ω → ℝ) (v : ℕ → ℝ≥0)
   (hφ : ∀ k, Measurable[𝓕 k] (φ k))
-  (hΔ : ∀ k, Measurable[𝓕 (k+1)] (Δ k))
+  (hΔ : ∀ k, Measurable[𝓕 (k + 1)] (Δ k))
   (hlaw : ∀ k, HasLaw (Δ k) (gaussianReal 0 (v k)) P)
   (hindep : ∀ k, Indep (𝓕 k) (MeasurableSpace.comap (Δ k) inferInstance) P)
   (hLp : ∀ k, MemLp (φ k) 2 P)
 
 /-- Actual finite increment sum, with random adapted coefficients. -/
+@[expose]
 def integral (n : ℕ) (ω : Ω) : ℝ := ∑ k ∈ Finset.range n, φ k ω * Δ k ω
 
 include hφ hΔ hlaw hindep hLp
@@ -111,7 +115,7 @@ end LinearStochastic.FilteredIto
 
 namespace LinearStochastic.FilteredIto
 open MeasureTheory ProbabilityTheory
-open scoped BigOperators NNReal
+open scoped _root_.BigOperators _root_.NNReal
 open StochasticFoundation
 
 section Channels
@@ -124,7 +128,7 @@ variable {Ω ι : Type*} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
 include hφ hfuture
 /-- The coefficient may depend on the entire common past, not only channel i. -/
 theorem joint_indep_scalar (i : ι) : IndepFun (φ i) (Δ i) P := by
-  letI : MeasurableSpace Ω := mΩ
+  let : MeasurableSpace Ω := mΩ
   have hi : Measurable[MeasurableSpace.comap (fun ω i ↦ Δ i ω) inferInstance] (Δ i) :=
     (measurable_pi_apply i).comp (comap_measurable (fun ω i ↦ Δ i ω))
   change Indep (MeasurableSpace.comap (φ i) inferInstance)
@@ -143,7 +147,7 @@ include hlaw hLp hpair
 zero cross-channel energy for arbitrary common-past random coefficients. -/
 theorem channel_cross_zero {i j : ι} (hij : i ≠ j) :
     (∫ ω, (φ i ω * Δ i ω) * (φ j ω * Δ j ω) ∂P) = 0 := by
-  letI : MeasurableSpace Ω := mΩ
+  let : MeasurableSpace Ω := mΩ
   have hcoeff : Measurable[past] (fun ω ↦ φ i ω * φ j ω) := (hφ i).mul (hφ j)
   have hi : Measurable[MeasurableSpace.comap (fun ω i ↦ Δ i ω) inferInstance] (Δ i) :=
     (measurable_pi_apply i).comp (comap_measurable (fun ω i ↦ Δ i ω))
@@ -155,15 +159,18 @@ theorem channel_cross_zero {i j : ι} (hij : i ≠ j) :
       (measurable_iff_comap_le.mp (hi.mul hj))
   have hnoise : (∫ ω, Δ i ω * Δ j ω ∂P) = 0 := by
     rw [(hpair hij).integral_fun_mul_eq_mul_integral
-      (gaussian_increment_memLp (hlaw i)).aestronglyMeasurable (gaussian_increment_memLp (hlaw j)).aestronglyMeasurable,
+      (gaussian_increment_memLp (hlaw i)).aestronglyMeasurable (gaussian_increment_memLp
+          (hlaw j)).aestronglyMeasurable,
       gaussian_increment_mean (hlaw i), zero_mul]
   calc
     (∫ ω, (φ i ω * Δ i ω) * (φ j ω * Δ j ω) ∂P) =
         ∫ ω, (φ i ω * φ j ω) * (Δ i ω * Δ j ω) ∂P := by
           congr 1; funext ω; ring
     _ = (∫ ω, φ i ω * φ j ω ∂P) * (∫ ω, Δ i ω * Δ j ω ∂P) :=
-      hprod.integral_fun_mul_eq_mul_integral ((hLp i).aestronglyMeasurable.mul (hLp j).aestronglyMeasurable)
-        ((gaussian_increment_memLp (hlaw i)).aestronglyMeasurable.mul (gaussian_increment_memLp (hlaw j)).aestronglyMeasurable)
+      hprod.integral_fun_mul_eq_mul_integral ((hLp i).aestronglyMeasurable.mul
+          (hLp j).aestronglyMeasurable)
+        ((gaussian_increment_memLp (hlaw i)).aestronglyMeasurable.mul (gaussian_increment_memLp
+            (hlaw j)).aestronglyMeasurable)
     _ = 0 := by rw [hnoise, mul_zero]
 
 variable [Fintype ι]
@@ -171,7 +178,7 @@ omit hpair in
 /-- The true finite multichannel integral is L² for jointly adapted controls. -/
 theorem channel_sum_memLp :
     MemLp (fun ω ↦ ∑ i, φ i ω * Δ i ω) 2 P := by
-  letI : MeasurableSpace Ω := mΩ
+  let : MeasurableSpace Ω := mΩ
   exact memLp_finsetSum _ (fun i _ ↦ elementary_integral_memLp (hlaw i)
     (joint_indep_scalar past φ Δ hφ hfuture i) (hLp i))
 
@@ -180,7 +187,7 @@ that the random coefficient is measurable for each channel's own natural filtrat
 theorem channel_sum_isometry :
     (∫ ω, (∑ i, φ i ω * Δ i ω) ^ 2 ∂P) =
       ∑ i, (∫ ω, φ i ω ^ 2 ∂P) * v i := by
-  letI : MeasurableSpace Ω := mΩ
+  let : MeasurableSpace Ω := mΩ
   let f : ι → Ω → ℝ := fun i ω ↦ φ i ω * Δ i ω
   have hf (i : ι) : MemLp (f i) 2 P := elementary_integral_memLp (hlaw i)
     (joint_indep_scalar past φ Δ hφ hfuture i) (hLp i)
@@ -205,13 +212,13 @@ end LinearStochastic.FilteredIto
 
 namespace LinearStochastic.FilteredIto.Multichannel
 open MeasureTheory ProbabilityTheory
-open scoped BigOperators NNReal
+open scoped _root_.BigOperators _root_.NNReal
 open LinearStochastic.StochasticFoundation
 
 variable {Ω ι : Type*} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
   (𝓕 : Filtration ℕ mΩ) (φ Δ : ℕ → ι → Ω → ℝ) (v : ℕ → ι → ℝ≥0)
   (hφ : ∀ k i, Measurable[𝓕 k] (φ k i))
-  (hΔ : ∀ k i, Measurable[𝓕 (k+1)] (Δ k i))
+  (hΔ : ∀ k i, Measurable[𝓕 (k + 1)] (Δ k i))
   (hlaw : ∀ k i, HasLaw (Δ k i) (gaussianReal 0 (v k i)) P)
   (hfuture : ∀ k, Indep (𝓕 k)
     (MeasurableSpace.comap (fun ω i ↦ Δ k i ω) inferInstance) P)
@@ -259,6 +266,7 @@ theorem cross_pair_zero {n : ℕ} {a b : Fin n × ι} (hab : a ≠ b) :
 variable [Fintype ι]
 
 /-- The concrete discrete stochastic integral over n time intervals and all channels. -/
+@[expose]
 def sumIntegral (n : ℕ) (ω : Ω) : ℝ := ∑ k : Fin n, ∑ i, φ k i ω * Δ k i ω
 
 omit hΔ hpair in

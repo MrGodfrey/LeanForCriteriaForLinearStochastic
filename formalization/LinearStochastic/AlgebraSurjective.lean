@@ -3,7 +3,8 @@ module
 public import LinearStochastic.AlgebraWords
 public import LinearStochastic.InputStructure
 
-@[expose] public section
+public section
+
 
 /-!
 # Algebraic reduction with injective joint adjoint diffusion
@@ -14,7 +15,7 @@ adjoint diffusion map. The fixed-space and word-space conclusions are proved.
 noncomputable section
 namespace LinearStochastic.SurjectiveReduction
 open Module
-open scoped BigOperators
+open scoped _root_.BigOperators
 
 section Algebra
 variable {𝕜 E U ι : Type*} [Field 𝕜] [AddCommGroup E] [Module 𝕜 E]
@@ -22,18 +23,24 @@ variable {𝕜 E U ι : Type*} [Field 𝕜] [AddCommGroup E] [Module 𝕜 E]
 variable (s : AdjointCoefficients (𝕜 := 𝕜) (E := E) (U := U) (ι := ι))
 
 /-- Sum of the channel observation terms. -/
+@[expose]
 def jointObservation : (ι → E) →ₗ[𝕜] U := ∑ i, (s.D i).comp (LinearMap.proj i)
 
 /-- Sum of the channel drift terms. -/
+@[expose]
 def jointDrift : (ι → E) →ₗ[𝕜] E := ∑ i, (s.C i).comp (LinearMap.proj i)
 
 variable (L : U →ₗ[𝕜] (ι → E))
 
+@[expose]
 def feedback : E →ₗ[𝕜] (ι → E) := L.comp s.B
+@[expose]
 def reducedObservation : E →ₗ[𝕜] U := s.B - (jointObservation s).comp (feedback s L)
+@[expose]
 def reducedDrift : E →ₗ[𝕜] E := s.A - (jointDrift s).comp (feedback s L)
 
 /-- Channel maps and the drift map, i.e. Eᵢ† and F† in the manuscript. -/
+@[expose]
 def generators : Option ι → E →ₗ[𝕜] E
   | none => reducedDrift s L
   | some i => (LinearMap.proj i).comp (feedback s L)
@@ -139,26 +146,28 @@ theorem flag_bot_iff_wordSpan_top
         (reducedObservation s L).adjoint.range (finrank ℝ E - 1) = ⊤ := by
   rw [flag_eq_orthogonal_wordSpan s L hL, Submodule.orthogonal_eq_bot_iff]
 
-#print axioms flag_eq_orthogonal_wordSpan
 end Orthogonal
 end LinearStochastic.SurjectiveReduction
 
 namespace LinearStochastic.SurjectiveReduction
 open Module
-open scoped BigOperators
+open scoped _root_.BigOperators
 variable {E U ι : Type*}
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [NormedAddCommGroup U] [InnerProductSpace ℝ U] [FiniteDimensional ℝ U] [Fintype ι]
 
 /-- Coordinate projection from the Hilbert direct sum of noise channels. -/
+@[expose]
 def channelProjection (i : ι) : PiLp 2 (fun _ : ι => E) →ₗ[ℝ] E :=
   (LinearMap.proj i).comp (WithLp.linearEquiv 2 ℝ (ι → E)).toLinearMap
 
 /-- The canonical noise-channel inclusion. -/
+@[expose]
 def channelInjection (i : ι) : E →ₗ[ℝ] PiLp 2 (fun _ : ι => E) :=
   (channelProjection (E := E) i).adjoint
 
 /-- L is J† expressed in ordinary channel-product coordinates. -/
+@[expose]
 def canonicalLeftInverse (D : ι → U →ₗ[ℝ] E)
     (hD : Function.Surjective (InputStructure.jointDiffusion D)) : U →ₗ[ℝ] (ι → E) :=
   (WithLp.linearEquiv 2 ℝ (ι → E)).toLinearMap.comp
@@ -198,6 +207,7 @@ theorem canonicalLeftInverse_left_inverse (A : E →ₗ[ℝ] E) (B : U →ₗ[�
   rw [jointObservation_fromForward, hw]
 
 /-- The paper's H=B(I−JD). -/
+@[expose]
 def forwardH (B : U →ₗ[ℝ] E) (D : ι → U →ₗ[ℝ] E)
     (hD : Function.Surjective (InputStructure.jointDiffusion D)) : U →ₗ[ℝ] E :=
   B.comp (LinearMap.id -
@@ -205,6 +215,7 @@ def forwardH (B : U →ₗ[ℝ] E) (D : ι → U →ₗ[ℝ] E)
       (InputStructure.jointDiffusion D))
 
 /-- The paper's F=A−BJC. -/
+@[expose]
 def forwardF (A : E →ₗ[ℝ] E) (B : U →ₗ[ℝ] E)
     (C : ι → E →ₗ[ℝ] E) (D : ι → U →ₗ[ℝ] E)
     (hD : Function.Surjective (InputStructure.jointDiffusion D)) : E →ₗ[ℝ] E :=
@@ -212,12 +223,13 @@ def forwardF (A : E →ₗ[ℝ] E) (B : U →ₗ[ℝ] E)
     (InputStructure.jointDiffusion C))
 
 /-- The paper's Eᵢ=BJᵢ, with Jᵢ the ith block of the constructed J. -/
+@[expose]
 def forwardE (B : U →ₗ[ℝ] E) (D : ι → U →ₗ[ℝ] E)
     (hD : Function.Surjective (InputStructure.jointDiffusion D)) (i : ι) : E →ₗ[ℝ] E :=
   B.comp ((InputStructure.canonicalRightInverse (InputStructure.jointDiffusion D) hD).comp
     (channelInjection i))
 
-def forwardGenerators (A : E →ₗ[ℝ] E) (B : U →ₗ[ℝ] E)
+@[expose] def forwardGenerators (A : E →ₗ[ℝ] E) (B : U →ₗ[ℝ] E)
     (C : ι → E →ₗ[ℝ] E) (D : ι → U →ₗ[ℝ] E)
     (hD : Function.Surjective (InputStructure.jointDiffusion D)) : Option ι → E →ₗ[ℝ] E
   | none => forwardF A B C D hD
@@ -281,5 +293,6 @@ theorem canonical_flag_bot_iff (A : E →ₗ[ℝ] E) (B : U →ₗ[ℝ] E)
         (forwardH B D hD).range (finrank ℝ E - 1) = ⊤ := by
   rw [canonical_flag_eq_orthogonal_words A B C D hD, Submodule.orthogonal_eq_bot_iff]
 
-#print axioms canonical_flag_eq_orthogonal_words
 end LinearStochastic.SurjectiveReduction
+
+end

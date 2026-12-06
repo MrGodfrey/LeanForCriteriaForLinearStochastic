@@ -5,14 +5,17 @@ public import LinearStochastic.HilbertLocalSolution
 public import LinearStochastic.InvariantSolutionLift
 public import LinearStochastic.ZeroObservationSeparation
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! A true local obstruction at a common positive horizon with actual forward
 solutions for every input. Global extension to prescribed horizons is separate. -/
 noncomputable section
 namespace LinearStochastic.LocalCommonObstruction
 open MeasureTheory ProbabilityTheory
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel SectionLinearDuality InvariantAdjointDynamics
 open ZeroObservationFlag HilbertLocalSolution
 
@@ -33,7 +36,8 @@ theorem exists_common_horizon_observation (i₀ : ι)
     (hflag : (coefficients A B C D).flag (Module.finrank ℝ E) ≠ ⊥) :
     ∃ (T : ℝ≥0), 0 < T ∧
       CommonVectorPicard.rate (𝓕:=𝓕) (μ:=μ) T (coefficientMatrix b b A)
-        (fun i => coefficientMatrix b b (C i)) < 1 ∧ ∃ (v : E), v ≠ 0 ∧ ∃ (YT : Ω → E), MemLp YT 2 μ ∧
+        (fun i => coefficientMatrix b b (C i)) < 1 ∧ ∃ (v : E), v ≠ 0 ∧ ∃ (YT : Ω →
+          E), MemLp YT 2 μ ∧
       ∃ (Y : Lp E 2 (spacetimeMeasure 𝓕 μ T)) (Z : ι → Lp E 2 (spacetimeMeasure 𝓕 μ T)),
         SectionIntegralSolution b hW hWm T (fun _ => v)
           (-(A.adjoint.compLp Y + ∑ i, (C i).adjoint.compLp (Z i))) Z Y YT ∧
@@ -59,7 +63,8 @@ theorem exists_common_horizon_observation (i₀ : ι)
   have hback := InvariantSolutionLift.backward_solution A B C D V d bV b hW hWm T
     (fun _ => v₀) QT Q hQ
   refine ⟨T,hT,hforward,v,hv0,(fun ω => (QT ω : E)),V.subtypeL.comp_memLp' hQT,
-    V.subtypeL.compLp Q,InvariantSolutionLift.liftedNoise (mΛ := 𝓕.predictable) A B C D V d Q,hback,?_⟩
+    V.subtypeL.compLp Q,InvariantSolutionLift.liftedNoise (mΛ :=
+      𝓕.predictable) A B C D V d Q,hback,?_⟩
   exact InvariantSolutionLift.observation_zero (mΛ := 𝓕.predictable) A B C D V d Q
 
 include hWc in
@@ -92,3 +97,5 @@ theorem exists_nonempty_separated_forward_family {τ : Type*} [Fintype τ]
   exact ⟨X,XT,hXT,hX⟩
 
 end LinearStochastic.LocalCommonObstruction
+
+end

@@ -3,16 +3,19 @@ module
 public import LinearStochastic.ScalarGramianEnergy
 public import LinearStochastic.JointUsualBrownianGlobal
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! A genuine unbounded-energy delayed-target approximation for dy=u dt:
 the target is W_T, its conditional targets are W_a, and the actual Gramian
 controls have energy a/(T-a). -/
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.BrownianDelayedEnergy
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal Topology
+open scoped _root_.NNReal _root_.Topology
 open CommonItoMultichannel
 
 section Common
@@ -24,7 +27,7 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
 include hW hWm in
 /-- The earlier Brownian value is the actual conditional expectation on the
 specified common filtration, proved from future-increment independence. -/
-theorem conditional_target (a T : ℝ≥0) (ha : a≤T) : μ[W T | 𝓕 a] =ᵐ[μ] W a := by
+theorem conditional_target (a T : ℝ≥0) (ha : a ≤ T) : μ[W T | 𝓕 a] =ᵐ[μ] W a := by
   have hi (t : ℝ≥0) : Integrable (W t) μ :=
     (hW.isGaussianProcess.hasGaussianLaw_eval t).memLp_two.integrable (by norm_num)
   have hadapt : StronglyMeasurable[𝓕 a] (W a) :=
@@ -54,7 +57,8 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
 /-- Actual finite-energy progressive controls and continuous S² raw states
 for the scalar zero-noise system, with exact conditional targets and error. -/
 theorem delayed_solution (a T : ℝ≥0) (ha : a<T) :
-    letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+    letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
+      (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
       JointUsualBrownianGlobal.coordinateForward hW hWm hInd
     ∃ (u X : Lp ℝ 2 (spacetimeMeasure (JointUsualNatural.usual (μ:=μ) W hWm) μ T))
       (R : ℝ≥0 → Ω → ℝ),
@@ -69,11 +73,15 @@ theorem delayed_solution (a T : ℝ≥0) (ha : a<T) :
   letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     JointUsualBrownianGlobal.coordinateForward hW hWm hInd
   have hη : StronglyMeasurable[(JointUsualNatural.usual (μ:=μ) W hWm) a] (W i₀ a) :=
-    (CommonItoIsometry.adaptedAt_eval (μ:=μ) (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm) (B:=W i₀) (le_refl a)).stronglyMeasurable
-  have hη2 : MemLp (W i₀ a) 2 μ := ((hW i₀).toIsPreBrownianReal.isGaussianProcess.hasGaussianLaw_eval a).memLp_two
-  obtain ⟨u,X,hr,hend,_⟩ := KnownTargetSolution.exists_solution (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm)
+    (CommonItoIsometry.adaptedAt_eval (μ:=μ) (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm) (B:=W i₀)
+      (le_refl a)).stronglyMeasurable
+  have hη2 : MemLp (W i₀ a) 2 μ :=
+    ((hW i₀).toIsPreBrownianReal.isGaussianProcess.hasGaussianLaw_eval a).memLp_two
+  obtain ⟨u,X,hr,hend,_⟩ :=
+    KnownTargetSolution.exists_solution (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm)
     (OrthonormalBasis.singleton Unit ℝ) (fun i=>(hW i).toIsPreBrownianReal) hWm
-    (0 : ℝ →L[ℝ] ℝ) (ContinuousLinearMap.id ℝ ℝ) a T ha ScalarGramianEnergy.observable 0 (W i₀ a) hη hη2
+    (0 : ℝ →L[ℝ] ℝ)
+      (ContinuousLinearMap.id ℝ ℝ) a T ha ScalarGramianEnergy.observable 0 (W i₀ a) hη hη2
   simp only [map_zero,sub_zero] at hr hend
   let K := DeterministicGramianControl.kernel (0 : ℝ →L[ℝ] ℝ) (ContinuousLinearMap.id ℝ ℝ)
     ((T:ℝ)-a) (sub_pos.mpr (NNReal.coe_lt_coe.mpr ha)) ScalarGramianEnergy.observable
@@ -90,6 +98,7 @@ theorem delayed_solution (a T : ℝ≥0) (ha : a<T) :
       _ = _ := CommonItoIsometry.integral_increment_sq (hW i₀).toIsPreBrownianReal ha.le
 
 /-- The earlier times approach one through a_k=k/(k+1). -/
+@[expose]
 def earlier (k : ℕ) : ℝ≥0 := (k:ℝ≥0)/((k:ℝ≥0)+1)
 
 theorem earlier_lt (k : ℕ) : earlier k<1 := by
@@ -120,7 +129,8 @@ same family whose terminal squared errors are 1/(k+1). -/
 theorem energy_at_earlier (k : ℕ) :
     (∫ t in Ioc (0:ℝ) 1, ∫ ω,
       ‖ScalarGramianEnergy.control (W:=W i₀) (earlier k) 1 t.toNNReal ω‖^2 ∂μ)=(k:ℝ) := by
-  have he := ScalarGramianEnergy.energy (hW i₀).toIsPreBrownianReal (hWm i₀) (earlier k) 1 (earlier_lt k)
+  have he := ScalarGramianEnergy.energy (hW i₀).toIsPreBrownianReal (hWm i₀)
+    (earlier k) 1 (earlier_lt k)
   simp only [NNReal.coe_one] at he
   rw [he,earlier_gap]
   simp only [earlier,NNReal.coe_div,NNReal.coe_add,NNReal.coe_natCast,NNReal.coe_one]
@@ -130,7 +140,8 @@ include hW hWm in
 omit [IsProbabilityMeasure μ] [μ.IsComplete] in
 /-- Unbounded energy is an actual example, not an unproved possibility. -/
 theorem energy_diverges : Filter.Tendsto (fun k=>∫ t in Ioc (0:ℝ) 1, ∫ ω,
-    ‖ScalarGramianEnergy.control (W:=W i₀) (earlier k) 1 t.toNNReal ω‖^2 ∂μ) Filter.atTop Filter.atTop := by
+    ‖ScalarGramianEnergy.control (W:=W i₀)
+      (earlier k) 1 t.toNNReal ω‖^2 ∂μ) Filter.atTop Filter.atTop := by
   simp only [energy_at_earlier hW hWm i₀]
   exact tendsto_natCast_atTop_atTop
 
@@ -140,7 +151,8 @@ omit [IsProbabilityMeasure μ] [μ.IsComplete] in
 theorem expected_energy_at_earlier (k : ℕ) :
     (∫ ω,(∫ t in Ioc (0:ℝ) 1,
       ‖ScalarGramianEnergy.control (W:=W i₀) (earlier k) 1 t.toNNReal ω‖^2) ∂μ)=(k:ℝ) := by
-  have he := ScalarGramianEnergy.expected_energy (hW i₀).toIsPreBrownianReal (hWm i₀) (earlier k) 1 (earlier_lt k)
+  have he := ScalarGramianEnergy.expected_energy (hW i₀).toIsPreBrownianReal (hWm i₀)
+    (earlier k) 1 (earlier_lt k)
   simp only [NNReal.coe_one] at he
   rw [he,earlier_gap]
   simp only [earlier,NNReal.coe_div,NNReal.coe_add,NNReal.coe_natCast,NNReal.coe_one]
@@ -149,7 +161,8 @@ theorem expected_energy_at_earlier (k : ℕ) :
 include hW hWm in
 omit [IsProbabilityMeasure μ] [μ.IsComplete] in
 theorem expected_energy_diverges : Filter.Tendsto (fun k=>∫ ω,(∫ t in Ioc (0:ℝ) 1,
-    ‖ScalarGramianEnergy.control (W:=W i₀) (earlier k) 1 t.toNNReal ω‖^2) ∂μ) Filter.atTop Filter.atTop := by
+    ‖ScalarGramianEnergy.control (W:=W i₀)
+      (earlier k) 1 t.toNNReal ω‖^2) ∂μ) Filter.atTop Filter.atTop := by
   simp only [expected_energy_at_earlier hW hWm i₀]
   exact tendsto_natCast_atTop_atTop
 
@@ -157,17 +170,20 @@ theorem expected_energy_diverges : Filter.Tendsto (fun k=>∫ ω,(∫ t in Ioc (
 unbounded control energy, for the fixed scalar target W₁ on the original usual
 filtration. Every control is the literal delayed Gramian control above. -/
 theorem unbounded_approximation :
-    letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+    letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
+      (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
       JointUsualBrownianGlobal.coordinateForward hW hWm hInd
     ∃ (u X : ℕ → Lp ℝ 2 (spacetimeMeasure (JointUsualNatural.usual (μ:=μ) W hWm) μ 1))
       (R : ℕ → ℝ≥0 → Ω → ℝ),
       (∀ k, ProgressiveControlSection.RawSolution (OrthonormalBasis.singleton Unit ℝ)
         (fun i=>(hW i).toIsPreBrownianReal) hWm 1 (fun _=>0) 0 (ContinuousLinearMap.id ℝ ℝ)
-        (fun _ : Fin m=>0) (fun _=>0) (ScalarGramianEnergy.control (W:=W i₀) (earlier k) 1) (R k) (u k) (X k)) ∧
+        (fun _ : Fin m=>0) (fun _=>0) (ScalarGramianEnergy.control (W:=W i₀) (earlier k) 1) (R k)
+          (u k) (X k)) ∧
       (∀ k, R k 1 =ᵐ[μ] μ[W i₀ 1 | (JointUsualNatural.usual (μ:=μ) W hWm) (earlier k)]) ∧
       Filter.Tendsto (fun k=>∫ ω, ‖R k 1 ω-W i₀ 1 ω‖^2 ∂μ) Filter.atTop (𝓝 0) ∧
       Filter.Tendsto (fun k=>∫ ω,(∫ t in Ioc (0:ℝ) 1,
-        ‖ScalarGramianEnergy.control (W:=W i₀) (earlier k) 1 t.toNNReal ω‖^2) ∂μ) Filter.atTop Filter.atTop := by
+        ‖ScalarGramianEnergy.control (W:=W i₀)
+          (earlier k) 1 t.toNNReal ω‖^2) ∂μ) Filter.atTop Filter.atTop := by
   letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     JointUsualBrownianGlobal.coordinateForward hW hWm hInd
   have hs (k : ℕ) := delayed_solution hW hWm hInd i₀ (earlier k) 1 (earlier_lt k)
@@ -180,3 +196,5 @@ theorem unbounded_approximation :
   exact gap_tends_zero
 
 end LinearStochastic.BrownianDelayedEnergy
+
+end

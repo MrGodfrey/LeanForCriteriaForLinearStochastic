@@ -5,17 +5,19 @@ public import LinearStochastic.UniformSwitchingFamily
 public import LinearStochastic.ActualControlProperties
 public import LinearStochastic.SectionSolutionLinearity
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Actual exact null control on every short horizon, with one genuinely
 coefficient-dependent polynomial cost and arbitrary original F0 L² initial
 variables. All control and state witnesses are constructed from the SDE. -/
-set_option maxHeartbeats 2000000
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.SwitchingNullSmall
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel LinearDuality SectionLinearDuality
 open FeedbackIntervalRestart SwitchingFeedbackFamily SwitchingTimeMesh SwitchingDynamics
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -38,8 +40,10 @@ theorem exists_null_for_family (T : ℝ≥0) (hT : 0 < T) (hT1 : T ≤ 1)
       (X : Lp (EuclideanSpace ℝ (Fin n)) 2 (spacetimeMeasure 𝓕 μ T)),
       SectionIntegralSolution (EuclideanSpace.basisFun (Fin n) ℝ)
         (fun i => (hW i).toIsPreBrownianReal) hWm T ξ
-        (A.toEuclideanLin.toContinuousLinearMap.compLp X+B.toEuclideanLin.toContinuousLinearMap.compLp u)
-        (fun i => (C i).toEuclideanLin.toContinuousLinearMap.compLp X+(D i).toEuclideanLin.toContinuousLinearMap.compLp u)
+        (A.toEuclideanLin.toContinuousLinearMap.compLp
+            X+B.toEuclideanLin.toContinuousLinearMap.compLp u)
+        (fun i => (C i).toEuclideanLin.toContinuousLinearMap.compLp X+(D
+            i).toEuclideanLin.toContinuousLinearMap.compLp u)
         X (0 : Ω → EuclideanSpace ℝ (Fin n)) ∧
       ‖u‖^2 ≤ ((8/7:ℝ)*f.M^2*f.L^(2*f.p-1)/(T:ℝ)^(4*f.p-2))*(∫ ω, ‖ξ ω‖^2 ∂μ) := by
   let η : Initial (μ:=μ) (𝓕:=𝓕) (n:=n) (time T 0) := ⟨ξ,by
@@ -50,7 +54,8 @@ theorem exists_null_for_family (T : ℝ≥0) (hT : 0 < T) (hT1 : T ≤ 1)
   refine ⟨SwitchingControl.total hW hWm T A B C D f η q i₀,g.X,?_,?_⟩
   · exact SectionSolutionLinearity.SectionIntegralSolution.terminal_congr
       (EuclideanSpace.basisFun (Fin n) ℝ) (fun i => (hW i).toIsPreBrownianReal) hWm T
-      ξ (g.path T) 0 _ g.X _ g.solution (SwitchingState.terminal_zero hW hWm T A B C D f η q i₀ g hT hT1).symm
+      ξ (g.path T) 0 _ g.X _ g.solution (SwitchingState.terminal_zero hW hWm T A B C D f η q i₀ g hT
+          hT1).symm
   · exact SwitchingControl.paper_energy_bound hW hWm T A B C D f η q i₀ hT hT1
 
 theorem uniform_cost (hm : 0 < m)
@@ -61,8 +66,10 @@ theorem uniform_cost (hm : 0 < m)
         (X : Lp (EuclideanSpace ℝ (Fin n)) 2 (spacetimeMeasure 𝓕 μ T)),
         SectionIntegralSolution (EuclideanSpace.basisFun (Fin n) ℝ)
           (fun i => (hW i).toIsPreBrownianReal) hWm T ξ
-          (A.toEuclideanLin.toContinuousLinearMap.compLp X+B.toEuclideanLin.toContinuousLinearMap.compLp u)
-          (fun i => (C i).toEuclideanLin.toContinuousLinearMap.compLp X+(D i).toEuclideanLin.toContinuousLinearMap.compLp u)
+          (A.toEuclideanLin.toContinuousLinearMap.compLp
+              X+B.toEuclideanLin.toContinuousLinearMap.compLp u)
+          (fun i => (C i).toEuclideanLin.toContinuousLinearMap.compLp X+(D
+              i).toEuclideanLin.toContinuousLinearMap.compLp u)
           X (0 : Ω → EuclideanSpace ℝ (Fin n)) ∧
         ‖u‖^2 ≤ (c₀/(T:ℝ)^N)*(∫ ω, ‖ξ ω‖^2 ∂μ) := by
   obtain ⟨p⟩ := UniformSwitchingFamily.exists_parameters hm A B C D hflag
@@ -81,7 +88,8 @@ theorem exactNull (hm : 0 < m) (T : ℝ≥0) (hT : 0 < T) (hT1 : T ≤ 1)
     ActualControlProperties.ExactNull (𝓕:=𝓕) (EuclideanSpace.basisFun (Fin n) ℝ)
       (fun i => (hW i).toIsPreBrownianReal) hWm T
       A.toEuclideanLin.toContinuousLinearMap B.toEuclideanLin.toContinuousLinearMap
-      (fun i => (C i).toEuclideanLin.toContinuousLinearMap) (fun i => (D i).toEuclideanLin.toContinuousLinearMap) := by
+      (fun i => (C i).toEuclideanLin.toContinuousLinearMap)
+        (fun i => (D i).toEuclideanLin.toContinuousLinearMap) := by
   obtain ⟨c₀,N,_,_,hh⟩ := uniform_cost hW hWm i₀ hpair hchannels A B C D hm hflag
   intro v
   obtain ⟨u,X,hX,_⟩ := hh T hT hT1 (fun _ => v) stronglyMeasurable_const (memLp_const v)
@@ -91,3 +99,5 @@ theorem exactNull (hm : 0 < m) (T : ℝ≥0) (hT : 0 < T) (hT1 : T ≤ 1)
     (Lp.coeFn_zero (EuclideanSpace ℝ (Fin n)) 2 μ)⟩
 
 end LinearStochastic.SwitchingNullSmall
+
+end

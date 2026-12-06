@@ -2,14 +2,17 @@ module
 
 public import LinearStochastic.DelayedDeterministicState
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.Set
 
 /-! The explicit raw state accompanying the delayed finite-energy control:
 ordinary progressiveness, true continuous paths, S² and original ODE identity. -/
 noncomputable section
 namespace LinearStochastic.KnownTargetState
 open MeasureTheory Set
-open scoped NNReal Topology
+open scoped _root_.NNReal _root_.Topology
 open DeterministicVariation DelayedDeterministicState
 variable {Ω E U : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
@@ -20,13 +23,15 @@ variable {Ω E U : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbab
 
 /-- The raw state is a deterministic free trajectory plus the delayed
 exponential response to the earlier-known random displacement. -/
+@[expose]
 def path (t : ℝ≥0) (ω : Ω) : E :=
   (NormedSpace.exp ((t:ℝ) • A)) x + response A B K a t (ξ ω)
 
 omit [IsProbabilityMeasure μ] mΩ in
 /-- Every sample path is genuinely continuous, including the switching time. -/
 theorem continuous (hK : Continuous K) (ω : Ω) : Continuous (fun t => path A B K a x ξ t ω) :=
-  (((differentiable_exp_smul_const ℝ A).continuous.comp NNReal.continuous_coe).clm_apply continuous_const).add
+  (((differentiable_exp_smul_const ℝ A).continuous.comp NNReal.continuous_coe).clm_apply
+      continuous_const).add
     ((response_continuous A B K hK a).clm_apply continuous_const)
 
 omit [IsProbabilityMeasure μ] in
@@ -61,7 +66,8 @@ theorem squareSup (hK : Continuous K) (hξ : StronglyMeasurable[𝓕 a] ξ) (hξ
   obtain ⟨M0,hM0⟩ := hcompact.exists_bound_of_continuousOn
     (((differentiable_exp_smul_const ℝ A).continuous.comp NNReal.continuous_coe).clm_apply
       (continuous_const : Continuous (fun _ : ℝ≥0 => x))).continuousOn
-  obtain ⟨M,hM⟩ := hcompact.exists_bound_of_continuousOn (response_continuous A B K hK a).continuousOn
+  obtain ⟨M,hM⟩ :=
+    hcompact.exists_bound_of_continuousOn (response_continuous A B K hK a).continuousOn
   have hb (ω : Ω) : ContinuousDoobL2.pathSup (path A B K a x ξ) T ω ≤ M0+M*‖ξ ω‖ := by
     apply ciSup_le
     intro t
@@ -80,10 +86,12 @@ theorem squareSup (hK : Continuous K) (hξ : StronglyMeasurable[𝓕 a] ξ) (hξ
 
 omit [IsProbabilityMeasure μ] mΩ [CompleteSpace E] in
 theorem control_integrable (hK : Continuous K) (v : E) (t : ℝ≥0) :
-    IntegrableOn (fun s : ℝ => B (KnownTargetControl.control a T K (fun _ : Unit => v) s.toNNReal ()))
+    IntegrableOn (fun s : ℝ => B (KnownTargetControl.control a T K (fun _ : Unit => v) s.toNNReal
+        ()))
       (Ioc 0 (t:ℝ)) := by
   have hc : Continuous (fun s : ℝ => B (K (((s.toNNReal:ℝ≥0):ℝ)-a) v)) :=
-    B.continuous.comp ((hK.comp ((NNReal.continuous_coe.comp continuous_real_toNNReal).sub continuous_const)).clm_apply continuous_const)
+    B.continuous.comp ((hK.comp ((NNReal.continuous_coe.comp continuous_real_toNNReal).sub
+        continuous_const)).clm_apply continuous_const)
   have hi : IntegrableOn (fun s : ℝ => B (K (((s.toNNReal:ℝ≥0):ℝ)-a) v)) (Ioc 0 (t:ℝ)) :=
     hc.integrableOn_Icc.mono_set Ioc_subset_Icc_self
   have hm : MeasurableSet {s : ℝ | s.toNNReal ∈ Ioc a T} :=
@@ -92,8 +100,8 @@ theorem control_integrable (hK : Continuous K) (v : E) (t : ℝ≥0) :
       {s : ℝ | s.toNNReal ∈ Ioc a T}.indicator (fun s => B (K (((s.toNNReal:ℝ≥0):ℝ)-a) v)) := by
     funext s
     by_cases hs : s.toNNReal ∈ Ioc a T
-    · simp only [KnownTargetControl.control,Set.indicator,mem_ofPred_eq,if_pos hs]
-    · simp only [KnownTargetControl.control,Set.indicator,mem_ofPred_eq,if_neg hs,map_zero]
+    · simp only [KnownTargetControl.control,Set.indicator,mem_ofPred_eq,ite_eq_left hs]
+    · simp only [KnownTargetControl.control,Set.indicator,mem_ofPred_eq,ite_eq_right hs,map_zero]
   rw [he]
   exact hi.indicator hm
 
@@ -113,7 +121,8 @@ theorem equation (hK : Continuous K) (t : ℝ≥0) (ht : t ≤ T) (ω : Ω) :
   change response A B K a t (ξ ω) = ∫ s in Ioc 0 (t:ℝ), A (response A B K a s.toNNReal (ξ ω))+
     B (KnownTargetControl.control a T K ξ s.toNNReal ω) at hresp
   have hI1 : IntegrableOn (fun s : ℝ => A ((NormedSpace.exp (s • A)) x)) (Ioc 0 (t:ℝ)) :=
-    ((A.continuous.comp ((differentiable_exp_smul_const ℝ A).continuous.clm_apply continuous_const)).integrableOn_Icc).mono_set Ioc_subset_Icc_self
+    ((A.continuous.comp ((differentiable_exp_smul_const ℝ A).continuous.clm_apply
+        continuous_const)).integrableOn_Icc).mono_set Ioc_subset_Icc_self
   have hI2 : IntegrableOn (fun s : ℝ => A (response A B K a s.toNNReal (ξ ω))+
       B (KnownTargetControl.control a T K ξ s.toNNReal ω)) (Ioc 0 (t:ℝ)) :=
     (((A.continuous.comp (((response_continuous A B K hK a).comp continuous_real_toNNReal).clm_apply
@@ -127,3 +136,5 @@ theorem equation (hK : Continuous K) (t : ℝ≥0) (ht : t ≤ T) (ω : Ω) :
   abel
 
 end LinearStochastic.KnownTargetState
+
+end

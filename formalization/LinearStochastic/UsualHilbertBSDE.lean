@@ -3,7 +3,10 @@ module
 public import LinearStochastic.BSDEAnnihilator
 public import LinearStochastic.JointUsualRepresentation
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! The local Hilbert backward solution and zero terminal-annihilator result
 on the actual usual augmentation of the joint Brownian filtration. Martingale representation and
@@ -11,7 +14,7 @@ forward independence are discharged by their proved joint Brownian theorems. -/
 noncomputable section
 namespace LinearStochastic.UsualHilbertBSDE
 open MeasureTheory ProbabilityTheory
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open JointCylinderGeneration CommonItoMultichannel HilbertLocalSolution SectionLinearDuality
 
 variable {Ω E U κ τ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -56,7 +59,8 @@ Both actual solution constructions and martingale representation are proved. -/
 theorem terminal_annihilator_eq_zero [FiniteDimensional ℝ E]
     (c : OrthonormalBasis τ ℝ U) (i₀ : ι) (T : ℝ≥0) (hT : 0 < T)
     (A : E →L[ℝ] E) (B : U →L[ℝ] E) (C : ι → E →L[ℝ] E) (D : ι → U →L[ℝ] E)
-    (hf : CommonVectorPicard.rate (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm) (μ:=μ) T (coefficientMatrix b b A)
+    (hf : CommonVectorPicard.rate (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm)
+      (μ:=μ) T (coefficientMatrix b b A)
       (fun i => coefficientMatrix b b (C i)) < 1)
     (hb : BSDEMatrixPicard.rate T (coefficientMatrix b b A)
       (fun i => coefficientMatrix b b (C i)) < 1)
@@ -79,3 +83,5 @@ theorem terminal_annihilator_eq_zero [FiniteDimensional ℝ E]
     hflag η hη hAnn
 
 end LinearStochastic.UsualHilbertBSDE
+
+end

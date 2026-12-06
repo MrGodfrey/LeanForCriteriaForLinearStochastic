@@ -2,17 +2,18 @@ module
 
 public import LinearStochastic.CommonBrownianGlobal
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Genuine solution transport from a constant state feedback to the actual
 constant closed-loop coefficients. The control relation is an L² equality. -/
-set_option autoImplicit false
-set_option maxHeartbeats 1000000
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.CommonClosedLoopSolution
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal BigOperators
+open scoped _root_.NNReal _root_.BigOperators
 open CommonVectorPicard CommonLocalSolution CommonSolutionData
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {𝓕 : Filtration ℝ≥0 mΩ} {κ ν η : Type*} [Fintype κ] [Fintype ν] [Fintype η]
@@ -31,7 +32,8 @@ theorem matrixAction_mul (T : ℝ≥0) (A : Matrix κ ν ℝ) (B : Matrix ν η 
   rw [Finset.sum_comm]
 
 omit [IsProbabilityMeasure μ] in
-theorem matrixAction_zero (T : ℝ≥0) (X : ν → H2 𝓕 μ T) : matrixAction T (0 : Matrix κ ν ℝ) X = 0 := by
+theorem matrixAction_zero (T : ℝ≥0) (X : ν →
+    H2 𝓕 μ T) : matrixAction T (0 : Matrix κ ν ℝ) X = 0 := by
   funext a
   simp only [matrixAction_apply,Matrix.zero_apply,zero_smul,Finset.sum_const_zero,Pi.zero_apply]
 
@@ -47,6 +49,7 @@ variable {ι : Type*} [Fintype ι] {W : ι → ℝ≥0 → Ω → ℝ}
 
 /-- All actual paths, H² classes and integral identities are retained; only
 the already proved equal coefficients are rewritten into closed-loop form. -/
+@[expose]
 def closeLoop (T : ℝ≥0) (A : Matrix κ κ ℝ) (B : Matrix κ ν ℝ)
     (C : ι → Matrix κ κ ℝ) (D : ι → Matrix κ ν ℝ) (G : Matrix ν κ ℝ)
     (ξ : κ → Ω → ℝ) (u : ν → H2 𝓕 μ T)
@@ -70,3 +73,5 @@ def closeLoop (T : ℝ≥0) (A : Matrix κ κ ℝ) (B : Matrix κ ν ℝ)
     exact he
 
 end LinearStochastic.CommonClosedLoopSolution
+
+end

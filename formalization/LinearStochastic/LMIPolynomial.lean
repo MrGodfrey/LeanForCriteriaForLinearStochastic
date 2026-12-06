@@ -3,16 +3,18 @@ module
 public import LinearStochastic.SemialgebraicLogic
 public import LinearStochastic.MatrixMinimum
 
-@[expose] public section
+public section
+
 
 noncomputable section
 namespace LinearStochastic.LMIPolynomial
-open scoped BigOperators Matrix.Norms.Frobenius
+open scoped _root_.BigOperators Matrix.Norms.Frobenius
 open MvPolynomial LMIMatrixCoordinates SemialgebraicCoordinates
 variable {σ : Type*} {n r m : ℕ}
 
 /-- Every entry of the literal block LMI is a polynomial in the rate and the
 entries of P and K. Constants are the original coefficient matrices. -/
+@[expose]
 def entries
     (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin r) ℝ)
     (C₀ : Fin m → Matrix (Fin n) (Fin n) ℝ) (D : Fin m → Matrix (Fin n) (Fin r) ℝ)
@@ -48,6 +50,7 @@ theorem frobenius_sq {ι κ : Type*} [Fintype ι] [Fintype κ] (P : Matrix ι κ
   simp only [Real.rpow_two,Real.norm_eq_abs,sq_abs]
   exact Real.sq_sqrt (Finset.sum_nonneg (fun i _ => Finset.sum_nonneg (fun j _ => sq_nonneg _)))
 
+@[expose]
 def objective (P : Matrix (Fin n) (Fin n) (MvPolynomial σ ℝ))
     (K : Matrix (Fin r) (Fin n) (MvPolynomial σ ℝ)) : MvPolynomial σ ℝ :=
   (∑ i, ∑ j, P i j ^ 2) + (∑ i, ∑ j, K i j ^ 2)
@@ -55,12 +58,13 @@ def objective (P : Matrix (Fin n) (Fin n) (MvPolynomial σ ℝ))
 theorem eval_objective (P : Matrix (Fin n) (Fin n) (MvPolynomial σ ℝ))
     (K : Matrix (Fin r) (Fin n) (MvPolynomial σ ℝ)) (v : σ → ℝ) :
     MvPolynomial.eval v (objective P K) =
-      QuadraticMinimum.matrixObjective (P.map (MvPolynomial.eval v),K.map (MvPolynomial.eval v)) := by
+      QuadraticMinimum.matrixObjective (P.map (MvPolynomial.eval v),K.map (MvPolynomial.eval v))
+        := by
   simp only [objective,QuadraticMinimum.matrixObjective,QuadraticMinimum.objective,
     frobenius_sq,Matrix.map_apply,map_add,map_sum,map_pow]
 
 /-- Polynomial quadratic form; no definiteness predicate is hidden in the syntax. -/
-def quadratic {ι : Type*} [Fintype ι] (M : Matrix ι ι (MvPolynomial σ ℝ))
+@[expose] def quadratic {ι : Type*} [Fintype ι] (M : Matrix ι ι (MvPolynomial σ ℝ))
     (x : ι → MvPolynomial σ ℝ) : MvPolynomial σ ℝ :=
   ∑ i, x i * ∑ j, M i j*x j
 
@@ -72,9 +76,10 @@ theorem eval_quadratic {ι : Type*} [Fintype ι]
   simp only [quadratic,dotProduct,Matrix.mulVec,Matrix.map_apply,map_sum,map_mul]
 
 /-- Symmetry of a polynomial matrix is a finite conjunction of polynomial equations. -/
-theorem isSemialgebraic_symmetric {ι : Type*} [Fintype ι]
+theorem isSemialgebraic_symmetric {ι : Type*} [Finite ι]
     (P : Matrix ι ι (MvPolynomial σ ℝ)) :
     IsSemialgebraic {v | (P.map (MvPolynomial.eval v)).IsSymm} := by
+  let := Fintype.ofFinite ι
   have h := isSemialgebraic_fintype_all (fun i : ι => {v | ∀ j : ι,
       MvPolynomial.eval v (P j i) = MvPolynomial.eval v (P i j)})
     (fun i => isSemialgebraic_fintype_all (fun j : ι => {v |
@@ -91,3 +96,5 @@ theorem isSemialgebraic_symmetric {ι : Type*} [Fintype ι]
     exact h i j
 
 end LinearStochastic.LMIPolynomial
+
+end

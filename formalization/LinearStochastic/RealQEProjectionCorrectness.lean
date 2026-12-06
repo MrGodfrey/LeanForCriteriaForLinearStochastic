@@ -2,7 +2,8 @@ module
 
 public import LinearStochastic.RealQETableRefinement
 
-@[expose] public section
+public section
+
 
 /-!
 # Correctness of the symbolic coefficient projection
@@ -174,7 +175,7 @@ theorem projection_sign_table (qs : List R[X]) :
     have hhead : SameSign (f P.leadingCoeff) (g P.leadingCoeff) := hcoef _ List.mem_cons_self
     have hwhole : ∀ c ∈ projectionCoefficients rs, SameSign (f c) (g c) := by
       rw [projectionCoefficients]
-      simpa only [dif_pos hr] using hcoef
+      simpa only [dite_eq_left hr] using hcoef
     have hzero := projected_zero_iff rs f g hwhole
     by_cases hf : f P.leadingCoeff = 0
     · have hg : g P.leadingCoeff = 0 := hhead.1.mp hf
@@ -207,9 +208,6 @@ theorem projection_sign_witness (qs : List R[X]) (f g : R →+* ℝ)
   refine ⟨y,?_⟩
   simpa only [Polynomial.eval_map] using family_signs t x y hy
 
-#print axioms projection_sign_table
-#print axioms projection_sign_witness
-#print axioms nonzero_family_extension
-#print axioms represented_table
-#print axioms constant_family_table
 end LinearStochastic.RealQEProjectionCorrectness
+
+end

@@ -1,18 +1,11 @@
 module
 
-/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
+/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 
 public import Mathlib.Analysis.InnerProductSpace.Dual
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 
 @[expose] public section
-
-lemma sum_single_apply {ι : Type*} (φ : ι → Type*) [∀ i, AddCommMonoid (φ i)] [Fintype ι]
-    [DecidableEq ι] (v : (i : ι) → φ i) :
-    ∑ i, Pi.single i (v i) = v := by
-  ext i
-  simp
 
 lemma Matrix.PosSemidef.nonneg_apply_self {n R : Type*} [CommRing R] [PartialOrder R]
     [StarRing R] {M : Matrix n n R} (hM : M.PosSemidef) (i : n) : 0 ≤ M i i := by

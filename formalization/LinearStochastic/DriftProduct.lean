@@ -2,12 +2,15 @@ module
 
 public import Mathlib
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.Set
 
 noncomputable section
 namespace LinearStochastic.DriftProduct
 open MeasureTheory Set
-open scoped InnerProductSpace
+open scoped _root_.InnerProductSpace
 
 /-- Fubini on the two actual order triangles. The diagonal is assigned to the
 first triangle, so no non-atomic hypothesis is needed at this stage. -/
@@ -28,7 +31,8 @@ theorem integral_order_triangles (ν : Measure ℝ) [SFinite ν]
     _ = (∫ z, L.indicator h z ∂(ν.prod ν)) +
         ∫ z, Lᶜ.indicator h z ∂(ν.prod ν) := by
       calc
-        _ = ∫ z, (L.indicator h + Lᶜ.indicator h) z ∂(ν.prod ν) := congrArg (fun f => ∫ z, f z ∂(ν.prod ν)) hsplit
+        _ = ∫ z, (L.indicator h + Lᶜ.indicator h) z ∂(ν.prod ν) :=
+          congrArg (fun f => ∫ z, f z ∂(ν.prod ν)) hsplit
         _ = _ := integral_add hi hc
     _ = _ := by
       rw [integral_prod _ hi, integral_prod_symm _ hc]
@@ -85,7 +89,9 @@ theorem inner_integral_product (ν : Measure ℝ) [SFinite ν] [NullSingletonCla
       (∫ s, inner ℝ (f s) (∫ t in Iic s, g t ∂ν) ∂ν) +
       (∫ s, inner ℝ (∫ t in Iic s, f t ∂ν) (g s) ∂ν) := by
   have hprod : Integrable (fun z : ℝ × ℝ => inner ℝ (f z.1) (g z.2)) (ν.prod ν) :=
-    hf.op_fst_snd (continuous_inner (𝕜 := ℝ)) ⟨1, by intro x y; simpa using norm_inner_le_norm (𝕜 := ℝ) x y⟩ hg
+    hf.op_fst_snd (continuous_inner (𝕜 := ℝ)) ⟨1, by
+      intro x y
+      simpa using norm_inner_le_norm (𝕜 := ℝ) x y⟩ hg
   calc
     _ = ∫ s, ∫ t, inner ℝ (f s) (g t) ∂ν ∂ν := by
       rw [← integral_inner hg (∫ s, f s ∂ν)]
@@ -134,7 +140,6 @@ theorem l2_expected_drift_product {Ω : Type*} [MeasurableSpace Ω] (P : Measure
       (∫ s, ∫ ω, inner ℝ ((∫ t in Iic s, F t ∂ν) ω) (G s ω) ∂P ∂ν) := by
   simpa only [L2.inner_def] using inner_integral_product ν F G hF hG
 
-#print axioms inner_integral_product_Ioc
-#print axioms l2_expected_drift_product
-#print axioms inner_integral_product
 end LinearStochastic.DriftProduct
+
+end

@@ -3,16 +3,18 @@ module
 public import LinearStochastic.HilbertFeedbackExtension
 public import LinearStochastic.SwitchingFeedbackSmall
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! One deterministic locally bounded piecewise matrix gain at every positive
 horizon, with actual ordinary-progressive finite-energy feedback and terminal
 zero for every initial random variable known at the original time zero. -/
-set_option maxHeartbeats 1500000
 noncomputable section
 namespace LinearStochastic.SwitchingFeedbackAll
 open MeasureTheory ProbabilityTheory
-open scoped NNReal InnerProductSpace
+open scoped _root_.NNReal _root_.InnerProductSpace
 open CommonItoMultichannel
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {n r m : ℕ} [Nonempty (Fin n)]
@@ -34,7 +36,8 @@ theorem exists_gain (hm : 0 < m) (T : ℝ≥0) (hT : 0 < T)
     (hflag : (AdjointCoefficients.fromMatrices A B C D).flag n = ⊥) :
     ∃ (a δ : ℝ≥0) (K : ℕ → Matrix (Fin r) (Fin n) ℝ), a + δ = T ∧ 0 < δ ∧ δ ≤ 1 ∧
       (∀ s : ℝ≥0, s < T → ∃ M : ℝ, 0 ≤ M ∧ ∀ t, t ≤ s →
-        ‖ShiftedSwitchingGain.gain a δ (fun j => (K j).toEuclideanLin.toContinuousLinearMap) t‖ ≤ M) ∧
+        ‖ShiftedSwitchingGain.gain a δ (fun j => (K j).toEuclideanLin.toContinuousLinearMap) t‖ ≤
+          M) ∧
       ∀ (ξ : Ω → EuclideanSpace ℝ (Fin n)), StronglyMeasurable[𝓕 0] ξ → MemLp ξ 2 μ →
       ∃ (u : Lp (EuclideanSpace ℝ (Fin r)) 2 (spacetimeMeasure 𝓕 μ T))
         (X : Lp (EuclideanSpace ℝ (Fin n)) 2 (spacetimeMeasure 𝓕 μ T))
@@ -42,8 +45,10 @@ theorem exists_gain (hm : 0 < m) (T : ℝ≥0) (hT : 0 < T)
         ProgressiveControlSection.RawSolution (EuclideanSpace.basisFun (Fin n) ℝ)
           (fun i => (hW i).toIsPreBrownianReal) hWm T ξ
           A.toEuclideanLin.toContinuousLinearMap B.toEuclideanLin.toContinuousLinearMap
-          (fun i => (C i).toEuclideanLin.toContinuousLinearMap) (fun i => (D i).toEuclideanLin.toContinuousLinearMap)
-          (ShiftedFeedbackIdentity.feedback a δ (fun j => (K j).toEuclideanLin.toContinuousLinearMap) R)
+          (fun i => (C i).toEuclideanLin.toContinuousLinearMap)
+            (fun i => (D i).toEuclideanLin.toContinuousLinearMap)
+          (ShiftedFeedbackIdentity.feedback a δ (fun j =>
+              (K j).toEuclideanLin.toContinuousLinearMap) R)
           R u X ∧ R T =ᵐ[μ] 0 := by
   let δ : ℝ≥0 := min T 1
   let a := T-δ
@@ -59,7 +64,8 @@ theorem exists_gain (hm : 0 < m) (T : ℝ≥0) (hT : 0 < T)
     apply HilbertFeedbackExtension.exists_feedback (EuclideanSpace.basisFun (Fin n) ℝ)
       (EuclideanSpace.basisFun (Fin r) ℝ) hW hWm i₀ a δ T haδ
       A.toEuclideanLin.toContinuousLinearMap B.toEuclideanLin.toContinuousLinearMap
-      (fun i => (C i).toEuclideanLin.toContinuousLinearMap) (fun i => (D i).toEuclideanLin.toContinuousLinearMap)
+      (fun i => (C i).toEuclideanLin.toContinuousLinearMap)
+        (fun i => (D i).toEuclideanLin.toContinuousLinearMap)
       _ ξ hξ hξ2
     intro η hη hη2
     obtain ⟨u,X,R,hR,hend,_⟩ := SwitchingFeedbackSmall.for_family
@@ -69,3 +75,5 @@ theorem exists_gain (hm : 0 < m) (T : ℝ≥0) (hT : 0 < T)
     exact ⟨u,X,R,hR,hend⟩
 
 end LinearStochastic.SwitchingFeedbackAll
+
+end

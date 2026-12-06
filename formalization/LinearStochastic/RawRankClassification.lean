@@ -2,14 +2,17 @@ module
 
 public import LinearStochastic.RawBrownianClassification
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! Literal finite block-matrix rank criteria for ordinary progressive
 controls and actual raw continuous S² solutions. -/
 noncomputable section
 namespace LinearStochastic.RawRankClassification
 open MeasureTheory ProbabilityTheory
-open scoped NNReal
+open scoped _root_.NNReal
 open ZeroObservationMatrices RawControlProperties
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
   [IsProbabilityMeasure μ] [μ.IsComplete] {n r m : ℕ}
@@ -21,7 +24,8 @@ rank[N_n K_n]−rank N_n=n test, at every prescribed positive horizon. -/
 theorem classification (hn : 0 < n) (hm : 0 < m) (T : ℝ≥0) (hT : 0 < T)
     (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin r) ℝ)
     (C : Fin m → Matrix (Fin n) (Fin n) ℝ) (D : Fin m → Matrix (Fin n) (Fin r) ℝ) :
-    letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+    letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
+      (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
       JointUsualBrownianGlobal.coordinateForward hW hWm hInd
     (Approximate (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm) (EuclideanSpace.basisFun (Fin n) ℝ)
       hW hWm T (matrixMap A) (matrixMap B) (fun i => matrixMap (C i)) (fun i => matrixMap (D i)) ↔
@@ -40,3 +44,5 @@ theorem classification (hn : 0 < n) (hm : 0 < m) (T : ℝ≥0) (hT : 0 < T)
     h.2.trans (MatrixApproximateClassification.flag_iff_rank hn A B C D)⟩
 
 end LinearStochastic.RawRankClassification
+
+end

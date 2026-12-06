@@ -3,16 +3,20 @@ module
 public import LinearStochastic.CommonRealizationS2Bound
 public import LinearStochastic.CommonForwardBounds
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Explicit coefficient-only local S² bounds for every actual forward
 solution, using its proved Picard identity and actual integral realization. -/
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.CommonLocalS2Bound
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal BigOperators
-open CommonVectorPicard CommonPicardHorizon CommonLocalSolution CommonSolutionData CommonForwardBounds
+open scoped _root_.NNReal _root_.BigOperators
+open CommonVectorPicard CommonPicardHorizon CommonLocalSolution CommonSolutionData
+    CommonForwardBounds
 open CommonInitialPredictable CommonPicardRealization
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {𝓕 : Filtration ℝ≥0 mΩ} [𝓕.IsComplete μ]
@@ -22,6 +26,7 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
   (hW : ∀ i, IsPreBrownianReal (W i) μ) (hWm : ∀ i t, Measurable (W i t))
   (hWc : ∀ i ω, Continuous fun t=>W i t ω)
 
+@[expose]
 def coefficientBound (T : ℝ≥0) (A : Matrix κ ν ℝ) (C : ι → Matrix κ ν ℝ) : ℝ :=
   Real.sqrt (T:ℝ)*matrixSize A+2*∑ i,matrixSize (C i)
 
@@ -30,9 +35,11 @@ theorem coefficientBound_nonneg (T : ℝ≥0) (A : Matrix κ ν ℝ) (C : ι →
   exact add_nonneg (mul_nonneg (Real.sqrt_nonneg _) (matrixSize_nonneg A))
     (mul_nonneg (by norm_num) (Finset.sum_nonneg (fun i _=>matrixSize_nonneg (C i))))
 
+@[expose]
 def localBound (T : ℝ≥0) (A : Matrix κ κ ℝ) (B : Matrix κ ν ℝ)
     (C : ι → Matrix κ κ ℝ) (D : ι → Matrix κ ν ℝ) : ℝ :=
-  1+coefficientBound T A C*((Real.sqrt (T:ℝ)+inputBound T B D)/(1-CommonUniformHorizon.bound T A C))+
+  1+coefficientBound T A C*((Real.sqrt (T:ℝ)+inputBound T B D)/(1-CommonUniformHorizon.bound T A
+      C))+
     coefficientBound T B D
 
 theorem localBound_ge_one (T : ℝ≥0) (A : Matrix κ κ ℝ) (B : Matrix κ ν ℝ)
@@ -66,15 +73,18 @@ theorem raw_bound (i₀ : ι) (T : ℝ≥0)
   rw [hset] at hrc
   have he := CommonDriftS2.indistinguishable_on_Iic T (q.path b)
     (stateProcess hWm i₀ T A B C D ξ u q.X b) (q.continuous b) hrc
-    (fun t ht=>(q.equation b t ht).trans (realization_integral_identity hW hWm hWc i₀ T (ξ b) _ _ ht).symm)
+    (fun t ht=>(q.equation b t ht).trans (realization_integral_identity hW hWm hWc i₀ T
+        (ξ b) _ _ ht).symm)
   rw [PathSupNorm.congr T he]
   have hh := CommonRealizationS2Bound.realization_norm hW hWm hWc i₀ T (hξ b) (hξ2 b)
     (driftInput T A B u q.X b) (fun i=>noiseInput T C D u q.X i b)
   have hd : ‖driftInput T A B u q.X b‖ ≤ matrixSize A*‖q.X‖+matrixSize B*‖u‖ :=
-    (norm_add_le _ _).trans (add_le_add (matrix_coordinate_bound T A q.X b) (matrix_coordinate_bound T B u b))
+    (norm_add_le _ _).trans (add_le_add (matrix_coordinate_bound T A q.X b)
+        (matrix_coordinate_bound T B u b))
   have hn : ∑ i, ‖noiseInput T C D u q.X i b‖ ≤
       ∑ i, (matrixSize (C i)*‖q.X‖+matrixSize (D i)*‖u‖) :=
-    Finset.sum_le_sum (fun i _=>(norm_add_le _ _).trans (add_le_add (matrix_coordinate_bound T (C i) q.X b) (matrix_coordinate_bound T (D i) u b)))
+    Finset.sum_le_sum (fun i _=>(norm_add_le _ _).trans (add_le_add (matrix_coordinate_bound T
+        (C i) q.X b) (matrix_coordinate_bound T (D i) u b)))
   apply hh.trans
   have hhd := mul_le_mul_of_nonneg_left hd (Real.sqrt_nonneg (T:ℝ))
   have hhn := mul_le_mul_of_nonneg_left hn (by norm_num : (0:ℝ)≤2)
@@ -103,7 +113,8 @@ theorem state_bound (i₀ : ι) (T : ℝ≥0)
     intro b
     rw [initial_eq_lift T (hξ b) (hξ2 b)]
     exact (BSDEProcessLift.initialLift_norm T _).trans
-      (mul_le_mul_of_nonneg_left (norm_le_pi_norm (fun b=>(hξ2 b).toLp (ξ b)) b) (Real.sqrt_nonneg _))
+      (mul_le_mul_of_nonneg_left (norm_le_pi_norm (fun b=>(hξ2 b).toLp (ξ b)) b)
+        (Real.sqrt_nonneg _))
   have hh := fixedPoint_difference hW hWm hWc i₀ T A B C D _ 0 q.X 0 u 0 hc
     (CommonSolutionFixedPoint.solution_fixedPoint hW hWm hWc i₀ T A B C D ξ hξ hξ2 u q) hz
   simp only [sub_zero] at hh
@@ -136,3 +147,5 @@ theorem local_bound (i₀ : ι) (T : ℝ≥0)
   nlinarith [mul_nonneg hc0 hI0]
 
 end LinearStochastic.CommonLocalS2Bound
+
+end

@@ -2,7 +2,10 @@ module
 
 public import Mathlib
 
-@[expose] public section
+public section
+
+open _root_.Filter
+open _root_.Topology
 
 /-!
 Deterministic scalar estimates in the switching proof of
@@ -74,7 +77,7 @@ theorem state_sequence_tends_to_zero (a b : ℕ → ℝ)
       (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (1 / 2 : ℝ) < 1)).mul_const (b 0)
   exact squeeze_zero ha (fun j => (hab j).trans (geometric_decay b hstep j)) hlim
 
-noncomputable def switchTime (T : ℝ) (j : ℕ) : ℝ := T * (1 - (1 / 2 : ℝ) ^ j)
+@[expose] noncomputable def switchTime (T : ℝ) (j : ℕ) : ℝ := T * (1 - (1 / 2 : ℝ) ^ j)
 
 theorem switchTime_zero (T : ℝ) : switchTime T 0 = 0 := by simp [switchTime]
 

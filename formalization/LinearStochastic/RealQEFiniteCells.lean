@@ -7,7 +7,9 @@ public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Order.CountableDenseLinearOrder
 public import Mathlib.Tactic
 
-@[expose] public section
+public section
+
+open _root_.Set
 
 /-!
 # Actual finite sign cells for real polynomial families
@@ -22,6 +24,7 @@ namespace LinearStochastic.RealQEFiniteCells
 open Polynomial Set
 
 /-- Zero and positivity determine all three real signs. -/
+@[expose]
 def SameSign (x y : ℝ) : Prop := (x = 0 ↔ y = 0) ∧ (0 < x ↔ 0 < y)
 
 @[refl] theorem SameSign.refl (x : ℝ) : SameSign x x := ⟨Iff.rfl,Iff.rfl⟩
@@ -58,7 +61,7 @@ theorem SameSign.mul_left {x y : ℝ} (h : SameSign x y) (c : ℝ) : SameSign (c
     exact or_congr (and_congr Iff.rfl h.2) (and_congr Iff.rfl h.neg_iff)
 
 /-- The finite cut set contains every root of every nonzero input polynomial. -/
-def rootCuts (qs : List ℝ[X]) : Finset ℝ := by
+@[expose] def rootCuts (qs : List ℝ[X]) : Finset ℝ := by
   classical
   exact qs.toFinset.biUnion (fun P => P.roots.toFinset)
 
@@ -70,6 +73,7 @@ theorem mem_rootCuts (qs : List ℝ[X]) (x : ℝ) :
 
 /-- A gap is specified by the subset of cuts to its left. Empty candidates are
 allowed, so all gaps are indexed by the finite powerset of the actual cuts. -/
+@[expose]
 def gap (cuts lower : Finset ℝ) : Set ℝ :=
   {x | (∀ r ∈ lower, r < x) ∧ ∀ r ∈ cuts \ lower, x < r}
 
@@ -139,15 +143,17 @@ theorem gap_signs (qs : List ℝ[X]) (lower : Finset ℝ) (P : ℝ[X]) (hP : P �
 
 /-- One chosen representative per gap candidate; empty candidates contribute 0.
 Every representative is a real point, so the extra 0 causes no spurious witnesses. -/
+@[expose]
 def gapSample (cuts lower : Finset ℝ) : ℝ := by
   classical
   exact if h : (gap cuts lower).Nonempty then Classical.choose h else 0
 
 theorem gapSample_mem (cuts lower : Finset ℝ) (h : (gap cuts lower).Nonempty) :
     gapSample cuts lower ∈ gap cuts lower := by
-  simp only [gapSample,dif_pos h]
+  simp only [gapSample,dite_eq_left h]
   exact Classical.choose_spec h
 
+@[expose]
 def samples (qs : List ℝ[X]) : Finset ℝ := by
   classical
   exact rootCuts qs ∪ (rootCuts qs).powerset.image (gapSample (rootCuts qs))
@@ -178,7 +184,6 @@ theorem exists_iff_finite_samples (qs : List ℝ[X]) (F : ℝ → Prop)
   · rintro ⟨y,_,hy⟩
     exact ⟨y,hy⟩
 
-#print axioms gap_signs
-#print axioms finite_sign_table_complete
-#print axioms exists_iff_finite_samples
 end LinearStochastic.RealQEFiniteCells
+
+end

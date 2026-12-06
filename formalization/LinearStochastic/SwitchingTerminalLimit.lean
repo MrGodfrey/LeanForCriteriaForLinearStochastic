@@ -3,22 +3,29 @@ module
 public import LinearStochastic.SwitchingTimeMesh
 public import LinearStochastic.ProcessQuadraticInner
 
-@[expose] public section
+public section
+
+open _root_.Filter
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
+open _root_.Topology
 
 /-! Actual S² continuity identifies the terminal random variable from the
 vanishing moments along the genuine switching mesh. -/
 noncomputable section
 namespace LinearStochastic.SwitchingTerminalLimit
 open MeasureTheory ProbabilityTheory Set Filter Topology
-open scoped NNReal InnerProductSpace
+open scoped _root_.NNReal _root_.InnerProductSpace
 variable {Ω E : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
+omit [IsProbabilityMeasure μ] in
 theorem terminal_moment_zero (T : ℝ≥0) (R : ℝ≥0 → Ω → E)
     (hm : ∀ t, AEStronglyMeasurable (R t) μ)
     (hc : ∀ᵐ ω ∂μ, ContinuousOn (fun t => R t ω) (Iic T))
     (h2 : MemLp (ContinuousDoobL2.pathSup R T) 2 μ)
-    (hseq : Tendsto (fun j => ∫ ω, ‖R (SwitchingTimeMesh.time T j) ω‖^2 ∂μ) atTop (𝓝 0)) :
+    (hseq : Tendsto (fun j => ∫ ω, ‖R (SwitchingTimeMesh.time T j) ω‖ ^ 2 ∂μ) atTop (𝓝 0)) :
     (∫ ω, ‖R T ω‖^2 ∂μ) = 0 := by
   let f : ℝ → ℝ := fun s => ∫ ω, ‖R (min s.toNNReal T) ω‖^2 ∂μ
   have hf : Continuous f := by
@@ -33,11 +40,12 @@ theorem terminal_moment_zero (T : ℝ≥0) (R : ℝ≥0 → Ω → E)
   have hz := Switching.terminal_value_zero_of_continuous f (T:ℝ) hf.continuousAt (heq.symm ▸ hseq)
   simpa only [f,Real.toNNReal_coe,min_self] using hz
 
+omit [IsProbabilityMeasure μ] in
 theorem terminal_ae_zero (T : ℝ≥0) (R : ℝ≥0 → Ω → E)
     (hm : ∀ t, AEStronglyMeasurable (R t) μ)
     (hc : ∀ᵐ ω ∂μ, ContinuousOn (fun t => R t ω) (Iic T))
     (h2 : MemLp (ContinuousDoobL2.pathSup R T) 2 μ) (hRT : MemLp (R T) 2 μ)
-    (hseq : Tendsto (fun j => ∫ ω, ‖R (SwitchingTimeMesh.time T j) ω‖^2 ∂μ) atTop (𝓝 0)) :
+    (hseq : Tendsto (fun j => ∫ ω, ‖R (SwitchingTimeMesh.time T j) ω‖ ^ 2 ∂μ) atTop (𝓝 0)) :
     R T =ᵐ[μ] 0 := by
   have hi : Integrable (fun ω => ‖R T ω‖^2) μ := by
     simpa only [Real.norm_eq_abs,abs_norm] using hRT.norm.integrable_sq
@@ -49,3 +57,5 @@ theorem terminal_ae_zero (T : ℝ≥0) (R : ℝ≥0 → Ω → E)
   nlinarith [norm_nonneg (R T ω)]
 
 end LinearStochastic.SwitchingTerminalLimit
+
+end

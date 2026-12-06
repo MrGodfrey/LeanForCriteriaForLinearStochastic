@@ -2,7 +2,8 @@ module
 
 public import LinearStochastic.ConeCertificate
 
-@[expose] public section
+public section
+
 
 /-!
 # Singular positive block factorization
@@ -14,11 +15,13 @@ noncomputable section
 namespace LinearStochastic.PositiveBlock
 
 variable {E F : Type*}
-  [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-  [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
+  [NormedAddCommGroup E] [InnerProductSpace ℝ E] [instFiniteDimensionalℝE : FiniteDimensional ℝ E]
+  [NormedAddCommGroup F] [InnerProductSpace ℝ F] [instFiniteDimensionalℝF : FiniteDimensional ℝ F]
 
+omit instFiniteDimensionalℝE instFiniteDimensionalℝF in
 /-- Vanishing on a kernel gives an actual globally defined linear factor. -/
-theorem factor_of_kernel_le (Q : E →ₗ[ℝ] E) (S : E →ₗ[ℝ] F)
+theorem factor_of_kernel_le
+    [FiniteDimensional ℝ E] [FiniteDimensional ℝ F] (Q : E →ₗ[ℝ] E) (S : E →ₗ[ℝ] F)
     (h : Q.ker ≤ S.ker) : ∃ Γ : E →ₗ[ℝ] F, Γ.comp Q = S := by
   let g := (Q.ker.liftQ S h).comp Q.quotKerEquivRange.symm.toLinearMap
   obtain ⟨Γ, hΓ⟩ := g.exists_extend
@@ -31,9 +34,11 @@ theorem factor_of_kernel_le (Q : E →ₗ[ℝ] E) (S : E →ₗ[ℝ] F)
   rw [Q.quotKerEquivRange_symm_apply_image x ⟨x, rfl⟩] at hx
   simpa only [Submodule.liftQ_apply, Submodule.mkQ_apply] using hx
 
+omit instFiniteDimensionalℝE instFiniteDimensionalℝF in
 /-- Positivity of the actual two-by-two quadratic form forces the
 off-diagonal block to annihilate the kernel of the first diagonal block. -/
-theorem positive_block_kernel_le (Q : E →ₗ[ℝ] E) (S : E →ₗ[ℝ] F)
+theorem positive_block_kernel_le
+    [FiniteDimensional ℝ E] [FiniteDimensional ℝ F] (Q : E →ₗ[ℝ] E) (S : E →ₗ[ℝ] F)
     (R : F →ₗ[ℝ] F)
     (hblock : ∀ x y, 0 ≤ inner ℝ (Q x) x + 2 * inner ℝ (S x) y + inner ℝ (R y) y) :
     Q.ker ≤ S.ker := by
@@ -75,3 +80,5 @@ theorem positive_block_factorization (Q : E →ₗ[ℝ] E) (S : E →ₗ[ℝ] F)
   linarith
 
 end LinearStochastic.PositiveBlock
+
+end

@@ -3,18 +3,19 @@ module
 public import LinearStochastic.BSDEPathPaste
 public import LinearStochastic.CommonShiftRepresentation
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Genuine arbitrary finite-horizon backward construction by a finite reverse
 mesh. Representation is an explicit input here and will be discharged for the
 actual usual Brownian filtration in a separate specialization. -/
-set_option autoImplicit false
-set_option maxHeartbeats 1000000
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.BSDEGlobalExistence
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal BigOperators
+open scoped _root_.NNReal _root_.BigOperators
 open CommonItoL2 CommonItoCLM CommonVectorPicard BSDEMatrixPicard BSDEPathData
 open CommonTimeShift CommonShiftSimple
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -116,3 +117,5 @@ theorem exists_global (i₀ : ι) (T : ℝ≥0) (hT : 0 < T)
   exact hh η hη
 
 end LinearStochastic.BSDEGlobalExistence
+
+end

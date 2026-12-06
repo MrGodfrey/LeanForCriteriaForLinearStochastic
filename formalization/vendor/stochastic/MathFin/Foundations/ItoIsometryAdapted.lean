@@ -90,7 +90,7 @@ past process). -/
 theorem AdaptedAt.measurable (hBmeas : ∀ t, Measurable (B t)) {t₀ : ℝ≥0}
     {φ : Ω → ℝ} (hφ : AdaptedAt B t₀ φ) : Measurable φ := by
   obtain ⟨g, hg, rfl⟩ := hφ
-  exact hg.comp (measurable_pi_lambda fun _ ↦ hBmeas _)
+  exact hg.comp (Measurable.of_eval fun _ ↦ hBmeas _)
 
 /-! ### Adaptedness algebra (the natural Brownian filtration `𝓕_{t₀}`)
 
@@ -115,7 +115,7 @@ theorem AdaptedAt.mono {t₀ t₁ : ℝ≥0} (ht : t₀ ≤ t₁) {φ : Ω → �
     (hφ : AdaptedAt B t₀ φ) : AdaptedAt B t₁ φ := by
   obtain ⟨g, hg, rfl⟩ := hφ
   exact ⟨g ∘ fun p : Set.Iic t₁ → ℝ ↦ fun s : Set.Iic t₀ ↦ p ⟨(s : ℝ≥0), le_trans s.2 ht⟩,
-    hg.comp (measurable_pi_lambda fun _ ↦ measurable_pi_apply _), rfl⟩
+    hg.comp (Measurable.of_eval fun _ ↦ measurable_pi_apply _), rfl⟩
 
 /-- Products of adapted integrands are adapted. -/
 theorem AdaptedAt.mul {t₀ : ℝ≥0} {φ ψ : Ω → ℝ}
@@ -179,7 +179,7 @@ diagonal instance of the Wiener-layer increment covariance
 theorem integral_increment_sq
     {t₀ t₁ : ℝ≥0} (ht : t₀ ≤ t₁) :
     ∫ ω, (B t₁ ω - B t₀ ω) ^ 2 ∂μ = (t₁ : ℝ) - t₀ := by
-  haveI : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
+  have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
   have h := WienerIntegralL2.covariance_increment_aux hB t₀ t₁ t₀ t₁ ht ht
   simp only [min_self, max_self] at h
   rw [max_eq_right (sub_nonneg.mpr (NNReal.coe_le_coe.mpr ht))] at h
@@ -281,7 +281,7 @@ theorem ito_isometry_discrete_bilinear
     ∫ ω, (∑ k ∈ Finset.range N, φ k ω * (B (t (k + 1)) ω - B (t k) ω)) *
           (∑ k ∈ Finset.range N, ψ k ω * (B (t (k + 1)) ω - B (t k) ω)) ∂μ =
       ∑ k ∈ Finset.range N, (∫ ω, φ k ω * ψ k ω ∂μ) * ((t (k + 1) : ℝ) - t k) := by
-  haveI : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
+  have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
   set a : ℕ → Ω → ℝ := fun k ω ↦ φ k ω * (B (t (k + 1)) ω - B (t k) ω) with ha_def
   set b : ℕ → Ω → ℝ := fun k ω ↦ ψ k ω * (B (t (k + 1)) ω - B (t k) ω) with hb_def
   have ha_L2 : ∀ k, MemLp (a k) 2 μ := fun k ↦
@@ -311,7 +311,7 @@ theorem ito_isometry_discrete_bilinear
   calc ∫ ω, (∑ k ∈ Finset.range N, a k ω) * (∑ k ∈ Finset.range N, b k ω) ∂μ
       = ∫ ω, ∑ j ∈ Finset.range N, ∑ k ∈ Finset.range N, a j ω * b k ω ∂μ := by
         refine integral_congr_ae (Filter.Eventually.of_forall fun ω ↦ ?_)
-        show (∑ k ∈ Finset.range N, a k ω) * (∑ k ∈ Finset.range N, b k ω)
+        change (∑ k ∈ Finset.range N, a k ω) * (∑ k ∈ Finset.range N, b k ω)
           = ∑ j ∈ Finset.range N, ∑ k ∈ Finset.range N, a j ω * b k ω
         rw [Finset.sum_mul_sum]
     _ = ∑ j ∈ Finset.range N, ∑ k ∈ Finset.range N, ∫ ω, a j ω * b k ω ∂μ := by
@@ -396,7 +396,7 @@ overlap `min t t' − a` is nonnegative); the stochastic content lives in
 theorem integral_two_increment
     {a t t' : ℝ≥0} (hat : a ≤ t) (hat' : a ≤ t') :
     ∫ ω, (B t ω - B a ω) * (B t' ω - B a ω) ∂μ = ((min t t' : ℝ≥0) : ℝ) - a := by
-  haveI : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
+  have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
   have h := WienerIntegralL2.covariance_increment_aux hB a t a t' hat hat'
   simp only [max_self] at h
   rw [h, NNReal.coe_min, max_eq_right]

@@ -2,13 +2,14 @@ module
 
 public import LinearStochastic.InputStructure
 
-@[expose] public section
+public section
+
 
 /-! Failure of the actual joint diffusion map to be onto produces a genuine
 unit vector killed by the sum of the channel adjoints. -/
 noncomputable section
 namespace LinearStochastic.DiffusionKernelWitness
-open scoped InnerProductSpace BigOperators
+open scoped _root_.InnerProductSpace _root_.BigOperators
 variable {E U ι : Type*}
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [NormedAddCommGroup U] [InnerProductSpace ℝ U] [FiniteDimensional ℝ U]
@@ -47,3 +48,5 @@ theorem sum_norm_sq_eq_one (q : PiLp 2 (fun _ : ι ↦ E)) (hq : ‖q‖ = 1) :
   have hh : inner ℝ q q = 1 := by rw [real_inner_self_eq_norm_sq,hq]; norm_num
   simpa only [PiLp.inner_apply,real_inner_self_eq_norm_sq] using hh
 end LinearStochastic.DiffusionKernelWitness
+
+end

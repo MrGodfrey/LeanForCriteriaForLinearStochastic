@@ -3,7 +3,8 @@ module
 public import LinearStochastic.ReducedElimination
 public import Mathlib.Analysis.InnerProductSpace.ProdL2
 
-@[expose] public section
+public section
+
 
 /-!
 # A fully constructed exact orthogonal-elimination algorithm
@@ -19,7 +20,7 @@ controllability classification are separate statements.
 noncomputable section
 namespace LinearStochastic.Staircase
 open Module
-open scoped BigOperators InnerProductSpace
+open scoped _root_.BigOperators _root_.InnerProductSpace
 
 section Frames
 variable {E X Y Z : Type*}
@@ -28,7 +29,9 @@ variable {E X Y Z : Type*}
   [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] [FiniteDimensional ℝ Y]
   [NormedAddCommGroup Z] [InnerProductSpace ℝ Z] [FiniteDimensional ℝ Z]
 
-/-- Actual orthonormal columns of a subspace; existence is supplied by finite-dimensional Gram-Schmidt. -/
+/-- Actual orthonormal columns of a subspace; existence is supplied by finite-dimensional
+   Gram-Schmidt. -/
+@[expose]
 def frame (S : Submodule ℝ E) : EuclideanSpace ℝ (Fin (finrank ℝ S)) →ₗᵢ[ℝ] E :=
   S.subtypeₗᵢ.comp (stdOrthonormalBasis ℝ S).repr.symm.toLinearIsometry
 
@@ -37,6 +40,7 @@ theorem frame_range (S : Submodule ℝ E) : (frame S).range = S := by
   rw [LinearMap.range_comp, LinearEquiv.range, Submodule.map_top, Submodule.range_subtype]
 
 /-- Horizontal concatenation of two orthogonal column isometries. -/
+@[expose]
 def append (Q : Y →ₗᵢ[ℝ] E) (W : Z →ₗᵢ[ℝ] E)
     (h : W.range ≤ Q.rangeᗮ) : WithLp 2 (Y × Z) →ₗᵢ[ℝ] E :=
   ((Q.toLinearMap.coprod W.toLinearMap).comp
@@ -64,10 +68,12 @@ theorem append_range (Q : Y →ₗᵢ[ℝ] E) (W : Z →ₗᵢ[ℝ] E)
   rw [LinearMap.range_comp, LinearEquiv.range, Submodule.map_top, LinearMap.range_coprod]
 
 /-- O₀ is the actual orthonormal basis of ker R retained by the update. -/
+@[expose]
 def retained (V : X →ₗᵢ[ℝ] E) (R : X →ₗ[ℝ] Z) :
     EuclideanSpace ℝ (Fin (finrank ℝ R.ker)) →ₗᵢ[ℝ] E := V.comp (frame R.ker)
 
 /-- O₁ is the actual orthonormal basis of (ker R)⊥ removed by the update. -/
+@[expose]
 def removed (V : X →ₗᵢ[ℝ] E) (R : X →ₗ[ℝ] Z) :
     EuclideanSpace ℝ (Fin (finrank ℝ R.kerᗮ)) →ₗᵢ[ℝ] E := V.comp (frame R.kerᗮ)
 
@@ -91,6 +97,7 @@ theorem removed_orthogonal_old (Q : Y →ₗᵢ[ℝ] E) (V : X →ₗᵢ[ℝ] E)
   exact inf_le_right
 
 /-- The paper's literal update [Q,V O₁], with the new columns appended in order. -/
+@[expose]
 def nextComplement (Q : Y →ₗᵢ[ℝ] E) (V : X →ₗᵢ[ℝ] E)
     (hQV : Q.range = V.rangeᗮ) (R : X →ₗ[ℝ] Z) :
     WithLp 2 (Y × EuclideanSpace ℝ (Fin (finrank ℝ R.kerᗮ))) →ₗᵢ[ℝ] E :=
@@ -125,6 +132,7 @@ theorem nextComplement_dimension (R : X →ₗ[ℝ] Z) :
     finrank_euclideanSpace_fin, removed_dimension]
 
 /-- The chosen O=[O₁,O₀] is itself a complete orthogonal coordinate map. -/
+@[expose]
 def splitFrame (R : X →ₗ[ℝ] Z) :
     WithLp 2 (EuclideanSpace ℝ (Fin (finrank ℝ R.kerᗮ)) ×
       EuclideanSpace ℝ (Fin (finrank ℝ R.ker))) →ₗᵢ[ℝ] X :=
@@ -150,17 +158,20 @@ variable (s : AdjointCoefficients (𝕜 := ℝ) (E := E) (U := U) (ι := ι))
   (Q : Y →ₗᵢ[ℝ] E) (V : X →ₗᵢ[ℝ] E)
 
 /-- The two actual reduced L blocks in the Hilbert direct sum of their row spaces. -/
+@[expose]
 def rowL : X →ₗ[ℝ] WithLp 2 (U × Y) :=
   (WithLp.linearEquiv 2 ℝ (U × Y)).symm.toLinearMap.comp
     (ReducedElimination.reducedL s V.toLinearMap Q.toLinearMap.adjoint)
 
 /-- The actual reduced M blocks, with all channel coordinates represented isometrically. -/
+@[expose]
 def rowM : PiLp 2 (fun _ : ι => X) →ₗ[ℝ] WithLp 2 (U × Y) :=
   (WithLp.linearEquiv 2 ℝ (U × Y)).symm.toLinearMap.comp
     ((ReducedElimination.reducedM s V.toLinearMap Q.toLinearMap.adjoint).comp
       (WithLp.linearEquiv 2 ℝ (ι → X)).toLinearMap)
 
 /-- Construct U₀ from a real orthonormal basis of ker M†, then form R=U₀†L. -/
+@[expose]
 def residual : X →ₗ[ℝ]
     EuclideanSpace ℝ (Fin (finrank ℝ (rowM s Q V).adjoint.ker)) :=
   (frame (rowM s Q V).adjoint.ker).toLinearMap.adjoint.comp (rowL s Q V)
@@ -182,7 +193,8 @@ theorem feasible_rows :
     have ht := congrArg (WithLp.linearEquiv 2 ℝ (U × Y)).symm hw
     simpa [rowL, rowM] using ht
 
-/-- The residual is formed from the original constraints, and its kernel is exactly the next flag. -/
+/-- The residual is formed from the original constraints,
+   and its kernel is exactly the next flag. -/
 theorem residual_exact (hQV : Q.range = V.rangeᗮ) :
     s.obstruction V.range = (residual s Q V).ker.map V.toLinearMap := by
   have hQ : Q.toLinearMap.adjoint.ker = V.range := by
@@ -239,6 +251,7 @@ variable {E U ι : Type}
 variable (s : AdjointCoefficients (𝕜 := ℝ) (E := E) (U := U) (ι := ι))
 
 /-- A concrete residual rank at stage k, with constructed orthonormal coordinate frames. -/
+@[expose]
 def stepRank (k : ℕ) : ℕ :=
   finrank ℝ (residual s (frame (s.flag k)ᗮ) (frame (s.flag k))).range
 
@@ -272,6 +285,7 @@ theorem sum_stepRank (k : ℕ) :
   | succ k ih => rw [Finset.sum_range_succ, ih, ← codimension_step]
 
 /-- The prescribed block-pair rank difference, including the paper's δ₀=0. -/
+@[expose]
 def prescribedDelta : ℕ → ℕ
   | 0 => 0
   | k+1 => finrank ℝ ((s.blockPair k).N.coprod (s.blockPair k).K).range -
@@ -325,10 +339,6 @@ theorem stationary_after_zero (k : ℕ) (h : stepRank s k = 0) (j : ℕ) :
     s.flag (k+j) = s.flag k := by
   exact s.stationary_of_step_eq ((stepRank_zero_iff_stationary s k).mp h) j
 
-#print axioms residual_exact
-#print axioms nextComplement_range
-#print axioms sum_stepRank_eq_prescribedDelta
-#print axioms stepRank_zero_at_dimension
 variable {X Y : Type}
   [NormedAddCommGroup X] [InnerProductSpace ℝ X] [FiniteDimensional ℝ X]
   [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] [FiniteDimensional ℝ Y]
@@ -379,6 +389,7 @@ attribute [instance] FrameState.qNorm FrameState.qInner FrameState.qFinite
   FrameState.vNorm FrameState.vInner FrameState.vFinite
 
 /-- The complete matrix [Q,V] as an actual linear isometry. -/
+@[expose]
 def FrameState.assembled (t : FrameState E) : WithLp 2 (t.QSpace × t.VSpace) →ₗᵢ[ℝ] E :=
   append t.Q t.V (by rw [t.complementary, Submodule.orthogonal_orthogonal])
 
@@ -389,6 +400,7 @@ theorem FrameState.assembled_range (t : FrameState E) : (FrameState.assembled E 
   exact t.V.range.isCompl_orthogonal.sup_eq_top
 
 /-- Q₀ has no directions and V₀ is the identity, exactly as initialized in the paper. -/
+@[expose]
 def initial : FrameState E where
   QSpace := (⊥ : Submodule ℝ E)
   VSpace := E
@@ -403,6 +415,7 @@ variable {E} {U ι : Type}
   (s : AdjointCoefficients (𝕜 := ℝ) (E := E) (U := U) (ι := ι))
 
 /-- One fully constructed orthogonal-elimination step. -/
+@[expose]
 def update (t : FrameState E) : FrameState E where
   QSpace := WithLp 2 (t.QSpace ×
     EuclideanSpace ℝ (Fin (finrank ℝ (residual s t.Q t.V).kerᗮ)))
@@ -412,7 +425,7 @@ def update (t : FrameState E) : FrameState E where
   complementary := nextComplement_range t.Q t.V t.complementary (residual s t.Q t.V)
 
 /-- The actual algorithm, using the updated basis at every following stage. -/
-def iterate : ℕ → FrameState E
+@[expose] def iterate : ℕ → FrameState E
   | 0 => initial E
   | k+1 => update s (iterate k)
 
@@ -457,10 +470,6 @@ theorem initial_dimension : finrank ℝ (iterate s 0).QSpace = 0 := by
   rw [iterate_dimension]
   rfl
 
-#print axioms iterate_range
-#print axioms iterate_dimension
-#print axioms iterate_residual_rank
-#print axioms iterate_stationary_at_dimension
 /-- At the bound the residual itself has rank zero, so the stopping test succeeds. -/
 theorem iterate_residual_zero_at_dimension :
     finrank ℝ (residual s (iterate s (finrank ℝ E)).Q (iterate s (finrank ℝ E)).V).range = 0 := by
@@ -495,6 +504,7 @@ theorem iterate_channel_dimension (k : ℕ) :
   rw [(WithLp.linearEquiv 2 ℝ (ι → (iterate s k).VSpace)).finrank_eq]
   simp [Module.finrank_pi_fintype, iterate_state_dimension]
 
-#print axioms iterate_residual_zero_at_dimension
 end Algorithm
 end LinearStochastic.Staircase
+
+end

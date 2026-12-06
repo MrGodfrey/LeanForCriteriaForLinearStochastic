@@ -3,7 +3,8 @@ module
 public import LinearStochastic.RealQEPseudoDivision
 public import Mathlib.Algebra.Polynomial.Derivative
 
-@[expose] public section
+public section
+
 
 /-!
 # Finite remainder closure for symbolic real projection
@@ -20,20 +21,21 @@ open Polynomial RealQEPseudoDivision
 variable {R : Type*} [CommRing R]
 
 /-- A real-sign-preserving remainder selected from the proved pseudo-division construction. -/
+@[expose]
 def remainder (P Q : R[X]) : R[X] := by
   classical
   exact if hQ : Q = 0 then 0 else Classical.choose (exists_sign_preserving_remainder P Q hQ)
 
 theorem remainder_degree_lt (P Q : R[X]) (hQ : Q ≠ 0) :
     (remainder P Q).degree < Q.degree := by
-  simpa only [remainder, dif_neg hQ] using
+  simpa only [remainder, dite_eq_right hQ] using
     (Classical.choose_spec (exists_sign_preserving_remainder P Q hQ)).1
 
 theorem remainder_signs (P Q : R[X]) (hQ : Q ≠ 0) (f : R →+* ℝ) (x : ℝ)
     (hroot : Q.eval₂ f x = 0) (hlead : f Q.leadingCoeff ≠ 0) :
     (P.eval₂ f x = 0 ↔ (remainder P Q).eval₂ f x = 0) ∧
       (0 < P.eval₂ f x ↔ 0 < (remainder P Q).eval₂ f x) := by
-  simpa only [remainder, dif_neg hQ] using
+  simpa only [remainder, dite_eq_right hQ] using
     (Classical.choose_spec (exists_sign_preserving_remainder P Q hQ)).2 f x hroot hlead
 
 theorem remainder_natDegree_lt (P Q : R[X]) (hq : Q.natDegree ≠ 0) :
@@ -44,6 +46,7 @@ theorem remainder_natDegree_lt (P Q : R[X]) (hq : Q.natDegree ≠ 0) :
   · exact natDegree_lt_natDegree hR (remainder_degree_lt P Q hQ)
 
 /-- Descend in the divisor's actual degree until a constant is reached. -/
+@[expose]
 def remainderChain (P Q : R[X]) : List R[X] :=
   if _hq : Q.natDegree = 0 then [Q]
   else Q :: remainderChain P (remainder P Q)
@@ -91,6 +94,7 @@ theorem remainderChain_boundary_signs (P Q S : R[X]) (hS : S ∈ remainderChain 
 
 /-- Include the derivative and every original boundary polynomial, then close each
 under the fixed dividend's sign-preserving remainders. -/
+@[expose]
 def projectionClosure (P : R[X]) (qs : List R[X]) : List R[X] :=
   (P.derivative :: qs).flatMap (remainderChain P)
 
@@ -119,7 +123,7 @@ theorem eraseLead_natDegree_lt (Q : R[X]) (hq : Q.natDegree ≠ 0) :
 
 /-- A finite closure containing both nonzero-leading-coefficient remainder branches
 and zero-leading-coefficient erasure branches. Both recursive edges lower actual degree. -/
-def branchClosure (P Q : R[X]) : List R[X] :=
+@[expose] def branchClosure (P Q : R[X]) : List R[X] :=
   if _hq : Q.natDegree = 0 then [Q]
   else Q :: (branchClosure P (remainder P Q) ++ branchClosure P Q.eraseLead)
 termination_by Q.natDegree
@@ -172,7 +176,8 @@ theorem branchClosure_closed (P Q S : R[X]) (hS : S ∈ branchClosure P Q)
   | case2 Q hq ihr ihe =>
     rcases List.mem_cons.mp hS with h | h
     · subst S
-      exact ⟨List.mem_cons_of_mem _ (List.mem_append_left _ (mem_branchClosure_self P (remainder P Q))),
+      exact ⟨List.mem_cons_of_mem _ (List.mem_append_left _ (mem_branchClosure_self P
+          (remainder P Q))),
         List.mem_cons_of_mem _ (List.mem_append_right _ (mem_branchClosure_self P Q.eraseLead))⟩
     · rcases List.mem_append.mp h with h | h
       · obtain ⟨hr,he⟩ := ihr h
@@ -210,10 +215,6 @@ theorem branchClosure_specialization (P Q : R[X]) (f : R →+* ℝ) (hQ : Q.map 
       exact ⟨S,List.mem_cons_of_mem _ (List.mem_append_right _ hS),hmap.trans he,hlS⟩
     · exact ⟨Q,by simp,rfl,hl⟩
 
-#print axioms branchClosure_tail_degree_lt
-#print axioms branchClosure_closed
-#print axioms branchClosure_specialization
-#print axioms remainderChain_length_le
-#print axioms remainderChain_boundary_signs
-#print axioms projectionClosure_closed
 end LinearStochastic.RealQEProjection
+
+end

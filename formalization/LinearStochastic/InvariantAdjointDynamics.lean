@@ -3,14 +3,16 @@ module
 public import LinearStochastic.ZeroObservationFlag
 public import LinearStochastic.InputStructure
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
 
 /-! Construction of the genuine autonomous dynamics on an invariant
 obstruction subspace from the algebraically proved linear selectors. -/
 noncomputable section
 namespace LinearStochastic.InvariantAdjointDynamics
 open MeasureTheory
-open scoped InnerProductSpace BigOperators
+open scoped _root_.InnerProductSpace _root_.BigOperators
 
 variable {E U ι : Type*}
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
@@ -67,5 +69,6 @@ theorem coefficients_eq_fromForward (A : E →L[ℝ] E) (B : U →L[ℝ] E)
     ContinuousLinearMap.adjoint_toLinearMap]
 end Forward
 
-#print axioms exists_terminal_dynamics
 end LinearStochastic.InvariantAdjointDynamics
+
+end

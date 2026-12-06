@@ -3,18 +3,21 @@ module
 public import LinearStochastic.SwitchingGain
 public import LinearStochastic.VectorH2Extension
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! The actual window feedback equations determine the total control as the
 literal deterministic gain applied to the same state. Mesh endpoints are
 removed using the genuine atomless time measure, not a pointwise convention. -/
-set_option autoImplicit false
-set_option maxHeartbeats 1000000
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.SwitchingFeedbackIdentity
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoL2 CommonItoCLM CommonItoMultichannel SwitchingTimeMesh
 variable {Ω E U κ τ : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {𝓕 : Filtration ℝ≥0 mΩ}
@@ -23,7 +26,7 @@ variable {Ω E U κ τ : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [Is
   [Fintype κ] [Fintype τ] (b : OrthonormalBasis κ ℝ E) (c : OrthonormalBasis τ ℝ U)
 
 /-- The literal raw feedback associated with the deterministic half-open gain. -/
-def feedback (T : ℝ≥0) (K : ℕ → E →L[ℝ] U) (R : ℝ≥0 → Ω → E) : ℝ≥0 → Ω → U :=
+@[expose] def feedback (T : ℝ≥0) (K : ℕ → E →L[ℝ] U) (R : ℝ≥0 → Ω → E) : ℝ≥0 → Ω → U :=
   fun t ω => SwitchingGain.gain T K t (R t ω)
 
 include b c in
@@ -33,7 +36,8 @@ theorem feedback_progressive (T : ℝ≥0) (K : ℕ → E →L[ℝ] U) (R : ℝ�
   letI : FiniteDimensional ℝ E := b.toBasis.finiteDimensional_of_finite
   letI : FiniteDimensional ℝ U := c.toBasis.finiteDimensional_of_finite
   letI : MeasurableSpace (E →L[ℝ] U) := borel _
-  have hg : StronglyMeasurable (SwitchingGain.gain T K) := (SwitchingGain.measurable_gain T K).stronglyMeasurable
+  have hg : StronglyMeasurable (SwitchingGain.gain T K) :=
+    (SwitchingGain.measurable_gain T K).stronglyMeasurable
   intro t
   exact (continuous_fst.clm_apply continuous_snd).comp_stronglyMeasurable
     ((hg.comp_measurable (measurable_subtype_coe.comp measurable_fst)).prodMk (hR t))
@@ -73,8 +77,9 @@ theorem feedback_ae (T : ℝ≥0) (hT : 0 < T) (K : ℕ → E →L[ℝ] U)
       time T j < z.1 ∧ z.1 ≤ time T j+duration T j → u z = K j (X z) := by
     have hl : ∀ᵐ z ∂(timeMeasure_T (duration T j)).prod μ,
         u (time T j+z.1,z.2) = K j (X (time T j+z.1,z.2)) := by
-      have hc := ae_of_ae_trim (CommonTimeShift.filtration 𝓕 (time T j)).predictable_le_prod
-        ((K j).coeFn_compLp (VectorH2Extension.shift b (time T j) (duration T j) T (mesh_inside T j) X))
+      have hc := ae_of_ae_trim (predictable_le_prod (CommonTimeShift.filtration 𝓕 (time T j)))
+        ((K j).coeFn_compLp (VectorH2Extension.shift b (time T j) (duration T j) T
+            (mesh_inside T j) X))
       filter_upwards [VectorH2Extension.shift_ae c (time T j) (duration T j) T (mesh_inside T j) u,
         VectorH2Extension.shift_ae b (time T j) (duration T j) T (mesh_inside T j) X,hc]
         with z hu hx hc
@@ -111,6 +116,8 @@ theorem feedback_admissible (T : ℝ≥0) (hT : 0 < T) (K : ℕ → E →L[ℝ] 
       MemLp (Function.uncurry (feedback T K R)) 2 ((timeMeasure_T T).prod μ) := by
   refine ⟨feedback_progressive b c T K R hp,?_⟩
   exact (memLp_congr_ae (feedback_ae b c T hT K u X R hR hfeedback)).mp
-    (memLp_of_memLp_trim 𝓕.predictable_le_prod (Lp.memLp u))
+    (memLp_of_memLp_trim (predictable_le_prod 𝓕) (Lp.memLp u))
 
 end LinearStochastic.SwitchingFeedbackIdentity
+
+end

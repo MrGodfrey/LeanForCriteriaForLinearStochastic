@@ -4,16 +4,21 @@ public import LinearStochastic.CommonDriftS2
 public import LinearStochastic.CommonLocalSolution
 public import LinearStochastic.CommonFiltrationCompletion
 
-@[expose] public section
+public section
+
+open _root_.Filter
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
+open _root_.Topology
 
 /-! Whole-path square integrability of the actual local state representative.
 The deterministic drift is estimated by Cauchy–Schwarz, and only the actual
 martingale term uses Doob. No S² estimate is assumed as a solution field. -/
-set_option autoImplicit false
 noncomputable section
 namespace LinearStochastic.CommonStateS2
 open MeasureTheory ProbabilityTheory Set Filter Topology
-open scoped NNReal ENNReal BigOperators
+open scoped _root_.NNReal _root_.ENNReal _root_.BigOperators
 open CommonVectorPicard CommonPicardRealization CommonDriftS2 ContinuousDoobL2
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {𝓕 : Filtration ℝ≥0 mΩ}
@@ -48,7 +53,7 @@ theorem pathSup_add_memLp {E : Type*} [NormedAddCommGroup E] (T : ℝ≥0) {X Y 
     (hYc : ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ Y t ω) (Iic T))
     (hX2 : MemLp (pathSup X T) 2 μ) (hY2 : MemLp (pathSup Y T) 2 μ) :
     MemLp (pathSup (fun t ω ↦ X t ω + Y t ω) T) 2 μ := by
-  letI : Nonempty (Iic T) := ⟨⟨T,show T ≤ T from le_rfl⟩⟩
+  let : Nonempty (Iic T) := ⟨⟨T,show T ≤ T from le_rfl⟩⟩
   have ha : StronglyAdapted 𝓕 (fun t ω ↦ X t ω + Y t ω) := fun t ↦ (hXa t).add (hYa t)
   have hc : ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ X t ω + Y t ω) (Iic T) := by
     filter_upwards [hXc,hYc] with ω hx hy using hx.add hy
@@ -72,7 +77,7 @@ omit [IsProbabilityMeasure μ] in
 whole-path supremum, including the zero-length horizon. -/
 theorem constant_S2 {E : Type*} [NormedAddCommGroup E] (T : ℝ≥0) {ξ : Ω → E} (hξ : MemLp ξ 2 μ) :
     MemLp (pathSup (fun _ ↦ ξ) T) 2 μ := by
-  letI : Nonempty (Iic T) := ⟨⟨T,show T ≤ T from le_rfl⟩⟩
+  let : Nonempty (Iic T) := ⟨⟨T,show T ≤ T from le_rfl⟩⟩
   change MemLp (fun ω ↦ ⨆ _ : Iic T, ‖ξ ω‖) 2 μ
   simpa only [ciSup_const] using hξ.norm
 
@@ -94,7 +99,8 @@ theorem pathSup_sum_memLp {E : Type*} [NormedAddCommGroup E] {ι : Type*} (s : F
     simp only [Finset.sum_insert his]
     apply pathSup_add_memLp T (ha i (Finset.mem_insert_self _ _))
     · intro t
-      convert (Finset.stronglyMeasurable_sum s fun j hj ↦ ha j (Finset.mem_insert_of_mem hj) t) using 1
+      convert (Finset.stronglyMeasurable_sum s fun j hj ↦ ha j (Finset.mem_insert_of_mem hj) t)
+          using 1
       funext ω
       exact (Finset.sum_apply ω s (fun j ↦ X j t)).symm
     · exact hc i (Finset.mem_insert_self _ _)
@@ -140,19 +146,24 @@ theorem realization_S2 (i₀ : ι) (T : ℝ≥0) {ξ : Ω → ℝ}
     MemLp (pathSup (realization hWm i₀ T ξ g σ) T) 2 μ := by
   have hset : Icc (0 : ℝ≥0) T = Iic T := by ext t; simp
   have hda : StronglyAdapted 𝓕 (CommonDriftPredictable.driftContinuousMod T (hWm i₀) g) :=
-    (CommonDriftPredictable.driftContinuousMod_isStronglyPredictable T (hWm i₀) g).isStronglyProgressive.stronglyAdapted
+    (CommonDriftPredictable.driftContinuousMod_isStronglyPredictable T
+        (hWm i₀) g).isStronglyProgressive.stronglyAdapted
   have hdc := CommonDriftPathwise.driftContinuousMod_continuousOn T (hWm i₀) g
   rw [hset] at hdc
   have hia (i : ι) : StronglyAdapted 𝓕 (CommonItoContinuous.itoContinuousMod T (hWm i) (σ i)) :=
-    (CommonItoPredictable.itoContinuousMod_isStronglyPredictable (hW i) T (hWm i) (hWc i) (σ i)).isStronglyProgressive.stronglyAdapted
+    (CommonItoPredictable.itoContinuousMod_isStronglyPredictable (hW i) T (hWm i) (hWc i)
+      (σ i)).isStronglyProgressive.stronglyAdapted
   have hic (i : ι) : ∀ᵐ ω ∂μ, ContinuousOn
       (fun t ↦ CommonItoContinuous.itoContinuousMod T (hWm i) (σ i) t ω) (Iic T) := by
-    simpa only [hset] using CommonItoContinuous.itoContinuousMod_continuousOn (hW i) T (hWm i) (hWc i) (σ i)
-  have hsuma : StronglyAdapted 𝓕 (fun t ω ↦ ∑ i, CommonItoContinuous.itoContinuousMod T (hWm i) (σ i) t ω) := by
+    simpa only [hset] using CommonItoContinuous.itoContinuousMod_continuousOn (hW i) T (hWm i)
+      (hWc i) (σ i)
+  have hsuma : StronglyAdapted 𝓕 (fun t ω ↦ ∑ i,
+    CommonItoContinuous.itoContinuousMod T (hWm i) (σ i) t ω) := by
     intro t
     convert (Finset.stronglyMeasurable_sum Finset.univ fun i _ ↦ hia i t) using 1
     funext ω
-    exact (Finset.sum_apply ω Finset.univ (fun i ↦ CommonItoContinuous.itoContinuousMod T (hWm i) (σ i) t)).symm
+    exact (Finset.sum_apply ω Finset.univ (fun i ↦ CommonItoContinuous.itoContinuousMod T (hWm i)
+        (σ i) t)).symm
   have hsumc : ∀ᵐ ω ∂μ, ContinuousOn
       (fun t ↦ ∑ i, CommonItoContinuous.itoContinuousMod T (hWm i) (σ i) t ω) (Iic T) := by
     have hall : ∀ᵐ ω ∂μ, ∀ i, ContinuousOn
@@ -160,11 +171,14 @@ theorem realization_S2 (i₀ : ι) (T : ℝ≥0) {ξ : Ω → ℝ}
       rw [ae_all_iff]; exact hic
     filter_upwards [hall] with ω hω
     exact continuousOn_finsetSum _ fun i _ ↦ hω i
-  have hξa : StronglyAdapted 𝓕 (fun _ ↦ ξ) := fun t ↦ hξ.mono (𝓕.mono (show (0:ℝ≥0) ≤ t from zero_le))
-  have hξc : ∀ᵐ ω ∂μ, ContinuousOn (fun _ : ℝ≥0 ↦ ξ ω) (Iic T) := ae_of_all _ fun _ ↦ continuousOn_const
+  have hξa : StronglyAdapted 𝓕 (fun _ ↦ ξ) :=
+    fun t ↦ hξ.mono (𝓕.mono (show (0:ℝ≥0) ≤ t from zero_le))
+  have hξc : ∀ᵐ ω ∂μ, ContinuousOn (fun _ : ℝ≥0 ↦ ξ ω) (Iic T) :=
+    ae_of_all _ fun _ ↦ continuousOn_const
   have hfirst := pathSup_add_memLp T hξa hda hξc hdc (constant_S2 T hξ2)
     (driftContinuousMod_S2 T (hWm i₀) g)
-  have hfirsta : StronglyAdapted 𝓕 (fun t ω ↦ ξ ω + CommonDriftPredictable.driftContinuousMod T (hWm i₀) g t ω) :=
+  have hfirsta : StronglyAdapted 𝓕 (fun t ω ↦ ξ ω +
+    CommonDriftPredictable.driftContinuousMod T (hWm i₀) g t ω) :=
     fun t ↦ (hξa t).add (hda t)
   have hfirstc : ∀ᵐ ω ∂μ, ContinuousOn
       (fun t ↦ ξ ω + CommonDriftPredictable.driftContinuousMod T (hWm i₀) g t ω) (Iic T) :=
@@ -217,9 +231,13 @@ theorem state_reconstruction_S2 {E κ ν ι : Type*} [NormedAddCommGroup E]
     exact (realization_predictable hW hWm hWc i₀ T (hξ a) _ _).isStronglyProgressive.stronglyAdapted
   · intro a
     have hset : Icc (0 : ℝ≥0) T = Iic T := by ext t; simp
-    simpa only [hset,CommonLocalSolution.stateProcess] using realization_continuousOn hW hWm hWc i₀ T (ξ a)
-      (CommonLocalSolution.driftInput T A B u X a) (fun i ↦ CommonLocalSolution.noiseInput T C D u X i a)
+    simpa only [hset,CommonLocalSolution.stateProcess]
+        using realization_continuousOn hW hWm hWc i₀ T (ξ a)
+      (CommonLocalSolution.driftInput T A B u X a)
+        (fun i ↦ CommonLocalSolution.noiseInput T C D u X i a)
   · intro a
     exact realization_S2 hW hWm hWc i₀ T (hξ a) (hξ2 a) _ _
 
 end LinearStochastic.CommonStateS2
+
+end

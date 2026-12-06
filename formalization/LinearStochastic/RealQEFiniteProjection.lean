@@ -4,7 +4,8 @@ public import LinearStochastic.RealQEExistential
 public import LinearStochastic.SemialgebraicLogic
 public import Mathlib.Data.Fintype.Option
 
-@[expose] public section
+public section
+
 
 noncomputable section
 namespace LinearStochastic.RealQEFiniteProjection
@@ -97,3 +98,5 @@ theorem forall_finite {ι : Type v} [Finite ι] (S : Set (σ ⊕ ι → ℝ))
     (exists_finite Sᶜ hS.compl).compl
 
 end LinearStochastic.RealQEFiniteProjection
+
+end

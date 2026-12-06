@@ -3,20 +3,24 @@ module
 public import LinearStochastic.CommonItoIsometry
 public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 noncomputable section
 namespace LinearStochastic.JointBrownianDirections
 open MeasureTheory ProbabilityTheory
-open scoped NNReal BigOperators
+open scoped _root_.NNReal _root_.BigOperators
 variable {Ω ι : Type*} [mΩ : MeasurableSpace Ω] [Fintype ι]
   {μ : Measure Ω} [IsProbabilityMeasure μ]
   (W : ι → ℝ≥0 → Ω → ℝ) (hW : ∀ i, IsPreBrownianReal (W i) μ)
   (hInd : iIndepFun (fun i ω t => W i t ω) μ)
 
-def direction (c : ι → ℝ) (t : ℝ≥0) (ω : Ω) : ℝ := ∑ i, c i * W i t ω
+@[expose] def direction (c : ι → ℝ) (t : ℝ≥0) (ω : Ω) : ℝ := ∑ i, c i * W i t ω
 
 include hW hInd in
+omit [IsProbabilityMeasure μ] in
 /-- Actual Gaussian finite-dimensional distributions of a linear combination
 of independent Brownian coordinates, on the given probability space. -/
 theorem direction_gaussian (c : ι → ℝ) : IsGaussianProcess (direction W c) μ := by
@@ -33,6 +37,7 @@ theorem direction_gaussian (c : ι → ℝ) : IsGaussianProcess (direction W c) 
   simp [direction]
 
 include hW in
+omit [IsProbabilityMeasure μ] in
 theorem direction_centered (c : ι → ℝ) (t : ℝ≥0) :
     ∫ ω, direction W c t ω ∂μ = 0 := by
   unfold direction
@@ -81,9 +86,12 @@ theorem direction_preBrownian (c : ι → ℝ) (hc : ∑ i, c i ^ 2 = 1) :
 theorem direction_measurable (hWm : ∀ i t, Measurable (W i t)) (c : ι → ℝ) (t : ℝ≥0) :
     Measurable (direction W c t) := by unfold direction; fun_prop
 
+omit mΩ in
 theorem direction_continuous (hWc : ∀ i ω, Continuous fun t => W i t ω)
     (c : ι → ℝ) (ω : Ω) : Continuous fun t => direction W c t ω := by
   unfold direction
   exact continuous_finsetSum _ (fun i _ => continuous_const.mul (hWc i ω))
 
 end LinearStochastic.JointBrownianDirections
+
+end

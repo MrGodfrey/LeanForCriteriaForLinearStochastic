@@ -4,16 +4,18 @@ public import LinearStochastic.JointUsualBrownianGlobal
 public import LinearStochastic.JointMartingaleRepresentation
 public import LinearStochastic.LpOrthonormalCoordinates
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! The actual initial usual Brownian sigma algebra is trivial for L² random
 variables. This follows from the proved raw representation at horizon zero,
 not from a separate triviality or deterministic-initial-value assumption. -/
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.BrownianInitialTrivial
 open MeasureTheory ProbabilityTheory
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel CommonBrownianRepair JointCylinderGeneration
 variable {Ω ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
   [IsProbabilityMeasure μ] [Fintype ι]
@@ -39,7 +41,8 @@ theorem natural_initial_constant (W : ι → ℝ≥0 → Ω → ℝ)
   have hm : AEStronglyMeasurable[natural W hWm 0] (F-ξ : Lp ℝ 2 μ) μ :=
     (hF.sub hξm).congr (Lp.coeFn_sub F ξ).symm
   have hz : (∫ ω, (F-ξ : Lp ℝ 2 μ) ω ∂μ) = 0 := by
-    rw [integral_congr_ae hsub,integral_sub ((Lp.memLp F).integrable one_le_two) (integrable_const d),
+    rw [integral_congr_ae hsub,integral_sub ((Lp.memLp F).integrable one_le_two)
+      (integrable_const d),
       integral_const,probReal_univ,one_smul]
     exact sub_self d
   obtain ⟨f,hf⟩ := JointMartingaleRepresentation.centered_mem_range W hW hWm hInd hWc 0 (F-ξ) hm hz
@@ -67,13 +70,15 @@ theorem usual_initial_constant (F : Lp ℝ 2 μ)
     fun i => JointNaturalForward.coordinateForward (repaired hW)
       (fun j => (repaired_brownian hW j).toIsPreBrownianReal) (repaired_measurable hW)
       (repaired_independent hW hInd) i
-  have hFu : AEStronglyMeasurable[JointUsualNatural.usual (μ:=μ) (repaired hW) (repaired_measurable hW) 0] F μ := by
+  have hFu : AEStronglyMeasurable[JointUsualNatural.usual (μ:=μ) (repaired hW)
+      (repaired_measurable hW) 0] F μ := by
     apply hF.mono
     rw [UsualVersionFiltration.repaired_usual_eq hWm hW]
   have hFn := JointUsualNatural.natural_measurable_of_usual (repaired hW) (repaired_measurable hW)
     (fun i => (repaired_brownian hW i).toIsPreBrownianReal) (repaired_independent hW hInd)
     (repaired_continuous hW) 0 F hFu
-  exact natural_initial_constant (repaired hW) (fun i => (repaired_brownian hW i).toIsPreBrownianReal)
+  exact natural_initial_constant (repaired hW)
+    (fun i => (repaired_brownian hW i).toIsPreBrownianReal)
     (repaired_measurable hW) (repaired_independent hW hInd) (repaired_continuous hW) F hFn
 
 include hW hInd in
@@ -88,7 +93,8 @@ theorem vector_initial_constant {E κ : Type*}
   have hFc (j : κ) : (F j : Ω → ℝ) =ᵐ[μ] fun ω => inner ℝ (b j) (ξ ω) :=
     ((innerSL ℝ (b j)).comp_memLp' hξ2).coeFn_toLp
   have hFm (j : κ) : AEStronglyMeasurable[JointUsualNatural.usual (μ:=μ) W hWm 0] (F j) μ :=
-    ((innerSL ℝ (b j)).continuous.comp_stronglyMeasurable hξ).aestronglyMeasurable.congr (hFc j).symm
+    ((innerSL ℝ (b j)).continuous.comp_stronglyMeasurable hξ).aestronglyMeasurable.congr
+        (hFc j).symm
   have hall : ∀ᵐ ω ∂μ, ∀ j, inner ℝ (b j) (ξ ω) = ∫ z, F j z ∂μ := by
     rw [ae_all_iff]
     intro j
@@ -98,3 +104,5 @@ theorem vector_initial_constant {E κ : Type*}
   simpa only [←hω] using (b.sum_repr' (ξ ω)).symm
 
 end LinearStochastic.BrownianInitialTrivial
+
+end

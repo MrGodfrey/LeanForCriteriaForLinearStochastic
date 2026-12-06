@@ -5,8 +5,7 @@ Authors: Rémy Degenne, Kexing Ying
 -/
 module
 
-/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
+/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 
 public import BrownianMotion.Auxiliary.IsStoppingTime
 public import BrownianMotion.Auxiliary.StoppedProcess
@@ -46,7 +45,7 @@ lemma IsPreLocalizingSequence.isLocalizingSequence_biInf' [FirstCountableTopolog
     IsLocalizingSequence 𝓕 (fun i ω ↦ ⨅ j ≥ i, τ j ω) P where
   isStoppingTime n := IsStoppingTime.biInf' (Set.to_countable {j | j ≥ n})
     (fun j _ ↦ hτ.isStoppingTime j)
-  mono := ae_of_all _ <| fun ω n m hnm ↦ iInf_le_iInf_of_subset <| fun k hk ↦ hnm.trans hk
+  mono := ae_of_all _ <| fun ω n m hnm ↦ biInf_mono fun k hk ↦ hnm.trans hk
   tendsto_top := by
     filter_upwards [hτ.tendsto_top] with ω hω
     replace hω := hω.liminf_eq
@@ -88,23 +87,14 @@ lemma IsStable.exists_monotone_localSeq [Zero E] [FirstCountableTopology ι]
       ∀ n, p (stoppedProcess (fun i ↦ {ω | ⊥ < τ n ω}.indicator (X i)) (τ n)) := by
   obtain ⟨τ, hτ, hpτ⟩ := hX
   have hτ' := hτ.toIsPreLocalizingSequence.isLocalizingSequence_biInf'
-  refine ⟨_, hτ', fun ω n m hnm ↦ iInf_le_iInf_of_subset fun k hk ↦ hnm.trans hk, fun n ↦ ?_⟩
+  refine ⟨_, hτ', fun ω n m hnm ↦ biInf_mono fun k hk ↦ hnm.trans hk, fun n ↦ ?_⟩
   have h_le : (fun ω ↦ ⨅ j ≥ n, τ j ω) ≤ τ n := fun _ ↦ (iInf_le _ n).trans <| iInf_le _ le_rfl
   rw [← stoppedProcess_indicator_stoppedProcess_indicator_of_le h_le]
   exact hp _ (hpτ n) _ (hτ'.isStoppingTime n)
 
 section
 
-variable [SecondCountableTopology ι] [IsFiniteMeasure P]
-
-lemma isPreLocalizingSequence_of_isLocalizingSequence
-    [NoMaxOrder ι] {τ : ℕ → Ω → WithTop ι} {σ : ℕ → ℕ → Ω → WithTop ι}
-    (hτ : IsLocalizingSequence 𝓕 τ P) (hσ : ∀ n, IsLocalizingSequence 𝓕 (σ n) P) :
-    ∃ nk : ℕ → ℕ, StrictMono nk
-      ∧ IsPreLocalizingSequence 𝓕 (fun i ω ↦ (τ i ω) ⊓ (σ i (nk i) ω)) P := by
-  exact IsLocalizingSequence.isPrelocalizingSequence_inf_extraction hτ hσ
-
-variable [NoMaxOrder ι] [Zero E]
+variable [SecondCountableTopology ι] [IsFiniteMeasure P] [NoMaxOrder ι] [Zero E]
 
 /-- A stable property holding locally is idempotent. -/
 lemma IsStable.locally_locally_iff' [IsRightContinuous 𝓕] (hp : IsStable 𝓕 p) :
@@ -160,36 +150,27 @@ def LocalizingSequenceOfProp (X : ι → Ω → E) (p : (ι → E) → Prop) : �
   Function.const _ <| fun ω ↦ if p (X · ω) then ⊤ else ⊥
 
 omit [OrderBot ι] in
-lemma isStoppingTime_ae_const [IsComplete 𝓕 P] (τ : Ω → WithTop ι) (c : WithTop ι)
+lemma isStoppingTime_ae_const [𝓕.IsComplete P] (τ : Ω → WithTop ι) (c : WithTop ι)
     (hτ : τ =ᵐ[P] Function.const _ c) :
     IsStoppingTime 𝓕 τ := by
-  intros i
-  suffices P {ω | τ ω ≤ i} = 0 ∨ P {ω | τ ω ≤ ↑i}ᶜ = 0 by
-    obtain h | h := this
-    · exact IsComplete.measurableSet_of_null h i
-    · exact (IsComplete.measurableSet_of_null h i).of_compl
-  obtain hle | hgt := le_or_gt c i
-  · refine Or.inr <| ae_iff.1 ?_
-    filter_upwards [hτ] with ω rfl using hle
-  · refine Or.inl ?_
-    rw [← compl_compl {ω | τ ω ≤ i}]
-    refine ae_iff.1 ?_
-    filter_upwards [hτ] with ω hω
-    simp [hω, hgt]
+  refine IsStoppingTime.congr_ae (μ := P) ?_ hτ
+  cases c with
+  | top => exact fun i ↦ by simp
+  | coe c => exact isStoppingTime_const 𝓕 c
 
 variable [TopologicalSpace ι] [OrderTopology ι]
 
-lemma isLocalizingSequence_localizingSequenceOfProp [IsComplete 𝓕 P] {p : (ι → E) → Prop}
+lemma isLocalizingSequence_localizingSequenceOfProp [𝓕.IsComplete P] {p : (ι → E) → Prop}
     (hpX : ∀ᵐ ω ∂P, p (X · ω)) :
     IsLocalizingSequence 𝓕 (LocalizingSequenceOfProp X p) P where
   isStoppingTime n := by
     refine isStoppingTime_ae_const (P := P) _ ⊤ ?_
     filter_upwards [hpX] with ω hω
-    rw [LocalizingSequenceOfProp, Function.const_apply, Function.const_apply, if_pos hω]
+    rw [LocalizingSequenceOfProp, Function.const_apply, Function.const_apply, ite_eq_left hω]
   mono := ae_of_all _ <| fun ω i j hij ↦ by simp [LocalizingSequenceOfProp]
   tendsto_top := by
     filter_upwards [hpX] with ω hω
-    simp [LocalizingSequenceOfProp, if_pos hω]
+    simp [LocalizingSequenceOfProp, ite_eq_left hω]
 
 end LinearOrder
 

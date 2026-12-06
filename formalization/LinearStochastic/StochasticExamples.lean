@@ -3,7 +3,10 @@ module
 public import LinearStochastic.RawBrownianClassification
 public import LinearStochastic.AlgebraNonrobustTopology
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! The concrete algebraic examples now apply to actual original Brownian
 systems and ordinary progressive controls. This module covers AC and ANC;
@@ -11,7 +14,7 @@ it does not assume an unproved exact-null or exact-control classification. -/
 noncomputable section
 namespace LinearStochastic.StochasticExamples
 open MeasureTheory ProbabilityTheory
-open scoped NNReal
+open scoped _root_.NNReal
 open ZeroObservationMatrices RawControlProperties NonrobustTopology
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
   [IsProbabilityMeasure μ] [μ.IsComplete]
@@ -21,7 +24,8 @@ ANC at every prescribed positive horizon, even when its stacked rank drops. -/
 theorem singular_approximate {W : Fin 2 → ℝ≥0 → Ω → ℝ}
     (hW : ∀ i, IsBrownianReal (W i) μ) (hWm : ∀ i t, Measurable (W i t))
     (hInd : iIndepFun (fun i ω t => W i t ω) μ) (T : ℝ≥0) (hT : 0 < T) (ε : ℝ) :
-    letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+    letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
+      (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
       JointUsualBrownianGlobal.coordinateForward hW hWm hInd
     Approximate (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm) (EuclideanSpace.basisFun (Fin 1) ℝ)
       hW hWm T (matrixMap 0) (matrixMap Examples.SingularDiffusion.B)
@@ -34,14 +38,16 @@ theorem singular_approximate {W : Fin 2 → ℝ≥0 → Ω → ℝ}
   have h := RawBrownianClassification.matrix_classification hW hWm hInd (by decide) T hT
     (0 : Matrix (Fin 1) (Fin 1) ℝ) Examples.SingularDiffusion.B
     (fun _ => 0) (Examples.SingularDiffusion.D ε)
-  exact ⟨h.1.mpr (Examples.SingularDiffusion.flag_one ε),h.2.mpr (Examples.SingularDiffusion.flag_one ε)⟩
+  exact ⟨h.1.mpr (Examples.SingularDiffusion.flag_one ε),h.2.mpr
+      (Examples.SingularDiffusion.flag_one ε)⟩
 
-variable {m : ℕ} {W : Fin (m+1) → ℝ≥0 → Ω → ℝ}
+variable {m : ℕ} {W : Fin (m + 1) → ℝ≥0 → Ω → ℝ}
   (hW : ∀ i, IsBrownianReal (W i) μ) (hWm : ∀ i t, Measurable (W i t))
   (hInd : iIndepFun (fun i ω t => W i t ω) μ) (T : ℝ≥0)
 
 /-- The set of all actual coefficient tuples having AC, on this fixed actual
 Brownian probability space and at this fixed horizon. -/
+@[expose]
 def approximateLocus : Set (CoefficientSpace 2 1 (m+1)) :=
   letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     JointUsualBrownianGlobal.coordinateForward hW hWm hInd
@@ -49,6 +55,7 @@ def approximateLocus : Set (CoefficientSpace 2 1 (m+1)) :=
       hW hWm T (matrixMap s.1) (matrixMap s.2.1)
       (fun i => matrixMap (s.2.2.1 i)) (fun i => matrixMap (s.2.2.2 i))}
 
+@[expose]
 def approximateNullLocus : Set (CoefficientSpace 2 1 (m+1)) :=
   letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     JointUsualBrownianGlobal.coordinateForward hW hWm hInd
@@ -90,10 +97,13 @@ theorem loci_not_open (hT : 0 < T) :
 /-- No continuous fixed-size maximal-rank test of the original coefficients
 can characterize either actual AC or actual ANC for these dimensions. -/
 theorem no_continuous_rank_test (hT : 0 < T) (a b : ℕ)
-    (M : CoefficientSpace 2 1 (m+1) → Matrix (Fin a) (Fin b) ℝ) (hM : Continuous M) :
+    (M : CoefficientSpace 2 1 (m + 1) → Matrix (Fin a) (Fin b) ℝ) (hM : Continuous M) :
     ¬(∀ s, (M s).rank = min a b ↔ s ∈ approximateLocus hW hWm hInd T) ∧
     ¬(∀ s, (M s).rank = min a b ↔ s ∈ approximateNullLocus hW hWm hInd T) := by
   rw [approximate_locus_eq hW hWm hInd T hT,approximateNull_locus_eq hW hWm hInd T hT]
-  exact ⟨no_continuous_coefficient_rank_test m a b M hM,no_continuous_coefficient_rank_test m a b M hM⟩
+  exact ⟨no_continuous_coefficient_rank_test m a b M hM,
+      no_continuous_coefficient_rank_test m a b M hM⟩
 
 end LinearStochastic.StochasticExamples
+
+end

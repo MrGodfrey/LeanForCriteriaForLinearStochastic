@@ -3,14 +3,17 @@ module
 public import LinearStochastic.InvariantAdjointDynamics
 public import LinearStochastic.SectionSolutionMap
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! Lifting a genuine SDE solution on the invariant obstruction subspace
 produces an actual backward adjoint solution with zero observation. -/
 noncomputable section
 namespace LinearStochastic.InvariantSolutionLift
 open MeasureTheory ProbabilityTheory
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel LinearDuality SectionLinearDuality InvariantAdjointDynamics
 
 section Algebra
@@ -21,6 +24,7 @@ variable {Λ E U ι : Type*} [mΛ : MeasurableSpace Λ] {ν : Measure Λ}
   (C : ι → E →L[ℝ] E) (D : ι → U →L[ℝ] E)
   (V : Submodule ℝ E) (d : Dynamics (ZeroObservationFlag.coefficients A B C D) V)
 
+@[expose]
 def liftedNoise (Q : Lp V 2 ν) (i : ι) : Lp E 2 ν :=
   V.subtypeL.compLp ((d.diffusion i).compLp Q)
 
@@ -89,12 +93,14 @@ theorem backward_solution (T : ℝ≥0) (ξ QT : Ω → V)
     SectionIntegralSolution c hW hWm T (fun ω => (ξ ω : E))
       (-(A.adjoint.compLp (V.subtypeL.compLp Q) +
         ∑ i, (C i).adjoint.compLp (liftedNoise (mΛ := 𝓕.predictable) A B C D V d Q i)))
-      (liftedNoise (mΛ := 𝓕.predictable) A B C D V d Q) (V.subtypeL.compLp Q) (fun ω => (QT ω : E)) := by
+      (liftedNoise (mΛ :=
+        𝓕.predictable) A B C D V d Q) (V.subtypeL.compLp Q) (fun ω => (QT ω : E)) := by
   have h := SectionSolutionMap.SectionIntegralSolution.map b c hW hWm T V.subtypeL ξ
     (d.drift.compLp Q) (fun i => (d.diffusion i).compLp Q) Q QT hQ
   rw [drift_eq (mΛ := 𝓕.predictable) A B C D V d Q] at h
   exact h
 end Stochastic
 
-#print axioms backward_solution
 end LinearStochastic.InvariantSolutionLift
+
+end

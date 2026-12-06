@@ -2,7 +2,8 @@ module
 
 public import LinearStochastic.AlgebraFlag
 
-@[expose] public section
+public section
+
 
 /-!
 # Finite products and the smallest common invariant subspace
@@ -19,9 +20,10 @@ variable {𝕜 E ι : Type*} [Field 𝕜] [AddCommGroup E] [Module 𝕜 E]
 variable (M : ι → E →ₗ[𝕜] E)
 
 /-- Add the images under every generator. -/
-def step (W : Submodule 𝕜 E) : Submodule 𝕜 E := W ⊔ ⨆ i, W.map (M i)
+@[expose] def step (W : Submodule 𝕜 E) : Submodule 𝕜 E := W ⊔ ⨆ i, W.map (M i)
 
 /-- Common invariance under exactly the supplied coefficient maps. -/
+@[expose]
 def Invariant (W : Submodule 𝕜 E) : Prop := ∀ i, W.map (M i) ≤ W
 
 theorem le_step (W : Submodule 𝕜 E) : W ≤ step M W := le_sup_left
@@ -34,7 +36,7 @@ theorem step_eq_iff_invariant (W : Submodule 𝕜 E) : step M W = W ↔ Invarian
   simp only [step, sup_eq_left, iSup_le_iff, Invariant]
 
 /-- S₀ = H, Sₖ₊₁ = Sₖ + Σ MᵢSₖ, without a built-in stopping rule. -/
-def reach (H : Submodule 𝕜 E) (k : ℕ) : Submodule 𝕜 E := Nat.rec H (fun _ V => step M V) k
+@[expose] def reach (H : Submodule 𝕜 E) (k : ℕ) : Submodule 𝕜 E := Nat.rec H (fun _ V => step M V) k
 
 @[simp] theorem reach_zero (H : Submodule 𝕜 E) : reach M H 0 = H := rfl
 @[simp] theorem reach_succ (H : Submodule 𝕜 E) (k : ℕ) :
@@ -70,14 +72,17 @@ theorem reach_le_invariant {H U : Submodule 𝕜 E} (hH : H ≤ U) (hU : Invaria
     exact sup_le ih (iSup_le fun i => (Submodule.map_mono ih).trans (hU i))
 
 /-- Products in their actual left-to-right order; the empty word is the identity. -/
+@[expose]
 def wordMap : List ι → E →ₗ[𝕜] E
   | [] => LinearMap.id
   | i :: w => (M i).comp (wordMap w)
 
 @[simp] theorem wordMap_nil : wordMap M [] = LinearMap.id := rfl
-@[simp] theorem wordMap_cons (i : ι) (w : List ι) : wordMap M (i :: w) = (M i).comp (wordMap M w) := rfl
+@[simp] theorem wordMap_cons (i : ι) (w : List ι) : wordMap M (i :: w) = (M i).comp (wordMap M w) :=
+  rfl
 
 /-- Span of images of the seed under all words of length at most k. -/
+@[expose]
 def wordSpan (H : Submodule 𝕜 E) (k : ℕ) : Submodule 𝕜 E :=
   ⨆ w : List ι, ⨆ (_ : w.length ≤ k), H.map (wordMap M w)
 
@@ -109,7 +114,8 @@ theorem wordSpan_succ (H : Submodule 𝕜 E) (k : ℕ) :
       have hwi : H.map (wordMap M w) ≤ wordSpan M H k :=
         le_iSup_of_le w (le_iSup_of_le hw' le_rfl)
       rw [wordMap_cons, Submodule.map_comp]
-      exact (Submodule.map_mono hwi).trans ((le_iSup (fun j => (wordSpan M H k).map (M j)) i).trans le_sup_right)
+      exact (Submodule.map_mono hwi).trans ((le_iSup (fun j => (wordSpan M H k).map
+          (M j)) i).trans le_sup_right)
   · apply sup_le
     · exact wordSpan_mono M H (Nat.le_succ k)
     · refine iSup_le fun i => ?_
@@ -127,7 +133,7 @@ theorem reach_eq_wordSpan (H : Submodule 𝕜 E) (k : ℕ) : reach M H k = wordS
   | succ k ih => rw [reach_succ, wordSpan_succ, ih]
 
 /-- Images of the seed under words of exactly k factors. -/
-def layer (H : Submodule 𝕜 E) (k : ℕ) : Submodule 𝕜 E :=
+@[expose] def layer (H : Submodule 𝕜 E) (k : ℕ) : Submodule 𝕜 E :=
   Nat.rec H (fun _ V => ⨆ i, V.map (M i)) k
 
 @[simp] theorem layer_zero (H : Submodule 𝕜 E) : layer M H 0 = H := rfl
@@ -135,6 +141,7 @@ def layer (H : Submodule 𝕜 E) (k : ℕ) : Submodule 𝕜 E :=
     layer M H (k + 1) = ⨆ i, (layer M H k).map (M i) := rfl
 
 /-- The cumulative union of the exact-length layers. -/
+@[expose]
 def cumulative (H : Submodule 𝕜 E) (k : ℕ) : Submodule 𝕜 E :=
   Nat.rec H (fun k V => V ⊔ layer M H (k + 1)) k
 
@@ -203,13 +210,12 @@ theorem finite_word_envelope (H : Submodule 𝕜 E) :
   intro U hH hU
   exact reach_le_invariant M hH hU _
 
-#print axioms finite_word_envelope
 end Words
 end LinearStochastic
 
 namespace LinearStochastic.Words
 open Module
-open scoped InnerProductSpace
+open scoped _root_.InnerProductSpace
 
 variable {E F ι : Type*}
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
@@ -250,5 +256,6 @@ theorem orthogonal_wordRange_greatest (M : ι → E →ₗ[ℝ] E) (H : F →ₗ
       (∀ V, Invariant (fun i => (M i).adjoint) V → V ≤ H.adjoint.ker → V ≤ Z) := by
   simpa only [H.orthogonal_range] using orthogonal_wordSpan_greatest M H.range
 
-#print axioms orthogonal_wordRange_greatest
 end LinearStochastic.Words
+
+end

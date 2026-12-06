@@ -2,7 +2,8 @@ module
 
 public import LinearStochastic.AlgebraFlag
 
-@[expose] public section
+public section
+
 
 /-!
 # Algebraic obstruction carried by a positive dual certificate
@@ -15,13 +16,15 @@ below derives invariance from positivity and an explicit operator identity.
 noncomputable section
 namespace LinearStochastic.ConeCertificate
 open Module
-open scoped BigOperators
+open scoped _root_.BigOperators
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [FiniteDimensional ℝ E]
+  [instFiniteDimensionalℝE : FiniteDimensional ℝ E]
 
+omit instFiniteDimensionalℝE in
 /-- A positive operator has zero quadratic form only on its kernel. -/
-theorem positive_quadratic_zero_iff (Q : E →ₗ[ℝ] E) (hQ : Q.IsPositive) (v : E) :
+theorem positive_quadratic_zero_iff
+    [FiniteDimensional ℝ E] (Q : E →ₗ[ℝ] E) (hQ : Q.IsPositive) (v : E) :
     inner ℝ (Q v) v = 0 ↔ Q v = 0 := by
   constructor
   · intro hv
@@ -132,3 +135,5 @@ theorem zero_flag_excludes_dual_certificate
   exact LinearMap.range_eq_bot.mp (le_antisymm hr bot_le)
 
 end LinearStochastic.ConeCertificate
+
+end

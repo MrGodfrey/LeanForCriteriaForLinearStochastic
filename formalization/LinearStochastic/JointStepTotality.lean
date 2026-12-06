@@ -13,12 +13,15 @@ public import LinearStochastic.JointStepRepresentation
 public import LinearStochastic.FiniteStepAbel
 public import LinearStochastic.JointExponentialTotality
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 noncomputable section
 namespace LinearStochastic.JointStepTotality
 open MeasureTheory ProbabilityTheory JointDoleansMoments
-open scoped NNReal BigOperators
+open scoped _root_.NNReal _root_.BigOperators
 variable {Ω ι : Type*} [mΩ : MeasurableSpace Ω] [Fintype ι]
   {μ : Measure Ω} [IsProbabilityMeasure μ]
   (W : ι → ℝ≥0 → Ω → ℝ) (hW : ∀ i, IsPreBrownianReal (W i) μ)
@@ -80,3 +83,5 @@ theorem eq_zero_of_orthogonal_stepExp
   simpa only [Fintype.sum_prod_type] using he
 
 end LinearStochastic.JointStepTotality
+
+end

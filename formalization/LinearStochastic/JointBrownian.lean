@@ -4,7 +4,10 @@ public import BrownianMotion.Gaussian.BrownianMotion
 public import LinearStochastic.FilteredIto
 public import Mathlib
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-!
 A concrete finite family of independent continuous Brownian coordinates on the
@@ -18,7 +21,7 @@ predictable-integral conclusion is asserted here.
 noncomputable section
 namespace LinearStochastic.JointBrownian
 open MeasureTheory ProbabilityTheory
-open scoped NNReal
+open scoped _root_.NNReal
 
 /-- Independent pairs on independent coordinate spaces remain independent after
 collecting all first components and all second components. -/
@@ -37,8 +40,8 @@ theorem indepFun_pi_pair {ι Ω X Y : Type*} [Fintype ι]
     funext i
     exact (hind i).map_prod_eq_prod_map_map (hf i).aemeasurable (hg i).aemeasurable
   apply (indepFun_iff_map_prod_eq_prod_map_map
-    (measurable_pi_lambda (fun i ↦ (hf i).comp (measurable_pi_apply i))).aemeasurable
-    (measurable_pi_lambda (fun i ↦ (hg i).comp (measurable_pi_apply i))).aemeasurable).mpr
+    (Measurable.of_eval (fun i ↦ (hf i).comp (measurable_pi_apply i))).aemeasurable
+    (Measurable.of_eval (fun i ↦ (hg i).comp (measurable_pi_apply i))).aemeasurable).mpr
   simp only [Function.comp_apply]
   rw [Measure.pi_map_pi (fun i ↦ (hf i).aemeasurable),
     Measure.pi_map_pi (fun i ↦ (hg i).aemeasurable)]
@@ -51,12 +54,15 @@ theorem indepFun_pi_pair {ι Ω X Y : Type*} [Fintype ι]
 variable (ι : Type*) [Fintype ι]
 
 /-- Independent copies of the explicitly constructed continuous Brownian model. -/
+@[expose]
 def law : Measure (ι → (ℝ≥0 → ℝ)) := Measure.pi (fun _ : ι ↦ gaussianLimit)
 
 instance : IsProbabilityMeasure (law ι) := by unfold law; infer_instance
 
+@[expose]
 def process (i : ι) (t : ℝ≥0) (ω : ι → (ℝ≥0 → ℝ)) : ℝ := brownian t (ω i)
 
+@[expose]
 def pastPath (t : ℝ≥0) (ω : ι → (ℝ≥0 → ℝ)) (i : ι) (u : Set.Iic t) : ℝ :=
   process ι i u ω
 
@@ -68,7 +74,7 @@ theorem process_measurable (i : ι) (t : ℝ≥0) : Measurable (process ι i t) 
 omit [Fintype ι] in
 @[fun_prop]
 theorem pastPath_measurable (t : ℝ≥0) : Measurable (pastPath ι t) := by
-  exact measurable_pi_lambda (fun i ↦ measurable_pi_lambda (fun u ↦ process_measurable ι i u))
+  exact Measurable.of_eval (fun i ↦ Measurable.of_eval (fun u ↦ process_measurable ι i u))
 
 /-- Every coordinate really is Brownian with continuous sample paths. -/
 theorem process_isBrownian (i : ι) : IsBrownianReal (process ι i) (law ι) := by
@@ -85,7 +91,7 @@ theorem joint_past_independent_increment (s t : ℝ≥0) (hst : s ≤ t) :
   apply indepFun_pi_pair (fun _ : ι ↦ gaussianLimit)
     (fun _ ω (u : Set.Iic s) ↦ brownian u ω)
     (fun _ ω ↦ brownian t ω - brownian s ω)
-    (fun _ ↦ measurable_pi_lambda (fun u ↦ measurable_brownian u))
+    (fun _ ↦ Measurable.of_eval (fun u ↦ measurable_brownian u))
     (fun _ ↦ (measurable_brownian t).sub (measurable_brownian s))
   intro i
   have h := isBrownianReal_brownian.toIsPreBrownianReal.indepFun_shift s
@@ -98,6 +104,7 @@ theorem increments_independent (s t : ℝ≥0) :
   iIndepFun_pi (fun _ ↦ ((measurable_brownian t).sub (measurable_brownian s)).aemeasurable)
 
 /-- The joint natural past, with a proved monotonicity and ambient inclusion. -/
+@[expose]
 def filtration : Filtration ℝ≥0 (inferInstance : MeasurableSpace (ι → (ℝ≥0 → ℝ))) where
   seq t := MeasurableSpace.comap (pastPath ι t) inferInstance
   mono' := by
@@ -114,12 +121,14 @@ theorem process_measurable_past (i : ι) {u t : ℝ≥0} (hut : u ≤ t) :
   (measurable_pi_apply (⟨u,hut⟩ : Set.Iic t)).comp
     ((measurable_pi_apply i).comp (comap_measurable (pastPath ι t)))
 
+@[expose]
 def gridFiltration (τ : ℕ → ℝ≥0) (hτ : Monotone τ) :
     Filtration ℕ (inferInstance : MeasurableSpace (ι → (ℝ≥0 → ℝ))) where
   seq k := filtration ι (τ k)
   mono' _ _ h := (filtration ι).mono (hτ h)
   le' k := (filtration ι).le (τ k)
 
+@[expose]
 def gridIncrement (τ : ℕ → ℝ≥0) (k : ℕ) (i : ι) (ω : ι → (ℝ≥0 → ℝ)) : ℝ :=
   process ι i (τ (k+1)) ω - process ι i (τ k) ω
 
@@ -153,3 +162,5 @@ theorem actual_joint_isometry (τ : ℕ → ℝ≥0) (hτ : Monotone τ)
     (fun k i j hij ↦ (increments_independent ι (τ k) (τ (k+1))).indepFun hij) n
 
 end LinearStochastic.JointBrownian
+
+end

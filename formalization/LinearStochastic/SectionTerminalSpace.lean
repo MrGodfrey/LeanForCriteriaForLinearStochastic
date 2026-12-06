@@ -2,14 +2,18 @@ module
 
 public import LinearStochastic.HilbertLocalSolution
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! The terminal of any genuine section solution lies in the actual F_T
 square-integrable space. No endpoint integrability or measurability is assumed. -/
 noncomputable section
 namespace LinearStochastic.SectionTerminalSpace
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel VectorItoProduct LpOrthonormalCoordinates
 open CoordinateIntegralReconstruction SectionLinearDuality LinearDuality
 
@@ -20,7 +24,7 @@ variable {Ω E κ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsPr
 
 /-- Actual vector-valued terminal Lebesgue integration, reconstructed through
 the already proved scalar terminal operator. -/
-def terminalDrift (T : ℝ≥0) (f : Lp E 2 (spacetimeMeasure 𝓕 μ T)) : Lp E 2 μ :=
+@[expose] def terminalDrift (T : ℝ≥0) (f : Lp E 2 (spacetimeMeasure 𝓕 μ T)) : Lp E 2 μ :=
   assemble b (fun a => BSDETerminal.terminal 𝓕 T (coordinate b a f))
 
 theorem terminalDrift_ae (T : ℝ≥0) (f : Lp E 2 (spacetimeMeasure 𝓕 μ T)) :
@@ -74,3 +78,5 @@ theorem SectionIntegralSolution.terminal_aestronglyMeasurable (T : ℝ≥0) (ξ 
   exact hstate.aestronglyMeasurable.congr hX.terminal.symm
 
 end LinearStochastic.SectionTerminalSpace
+
+end

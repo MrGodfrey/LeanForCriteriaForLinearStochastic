@@ -2,16 +2,18 @@ module
 
 public import LinearStochastic.CommonPastedClasses
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Actual predictable L² concatenation on the original sample space. The second
 piece uses the shifted filtration F(a+·). No path continuity is needed. -/
-set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.CommonH2Paste
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal ENNReal
+open scoped _root_.NNReal _root_.ENNReal
 open CommonItoL2 CommonItoCLM CommonShiftH2 CommonProcessPaste CommonVectorPicard
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {𝓕 : Filtration ℝ≥0 mΩ}
@@ -49,7 +51,7 @@ theorem raw_memLp (a δ : ℝ≥0) (R S : ℝ≥0 → Ω → ℝ)
     have ht : ∀ᵐ t ∂timeMeasure_T a, t ≤ a := by
       filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht using ht.2
     filter_upwards [Measure.quasiMeasurePreserving_fst.ae ht] with z ht
-    exact (if_pos ht).symm
+    exact (ite_eq_left ht).symm
   have hr : MemLp (Function.uncurry (paste a R S)) 2
       ((timeMeasure.restrict (Ioc a (a+δ))).prod μ) := by
     have hs := hS.comp_measurePreserving ((sub_interval a δ).prod (MeasurePreserving.id μ))
@@ -57,19 +59,23 @@ theorem raw_memLp (a δ : ℝ≥0) (R S : ℝ≥0 → Ω → ℝ)
     have ht : ∀ᵐ t ∂timeMeasure.restrict (Ioc a (a+δ)), ¬t ≤ a := by
       filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht using not_le_of_gt ht.1
     filter_upwards [Measure.quasiMeasurePreserving_fst.ae ht] with z ht
-    exact (if_neg ht).symm
+    exact (ite_eq_right ht).symm
   rw [time_split,Measure.add_prod]
-  apply (memLp_two_iff_integrable_sq (hl.aestronglyMeasurable.add_measure hr.aestronglyMeasurable)).mpr
+  apply (memLp_two_iff_integrable_sq (hl.aestronglyMeasurable.add_measure
+      hr.aestronglyMeasurable)).mpr
   exact (memLp_two_iff_integrable_sq hl.aestronglyMeasurable).mp hl |>.add_measure
     ((memLp_two_iff_integrable_sq hr.aestronglyMeasurable).mp hr)
 
 /-- An actual predictable class representing the raw two-piece process. -/
+@[expose]
 def pasteH2 (a δ : ℝ≥0) (f : H2 𝓕 μ a)
     (g : H2 (CommonTimeShift.filtration 𝓕 a) μ δ) : H2 𝓕 μ (a+δ) :=
   (ProgressivePredictable.exists_predictable_Lp_of_progressive μ
     (progressive a
-      (show IsStronglyPredictable 𝓕 (fun t ω ↦ f (t,ω)) from Lp.stronglyMeasurable f).isStronglyProgressive.isProgressive
-      (show IsStronglyPredictable (CommonTimeShift.filtration 𝓕 a) (fun t ω ↦ g (t,ω)) from Lp.stronglyMeasurable g).isStronglyProgressive.isProgressive)
+      (show IsStronglyPredictable 𝓕 (fun t ω ↦ f (t,ω)) from Lp.stronglyMeasurable
+          f).isStronglyProgressive.isProgressive
+      (show IsStronglyPredictable (CommonTimeShift.filtration 𝓕 a)
+        (fun t ω ↦ g (t,ω)) from Lp.stronglyMeasurable g).isStronglyProgressive.isProgressive)
     (a+δ) 2 (raw_memLp a δ (fun t ω ↦ f (t,ω)) (fun t ω ↦ g (t,ω))
       (ambient_memLp a f) (ambient_memLp δ g))).choose
 
@@ -79,8 +85,10 @@ theorem pasteH2_ae (a δ : ℝ≥0) (f : H2 𝓕 μ a)
       Function.uncurry (paste a (fun t ω ↦ f (t,ω)) (fun t ω ↦ g (t,ω))) :=
   (ProgressivePredictable.exists_predictable_Lp_of_progressive μ
     (progressive a
-      (show IsStronglyPredictable 𝓕 (fun t ω ↦ f (t,ω)) from Lp.stronglyMeasurable f).isStronglyProgressive.isProgressive
-      (show IsStronglyPredictable (CommonTimeShift.filtration 𝓕 a) (fun t ω ↦ g (t,ω)) from Lp.stronglyMeasurable g).isStronglyProgressive.isProgressive)
+      (show IsStronglyPredictable 𝓕 (fun t ω ↦ f (t,ω)) from Lp.stronglyMeasurable
+          f).isStronglyProgressive.isProgressive
+      (show IsStronglyPredictable (CommonTimeShift.filtration 𝓕 a)
+        (fun t ω ↦ g (t,ω)) from Lp.stronglyMeasurable g).isStronglyProgressive.isProgressive)
     (a+δ) 2 (raw_memLp a δ (fun t ω ↦ f (t,ω)) (fun t ω ↦ g (t,ω))
       (ambient_memLp a f) (ambient_memLp δ g))).choose_spec
 
@@ -100,3 +108,5 @@ theorem shift_pasteH2 (a δ : ℝ≥0) (f : H2 𝓕 μ a)
   CommonPastedClasses.shift_paste a δ _ _ g _ Filter.EventuallyEq.rfl (pasteH2_ae a δ f g)
 
 end LinearStochastic.CommonH2Paste
+
+end

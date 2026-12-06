@@ -4,14 +4,19 @@ public import LinearStochastic.HilbertS2Energy
 public import LinearStochastic.CommonProcessSpace
 public import LinearStochastic.PaperControlProperties
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! Exact mathematical conventions for the manuscript's control space,
 Euclidean dimensions, intermediate empty matrices, and L² representatives. -/
 noncomputable section
 namespace LinearStochastic.PaperControlContract
 open MeasureTheory ProbabilityTheory Module
-open scoped NNReal
+open scoped _root_.NNReal
 open CommonItoMultichannel
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {𝓕 : Filtration ℝ≥0 mΩ} {r : ℕ}
@@ -38,9 +43,10 @@ with exactly its original values almost everywhere and exactly its real-clock
 expected energy. This is a proved representative theorem, not an assumption. -/
 theorem ordinary_control_class (T : ℝ≥0) (v : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin r))
     (hv : IsProgressive 𝓕 v)
-    (he : Integrable (fun z : ℝ≥0 × Ω=>‖v z.1 z.2‖^2) ((CommonItoCLM.timeMeasure_T T).prod μ)) :
+    (he : Integrable (fun z : ℝ≥0 × Ω=>‖v z.1 z.2‖ ^ 2) ((CommonItoCLM.timeMeasure_T T).prod μ)) :
     ∃ u : Lp (EuclideanSpace ℝ (Fin r)) 2 (spacetimeMeasure 𝓕 μ T),
-      (u : ℝ≥0 × Ω → EuclideanSpace ℝ (Fin r)) =ᵐ[(CommonItoCLM.timeMeasure_T T).prod μ] Function.uncurry v ∧
+      (u : ℝ≥0 × Ω →
+        EuclideanSpace ℝ (Fin r)) =ᵐ[(CommonItoCLM.timeMeasure_T T).prod μ] Function.uncurry v ∧
       ‖u‖^2=∫ ω,(∫ t in Set.Ioc 0 (T:ℝ),‖v t.toNNReal ω‖^2) ∂μ := by
   have hv2 := (energy_iff_memLp T v hv).mp he
   obtain ⟨u,hu⟩ := ProgressivePredictable.exists_predictable_Lp μ hv.isStronglyProgressive T 2 hv2
@@ -50,10 +56,13 @@ omit [IsProbabilityMeasure μ] in
 /-- The predictable L² class does not depend on a choice of representative. -/
 theorem control_class_unique (T : ℝ≥0) (v : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin r))
     (u u' : Lp (EuclideanSpace ℝ (Fin r)) 2 (spacetimeMeasure 𝓕 μ T))
-    (hu : (u : ℝ≥0 × Ω → EuclideanSpace ℝ (Fin r)) =ᵐ[(CommonItoCLM.timeMeasure_T T).prod μ] Function.uncurry v)
-    (hu' : (u' : ℝ≥0 × Ω → EuclideanSpace ℝ (Fin r)) =ᵐ[(CommonItoCLM.timeMeasure_T T).prod μ] Function.uncurry v) : u=u' := by
+    (hu : (u : ℝ≥0 × Ω →
+      EuclideanSpace ℝ (Fin r)) =ᵐ[(CommonItoCLM.timeMeasure_T T).prod μ] Function.uncurry v)
+    (hu' : (u' : ℝ≥0 × Ω →
+      EuclideanSpace ℝ (Fin r)) =ᵐ[(CommonItoCLM.timeMeasure_T T).prod μ] Function.uncurry v)
+        : u=u' := by
   apply Lp.ext
-  exact (Lp.stronglyMeasurable u).ae_eq_trim_of_stronglyMeasurable 𝓕.predictable_le_prod
+  exact (Lp.stronglyMeasurable u).ae_eq_trim_of_stronglyMeasurable (predictable_le_prod 𝓕)
     (Lp.stronglyMeasurable u') (hu.trans hu'.symm)
 
 /-- The state, input and joint-noise Hilbert spaces have exactly the paper's
@@ -79,3 +88,5 @@ theorem empty_rank (a b : ℕ) (M : Matrix (Fin 0) (Fin b) ℝ) (N : Matrix (Fin
   simp [hM,hN]
 
 end LinearStochastic.PaperControlContract
+
+end

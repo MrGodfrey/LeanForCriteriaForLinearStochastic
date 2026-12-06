@@ -3,16 +3,18 @@ module
 public import LinearStochastic.PaperControlProperties
 public import LinearStochastic.AlgebraStaircaseTermination
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! The actual orthogonal-elimination state returns exactly the stochastic
 classification. Zero residual and zero retained width are actual computed
 stopping conditions, not hypotheses about controllability. -/
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.StaircaseControlClassification
 open MeasureTheory ProbabilityTheory Module
-open scoped NNReal
+open scoped _root_.NNReal
 open PaperControlProperties Staircase
 
 section General
@@ -22,8 +24,8 @@ variable {E U ι : Type}
   (s : AdjointCoefficients (𝕜:=ℝ) (E:=E) (U:=U) (ι:=ι))
 
 /-- A genuine zero residual at any stage fixes the terminal returned space. -/
-theorem residual_zero_final (k : ℕ) (hk : k≤finrank ℝ E)
-    (hz : finrank ℝ (residual s (iterate s k).Q (iterate s k).V).range=0) :
+theorem residual_zero_final (k : ℕ) (hk : k ≤ finrank ℝ E)
+    (hz : finrank ℝ (residual s (iterate s k).Q (iterate s k).V).range = 0) :
     s.flag (finrank ℝ E)=(iterate s k).V.range := by
   rw [iterate_residual_rank,←stepRank_eq_prescribedDelta_increment] at hz
   have hh := s.stationary_of_step_eq ((stepRank_zero_iff_stationary s k).mp hz) (finrank ℝ E-k)
@@ -31,15 +33,15 @@ theorem residual_zero_final (k : ℕ) (hk : k≤finrank ℝ E)
   simpa only [iterate_range] using hh
 
 /-- An actual zero retained space also remains zero through the terminal stage. -/
-theorem zero_space_final (k : ℕ) (hk : k≤finrank ℝ E)
+theorem zero_space_final (k : ℕ) (hk : k ≤ finrank ℝ E)
     (hz : (iterate s k).V.range=⊥) : s.flag (finrank ℝ E)=⊥ := by
   rw [iterate_range] at hz
   exact bot_unique ((s.flag_antitone hk).trans_eq hz)
 
 /-- In either actual stopping branch, the returned space is exactly V*. -/
-theorem stop_returns_terminal (k : ℕ) (hk : k≤finrank ℝ E)
+theorem stop_returns_terminal (k : ℕ) (hk : k ≤ finrank ℝ E)
     (hstop : (iterate s k).V.range=⊥ ∨
-      finrank ℝ (residual s (iterate s k).Q (iterate s k).V).range=0) :
+      finrank ℝ (residual s (iterate s k).Q (iterate s k).V).range = 0) :
     s.flag (finrank ℝ E)=(iterate s k).V.range := by
   rcases hstop with hz|hz
   · exact (zero_space_final s k hk hz).trans hz.symm
@@ -53,6 +55,7 @@ theorem no_columns_iff (k : ℕ) :
 end General
 
 /-- The actual Euclidean adjoint coefficients used by the reduced algorithm. -/
+@[expose]
 def systemCoefficients {n r m : ℕ}
     (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin r) ℝ)
     (C : Fin m → Matrix (Fin n) (Fin n) ℝ) (D : Fin m → Matrix (Fin n) (Fin r) ℝ) :=
@@ -69,9 +72,12 @@ orthogonal-elimination state, by the displayed zero-space and joint-rank tests. 
 theorem stopped_classification (hn : 0 < n) (hm : 0 < m) (T : ℝ≥0) (hT : 0 < T)
     (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin r) ℝ)
     (C : Fin m → Matrix (Fin n) (Fin n) ℝ) (D : Fin m → Matrix (Fin n) (Fin r) ℝ)
-    (k : ℕ) (hk : k≤n)
-    (hstop : 
-      (iterate (systemCoefficients A B C D) k).V.range=⊥ ∨ finrank ℝ (residual (systemCoefficients A B C D) (iterate (systemCoefficients A B C D) k).Q (iterate (systemCoefficients A B C D) k).V).range=0)
+    (k : ℕ) (hk : k ≤ n)
+    (hstop :
+      (iterate (systemCoefficients A B C D) k).V.range=⊥ ∨
+        finrank ℝ (residual (systemCoefficients A B C D)
+          (iterate (systemCoefficients A B C D) k).Q (iterate
+              (systemCoefficients A B C D) k).V).range = 0)
     (p : Property) :
     Holds hW hWm hInd p T A B C D ↔
       let s := systemCoefficients A B C D
@@ -100,12 +106,14 @@ theorem terminates_and_classifies (hn : 0 < n) (hm : 0 < m) (T : ℝ≥0) (hT : 
   have hs := stops_within_dimension s
   simp only [finrank_euclideanSpace_fin] at hs
   rcases hs with ⟨k,hk,hz⟩|hz
-  · exact ⟨k,hk.le,Or.inl ⟨hk,hz⟩,stopped_classification hW hWm hInd hn hm T hT A B C D k hk.le (Or.inr hz)⟩
+  · exact ⟨k,hk.le,Or.inl ⟨hk,hz⟩,stopped_classification hW hWm hInd hn hm T hT A B C D k hk.le
+      (Or.inr hz)⟩
   · have hz' : (iterate (systemCoefficients A B C D) n).V.range=⊥ := by
       rw [iterate_range] at hz ⊢
       change s.flag n = ⊥
       simpa only [finrank_euclideanSpace_fin] using hz
-    exact ⟨n,le_rfl,Or.inr hz',stopped_classification hW hWm hInd hn hm T hT A B C D n le_rfl (Or.inl hz')⟩
+    exact ⟨n,le_rfl,Or.inr hz',stopped_classification hW hWm hInd hn hm T hT A B C D n le_rfl
+        (Or.inl hz')⟩
 
 /-- The early zero-residual branch, when the current retained space is
 nonzero as in the live loop, correctly returns failure of all four properties. -/
@@ -113,9 +121,11 @@ theorem zero_residual_nonzero_none (hn : 0 < n) (hm : 0 < m) (T : ℝ≥0) (hT :
     (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin r) ℝ)
     (C : Fin m → Matrix (Fin n) (Fin n) ℝ) (D : Fin m → Matrix (Fin n) (Fin r) ℝ)
     (k : ℕ) (hk : k<n)
-    (hz : 
-      finrank ℝ (residual (systemCoefficients A B C D) (iterate (systemCoefficients A B C D) k).Q (iterate (systemCoefficients A B C D) k).V).range=0)
-    (hne : 
+    (hz :
+      finrank ℝ (residual (systemCoefficients A B C D)
+        (iterate (systemCoefficients A B C D) k).Q (iterate
+            (systemCoefficients A B C D) k).V).range = 0)
+    (hne :
       (iterate (systemCoefficients A B C D) k).V.range≠⊥) :
     ∀ p, ¬Holds hW hWm hInd p T A B C D := by
   intro p hp
@@ -126,9 +136,9 @@ joint-rank test decides EC for the actual stochastic system. -/
 theorem zero_columns_success (hn : 0 < n) (hm : 0 < m) (T : ℝ≥0) (hT : 0 < T)
     (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin r) ℝ)
     (C : Fin m → Matrix (Fin n) (Fin n) ℝ) (D : Fin m → Matrix (Fin n) (Fin r) ℝ)
-    (k : ℕ) (hk : k≤n)
-    (hz : 
-      finrank ℝ (iterate (systemCoefficients A B C D) k).VSpace=0) :
+    (k : ℕ) (hk : k ≤ n)
+    (hz :
+      finrank ℝ (iterate (systemCoefficients A B C D) k).VSpace = 0) :
     ∀ p, Holds hW hWm hInd p T A B C D ↔ (p=.EC → (SurjectiveMatrices.stack D).rank=m*n) := by
   let s := systemCoefficients A B C D
   have he := (no_columns_iff s k).mp hz
@@ -137,3 +147,5 @@ theorem zero_columns_success (hn : 0 < n) (hm : 0 < m) (T : ℝ≥0) (hT : 0 < T
     (and_iff_right he)
 
 end LinearStochastic.StaircaseControlClassification
+
+end

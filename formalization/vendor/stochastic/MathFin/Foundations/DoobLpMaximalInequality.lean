@@ -8,6 +8,7 @@ module
 /- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
 
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.Probability.Martingale.OptionalStopping
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.CondJensen
 public import Mathlib.Analysis.SpecialFunctions.Pow.Integral
@@ -283,9 +284,14 @@ private lemma fubini_swap
             {ω | s ≤ runMax f n ω}.indicator
               (fun ω ↦ ENNReal.ofReal (f n ω)) ω) t))
       (volume.prod μ) := by
-    refine (Measurable.indicator ?_ ?_).aemeasurable
-    · exact hF_meas
-    · exact measurable_fst measurableSet_Ioi
+    have hS : MeasurableSet (Prod.fst ⁻¹' (Set.Ioi (0 : ℝ)) : Set (ℝ × Ω)) :=
+      measurable_fst (measurableSet_Ioi)
+    refine ((hF_meas.indicator hS).aemeasurable (μ := volume.prod μ)).congr ?_
+    filter_upwards [] with z
+    rcases z with ⟨t, ω⟩
+    by_cases ht : t ∈ (Set.Ioi (0 : ℝ))
+    · by_cases hw : t ≤ runMax f n ω <;> simp [Set.indicator, ht, hw, Function.uncurry]
+    · simp [Set.indicator, ht, Function.uncurry]
   rw [lintegral_lintegral_swap hSwap_meas]
   -- Now have ∫⁻ ω, ∫⁻ t, indicator(Ioi 0) F(t,ω) ∂volume ∂μ.
   -- For each ω, the inner is the integral over Ioi 0 of
@@ -509,9 +515,19 @@ private lemma fubini_swap_truncated
             {ω | s ≤ runMax f n ω}.indicator
               (fun ω ↦ ENNReal.ofReal (f n ω)) ω) t))
       (volume.prod μ) := by
-    refine (Measurable.indicator ?_ ?_).aemeasurable
-    · exact hF_meas
-    · exact measurable_fst (measurableSet_Ioi.inter measurableSet_Iic)
+    have hS : MeasurableSet (Prod.fst ⁻¹' (Set.Ioi (0 : ℝ) ∩ Set.Iic K) : Set (ℝ × Ω)) :=
+      measurable_fst (measurableSet_Ioi.inter measurableSet_Iic)
+    refine ((hF_meas.indicator hS).aemeasurable (μ := volume.prod μ)).congr ?_
+    filter_upwards [] with z
+    rcases z with ⟨t, ω⟩
+    by_cases ht : t ∈ (Set.Ioi (0 : ℝ) ∩ Set.Iic K)
+    · change 0 < t ∧ t ≤ K at ht
+      by_cases hw : t ≤ runMax f n ω <;> simp [Set.indicator, ht.1, ht.2, hw, Function.uncurry]
+    · change ¬ (0 < t ∧ t ≤ K) at ht
+      by_cases hpos : 0 < t
+      · have hK : ¬ t ≤ K := fun h => ht ⟨hpos, h⟩
+        simp [Set.indicator, hK, Function.uncurry]
+      · simp [Set.indicator, hpos, Function.uncurry]
   rw [lintegral_lintegral_swap hSwap_meas]
   apply lintegral_congr_ae
   filter_upwards with ω
@@ -594,11 +610,11 @@ private lemma A_K_le_layer_integral
         if t ≤ K then μ {ω | t ≤ runMax f n ω} else 0 := by
     intro t ht
     by_cases hle : t ≤ K
-    · simp only [hle, if_true]
+    · simp only [hle, ite_true]
       congr 1
       ext ω
       simp [hle]
-    · simp only [hle, if_false]
+    · simp only [hle, ite_false]
       rw [show {ω | t ≤ min (runMax f n ω) K} = ∅ by
         ext ω
         simp [hle]]
@@ -643,7 +659,7 @@ private lemma A_K_le_layer_integral
       intro t ht
       change μ {ω | t ≤ min (runMax f n ω) K} * _ =
             μ {ω | t ≤ runMax f n ω} * _
-      rw [h_ZK_set t ht.1, if_pos ht.2]
+      rw [h_ZK_set t ht.1, ite_eq_left ht.2]
     rw [h_left, h_zero_right, add_zero]
   rw [h_split]
   -- Now apply layer_integrand_bound pointwise.
@@ -835,13 +851,13 @@ private lemma eLpNorm_eq_lintegral_ofReal_pow
   have hp_ne_zero : (ENNReal.ofReal p) ≠ 0 := by
     simp [hp_pos]
   have hp_ne_top : (ENNReal.ofReal p) ≠ ⊤ := ENNReal.ofReal_ne_top
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp_ne_zero hp_ne_top hf_meas]
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp_ne_zero hp_ne_top hf_meas]
   rw [ENNReal.toReal_ofReal hp_pos.le]
   congr 1
   apply lintegral_congr_ae
   filter_upwards with ω
   have : ‖f ω‖ₑ = ENNReal.ofReal (f ω) := by
-    rw [Real.enorm_eq_ofReal (hf_nn ω)]
+    rw [Real.eNorm_eq_ofReal (hf_nn ω)]
   rw [this, ENNReal.ofReal_rpow_of_nonneg (hf_nn ω) hp_pos.le]
 
 /-- Auxiliary finiteness lemma: if `∫⁻ (f n)^p ∂μ < ∞` for a non-negative submartingale
@@ -1062,7 +1078,7 @@ private lemma runMaxNorm_mono (f : ℕ → Ω → ℝ) (ω : Ω) : Monotone (fun
 noncomputable def enormSup (f : ℕ → Ω → ℝ) (ω : Ω) : ℝ≥0∞ := ⨆ k : ℕ, ‖f k ω‖ₑ
 
 lemma measurable_enormSup (hf : ∀ k, Measurable (f k)) : Measurable (enormSup f) :=
-  Measurable.iSup fun k ↦ (hf k).enorm
+  Measurable.iSup fun k ↦ (hf k).eNorm
 
 /-- Each `f k` of a martingale is measurable for the ambient σ-algebra. -/
 private lemma measurable_of_martingale (hf : Martingale f 𝒢 μ) (k : ℕ) : Measurable (f k) :=
@@ -1100,7 +1116,7 @@ private lemma lintegral_ofReal_runMaxNorm_rpow_le [IsFiniteMeasure μ] (hp : 1 <
   have hDoob : eLpNorm (fun ω ↦ runMaxNorm f n ω) (ENNReal.ofReal p) μ
       ≤ ENNReal.ofReal (p / (p - 1)) * ENNReal.ofReal R :=
     (Martingale.eLpNorm_norm_runMax_le hf hp n).trans (by gcongr; exact hbound _)
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simp [hp_pos]) ENNReal.ofReal_ne_top
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simp [hp_pos]) ENNReal.ofReal_ne_top
       (show AEStronglyMeasurable (runMaxNorm f n) μ from
         (Finset.measurable_range_sup'' (n := n) (fun k _ ↦
           (measurable_of_martingale hf k).norm)).aestronglyMeasurable),
@@ -1108,7 +1124,7 @@ private lemma lintegral_ofReal_runMaxNorm_rpow_le [IsFiniteMeasure μ] (hp : 1 <
   have hpow := ENNReal.rpow_le_rpow hDoob hp_pos.le
   rw [← ENNReal.rpow_mul, one_div, inv_mul_cancel₀ hp_pos.ne', ENNReal.rpow_one] at hpow
   refine le_trans (le_of_eq <| lintegral_congr fun ω ↦ ?_) hpow
-  rw [Real.enorm_of_nonneg (runMaxNorm_nonneg f n ω),
+  rw [Real.eNorm_of_nonneg (runMaxNorm_nonneg f n ω),
       ENNReal.ofReal_rpow_of_nonneg (runMaxNorm_nonneg f n ω) hp_pos.le]
 
 /-- Monotone-convergence bound on `∫⁻ (enormSup f ω)^p ∂μ`. -/
@@ -1160,14 +1176,15 @@ lemma dominator_memLp [IsFiniteMeasure μ] (hp : 1 < p) (hf : Martingale f 𝒢 
     (hbound : ∀ n, eLpNorm (f n) (ENNReal.ofReal p) μ ≤ ENNReal.ofReal R) :
     MemLp (dominator f) (ENNReal.ofReal p) μ := by
   have hp_pos : 0 < p := lt_trans zero_lt_one hp
-  have hmeas : AEStronglyMeasurable (dominator f) μ := (measurable_dominator (measurable_of_martingale hf)).aestronglyMeasurable
+  have hmeas : AEStronglyMeasurable (dominator f) μ :=
+    (measurable_dominator (measurable_of_martingale hf)).aestronglyMeasurable
   change eLpNorm (dominator f) (ENNReal.ofReal p) μ < ⊤
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simp [hp_pos]) ENNReal.ofReal_ne_top hmeas,
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simp [hp_pos]) ENNReal.ofReal_ne_top hmeas,
       ENNReal.toReal_ofReal hp_pos.le]
   refine ENNReal.rpow_lt_top_of_nonneg (by positivity) (lt_of_le_of_lt ?_
     (enormSup_rpow_lintegral_lt_top hp hf hbound)).ne
   refine lintegral_mono fun ω ↦ ENNReal.rpow_le_rpow ?_ hp_pos.le
-  rw [dominator, Real.enorm_of_nonneg ENNReal.toReal_nonneg]
+  rw [dominator, Real.eNorm_of_nonneg ENNReal.toReal_nonneg]
   exact ENNReal.ofReal_toReal_le
 
 lemma norm_le_dominator [IsFiniteMeasure μ] (hp : 1 < p) (hf : Martingale f 𝒢 μ)
@@ -1175,7 +1192,7 @@ lemma norm_le_dominator [IsFiniteMeasure μ] (hp : 1 < p) (hf : Martingale f �
     ∀ᵐ ω ∂μ, ‖f n ω‖ ≤ dominator f ω := by
   filter_upwards [enormSup_lt_top_ae hp hf hbound] with ω hlt
   rw [show ‖f n ω‖ = (‖f n ω‖ₑ).toReal by
-    rw [Real.enorm_eq_ofReal_abs, ENNReal.toReal_ofReal (abs_nonneg _), Real.norm_eq_abs]]
+    rw [Real.eNorm_eq_ofReal_abs, ENNReal.toReal_ofReal (abs_nonneg _), Real.norm_eq_abs]]
   exact ENNReal.toReal_mono hlt.ne <| le_iSup (fun k : ℕ ↦ ‖f k ω‖ₑ) n
 
 end LpDominator

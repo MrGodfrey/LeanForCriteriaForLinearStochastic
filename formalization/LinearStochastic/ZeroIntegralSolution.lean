@@ -4,12 +4,16 @@ public import LinearStochastic.LinearDuality
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
 public import Mathlib.MeasureTheory.Measure.OpenPos
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 noncomputable section
 namespace LinearStochastic.ZeroIntegralSolution
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace BigOperators Topology
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators _root_.Topology
 open CommonItoMultichannel VectorItoProduct LinearDuality
 
 section Drift
@@ -33,7 +37,8 @@ theorem drift_zero_of_primitive_zero (T : ℝ) (hT : 0 < T) (f : ℝ → E)
   have hall := Measure.eqOn_Ioc_of_ae_eq volume he (hc.mono Ioc_subset_Icc_self) continuousOn_const
   change ∀ᵐ t ∂volume.restrict (Ioc 0 T), f t = 0
   rw [ae_restrict_iff' measurableSet_Ioc]
-  filter_upwards [hi.ae_hasDerivAt_integral,show ∀ᵐ t : ℝ ∂volume, t ≠ T by simp [ae_iff]] with t ht hne
+  filter_upwards [hi.ae_hasDerivAt_integral,show ∀ᵐ t : ℝ ∂volume, t ≠
+    T by simp [ae_iff]] with t ht hne
   intro htm
   have htu : t ∈ uIcc 0 T := by simpa only [uIcc_of_le hT.le] using Ioc_subset_Icc_self htm
   have hd := ht htu 0 left_mem_uIcc
@@ -74,6 +79,6 @@ theorem diffusion_zero_of_zero_solution
   exact norm_eq_zero.mp (sq_eq_zero_iff.mp (hs i))
 end Stochastic
 
-#print axioms drift_zero_of_primitive_zero
-#print axioms diffusion_zero_of_zero_solution
 end LinearStochastic.ZeroIntegralSolution
+
+end

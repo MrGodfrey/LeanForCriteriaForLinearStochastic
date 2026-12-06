@@ -4,19 +4,24 @@ public import LinearStochastic.SwitchingControl
 public import LinearStochastic.SwitchingTerminalLimit
 public import LinearStochastic.HilbertRestartUniqueness
 
-@[expose] public section
+public section
+
+open _root_.Filter
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
+open _root_.Topology
 
 /-! The genuine full-horizon S² solution driven by the constructed total
 control agrees with every recursively solved interval. Its true terminal
 random variable is zero, by the already proved moment limit and S² continuity. -/
-set_option maxHeartbeats 2000000
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.SwitchingState
 open MeasureTheory ProbabilityTheory Set Filter Topology
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel LinearDuality SectionLinearDuality
-open FeedbackIntervalRestart SwitchingFeedbackFamily SwitchingTimeMesh SwitchingRates SwitchingDynamics
+open FeedbackIntervalRestart SwitchingFeedbackFamily SwitchingTimeMesh SwitchingRates
+    SwitchingDynamics
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {n r m : ℕ} [Nonempty (Fin n)]
   {W : Fin m → ℝ≥0 → Ω → ℝ} {𝓕 : Filtration ℝ≥0 mΩ} [𝓕.IsComplete μ]
@@ -52,22 +57,28 @@ structure State where
   solution : SectionIntegralSolution (EuclideanSpace.basisFun (Fin n) ℝ)
     (fun i => (hW i).toIsPreBrownianReal) hWm T ξ₀.val
     (A.toEuclideanLin.toContinuousLinearMap.compLp X+
-      B.toEuclideanLin.toContinuousLinearMap.compLp (SwitchingControl.total hW hWm T A B C D f ξ₀ q i₀))
+      B.toEuclideanLin.toContinuousLinearMap.compLp (SwitchingControl.total hW hWm T A B C D f ξ₀ q
+          i₀))
     (fun i => (C i).toEuclideanLin.toContinuousLinearMap.compLp X+
-      (D i).toEuclideanLin.toContinuousLinearMap.compLp (SwitchingControl.total hW hWm T A B C D f ξ₀ q i₀)) X (path T)
+      (D i).toEuclideanLin.toContinuousLinearMap.compLp
+          (SwitchingControl.total hW hWm T A B C D f ξ₀ q i₀)) X (path T)
   equation : ∀ t, t ≤ T → path t =ᵐ[μ] integralState (EuclideanSpace.basisFun (Fin n) ℝ)
     (fun i => (hW i).toIsPreBrownianReal) hWm T ξ₀.val
     (A.toEuclideanLin.toContinuousLinearMap.compLp X+
-      B.toEuclideanLin.toContinuousLinearMap.compLp (SwitchingControl.total hW hWm T A B C D f ξ₀ q i₀))
+      B.toEuclideanLin.toContinuousLinearMap.compLp (SwitchingControl.total hW hWm T A B C D f ξ₀ q
+          i₀))
     (fun i => (C i).toEuclideanLin.toContinuousLinearMap.compLp X+
-      (D i).toEuclideanLin.toContinuousLinearMap.compLp (SwitchingControl.total hW hWm T A B C D f ξ₀ q i₀)) (t:ℝ)
+      (D i).toEuclideanLin.toContinuousLinearMap.compLp
+          (SwitchingControl.total hW hWm T A B C D f ξ₀ q i₀)) (t:ℝ)
 
 theorem exists_state : Nonempty (State hW hWm T A B C D f ξ₀ q i₀) := by
   obtain ⟨X,R,hp,hc,h2,hr,hi,hs,_,he⟩ := HilbertBrownianPath.exists_full_solution
     (EuclideanSpace.basisFun (Fin n) ℝ) (EuclideanSpace.basisFun (Fin r) ℝ) hW hWm i₀ T
     A.toEuclideanLin.toContinuousLinearMap B.toEuclideanLin.toContinuousLinearMap
-    (fun i => (C i).toEuclideanLin.toContinuousLinearMap) (fun i => (D i).toEuclideanLin.toContinuousLinearMap)
-    ξ₀.val (initial_measurable T ξ₀) ξ₀.property.2 (SwitchingControl.total hW hWm T A B C D f ξ₀ q i₀)
+    (fun i => (C i).toEuclideanLin.toContinuousLinearMap)
+      (fun i => (D i).toEuclideanLin.toContinuousLinearMap)
+    ξ₀.val (initial_measurable T ξ₀) ξ₀.property.2 (SwitchingControl.total hW hWm T A B C D f ξ₀ q
+        i₀)
   exact ⟨⟨X,R,hp,hc,h2,hr,hi,hs,he⟩⟩
 
 omit [𝓕.IsComplete μ] in
@@ -78,8 +89,10 @@ theorem piece_equation (j : ℕ) : ∀ t, t ≤ duration T j →
       (A.toEuclideanLin.toContinuousLinearMap.compLp (q.piece j).X+
         B.toEuclideanLin.toContinuousLinearMap.compLp (control hW hWm T A B C D f ξ₀ q j))
       (fun i => (C i).toEuclideanLin.toContinuousLinearMap.compLp (q.piece j).X+
-        (D i).toEuclideanLin.toContinuousLinearMap.compLp (control hW hWm T A B C D f ξ₀ q j)) (t:ℝ) := by
-  simpa only [SwitchingDynamics.control,←MatrixFeedbackPath.closed_loop_compLp] using (q.piece j).equation
+        (D i).toEuclideanLin.toContinuousLinearMap.compLp (control hW hWm T A B C D f ξ₀ q j)) (t:ℝ)
+          := by
+  simpa only [SwitchingDynamics.control,←MatrixFeedbackPath.closed_loop_compLp] using
+      (q.piece j).equation
 
 variable (g : State hW hWm T A B C D f ξ₀ q i₀)
 
@@ -95,10 +108,12 @@ theorem one_restart (hT : 0 < T) (hT1 : T ≤ 1) (j : ℕ)
   exact HilbertRestartUniqueness.restart
     (EuclideanSpace.basisFun (Fin n) ℝ) (EuclideanSpace.basisFun (Fin r) ℝ) hW hWm i₀ T
     A.toEuclideanLin.toContinuousLinearMap B.toEuclideanLin.toContinuousLinearMap
-    (fun i => (C i).toEuclideanLin.toContinuousLinearMap) (fun i => (D i).toEuclideanLin.toContinuousLinearMap)
+    (fun i => (C i).toEuclideanLin.toContinuousLinearMap)
+      (fun i => (D i).toEuclideanLin.toContinuousLinearMap)
     ξ₀.val (initial_measurable T ξ₀) ξ₀.property.2
     (SwitchingControl.total hW hWm T A B C D f ξ₀ q i₀) g.X (g.path T) g.solution
-    (time T j) (duration T j) (SwitchingControl.inside T j) (q.initials j).val hη (q.initials j).property.2
+    (time T j) (duration T j) (SwitchingControl.inside T j)
+      (q.initials j).val hη (q.initials j).property.2
     (control hW hWm T A B C D f ξ₀ q j) (q.piece j).X ((q.piece j).path (duration T j))
     (q.piece j).solution g.path (q.piece j).path g.equation
     (piece_equation hW hWm T A B C D f ξ₀ q j) hj
@@ -111,7 +126,8 @@ theorem at_mesh (hT : 0 < T) (hT1 : T ≤ 1) :
   | zero =>
     rw [q.initial_zero]
     have he : g.path (time T 0) = g.path 0 := congrArg g.path (time_zero T)
-    have hea : g.path (time T 0) =ᵐ[μ] g.path 0 := Filter.Eventually.of_forall (fun ω => congrFun he ω)
+    have hea : g.path (time T 0) =ᵐ[μ] g.path 0 :=
+      Filter.Eventually.of_forall (fun ω => congrFun he ω)
     exact hea.trans g.initial
   | succ j ih =>
     have he := (one_restart hW hWm T A B C D f ξ₀ q i₀ g hT hT1 j ih).2 (duration T j) le_rfl
@@ -126,7 +142,8 @@ theorem agrees_on_piece (hT : 0 < T) (hT1 : T ≤ 1) (j : ℕ) :
 theorem terminal_zero (hT : 0 < T) (hT1 : T ≤ 1) : g.path T =ᵐ[μ] 0 := by
   have hseq : (fun j => ∫ ω, ‖g.path (time T j) ω‖^2 ∂μ) = moment hW hWm T A B C D f ξ₀ q := by
     funext j
-    exact integral_congr_ae ((at_mesh hW hWm T A B C D f ξ₀ q i₀ g hT hT1 j).fun_comp (fun x => ‖x‖^2))
+    exact integral_congr_ae ((at_mesh hW hWm T A B C D f ξ₀ q i₀ g hT hT1 j).fun_comp (fun x
+        => ‖x‖^2))
   have hRT := SectionTerminalSpace.SectionIntegralSolution.terminal_memLp
     (EuclideanSpace.basisFun (Fin n) ℝ) (fun i => (hW i).toIsPreBrownianReal) hWm T
     ξ₀.val (g.path T) _ g.X _ g.solution ξ₀.property.2
@@ -137,3 +154,5 @@ theorem terminal_zero (hT : 0 < T) (hT1 : T ≤ 1) : g.path T =ᵐ[μ] 0 := by
   exact SwitchingSummability.moment_tendsto_zero hW hWm T A B C D f ξ₀ q hT hT1
 
 end LinearStochastic.SwitchingState
+
+end

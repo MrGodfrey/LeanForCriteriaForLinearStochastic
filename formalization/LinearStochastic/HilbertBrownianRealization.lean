@@ -4,16 +4,21 @@ public import LinearStochastic.HilbertSectionCoordinates
 public import LinearStochastic.CoordinatePathSolution
 public import LinearStochastic.CommonBrownianSections
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Every genuine Hilbert section solution is the same L² state and terminal
 as a progressive continuous S² solution of the original equation. This closes
 the analytic gap between section-based reachability and the paper's solution. -/
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.HilbertBrownianRealization
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel CommonVectorPicard CommonLocalSolution LpOrthonormalCoordinates
 open VectorItoProduct LinearDuality SectionLinearDuality HilbertLocalSolution
 open HilbertSectionCoordinates CoordinatePathSolution
@@ -30,19 +35,24 @@ variable {Ω E U κ τ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} 
   (C : ι → E →L[ℝ] E) (D : ι → U →L[ℝ] E)
   (ξ : Ω → E) (hξ : StronglyMeasurable[𝓕 0] ξ) (hξ2 : MemLp ξ 2 μ)
   (u : Lp U 2 (spacetimeMeasure 𝓕 μ T)) (X : Lp E 2 (spacetimeMeasure 𝓕 μ T)) (XT : Ω → E)
-  (hX : SectionIntegralSolution b (fun i => (hW i).toIsPreBrownianReal) hWm T ξ (A.compLp X+B.compLp u)
-    (fun i => (C i).compLp X+(D i).compLp u) X XT)
+  (hX : SectionIntegralSolution b (fun i => (hW i).toIsPreBrownianReal) hWm T ξ
+      (A.compLp X + B.compLp u)
+    (fun i => (C i).compLp X + (D i).compLp u) X XT)
 
 /-- The actual scalar solution constructed from the supplied vector L² class. -/
-def coordinateSolution : CommonSolutionData.Solution (𝓕:=𝓕) (fun i => (hW i).toIsPreBrownianReal) hWm T
+@[expose]
+def coordinateSolution : CommonSolutionData.Solution (𝓕:=𝓕)
+    (fun i => (hW i).toIsPreBrownianReal) hWm T
     (coefficientMatrix b b A) (coefficientMatrix b c B)
     (fun i => coefficientMatrix b b (C i)) (fun i => coefficientMatrix b c (D i))
     (fun j ω => inner ℝ (b j) (ξ ω)) (fun j => coordinate c j u) :=
   CommonBrownianSections.ofSections hW hWm i₀ T _ _ _ _ _
     (fun j => (innerSL ℝ (b j)).continuous.comp_stronglyMeasurable hξ)
     (fun j => (innerSL ℝ (b j)).comp_memLp' hξ2) _ (fun j => coordinate b j X)
-    (CommonSectionSolution.sections_of_real (fun i => (hW i).toIsPreBrownianReal) hWm T _ _ _ _ _ _ _ (fun j => by
-      simpa only [drift_coordinates b c T A B u X,noise_coordinates b c T C D u X,innerSL_apply_apply] using
+    (CommonSectionSolution.sections_of_real (fun i =>
+        (hW i).toIsPreBrownianReal) hWm T _ _ _ _ _ _ _ (fun j => by
+      simpa only [drift_coordinates b c T A B u X,noise_coordinates b c T C D u X,
+          innerSL_apply_apply] using
         sections_coordinates b (fun i => (hW i).toIsPreBrownianReal) hWm T ξ XT _ _ X hX j))
 
 /-- Endpoint identification uses the independent terminal integral equation. -/
@@ -53,7 +63,8 @@ theorem coordinateSolution_terminal (j : κ) :
     (fun j ω => inner ℝ (b j) (XT ω)) _ j
   apply CommonSectionSolution.terminal_of_real (fun i => (hW i).toIsPreBrownianReal) hWm T
   intro a
-  simpa only [drift_coordinates b c T A B u X,noise_coordinates b c T C D u X,innerSL_apply_apply] using
+  simpa only [drift_coordinates b c T A B u X,noise_coordinates b c T C D u X,
+      innerSL_apply_apply] using
     terminal_coordinates b (fun i => (hW i).toIsPreBrownianReal) hWm T ξ XT _ _ X hX a
 
 include c i₀ hξ hξ2 hX in
@@ -66,7 +77,8 @@ theorem exists_realization : ∃ R : ℝ≥0 → Ω → E,
     MemLp (ContinuousDoobL2.pathSup R T) 2 μ ∧
     ((X : ℝ≥0 × Ω → E) =ᵐ[(CommonItoCLM.timeMeasure_T T).prod μ] Function.uncurry R) ∧
     (R 0 =ᵐ[μ] ξ) ∧ (R T =ᵐ[μ] XT) ∧
-    (∀ t, t ≤ T → R t =ᵐ[μ] integralState b (fun i => (hW i).toIsPreBrownianReal) hWm T ξ (A.compLp X+B.compLp u)
+    (∀ t, t ≤ T → R t =ᵐ[μ] integralState b (fun i => (hW i).toIsPreBrownianReal) hWm T ξ
+        (A.compLp X+B.compLp u)
       (fun i => (C i).compLp X+(D i).compLp u) (t:ℝ)) := by
   let q := coordinateSolution b c hW hWm i₀ T A B C D ξ hξ hξ2 u X XT hX
   have hq : assemble (mΛ:=𝓕.predictable) b q.X = X := assemble_coordinates (mΛ:=𝓕.predictable) b X
@@ -74,7 +86,7 @@ theorem exists_realization : ∃ R : ℝ≥0 → Ω → E,
       =ᵐ[(CommonItoCLM.timeMeasure_T T).prod μ] Function.uncurry (reconstruct b q.path) := by
     have hall : ∀ᵐ z ∂(CommonItoCLM.timeMeasure_T T).prod μ, ∀ j, q.X j z = q.path j z.1 z.2 := by
       rw [ae_all_iff]; exact q.representative
-    have ha := ae_of_ae_trim 𝓕.predictable_le_prod (assemble_ae (mΛ:=𝓕.predictable) b q.X)
+    have ha := ae_of_ae_trim (predictable_le_prod 𝓕) (assemble_ae (mΛ:=𝓕.predictable) b q.X)
     rw [hq] at ha
     filter_upwards [ha,hall] with z ha hq
     rw [ha]
@@ -97,7 +109,8 @@ theorem exists_realization : ∃ R : ℝ≥0 → Ω → E,
     simpa only [reconstruct,hω] using b.sum_repr' (XT ω)
   refine ⟨reconstruct b q.path,reconstruct_progressive b q.path
     (fun j => (q.progressive j).isStronglyProgressive),hc,
-    reconstruct_S2 b T q.path (fun j => (q.progressive j).isStronglyProgressive) q.continuous q.squareSup,
+    reconstruct_S2 b T q.path (fun j => (q.progressive j).isStronglyProgressive) q.continuous
+        q.squareSup,
     hspace,hstart,hend,?_⟩
   intro t ht
   have he := integral_ae b (fun i => (hW i).toIsPreBrownianReal) hWm T t ht _ _ _ q.path q.equation
@@ -113,3 +126,5 @@ theorem exists_realization : ∃ R : ℝ≥0 → Ω → E,
   exact he
 
 end LinearStochastic.HilbertBrownianRealization
+
+end

@@ -5,15 +5,18 @@ public import LinearStochastic.HilbertPathSupBound
 public import LinearStochastic.HilbertBrownianRealization
 public import LinearStochastic.ProgressiveControlSection
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Uniform full S² estimates in the original Hilbert norm for the actual
 ordinary-progressive controlled paths and original Brownian drivers. -/
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.HilbertFullS2Bound
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel VectorItoProduct LinearDuality SectionLinearDuality
 open HilbertLocalSolution HilbertSectionCoordinates HilbertBrownianRealization
 open ProgressiveControlSection CoordinatePathSolution
@@ -37,15 +40,18 @@ theorem path_coordinates (i₀ : ι) (T : ℝ≥0)
     (hR : RawSolution b (fun i=>(hW i).toIsPreBrownianReal) hWm T ξ A B C D v R u X) (j : κ) :
     ∀ᵐ ω ∂μ, ∀ t, t≤T → inner ℝ (b j) (R t ω)=
       (coordinateSolution b c hW hWm i₀ T A B C D ξ hξ hξ2 u X (R T)
-        (hR.to_section b (fun i=>(hW i).toIsPreBrownianReal) hWm T ξ A B C D v R u X)).path j t ω := by
+        (hR.to_section b (fun i=>(hW i).toIsPreBrownianReal) hWm T ξ A B C D v R u X)).path j t ω :=
+            by
   let q := coordinateSolution b c hW hWm i₀ T A B C D ξ hξ hξ2 u X (R T)
     (hR.to_section b (fun i=>(hW i).toIsPreBrownianReal) hWm T ξ A B C D v R u X)
   apply CommonDriftS2.indistinguishable_on_Iic T (fun t ω=>inner ℝ (b j) (R t ω)) (q.path j)
-    (hR.continuous.mono (fun _ hc=>(innerSL ℝ (b j)).continuous.comp_continuousOn hc)) (q.continuous j)
+    (hR.continuous.mono (fun _ hc=>(innerSL ℝ (b j)).continuous.comp_continuousOn hc))
+      (q.continuous j)
   intro t ht
   have hclass : R t =ᵐ[μ] integralState b (fun i=>(hW i).toIsPreBrownianReal) hWm T ξ
       (A.compLp X+B.compLp u) (fun i=>(C i).compLp X+(D i).compLp u) (t:ℝ) := by
-    filter_upwards [hR.equation t ht,primitive_ae T t (by exact_mod_cast ht) A B v R u X hR.control_rep hR.state_rep]
+    filter_upwards [hR.equation t ht,primitive_ae T t
+        (by exact_mod_cast ht) A B v R u X hR.control_rep hR.state_rep]
       with ω he hd
     simpa only [integralState,Real.toNNReal_coe,hd] using he
   have hi := (hclass.fun_comp (innerSL ℝ (b j))).trans
@@ -96,7 +102,8 @@ theorem full_bound (i₀ : ι) (T : ℝ≥0)
   have hr := HilbertPathSupBound.reconstruction b T q.path
     (fun j=>(q.progressive j).isStronglyProgressive.stronglyAdapted) q.continuous q.squareSup
   apply hr.trans
-  have hinit : ‖fun j=>((innerSL ℝ (b j)).comp_memLp' hξ2).toLp (fun ω=>inner ℝ (b j) (ξ ω))‖≤‖hξ2.toLp ξ‖ := by
+  have hinit : ‖fun j=>((innerSL ℝ (b j)).comp_memLp' hξ2).toLp (fun ω=>inner ℝ (b j)
+      (ξ ω))‖≤‖hξ2.toLp ξ‖ := by
     simp_rw [HilbertPathSupBound.initial_coordinate b ξ hξ2]
     exact HilbertPathSupBound.coordinates_norm b _
   have hu := HilbertPathSupBound.coordinates_norm (mΩ:=𝓕.predictable) c u
@@ -110,3 +117,5 @@ theorem full_bound (i₀ : ι) (T : ℝ≥0)
     _=((Fintype.card κ:ℝ)*K)*(‖hξ2.toLp ξ‖+‖u‖) := by simp; ring
 
 end LinearStochastic.HilbertFullS2Bound
+
+end

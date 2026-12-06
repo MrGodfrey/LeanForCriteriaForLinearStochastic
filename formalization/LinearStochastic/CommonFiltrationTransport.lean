@@ -3,22 +3,29 @@ module
 public import LinearStochastic.TrimInclusion
 public import LinearStochastic.CommonItoCLM
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 noncomputable section
 namespace LinearStochastic.CommonFiltrationTransport
 open MeasureTheory ProbabilityTheory CommonItoCLM
-open scoped NNReal
+open scoped _root_.NNReal
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω]
   {μ : Measure Ω} [IsProbabilityMeasure μ]
   {𝓕 𝓖 : Filtration ℝ≥0 mΩ}
 
+@[expose]
 def integrandInclusion (h : 𝓕 ≤ 𝓖) (T : ℝ≥0) :
-    Lp ℝ 2 (((timeMeasure_T T).prod μ).trim 𝓕.predictable_le_prod) →ₗᵢ[ℝ]
-      Lp ℝ 2 (((timeMeasure_T T).prod μ).trim 𝓖.predictable_le_prod) :=
-  TrimInclusion.inclusion _ 𝓕.predictable_le_prod 𝓖.predictable_le_prod
+    Lp ℝ 2 (((timeMeasure_T T).prod μ).trim (predictable_le_prod 𝓕)) →ₗᵢ[ℝ]
+      Lp ℝ 2 (((timeMeasure_T T).prod μ).trim (predictable_le_prod 𝓖)) :=
+  TrimInclusion.inclusion _ (predictable_le_prod 𝓕) (predictable_le_prod 𝓖)
     (TrimInclusion.predictable_mono h)
 
+@[expose]
 def simpleLift (h : 𝓕 ≤ 𝓖) (V : SimpleProcess ℝ 𝓕) : SimpleProcess ℝ 𝓖 where
   valueBot := V.valueBot
   value := V.value
@@ -36,10 +43,12 @@ variable {B : ℝ≥0 → Ω → ℝ}
   [CommonItoIsometry.ForwardIndependent B 𝓖 μ]
   (hB : IsPreBrownianReal B μ) (hBm : ∀ t, Measurable (B t))
 
+@[expose]
 def boundedLift (h : 𝓕 ≤ 𝓖) (T : ℝ≥0)
     (V : TBoundedSP (𝓕 := 𝓕) T hBm) : TBoundedSP (𝓕 := 𝓖) T hBm :=
   ⟨simpleLift h V.1,V.2⟩
 
+omit [CommonItoIsometry.ForwardIndependent B 𝓕 μ] [CommonItoIsometry.ForwardIndependent B 𝓖 μ] in
 /-- Actual sample functions agree after embedding a simple integrand into the
 larger predictable sigma algebra. -/
 theorem inclusion_simple (h : 𝓕 ≤ 𝓖) (T : ℝ≥0)
@@ -47,10 +56,10 @@ theorem inclusion_simple (h : 𝓕 ≤ 𝓖) (T : ℝ≥0)
     integrandInclusion (μ := μ) h T (simpleAssembly_T (𝓕 := 𝓕) T hBm V) =
       simpleAssembly_T (𝓕 := 𝓖) T hBm (boundedLift hBm h T V) := by
   apply Lp.ext
-  apply (Lp.stronglyMeasurable _).ae_eq_trim_of_stronglyMeasurable 𝓖.predictable_le_prod
+  apply (Lp.stronglyMeasurable _).ae_eq_trim_of_stronglyMeasurable (predictable_le_prod 𝓖)
     (Lp.stronglyMeasurable _)
   have h1 := TrimInclusion.inclusion_ambient_ae ((timeMeasure_T T).prod μ)
-    𝓕.predictable_le_prod 𝓖.predictable_le_prod (TrimInclusion.predictable_mono h)
+    (predictable_le_prod 𝓕) (predictable_le_prod 𝓖) (TrimInclusion.predictable_mono h)
     (simpleAssembly_T (𝓕 := 𝓕) (μ := μ) T hBm V)
   have h2 := ae_eq_of_ae_eq_trim
     (memLp_uncurry_trim_T (𝓕 := 𝓕) (μ := μ) T hBm V.1).coeFn_toLp
@@ -80,3 +89,5 @@ theorem integral_inclusion (h : 𝓕 ≤ 𝓖) (T : ℝ≥0)
   exact ito_simple_lift hB hBm h T V
 
 end LinearStochastic.CommonFiltrationTransport
+
+end

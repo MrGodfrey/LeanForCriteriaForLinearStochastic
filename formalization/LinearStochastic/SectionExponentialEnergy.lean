@@ -4,7 +4,11 @@ public import LinearStochastic.SectionExpectedEnergy
 public import LinearStochastic.IntegralEnergyDecay
 public import LinearStochastic.SectionTerminalSpace
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Actual exponential quadratic decay of a homogeneous stochastic equation.
 The energy identity and differential inequality are proved from the SDE and
@@ -12,7 +16,7 @@ pointwise Lyapunov inequality, rather than assumed as stochastic premises. -/
 noncomputable section
 namespace LinearStochastic.SectionExponentialEnergy
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel LinearDuality SectionLinearDuality ExpectedQuadraticGenerator
 variable {Ω E κ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
@@ -33,7 +37,7 @@ theorem exponential_energy
     (hr : X =ᵐ[(CommonItoCLM.timeMeasure_T T).prod μ] Function.uncurry R)
     (hi : R 0 =ᵐ[μ] ξ)
     (he : ∀ t, t ≤ T → R t =ᵐ[μ] integralState b hW hWm T ξ
-      (A.compLp X) (fun i => (C i).compLp X) (t:ℝ))
+      (A.compLp X) (fun i => (C i).compLp X) (t : ℝ))
     (hm : ∀ t, AEStronglyMeasurable (R t) μ)
     (hc : ∀ᵐ ω ∂μ, ContinuousOn (fun t => R t ω) (Iic T))
     (h2 : MemLp (ContinuousDoobL2.pathSup R T) 2 μ) :
@@ -63,7 +67,8 @@ theorem exponential_energy
     rw [min_eq_left (Real.toNNReal_le_iff_le_coe.mpr (hs.2.trans ht.2))]
   have hbound (t : ℝ) (ht : t ∈ Ico 0 (T:ℝ)) : q t ≤ -ρ * e t := by
     have ht' : min t.toNNReal T ≤ T := min_le_right _ _
-    have hs := SectionHorizonRestriction.section_restrict b hW hWm ht' ξ (R T) (R (min t.toNNReal T))
+    have hs := SectionHorizonRestriction.section_restrict b hW hWm ht' ξ (R T)
+      (R (min t.toNNReal T))
       (A.compLp X) X (fun i => (C i).compLp X) hX (he _ ht')
     have hm2 := SectionTerminalSpace.SectionIntegralSolution.terminal_memLp b hW hWm
       (min t.toNNReal T) ξ (R (min t.toNNReal T)) _ _ _ hs hξ
@@ -73,3 +78,5 @@ theorem exponential_energy
     min_eq_left (show (0:ℝ≥0) ≤ T from zero_le),hinit] using hd
 
 end LinearStochastic.SectionExponentialEnergy
+
+end

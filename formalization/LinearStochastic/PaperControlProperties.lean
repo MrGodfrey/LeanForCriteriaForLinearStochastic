@@ -2,7 +2,10 @@ module
 
 public import LinearStochastic.RawRankCriteria
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! Named paper properties retain their actual raw-control meaning. This
 finite index is only an interface for statements about all four properties;
@@ -10,7 +13,7 @@ the meanings are the original quantified stochastic definitions. -/
 noncomputable section
 namespace LinearStochastic.PaperControlProperties
 open MeasureTheory ProbabilityTheory
-open scoped NNReal
+open scoped _root_.NNReal
 open ZeroObservationMatrices
 
 inductive Property
@@ -23,6 +26,7 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
   (hWm : ∀ i t, Measurable (W i t)) (hInd : iIndepFun (fun i ω t=>W i t ω) μ)
 
 /-- The four original definitions, on the original Brownian usual filtration. -/
+@[expose]
 def Holds (p : Property) (T : ℝ≥0)
     (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin r) ℝ)
     (C : Fin m → Matrix (Fin n) (Fin n) ℝ) (D : Fin m → Matrix (Fin n) (Fin r) ℝ) : Prop :=
@@ -44,7 +48,7 @@ def Holds (p : Property) (T : ℝ≥0)
 
 /-- The finite algebraic condition, separately defined from the actual
 stochastic properties so that their equivalence is a theorem. -/
-def Criterion (p : Property)
+@[expose] def Criterion (p : Property)
     (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin r) ℝ)
     (C : Fin m → Matrix (Fin n) (Fin n) ℝ) (D : Fin m → Matrix (Fin n) (Fin r) ℝ) : Prop :=
   match p with
@@ -106,3 +110,5 @@ theorem zero_flag_regime (hn : 0 < n) (hm : 0 < m) (T : ℝ≥0) (hT : 0 < T)
     (holds_iff hW hWm hInd hn hm T hT A B C D .EC).trans (and_iff_right hflag)⟩
 
 end LinearStochastic.PaperControlProperties
+
+end

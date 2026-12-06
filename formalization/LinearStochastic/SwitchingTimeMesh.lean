@@ -2,15 +2,18 @@ module
 
 public import LinearStochastic.SwitchingRates
 
-@[expose] public section
+public section
+
+open _root_.Filter
+open _root_.Topology
 
 /-! The actual nonnegative deterministic mesh used to restart the feedback SDE. -/
 noncomputable section
 namespace LinearStochastic.SwitchingTimeMesh
 open Filter Topology
-open scoped NNReal
+open scoped _root_.NNReal
 
-def time (T : ℝ≥0) (j : ℕ) : ℝ≥0 := T*(1-(1/2:ℝ≥0)^j)
+@[expose] def time (T : ℝ≥0) (j : ℕ) : ℝ≥0 := T*(1-(1/2:ℝ≥0)^j)
 def duration (T : ℝ≥0) (j : ℕ) : ℝ≥0 := T*(1/2:ℝ≥0)^(j+1)
 
 theorem coe_time (T : ℝ≥0) (j : ℕ) : (time T j : ℝ) = Switching.switchTime (T:ℝ) j := by
@@ -33,7 +36,8 @@ theorem next_time (T : ℝ≥0) (j : ℕ) : time T j+duration T j=time T (j+1) :
 
 theorem time_le (T : ℝ≥0) (j : ℕ) : time T j ≤ T := by
   dsimp [time]
-  exact (mul_le_mul_of_nonneg_left tsub_le_self (show (0:ℝ≥0) ≤ T from zero_le)).trans_eq (mul_one T)
+  exact (mul_le_mul_of_nonneg_left tsub_le_self (show (0:ℝ≥0) ≤
+    T from zero_le)).trans_eq (mul_one T)
 
 theorem time_lt (T : ℝ≥0) (hT : 0 < T) (j : ℕ) : time T j < T := by
   have hp : 0 < (1/2:ℝ≥0)^j := pow_pos (by norm_num) j
@@ -48,3 +52,5 @@ theorem time_tendsto (T : ℝ≥0) : Tendsto (time T) atTop (𝓝 T) := by
   simpa only [Function.comp_def,coe_time] using Switching.switchTime_tendsto (T:ℝ)
 
 end LinearStochastic.SwitchingTimeMesh
+
+end

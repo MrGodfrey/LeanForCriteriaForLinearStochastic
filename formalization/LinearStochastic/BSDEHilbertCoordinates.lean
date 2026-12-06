@@ -3,14 +3,17 @@ module
 public import LinearStochastic.BSDELocal
 public import LinearStochastic.HilbertLocalSolution
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! The matrix backward driver is exactly the Hilbert adjoint driver after
 orthonormal reconstruction; its signs and transposes are proved explicitly. -/
 noncomputable section
 namespace LinearStochastic.BSDEHilbertCoordinates
 open MeasureTheory ProbabilityTheory
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel CommonVectorPicard LpOrthonormalCoordinates HilbertLocalSolution
 
 section Linear
@@ -46,9 +49,10 @@ theorem coefficientMatrix_adjoint (A : E →L[ℝ] E) :
 /-- The complete coordinate driver, including all diffusion-adjoint terms,
 reconstructs to the literal Hilbert-valued backward drift. -/
 theorem assemble_driver (T : ℝ≥0) (A : E →L[ℝ] E) (C : ι → E →L[ℝ] E)
-    (X : BSDEMatrixPicard.PairH2 (κ:=κ) (ι:=ι) (𝓕:=𝓕) (μ:=μ) T) :
+    (X : BSDEMatrixPicard.PairH2 (κ := κ) (ι := ι) (𝓕 := 𝓕) (μ := μ) T) :
     assemble (mΛ:=𝓕.predictable) b
-      (BSDEMatrixPicard.driver T (coefficientMatrix b b A) (fun i => coefficientMatrix b b (C i)) X) =
+      (BSDEMatrixPicard.driver T (coefficientMatrix b b A)
+        (fun i => coefficientMatrix b b (C i)) X) =
       A.adjoint.compLp (assemble (mΛ:=𝓕.predictable) b X.1) +
         ∑ i, (C i).adjoint.compLp (assemble (mΛ:=𝓕.predictable) b (fun a => X.2 a i)) := by
   rw [BSDEMatrixPicard.driver,assemble_add (mΛ:=𝓕.predictable),assemble_sum (mΛ:=𝓕.predictable)]
@@ -59,3 +63,5 @@ theorem assemble_driver (T : ℝ≥0) (A : E →L[ℝ] E) (C : ι → E →L[ℝ
   rw [← coefficientMatrix_adjoint,assemble_matrixAction]
 
 end LinearStochastic.BSDEHilbertCoordinates
+
+end

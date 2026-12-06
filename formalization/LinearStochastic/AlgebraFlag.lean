@@ -2,7 +2,8 @@ module
 
 public import Mathlib
 
-@[expose] public section
+public section
+
 
 /-!
 # The algebraic obstruction flag (paper Lemma `lem:flag`)
@@ -13,7 +14,7 @@ No stochastic theorem or controllability claim is assumed.
 -/
 namespace LinearStochastic
 open Module
-open scoped BigOperators
+open scoped _root_.BigOperators
 variable {𝕜 E U ι : Type*} [Field 𝕜]
   [AddCommGroup E] [Module 𝕜 E] [AddCommGroup U] [Module 𝕜 U] [Fintype ι]
 
@@ -27,7 +28,7 @@ namespace AdjointCoefficients
 variable (s : AdjointCoefficients (𝕜 := 𝕜) (E := E) (U := U) (ι := ι))
 
 /-- Exactly the existential conditions in manuscript (eq:map). -/
-def obstruction (V : Submodule 𝕜 E) : Submodule 𝕜 E where
+@[expose] def obstruction (V : Submodule 𝕜 E) : Submodule 𝕜 E where
   carrier := {v | v ∈ V ∧ ∃ w : ι → E,
     (∀ i, w i ∈ V) ∧ s.B v + ∑ i, s.D i (w i) = 0 ∧
     s.A v + ∑ i, s.C i (w i) ∈ V}
@@ -37,7 +38,8 @@ def obstruction (V : Submodule 𝕜 E) : Submodule 𝕜 E where
     rintro v v' ⟨hv, w, hw, hB, hA⟩ ⟨hv', w', hw', hB', hA'⟩
     refine ⟨V.add_mem hv hv', fun i => w i + w' i,
       fun i => V.add_mem (hw i) (hw' i), ?_, ?_⟩
-    · simpa only [map_add, Finset.sum_add_distrib, add_add_add_comm, add_zero] using congrArg₂ (· + ·) hB hB'
+    · simpa only [map_add, Finset.sum_add_distrib, add_add_add_comm, add_zero] using congrArg₂ (· +
+      ·) hB hB'
     · simpa only [map_add, Finset.sum_add_distrib, add_add_add_comm] using V.add_mem hA hA'
   smul_mem' := by
     rintro a v ⟨hv, w, hw, hB, hA⟩
@@ -59,7 +61,7 @@ theorem obstruction_mono : Monotone s.obstruction := by
   exact ⟨h hv, w, fun i => h (hw i), hB, h hA⟩
 
 /-- V₀ = E, Vₖ₊₁ = R(Vₖ), with no truncation built into the definition. -/
-def flag (k : ℕ) : Submodule 𝕜 E := Nat.rec ⊤ (fun _ V => s.obstruction V) k
+@[expose] def flag (k : ℕ) : Submodule 𝕜 E := Nat.rec ⊤ (fun _ V => s.obstruction V) k
 
 @[simp] theorem flag_zero : s.flag 0 = ⊤ := rfl
 @[simp] theorem flag_succ (k : ℕ) : s.flag (k + 1) = s.obstruction (s.flag k) := rfl
@@ -76,6 +78,7 @@ theorem stationary_of_step_eq {k : ℕ} (h : s.flag (k + 1) = s.flag k) :
     rw [show k + (l + 1) = (k + l) + 1 by omega, s.flag_succ, ih, ← s.flag_succ, h]
 
 /-- The full relation, retaining witnesses rather than projecting them away. -/
+@[expose]
 def witnessSpace (V : Submodule 𝕜 E) : Submodule 𝕜 (E × (ι → E)) where
   carrier := {p | p.1 ∈ V ∧ (∀ i, p.2 i ∈ V) ∧
     s.B p.1 + ∑ i, s.D i (p.2 i) = 0 ∧ s.A p.1 + ∑ i, s.C i (p.2 i) ∈ V}
@@ -97,6 +100,7 @@ def witnessSpace (V : Submodule 𝕜 E) : Submodule 𝕜 (E × (ι → E)) where
       simpa only [map_smul, ← Finset.smul_sum, ← smul_add] using V.smul_mem a hA
 
 /-- The manuscript's invariance property, including global linear selectors. -/
+@[expose]
 def HasInvariantSelectors (V : Submodule 𝕜 E) : Prop :=
   ∃ Γ : ι → E →ₗ[𝕜] E, ∀ v ∈ V,
     (∀ i, Γ i v ∈ V) ∧
@@ -207,7 +211,6 @@ theorem flag_lemma :
   · exact s.selectors_of_fixed s.flag_stable_at_finrank.ge
   · intro V h; exact s.fixed_le_flag (s.fixed_of_selectors h) _
 
-#print axioms flag_lemma
 
 end AdjointCoefficients
 end LinearStochastic
@@ -216,7 +219,7 @@ namespace LinearStochastic
 namespace AdjointCoefficients
 
 /-- Literal real matrix input convention of the manuscript. -/
-def fromMatrices {n r m : ℕ}
+@[expose] def fromMatrices {n r m : ℕ}
     (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin r) ℝ)
     (C : Fin m → Matrix (Fin n) (Fin n) ℝ)
     (D : Fin m → Matrix (Fin n) (Fin r) ℝ) :
@@ -247,6 +250,5 @@ theorem zero_obstruction {E ι : Type*} [AddCommGroup E] [Module ℝ E] [Fintype
   · intro v hv
     exact ⟨hv, fun _ => 0, by simp⟩
 
-#print axioms matrix_flag_lemma
 end AdjointCoefficients
 end LinearStochastic

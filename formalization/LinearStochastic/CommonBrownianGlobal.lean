@@ -4,25 +4,27 @@ public import LinearStochastic.CommonGlobalExistence
 public import LinearStochastic.CommonGlobalUniqueness
 public import LinearStochastic.CommonBrownianRepair
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Global controlled SDE existence and pathwise uniqueness for actual Brownian
 motions with almost-sure continuous paths. The continuous version is constructed
 on the same probability space and every stochastic integral is transported back
 to the original driver by a proved equality of the constructed operators. -/
-set_option autoImplicit false
-set_option maxHeartbeats 1000000
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.CommonBrownianGlobal
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal ENNReal BigOperators
+open scoped _root_.NNReal _root_.ENNReal _root_.BigOperators
 open CommonItoL2 CommonItoCLM CommonVectorPicard CommonLocalSolution CommonSolutionData
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {𝓕 : Filtration ℝ≥0 mΩ} {ι κ ν : Type*} [Fintype ι] [Fintype κ] [Fintype ν]
 
 /-- Genuine driver-version transport changes neither the actual path nor its
 predictable class; compatibility is proved for the actual Itô process CLMs. -/
+@[expose]
 def change_driver {W V : ι → ℝ≥0 → Ω → ℝ}
     [∀ i, CommonItoIsometry.ForwardIndependent (W i) 𝓕 μ]
     [∀ i, CommonItoIsometry.ForwardIndependent (V i) 𝓕 μ]
@@ -85,3 +87,5 @@ theorem global_unique (i₀ : ι) (T : ℝ≥0)
     (CommonBrownianRepair.repaired_measurable hW) (CommonBrownianRepair.repaired_continuous hW)
     i₀ T A B C D ξ hξ hξ2 u q' r'
 end LinearStochastic.CommonBrownianGlobal
+
+end

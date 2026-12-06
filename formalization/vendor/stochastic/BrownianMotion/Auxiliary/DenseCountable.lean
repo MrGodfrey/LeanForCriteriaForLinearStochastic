@@ -5,8 +5,7 @@ Authors: Rémy Degenne
 -/
 module
 
-/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
+/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 
 public import Mathlib.Topology.Bases
 
@@ -18,7 +17,8 @@ public import Mathlib.Topology.Bases
 @[expose] public section
 
 /-- A countable dense subset of a second-countable topological space. -/
-def denseCountable (T : Type*) [TopologicalSpace T] [SecondCountableTopology T] : Set T :=
+noncomputable def denseCountable (T : Type*) [TopologicalSpace T] [SecondCountableTopology T] :
+    Set T :=
   (TopologicalSpace.exists_countable_dense T).choose
 
 lemma dense_denseCountable {T : Type*} [TopologicalSpace T] [SecondCountableTopology T] :

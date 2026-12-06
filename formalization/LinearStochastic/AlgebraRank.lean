@@ -2,7 +2,8 @@ module
 
 public import LinearStochastic.AlgebraFlag
 
-@[expose] public section
+public section
+
 
 /-!
 # Rank difference for an existential linear constraint
@@ -19,7 +20,7 @@ variable {𝕜 E F G : Type*} [Field 𝕜]
   [AddCommGroup G] [Module 𝕜 G]
 
 /-- The existential solution space `{v | ∃ a, K v + N a = 0}`. -/
-def feasibleSpace (K : E →ₗ[𝕜] G) (N : F →ₗ[𝕜] G) : Submodule 𝕜 E :=
+@[expose] def feasibleSpace (K : E →ₗ[𝕜] G) (N : F →ₗ[𝕜] G) : Submodule 𝕜 E :=
   N.range.comap K
 
 theorem mem_feasibleSpace (K : E →ₗ[𝕜] G) (N : F →ₗ[𝕜] G) (v : E) :
@@ -86,5 +87,4 @@ theorem rank_difference_eq_codimension (K : E →ₗ[𝕜] G) (N : F →ₗ[𝕜
   change finrank 𝕜 (feasibleSpace K N) + finrank 𝕜 N.ker = finrank 𝕜 P at hp
   omega
 
-#print axioms rank_difference_eq_codimension
 end LinearStochastic

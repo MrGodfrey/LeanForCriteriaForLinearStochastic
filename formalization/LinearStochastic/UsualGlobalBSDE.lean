@@ -3,15 +3,17 @@ module
 public import LinearStochastic.BSDEGlobalExistence
 public import LinearStochastic.JointUsualRepresentation
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! Genuine arbitrary-horizon adjoint backward existence on the actual usual
 augmentation of the Brownian natural filtration, on the original sample space. -/
-set_option autoImplicit false
 noncomputable section
 namespace LinearStochastic.UsualGlobalBSDE
 open MeasureTheory ProbabilityTheory
-open scoped NNReal
+open scoped _root_.NNReal
 variable {Ω ι κ : Type*} [mΩ : MeasurableSpace Ω] [Fintype ι] [Fintype κ]
   {μ : Measure Ω} [IsProbabilityMeasure μ] [μ.IsComplete]
   (W : ι → ℝ≥0 → Ω → ℝ) (hW : ∀ i, IsPreBrownianReal (W i) μ)
@@ -46,3 +48,5 @@ theorem exists_global (i₀ : ι) (T : ℝ≥0) (hT : 0 < T)
     (fun t ↦ JointUsualRepresentation.represented W hW hWm hInd hWc t)
 
 end LinearStochastic.UsualGlobalBSDE
+
+end

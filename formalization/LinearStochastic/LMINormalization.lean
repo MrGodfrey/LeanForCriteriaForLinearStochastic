@@ -2,17 +2,19 @@ module
 
 public import LinearStochastic.LMIFeedback
 
-@[expose] public section
+public section
+
 
 noncomputable section
 namespace LinearStochastic.LMINormalization
-open scoped BigOperators InnerProductSpace
+open scoped _root_.BigOperators _root_.InnerProductSpace
 open ConeBlocks LMICoefficients
 variable {E U ι : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E] [NormedAddCommGroup U] [InnerProductSpace ℝ U]
   [FiniteDimensional ℝ U] [Fintype ι] [DecidableEq ι]
 
 /-- The actual normalized LMI inequality -M ≥ I, including symmetry of P. -/
+@[expose]
 def Feasible (A : E →ₗ[ℝ] E) (B : U →ₗ[ℝ] E) (C : ι → E →ₗ[ℝ] E)
     (D : ι → U →ₗ[ℝ] E) (ρ : ℝ) (P : E →ₗ[ℝ] E) (K : E →ₗ[ℝ] U) : Prop :=
   P.IsSymmetric ∧ ∀ z : BlockSpace E (Option ι), ‖z‖^2 ≤ inner ℝ (-(lmi A B C D ρ P K z)) z
@@ -87,14 +89,13 @@ theorem feasible_inverse_norm_le_one [Nonempty ι]
     (A : E →ₗ[ℝ] E) (B : U →ₗ[ℝ] E) (C : ι → E →ₗ[ℝ] E)
     (D : ι → U →ₗ[ℝ] E) (ρ : ℝ) (P : E →ₗ[ℝ] E) (K : E →ₗ[ℝ] U)
     (h : Feasible A B C D ρ P K) :
-    ‖(LMIFeedback.inverse P (feasible_uniformPositive A B C D ρ P K h)).toContinuousLinearMap‖ ≤ 1 := by
+    ‖(LMIFeedback.inverse P (feasible_uniformPositive A B C D ρ P K h)).toContinuousLinearMap‖ ≤
+      1 := by
   apply ContinuousLinearMap.opNorm_le_bound _ zero_le_one
   intro x
   change ‖LMIFeedback.inverse P (feasible_uniformPositive A B C D ρ P K h) x‖ ≤ 1*‖x‖
   simpa only [one_mul] using feasible_inverse_bound A B C D ρ P K h x
 
-#print axioms feasible_inverse_norm_le_one
-#print axioms normalize_strict
-#print axioms feasible_of_zero_flag
-#print axioms feasible_lyapunov_ge_one
 end LinearStochastic.LMINormalization
+
+end

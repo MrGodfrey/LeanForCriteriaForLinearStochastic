@@ -10,13 +10,17 @@ with the arbitrary specified common filtration; both helper proofs made public.
 -/
 public import LinearStochastic.CommonItoProcessGeneral
 
-@[expose] public section
+public section
 
-set_option autoImplicit false
+open _root_.Filter
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
+
 noncomputable section
 namespace LinearStochastic.CommonHorizonClamp
 open MeasureTheory ProbabilityTheory Set Filter
-open scoped NNReal ENNReal
+open scoped _root_.NNReal _root_.ENNReal
 open CommonItoL2 CommonItoCLM CommonItoProcess CommonItoProcessGeneral
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {𝓕 : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ}
@@ -36,10 +40,11 @@ lemma clamp_value_apply (T : ℝ≥0)
   rw [Finsupp.support_filter, Finset.mem_filter] at ha
   rw [Finsupp.single_apply]
   by_cases h : (a.1, a.2 ⊓ T) = p
-  · simp only [if_pos h, Finsupp.filter_apply_pos (fun q ↦ q.1 ≤ T) V.value ha.2]
-  · simp only [if_neg h, Pi.zero_apply]
+  · simp only [ite_eq_left h, Finsupp.filter_apply_pos (fun q ↦ q.1 ≤ T) V.value ha.2]
+  · simp only [ite_eq_right h, Pi.zero_apply]
 
 /-- **The `[0,T]` clamp of a simple process.** -/
+@[expose]
 noncomputable def clampSP (T : ℝ≥0) (_hBmeas : ∀ u, Measurable (B u))
     (V : SimpleProcess ℝ 𝓕) :
     SimpleProcess ℝ 𝓕 where
@@ -57,11 +62,11 @@ noncomputable def clampSP (T : ℝ≥0) (_hBmeas : ∀ u, Measurable (B u))
         from funext fun ω ↦ clamp_value_apply T V p ω]
     refine Finset.measurable_sum _ fun a ha ↦ ?_
     by_cases h : (a.1, a.2 ⊓ T) = p
-    · simp only [if_pos h]
+    · simp only [ite_eq_left h]
       rw [Finsupp.support_filter, Finset.mem_filter] at ha
       have hp1 : a.1 = p.1 := (Prod.ext_iff.mp h).1
       exact hp1 ▸ V.measurable_value a
-    · simp only [if_neg h]; exact measurable_const
+    · simp only [ite_eq_right h]; exact measurable_const
   bounded_valueBot := V.bounded_valueBot
   bounded_value := by
     refine ⟨(V.value.filter (fun q ↦ q.1 ≤ T)).support.card • |V.valueBound|, fun p hp ω ↦ ?_⟩
@@ -73,9 +78,9 @@ noncomputable def clampSP (T : ℝ≥0) (_hBmeas : ∀ u, Measurable (B u))
       _ ≤ ∑ _a ∈ (V.value.filter (fun q ↦ q.1 ≤ T)).support, |V.valueBound| := by
           refine Finset.sum_le_sum fun a ha ↦ ?_
           by_cases h : (a.1, a.2 ⊓ T) = p
-          · simp only [if_pos h]
+          · simp only [ite_eq_left h]
             exact (V.value_le_valueBound a ω).trans (le_abs_self _)
-          · simp only [if_neg h, norm_zero]; exact abs_nonneg _
+          · simp only [ite_eq_right h, norm_zero]; exact abs_nonneg _
       _ = (V.value.filter (fun q ↦ q.1 ≤ T)).support.card • |V.valueBound| := by
           rw [Finset.sum_const]
 
@@ -91,16 +96,16 @@ lemma clampSP_value_sum {N : Type*} [AddCommMonoid N] (T : ℝ≥0)
     (hclamp : ∀ a ∈ V.value.support, a.1 ≤ T → φ (a.1, a.2 ⊓ T) (V.value a) = φ a (V.value a))
     (hdrop : ∀ a ∈ V.value.support, T < a.1 → φ a (V.value a) = 0) :
     (clampSP T hBmeas V).value.sum φ = V.value.sum φ := by
-  show ((V.value.filter (fun q ↦ q.1 ≤ T)).mapDomain (fun q ↦ (q.1, q.2 ⊓ T))).sum φ
+  change ((V.value.filter (fun q ↦ q.1 ≤ T)).mapDomain (fun q ↦ (q.1, q.2 ⊓ T))).sum φ
       = V.value.sum φ
   rw [Finsupp.sum_mapDomain_index hφ0 hφadd, Finsupp.sum, Finsupp.support_filter,
       Finset.sum_filter]
   conv_rhs => rw [Finsupp.sum]
   refine Finset.sum_congr rfl fun a ha ↦ ?_
   by_cases hP : a.1 ≤ T
-  · rw [if_pos hP, Finsupp.filter_apply_pos (fun q ↦ q.1 ≤ T) V.value hP]
+  · rw [ite_eq_left hP, Finsupp.filter_apply_pos (fun q ↦ q.1 ≤ T) V.value hP]
     exact hclamp a ha hP
-  · rw [if_neg hP]
+  · rw [ite_eq_right hP]
     exact (hdrop a ha (not_le.mp hP)).symm
 
 /-- **Clamp preserves the `[0,t]` discrete Itô integral for `t ≤ T`.** -/
@@ -115,7 +120,8 @@ lemma clampSP_itoSimpleProcess (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u)
   · rw [show min (a.2 ⊓ T) t = min a.2 t from by rw [min_assoc, min_eq_right ht]]
   · have h1 : min a.1 t = t := min_eq_right (le_of_lt (lt_of_le_of_lt ht hP))
     have h2 : min a.2 t = t :=
-      min_eq_right (le_of_lt (lt_of_le_of_lt ht (lt_of_lt_of_le hP (V.le_of_mem_support_value a ha))))
+      min_eq_right (le_of_lt (lt_of_le_of_lt ht (lt_of_lt_of_le hP
+          (V.le_of_mem_support_value a ha))))
     rw [h1, h2, sub_self, mul_zero]
 
 /-- **Clamp agrees with `V` pointwise on the band `(0,T]`.** -/
@@ -138,6 +144,7 @@ lemma clampSP_apply (T s : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
       rintro ⟨h1, _⟩
       exact absurd (lt_of_le_of_lt hsT hP) (not_lt.mpr h1.le))
 
+omit [CommonItoIsometry.ForwardIndependent B 𝓕 μ] in
 /-- **Clamp preserves the `[0,T]` `L²` integrand.** -/
 lemma clampSP_simpleProcessL2_T (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
     (V : SimpleProcess ℝ 𝓕) :
@@ -176,3 +183,5 @@ lemma itoProcessCLM_simpleProcessL2_T (T t : ℝ≥0) (hBmeas : ∀ u, Measurabl
 
 
 end LinearStochastic.CommonHorizonClamp
+
+end

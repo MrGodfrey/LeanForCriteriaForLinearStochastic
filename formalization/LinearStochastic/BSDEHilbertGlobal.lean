@@ -5,14 +5,18 @@ public import LinearStochastic.CoordinatePathSolution
 public import LinearStochastic.BSDEPathData
 public import LinearStochastic.SectionSolutionLinearity
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! A genuine global coordinate adjoint solution gives the original Hilbert
 adjoint equation, its actual terminal datum, and a continuous S² realization. -/
 noncomputable section
 namespace LinearStochastic.BSDEHilbertGlobal
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel CommonVectorPicard LpOrthonormalCoordinates HilbertLocalSolution
 open BSDEHilbertCoordinates CoordinatePathSolution SectionLinearDuality
 
@@ -36,7 +40,8 @@ theorem section_backward (T : ℝ≥0) (A : E →L[ℝ] E) (C : ι → E →L[�
           (-(A.adjoint.compLp Y+∑ i, (C i).adjoint.compLp (Z i))) Z Y η ∧
         Nonempty (ContinuousRealization T ξ Y η) := by
   let ξc := fun j => q.path j 0
-  let f := -BSDEMatrixPicard.driver T (coefficientMatrix b b A) (fun i => coefficientMatrix b b (C i)) q.X
+  let f := -BSDEMatrixPicard.driver T (coefficientMatrix b b A)
+    (fun i => coefficientMatrix b b (C i)) q.X
   let φ := fun i j => q.X.2 j i
   have hs := CoordinatePathSolution.section_solution b hW hWm T ξc f φ q.X.1 q.path
     q.representative q.equation
@@ -71,3 +76,5 @@ theorem section_backward (T : ℝ≥0) (A : E →L[ℝ] E) (C : ι → E →L[�
     ⟨{hr with terminal := ht.symm.trans hr.terminal}⟩⟩
 
 end LinearStochastic.BSDEHilbertGlobal
+
+end

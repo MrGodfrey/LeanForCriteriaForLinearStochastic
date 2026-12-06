@@ -3,14 +3,17 @@ module
 public import LinearStochastic.RawCompleteClassification
 public import LinearStochastic.StochasticExamples
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! Exact-null and exact-control conclusions for both concrete manuscript
 families, including the nonopen actual ENC locus. -/
 noncomputable section
 namespace LinearStochastic.StochasticExactExamples
 open MeasureTheory ProbabilityTheory
-open scoped NNReal
+open scoped _root_.NNReal
 open ZeroObservationMatrices NonrobustTopology
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
   [IsProbabilityMeasure μ] [μ.IsComplete]
@@ -20,13 +23,16 @@ exactly away from the joint-rank singularity ε=0. -/
 theorem singular_exact {W : Fin 2 → ℝ≥0 → Ω → ℝ}
     (hW : ∀ i, IsBrownianReal (W i) μ) (hWm : ∀ i t, Measurable (W i t))
     (hInd : iIndepFun (fun i ω t=>W i t ω) μ) (T : ℝ≥0) (hT : 0 < T) (ε : ℝ) :
-    letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+    letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
+      (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
       JointUsualBrownianGlobal.coordinateForward hW hWm hInd
     RawExactProperties.ExactNull (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm)
-      (EuclideanSpace.basisFun (Fin 1) ℝ) hW hWm T (matrixMap 0) (matrixMap Examples.SingularDiffusion.B)
+      (EuclideanSpace.basisFun (Fin 1) ℝ) hW hWm T (matrixMap 0)
+        (matrixMap Examples.SingularDiffusion.B)
       (fun _=>matrixMap 0) (fun i=>matrixMap (Examples.SingularDiffusion.D ε i)) ∧
     (RawExactProperties.Exact (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm)
-      (EuclideanSpace.basisFun (Fin 1) ℝ) hW hWm T (matrixMap 0) (matrixMap Examples.SingularDiffusion.B)
+      (EuclideanSpace.basisFun (Fin 1) ℝ) hW hWm T (matrixMap 0)
+        (matrixMap Examples.SingularDiffusion.B)
       (fun _=>matrixMap 0) (fun i=>matrixMap (Examples.SingularDiffusion.D ε i)) ↔ ε≠0) := by
   letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     JointUsualBrownianGlobal.coordinateForward hW hWm hInd
@@ -34,7 +40,8 @@ theorem singular_exact {W : Fin 2 → ℝ≥0 → Ω → ℝ}
     0 Examples.SingularDiffusion.B (fun _=>0) (Examples.SingularDiffusion.D ε)).mpr
       (Examples.SingularDiffusion.flag_one ε),?_⟩
   have h := RawCompleteClassification.exact_iff_flag_rank hW hWm hInd (by decide) (by decide) T hT
-    (0 : Matrix (Fin 1) (Fin 1) ℝ) Examples.SingularDiffusion.B (fun _=>0) (Examples.SingularDiffusion.D ε)
+    (0 : Matrix (Fin 1) (Fin 1) ℝ) Examples.SingularDiffusion.B (fun _=>0)
+      (Examples.SingularDiffusion.D ε)
   constructor
   · intro he hz
     have hr := (h.mp he).2
@@ -42,13 +49,15 @@ theorem singular_exact {W : Fin 2 → ℝ≥0 → Ω → ℝ}
     rw [Examples.SingularDiffusion.joint_rank_zero] at hr
     norm_num at hr
   · intro hε
-    exact h.mpr ⟨Examples.SingularDiffusion.flag_one ε,by simpa using Examples.SingularDiffusion.joint_rank_ne_zero ε hε⟩
+    exact h.mpr ⟨Examples.SingularDiffusion.flag_one ε,by
+      simpa using Examples.SingularDiffusion.joint_rank_ne_zero ε hε⟩
 
-variable {m : ℕ} {W : Fin (m+1) → ℝ≥0 → Ω → ℝ}
+variable {m : ℕ} {W : Fin (m + 1) → ℝ≥0 → Ω → ℝ}
   (hW : ∀ i, IsBrownianReal (W i) μ) (hWm : ∀ i t, Measurable (W i t))
   (hInd : iIndepFun (fun i ω t=>W i t ω) μ) (T : ℝ≥0)
 
 /-- The actual ordinary-progressive exact-null-controllable coefficient locus. -/
+@[expose]
 def exactNullLocus : Set (CoefficientSpace 2 1 (m+1)) :=
   letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     JointUsualBrownianGlobal.coordinateForward hW hWm hInd
@@ -65,7 +74,8 @@ theorem exactNull_locus_eq (hT : 0 < T) :
 
 /-- The nonrobust family has actual ENC precisely at ε=0 and never has EC. -/
 theorem nonrobust_exact (hT : 0 < T) (ε : ℝ) :
-    letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+    letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
+      (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
       JointUsualBrownianGlobal.coordinateForward hW hWm hInd
     (coefficientFamily m ε ∈ exactNullLocus hW hWm hInd T ↔ ε=0) ∧
     ¬RawExactProperties.Exact (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm)
@@ -81,7 +91,8 @@ theorem nonrobust_exact (hT : 0 < T) (ε : ℝ) :
     have hd := (RawCompleteClassification.exact_iff_flag_rank hW hWm hInd (by decide)
       (Nat.succ_pos m) T hT Examples.Nonrobustness.A Examples.Nonrobustness.B
       (Examples.Nonrobustness.C m ε) (fun _=>0)).mp h
-    have hz : (SurjectiveMatrices.stack (fun _ : Fin (m+1)=>(0 : Matrix (Fin 2) (Fin 1) ℝ))).rank=0 := by
+    have hz : (SurjectiveMatrices.stack (fun _ : Fin (m+1)=>(0 : Matrix (Fin 2)
+        (Fin 1) ℝ))).rank=0 := by
       change (0 : Matrix (Fin (m+1)×Fin 2) (Fin 1) ℝ).rank=0
       exact Matrix.rank_zero
     have he := hd.2
@@ -96,9 +107,11 @@ theorem exactNull_not_open (hT : 0 < T) : ¬IsOpen (exactNullLocus hW hWm hInd T
 /-- Hence no continuous fixed-size maximal-rank test of the original
 coefficients can characterize actual ENC in general. -/
 theorem no_continuous_rank_test (hT : 0 < T) (a b : ℕ)
-    (M : CoefficientSpace 2 1 (m+1) → Matrix (Fin a) (Fin b) ℝ) (hM : Continuous M) :
+    (M : CoefficientSpace 2 1 (m + 1) → Matrix (Fin a) (Fin b) ℝ) (hM : Continuous M) :
     ¬(∀ s, (M s).rank=min a b ↔ s ∈ exactNullLocus hW hWm hInd T) := by
   rw [exactNull_locus_eq hW hWm hInd T hT]
   exact no_continuous_coefficient_rank_test m a b M hM
 
 end LinearStochastic.StochasticExactExamples
+
+end

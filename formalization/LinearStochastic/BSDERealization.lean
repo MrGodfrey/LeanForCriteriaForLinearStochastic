@@ -3,17 +3,19 @@ module
 public import LinearStochastic.BSDEMatrixPicard
 public import LinearStochastic.CommonStateS2
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Actual continuous predictable realization of a represented backward step.
 The only representation hypothesis is the explicit membership in the genuine
 constructed Itô range; no martingale representation theorem is presumed. -/
-set_option maxHeartbeats 1000000
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.BSDERealization
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal BigOperators
+open scoped _root_.NNReal _root_.BigOperators
 open CommonItoMultichannel CommonVectorPicard BSDEIntegralRange BSDEProcessLift
 open CommonPicardRealization CommonInitialPredictable
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -34,6 +36,7 @@ theorem initialH2_eq_initialLift (T : ℝ≥0) (χ : Lp ℝ 2 μ) :
 
 /-- Actual backward path from initial conditional expectation, negative drift,
 and the constructed continuous Itô modifications. -/
+@[expose]
 def path (i₀ : ι) (T : ℝ≥0) (η : Lp ℝ 2 μ) (f : H2 𝓕 μ T) : ℝ≥0 → Ω → ℝ :=
   realization hWm i₀ T μ[terminalInput T η f | 𝓕 0] (-f)
     (fun i ↦ diffusionStep hW hWm hpair hchannels T η f i)
@@ -59,8 +62,11 @@ theorem stateStep_ae_path (i₀ : ι) (T : ℝ≥0) (η : Lp ℝ 2 μ) (f : H2 �
       stateStep hW hWm hWc hpair hchannels i₀ T η f := by
     rw [initialH2_eq_initialLift,map_neg]
     change initialLift T χ + -(drift hWm i₀ T f) +
-      ∑ i, CommonItoPredictable.itoProcessAssembled (hW i) T (hWm i) (hWc i) (coefficients hW hWm hpair hchannels T χ i) =
-      initialLift T χ + (∑ i, CommonItoPredictable.itoProcessAssembled (hW i) T (hWm i) (hWc i) (coefficients hW hWm hpair hchannels T χ i)) - drift hWm i₀ T f
+      ∑ i, CommonItoPredictable.itoProcessAssembled (hW i) T (hWm i) (hWc i)
+        (coefficients hW hWm hpair hchannels T χ i) =
+      initialLift T χ +
+        (∑ i, CommonItoPredictable.itoProcessAssembled (hW i) T (hWm i) (hWc i)
+          (coefficients hW hWm hpair hchannels T χ i)) - drift hWm i₀ T f
     abel
   rw [← he]
   exact assembled_ae_realization hW hWm hWc i₀ T stronglyMeasurable_condExp
@@ -94,7 +100,8 @@ theorem path_terminal (i₀ : ι) (T : ℝ≥0) (η : Lp ℝ 2 μ) (f : H2 𝓕 
     have hi : χ = η + BSDETerminal.terminal 𝓕 T f := rfl
     rw [map_neg]
     calc
-      _ = (initialProjection (𝓕:=𝓕) χ + integral hW hWm hpair hchannels T z) - BSDETerminal.terminal 𝓕 T f := by abel
+      _ = (initialProjection (𝓕:=𝓕) χ +
+        integral hW hWm hpair hchannels T z) - BSDETerminal.terminal 𝓕 T f := by abel
       _ = χ - BSDETerminal.terminal 𝓕 T f := by rw [← hh]
       _ = η := by rw [hi]; abel
   have hce := (Lp.memLp χ).condExpL2_ae_eq_condExp (𝕜:=ℝ) (𝓕.le 0)
@@ -127,3 +134,5 @@ theorem path_S2 [𝓕.IsComplete μ] (i₀ : ι) (T : ℝ≥0)
     ((Lp.memLp (terminalInput T η f)).condExp one_le_two) _ _
 
 end LinearStochastic.BSDERealization
+
+end

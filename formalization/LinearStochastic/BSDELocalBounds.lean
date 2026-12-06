@@ -2,16 +2,17 @@ module
 
 public import LinearStochastic.BSDELocal
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! Explicit terminal-data continuity of the actual backward Picard solution.
 The norms are the genuine predictable coordinate H² / Hilbert channel norms. -/
-set_option maxHeartbeats 1000000
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.BSDELocalBounds
 open MeasureTheory ProbabilityTheory
-open scoped NNReal BigOperators
+open scoped _root_.NNReal _root_.BigOperators
 open CommonItoMultichannel CommonVectorPicard BSDEIntegralRange BSDEProcessLift BSDEMatrixPicard
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {𝓕 : Filtration ℝ≥0 mΩ} {ι κ : Type*} [Fintype ι] [Fintype κ]
@@ -23,9 +24,11 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
   (hchannels : ∀ i j, i ≠ j → IndepFun (fun ω t ↦ W i t ω) (fun ω t ↦ W j t ω) μ)
 
 theorem stateStep_terminal_difference (i₀ : ι) (T : ℝ≥0) (η ψ : Lp ℝ 2 μ) (f : H2 𝓕 μ T) :
-    ‖stateStep hW hWm hWc hpair hchannels i₀ T η f - stateStep hW hWm hWc hpair hchannels i₀ T ψ f‖ ≤
+    ‖stateStep hW hWm hWc hpair hchannels i₀ T η f -
+      stateStep hW hWm hWc hpair hchannels i₀ T ψ f‖ ≤
       Real.sqrt (T:ℝ)*(1+Fintype.card ι)*‖η-ψ‖ := by
-  have he : stateStep hW hWm hWc hpair hchannels i₀ T η f - stateStep hW hWm hWc hpair hchannels i₀ T ψ f =
+  have he : stateStep hW hWm hWc hpair hchannels i₀ T η f -
+    stateStep hW hWm hWc hpair hchannels i₀ T ψ f =
       assembled hW hWm hWc hpair hchannels T (η-ψ) := by
     rw [stateStep,stateStep,sub_sub_sub_cancel_right,← assembled_sub]
     congr 1
@@ -35,8 +38,10 @@ theorem stateStep_terminal_difference (i₀ : ι) (T : ℝ≥0) (η ψ : Lp ℝ 
   exact assembled_norm hW hWm hWc hpair hchannels T _
 
 theorem diffusionStep_terminal_difference (T : ℝ≥0) (η ψ : Lp ℝ 2 μ) (f : H2 𝓕 μ T) :
-    ‖diffusionStep hW hWm hpair hchannels T η f - diffusionStep hW hWm hpair hchannels T ψ f‖ ≤ ‖η-ψ‖ := by
-  have he : diffusionStep hW hWm hpair hchannels T η f - diffusionStep hW hWm hpair hchannels T ψ f =
+    ‖diffusionStep hW hWm hpair hchannels T η f - diffusionStep hW hWm hpair hchannels T ψ f‖ ≤
+      ‖η-ψ‖ := by
+  have he : diffusionStep hW hWm hpair hchannels T η f -
+    diffusionStep hW hWm hpair hchannels T ψ f =
       coefficients hW hWm hpair hchannels T (η-ψ) := by
     simp only [diffusionStep,terminalInput,map_add,map_sub]
     abel
@@ -44,15 +49,18 @@ theorem diffusionStep_terminal_difference (T : ℝ≥0) (η ψ : Lp ℝ 2 μ) (f
   exact coefficients_norm hW hWm hpair hchannels T _
 
 /-- A concrete positive terminal-input bound, uniform over the trial solution. -/
+@[expose]
 def terminalBound (ι : Type*) [Fintype ι] (T : ℝ≥0) : ℝ :=
   Real.sqrt (T:ℝ)*(1+Fintype.card ι)+1
 
-theorem terminalBound_nonneg (T : ℝ≥0) : 0 ≤ terminalBound ι T := by unfold terminalBound; positivity
+theorem terminalBound_nonneg (T : ℝ≥0) : 0 ≤ terminalBound ι T := by
+  unfold terminalBound; positivity
 
 theorem picardMap_terminal_difference (i₀ : ι) (T : ℝ≥0) (A : Matrix κ κ ℝ) (C : ι → Matrix κ κ ℝ)
-    (η ψ : κ → Lp ℝ 2 μ) (X : PairH2 (κ:=κ) (ι:=ι) (𝓕:=𝓕) (μ:=μ) T) :
+    (η ψ : κ → Lp ℝ 2 μ) (X : PairH2 (κ := κ) (ι := ι) (𝓕 := 𝓕) (μ := μ) T) :
     ‖BSDEMatrixPicard.picardMap hW hWm hWc hpair hchannels i₀ T A C η X -
-      BSDEMatrixPicard.picardMap hW hWm hWc hpair hchannels i₀ T A C ψ X‖ ≤ terminalBound ι T * ‖η-ψ‖ := by
+      BSDEMatrixPicard.picardMap hW hWm hWc hpair hchannels i₀ T A C ψ X‖ ≤
+        terminalBound ι T * ‖η-ψ‖ := by
   have hr := mul_nonneg (terminalBound_nonneg (ι:=ι) T) (norm_nonneg (η-ψ))
   rw [Prod.norm_def]
   apply max_le
@@ -77,7 +85,7 @@ theorem picardMap_terminal_difference (i₀ : ι) (T : ℝ≥0) (A : Matrix κ �
 /-- Actual backward fixed-point state and diffusion depend continuously on the
 terminal variable, with explicit coefficient-dependent finite constant. -/
 theorem fixedPoint_difference (i₀ : ι) (T : ℝ≥0) (A : Matrix κ κ ℝ) (C : ι → Matrix κ κ ℝ)
-    (η ψ : κ → Lp ℝ 2 μ) (X Y : PairH2 (κ:=κ) (ι:=ι) (𝓕:=𝓕) (μ:=μ) T)
+    (η ψ : κ → Lp ℝ 2 μ) (X Y : PairH2 (κ := κ) (ι := ι) (𝓕 := 𝓕) (μ := μ) T)
     (hc : BSDEMatrixPicard.rate T A C < 1)
     (hX : BSDEMatrixPicard.picardMap hW hWm hWc hpair hchannels i₀ T A C η X = X)
     (hY : BSDEMatrixPicard.picardMap hW hWm hWc hpair hchannels i₀ T A C ψ Y = Y) :
@@ -89,7 +97,8 @@ theorem fixedPoint_difference (i₀ : ι) (T : ℝ≥0) (A : Matrix κ κ ℝ) (
       _ ≤ ‖BSDEMatrixPicard.picardMap hW hWm hWc hpair hchannels i₀ T A C η X -
           BSDEMatrixPicard.picardMap hW hWm hWc hpair hchannels i₀ T A C η Y‖ +
         ‖BSDEMatrixPicard.picardMap hW hWm hWc hpair hchannels i₀ T A C η Y -
-          BSDEMatrixPicard.picardMap hW hWm hWc hpair hchannels i₀ T A C ψ Y‖ := by simpa only [dist_eq_norm] using (dist_triangle
+          BSDEMatrixPicard.picardMap hW hWm hWc hpair hchannels i₀ T A C ψ Y‖ := by
+            simpa only [dist_eq_norm] using (dist_triangle
           (BSDEMatrixPicard.picardMap hW hWm hWc hpair hchannels i₀ T A C η X)
           (BSDEMatrixPicard.picardMap hW hWm hWc hpair hchannels i₀ T A C η Y)
           (BSDEMatrixPicard.picardMap hW hWm hWc hpair hchannels i₀ T A C ψ Y))
@@ -100,3 +109,5 @@ theorem fixedPoint_difference (i₀ : ι) (T : ℝ≥0) (A : Matrix κ κ ℝ) (
   nlinarith
 
 end LinearStochastic.BSDELocalBounds
+
+end

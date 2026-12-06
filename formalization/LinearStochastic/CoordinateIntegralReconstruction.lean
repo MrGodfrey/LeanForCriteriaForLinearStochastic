@@ -4,14 +4,20 @@ public import LinearStochastic.LpOrthonormalCoordinates
 public import LinearStochastic.SectionLinearDuality
 public import LinearStochastic.CommonPicardRealization
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Exact reconstruction of the actual coordinate Lebesgue/Itô integrals
 into the Hilbert-valued integral-solution interface. -/
 noncomputable section
 namespace LinearStochastic.CoordinateIntegralReconstruction
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel CommonVectorPicard CommonPicardRealization
 open LpOrthonormalCoordinates VectorItoProduct LinearDuality
 
@@ -28,7 +34,7 @@ theorem assemble_real_ae (T : ℝ≥0) (f : κ → H2 𝓕 μ T) :
     (fun z : ℝ × Ω => assemble (mΛ := 𝓕.predictable) b f (z.1.toNNReal,z.2)) =ᵐ[
       (volume.restrict (Ioc 0 (T : ℝ))).prod μ]
       fun z => ∑ a, f a (z.1.toNNReal,z.2) • b a := by
-  have he := ae_of_ae_trim 𝓕.predictable_le_prod (assemble_ae (mΛ := 𝓕.predictable) b f)
+  have he := ae_of_ae_trim (predictable_le_prod 𝓕) (assemble_ae (mΛ := 𝓕.predictable) b f)
   exact ((RealTimeBridge.toNNReal_measurePreserving T).prod
     (MeasurePreserving.id μ)).quasiMeasurePreserving.ae_eq_comp he
 
@@ -42,7 +48,8 @@ theorem primitive_assemble_ae (T : ℝ≥0) (s : ℝ) (hs : s ≤ T) (f : κ →
     (Measure.measurePreserving_swap.quasiMeasurePreserving.ae (assemble_real_ae b T f))
   have hi : ∀ᵐ ω ∂μ, ∀ a, IntegrableOn (fun t : ℝ => f a (t.toNNReal,ω)) (Ioc 0 (T : ℝ)) := by
     rw [ae_all_iff]
-    exact fun a => ((RealTimeBridge.predictable_memLp_real_extension T μ 𝓕 (f a)).integrable one_le_two).prod_left_ae
+    exact fun a => ((RealTimeBridge.predictable_memLp_real_extension T μ 𝓕
+        (f a)).integrable one_le_two).prod_left_ae
   filter_upwards [he,hi] with ω he hi
   change (fun t => assemble (mΛ := 𝓕.predictable) b f (t.toNNReal,ω)) =ᵐ[
     volume.restrict (Ioc 0 (T : ℝ))] fun t => ∑ a, f a (t.toNNReal,ω) • b a at he
@@ -56,7 +63,7 @@ theorem primitive_assemble_ae (T : ℝ≥0) (s : ℝ) (hs : s ≤ T) (f : κ →
 
 /-- The genuine coordinate continuous versions reconstructed in the state
 Hilbert space. -/
-def state (i₀ : ι) (T : ℝ≥0) (ξ : κ → Ω → ℝ)
+@[expose] def state (i₀ : ι) (T : ℝ≥0) (ξ : κ → Ω → ℝ)
     (f : κ → H2 𝓕 μ T) (φ : ι → κ → H2 𝓕 μ T) (t : ℝ≥0) (ω : Ω) : E :=
   ∑ a, realization hWm i₀ T (ξ a) (f a) (fun i => φ i a) t ω • b a
 
@@ -89,5 +96,6 @@ theorem state_integral_ae (i₀ : ι) (T t : ℝ≥0) (ht : t ≤ T) (ξ : κ �
     ItoExpectedProduct.sumProcess,hi,add_smul,Finset.sum_add_distrib]
   abel
 
-#print axioms state_integral_ae
 end LinearStochastic.CoordinateIntegralReconstruction
+
+end

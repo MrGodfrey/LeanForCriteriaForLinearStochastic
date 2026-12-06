@@ -3,7 +3,12 @@ module
 public import LinearStochastic.CommonVectorPicard
 public import Mathlib.MeasureTheory.Function.LpSeminorm.Prod
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! Actual F₀-measurable square-integrable random initial values, embedded as
 constant-in-time predictable processes, and their controlled matrix Picard
@@ -11,7 +16,7 @@ fixed point. No initial-value or integral identity is hidden in a structure. -/
 noncomputable section
 namespace LinearStochastic.CommonInitialPredictable
 open MeasureTheory ProbabilityTheory
-open scoped NNReal BigOperators
+open scoped _root_.NNReal _root_.BigOperators
 open CommonItoMultichannel CommonVectorPicard
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {𝓕 : Filtration ℝ≥0 mΩ}
@@ -19,8 +24,10 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilit
 /-- A genuine F₀-measurable random variable is a predictable constant process. -/
 theorem initial_predictable {ξ : Ω → ℝ} (hξ : StronglyMeasurable[𝓕 0] ξ) :
     IsStronglyPredictable 𝓕 (fun _ ω ↦ ξ ω) := by
-  have ha : StronglyAdapted 𝓕 (fun _ ω ↦ ξ ω) := fun t ↦ hξ.mono (𝓕.mono (show (0 : ℝ≥0) ≤ t from zero_le))
-  exact ha.isStronglyPredictable_of_leftContinuous fun _ _ ↦ continuousWithinAt_const
+  have ha : StronglyAdapted 𝓕 (fun _ ω ↦ ξ ω) :=
+    fun t ↦ hξ.mono (𝓕.mono (show (0 : ℝ≥0) ≤ t from zero_le))
+  exact MeasureTheory.StronglyAdapted.isStronglyPredictable_of_leftContinuous ha
+    fun _ _ ↦ continuousWithinAt_const
 
 /-- The actual initial random variable has finite predictable space-time L²
 norm on every bounded horizon. -/
@@ -31,10 +38,11 @@ theorem initial_memLp {ξ : Ω → ℝ} (hξ : StronglyMeasurable[𝓕 0] ξ)
   change StronglyMeasurable[𝓕.predictable] (fun z : ℝ≥0 × Ω ↦ ξ z.2) at hp
   have hm := hξ2.comp_snd (CommonItoCLM.timeMeasure_T T)
   change eLpNorm (fun z : ℝ≥0 × Ω ↦ ξ z.2) 2
-    (((CommonItoCLM.timeMeasure_T T).prod μ).trim 𝓕.predictable_le_prod) < ⊤
+    (((CommonItoCLM.timeMeasure_T T).prod μ).trim (predictable_le_prod 𝓕)) < ⊤
   rw [eLpNorm_trim _ hp]
   exact hm.eLpNorm_lt_top
 
+@[expose]
 def initialH2 {ξ : Ω → ℝ} (hξ : StronglyMeasurable[𝓕 0] ξ)
     (hξ2 : MemLp ξ 2 μ) (T : ℝ≥0) : H2 𝓕 μ T :=
   (initial_memLp hξ hξ2 T).toLp (fun z : ℝ≥0 × Ω ↦ ξ z.2)
@@ -57,8 +65,10 @@ theorem exists_unique_initial_fixedPoint (i₀ : ι) (T : ℝ≥0)
     (A : Matrix κ κ ℝ) (B : Matrix κ ν ℝ) (C : ι → Matrix κ κ ℝ) (D : ι → Matrix κ ν ℝ)
     (ξ : κ → Ω → ℝ) (hξ : ∀ a, StronglyMeasurable[𝓕 0] (ξ a))
     (hξ2 : ∀ a, MemLp (ξ a) 2 μ) (u : ν → H2 𝓕 μ T)
-    (hc : rate (𝓕:=𝓕) (μ:=μ) T A C < 1) :
+    (hc : rate (𝓕 := 𝓕) (μ := μ) T A C < 1) :
     ∃! X, picardMap hW hWm hWc i₀ T A B C D (fun a ↦ initialH2 (hξ a) (hξ2 a) T) u X = X :=
   exists_unique_fixedPoint hW hWm hWc i₀ T A B C D _ u hc
 
 end LinearStochastic.CommonInitialPredictable
+
+end

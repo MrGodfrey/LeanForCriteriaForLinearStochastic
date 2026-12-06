@@ -3,16 +3,20 @@ module
 public import LinearStochastic.BSDELocal
 public import LinearStochastic.CommonH2Paste
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Genuine coordinate backward solutions, including the separate terminal
 boundary and their actual global Lebesgue/Itô equations. -/
-set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.BSDEPathData
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal BigOperators
+open scoped _root_.NNReal _root_.BigOperators
 open CommonItoL2 CommonItoCLM CommonVectorPicard BSDEMatrixPicard CommonIntegralPaste
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {𝓕 : Filtration ℝ≥0 mΩ} {ι κ : Type*} [Fintype ι] [Fintype κ]
@@ -58,9 +62,10 @@ theorem exists_local [𝓕.IsComplete μ] (i₀ : ι) (T : ℝ≥0)
   · intro b
     exact BSDELocal.solutionPath_S2 hW hWm hWc hpair hchannels i₀ T A C η X b
   · intro b
-    exact ae_of_ae_trim 𝓕.predictable_le_prod (hclass b)
+    exact ae_of_ae_trim (predictable_le_prod 𝓕) (hclass b)
   · intro b t ht
-    have hi := BSDELocal.fixedPoint_integral_identity hW hWm hWc hpair hchannels i₀ T A C η X hX b ht
+    have hi := BSDELocal.fixedPoint_integral_identity hW hWm hWc hpair hchannels i₀ T A C η X hX b
+        ht
     have hzero := BSDERealization.path_initial hW hWm hWc hpair hchannels i₀ T
       (η b) (driver T A C X b)
     filter_upwards [hi,hzero] with ω hi hz
@@ -78,3 +83,5 @@ theorem section_memLp (T : ℝ≥0) (A : Matrix κ κ ℝ) (C : ι → Matrix κ
       (q.continuous b) (q.squareSup b) ht⟩
 
 end LinearStochastic.BSDEPathData
+
+end

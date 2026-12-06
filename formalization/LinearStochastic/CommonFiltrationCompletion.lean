@@ -3,13 +3,17 @@ module
 public import LinearStochastic.CommonItoS2
 public import BrownianMotion.StochasticIntegral.Predictable
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 noncomputable section
 namespace LinearStochastic.CommonFiltrationCompletion
 open MeasureTheory ProbabilityTheory Set
 open CommonNullAugmentation CommonItoIsometry
-open scoped NNReal
+open scoped _root_.NNReal
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
 
@@ -19,7 +23,7 @@ theorem indep_sup_nulls {m₁ m₂ : MeasurableSpace Ω} (h : Indep m₁ m₂ μ
   rw [Indep_iff] at h ⊢
   intro s t hs ht
   obtain ⟨s',hs',he⟩ := exists_ae_eq_of_sup_nulls hs
-  rw [measure_congr (ae_eq_set_inter he (ae_eq_refl t)), measure_congr he]
+  rw [measure_congr (ae_eq_set_inter (s' := t) (t' := t) he .rfl), measure_congr he]
   exact h s' t hs' ht
 
 /-- Independence depends only on the actual random variable up to a.e. equality. -/
@@ -31,7 +35,7 @@ theorem indep_comap_congr {E : Type*} [MeasurableSpace E] {m : MeasurableSpace �
   intro s t hs ht
   obtain ⟨u,hu,rfl⟩ := ht
   have hpre : f ⁻¹' u =ᵐ[μ] g ⁻¹' u := he.preimage _
-  rw [← measure_congr (ae_eq_set_inter (ae_eq_refl s) hpre), ← measure_congr hpre]
+  rw [← measure_congr (ae_eq_set_inter (s := s) (t := s) .rfl hpre), ← measure_congr hpre]
   exact h s (f ⁻¹' u) hs ⟨u,hu,rfl⟩
 
 /-- The explicit common-filtration independence assumptions remain true after
@@ -45,7 +49,8 @@ theorem forwardIndependent_sup_nulls {B : ℝ≥0 → Ω → ℝ} {𝓕 : Filtra
 /-- A genuinely complete filtration already contains the measurable null hull. -/
 theorem nullsAlg_le_complete (𝓕 : Filtration ℝ≥0 mΩ) [𝓕.IsComplete μ] (t : ℝ≥0) :
     nullsAlg mΩ μ ≤ 𝓕 t :=
-  MeasurableSpace.generateFrom_le fun _ hs ↦ Filtration.IsComplete.measurableSet_of_null hs.2 t
+  MeasurableSpace.generateFrom_le fun s (hs : MeasurableSet[mΩ] s ∧ μ s = 0) ↦
+    Filtration.IsComplete.measurableSet_of_null (𝓕 := 𝓕) hs.2 t
 
 /-- For a complete input filtration, the constructed null augmentation changes
 nothing. This is a theorem about the supplied filtration, not a canonical-space substitution. -/
@@ -87,12 +92,12 @@ actual continuous modification remains adapted and has independent whole future.
 theorem forwardIndependent_continuous_mk {B : ℝ≥0 → Ω → ℝ}
     {𝓕 : Filtration ℝ≥0 mΩ} [𝓕.IsComplete μ] [hF : ForwardIndependent B 𝓕 μ]
     (hB : IsBrownianReal B μ) :
-    ForwardIndependent (hB.toIsPreBrownianReal.mk B) 𝓕 μ where
+    ForwardIndependent (ProbabilityTheory.IsPreBrownianReal.mk B hB.toIsPreBrownianReal) 𝓕 μ where
   adapted t := (measurable_of_ae_eq 𝓕 t (hF.adapted t).measurable
-    (hB.toIsPreBrownianReal.mk_ae_eq t)).stronglyMeasurable
+    (ProbabilityTheory.IsPreBrownianReal.mk_ae_eq hB.toIsPreBrownianReal t)).stronglyMeasurable
   indep s := by
     apply indep_comap_congr _ (hF.indep s)
-    filter_upwards [hB.mk_ae_forall_eq] with ω hω
+    filter_upwards [ProbabilityTheory.IsBrownianReal.mk_ae_forall_eq hB] with ω hω
     funext u
     rw [hω (s+u), hω s]
 
@@ -104,9 +109,11 @@ theorem exists_continuous_brownian_version {B : ℝ≥0 → Ω → ℝ}
     (hB : IsBrownianReal B μ) :
     ∃ W : ℝ≥0 → Ω → ℝ, IsBrownianReal W μ ∧ ForwardIndependent W 𝓕 μ ∧
       (∀ ω, Continuous fun t ↦ W t ω) ∧ (∀ᵐ ω ∂μ, ∀ t, W t ω = B t ω) :=
-  ⟨hB.toIsPreBrownianReal.mk B, hB.toIsPreBrownianReal.isBrownianReal_mk,
-    forwardIndependent_continuous_mk hB, hB.toIsPreBrownianReal.continuous_mk,
-    hB.mk_ae_forall_eq⟩
+  ⟨ProbabilityTheory.IsPreBrownianReal.mk B hB.toIsPreBrownianReal,
+    ProbabilityTheory.IsPreBrownianReal.isBrownianReal_mk hB.toIsPreBrownianReal,
+    forwardIndependent_continuous_mk hB,
+    ProbabilityTheory.IsPreBrownianReal.continuous_mk hB.toIsPreBrownianReal,
+    ProbabilityTheory.IsBrownianReal.mk_ae_forall_eq hB⟩
 
 
 /-- The S² construction uses the original filtration whenever it satisfies
@@ -130,3 +137,5 @@ theorem exists_s2_on_complete_filtration [IsProbabilityMeasure μ]
 
 end LinearStochastic.CommonFiltrationCompletion
 
+
+end

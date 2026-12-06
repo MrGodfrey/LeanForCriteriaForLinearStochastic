@@ -3,18 +3,23 @@ module
 public import LinearStochastic.SwitchingSummability
 public import LinearStochastic.VectorH2Orthogonality
 
-@[expose] public section
+public section
+
+open _root_.Filter
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
+open _root_.Topology
 
 /-! A genuine admissible global switching control is the orthogonal sum of
 its actual locally solved feedback controls. The exact paper energy constant
 is retained and every actual shifted window recovers its local control. -/
-set_option maxHeartbeats 1000000
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.SwitchingControl
 open MeasureTheory ProbabilityTheory Set Filter Topology
-open scoped NNReal InnerProductSpace BigOperators
-open FeedbackIntervalRestart SwitchingFeedbackFamily SwitchingTimeMesh SwitchingRates SwitchingDynamics
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
+open FeedbackIntervalRestart SwitchingFeedbackFamily SwitchingTimeMesh SwitchingRates
+    SwitchingDynamics
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {n r m : ℕ} [Nonempty (Fin n)]
   {W : Fin m → ℝ≥0 → Ω → ℝ} {𝓕 : Filtration ℝ≥0 mΩ}
@@ -45,6 +50,7 @@ theorem separated (hT : 0 < T) (i j : ℕ) (hij : i ≠ j) :
   · exact Or.inl (time_mono T hT (Nat.succ_le_of_lt hlt))
   · exact Or.inr (time_mono T hT (Nat.succ_le_of_lt hgt))
 
+@[expose]
 def total (i₀ : Fin m) : Lp (EuclideanSpace ℝ (Fin r)) 2
     (CommonItoMultichannel.spacetimeMeasure 𝓕 μ T) :=
   ∑' j, VectorH2Extension.extendShift (EuclideanSpace.basisFun (Fin r) ℝ) (hWm i₀)
@@ -63,7 +69,8 @@ theorem energy_bound (i₀ : Fin m) (hT : 0 < T) (hT1 : T ≤ 1) :
   exact (SwitchingSummability.energy_summable hW hWm T A B C D f ξ₀ q hT hT1).2
 
 theorem recover_window (i₀ : Fin m) (hT : 0 < T) (hT1 : T ≤ 1) (j : ℕ) :
-    VectorH2Extension.shift (EuclideanSpace.basisFun (Fin r) ℝ) (time T j) (duration T j) T (inside T j)
+    VectorH2Extension.shift (EuclideanSpace.basisFun (Fin r) ℝ) (time T j)
+      (duration T j) T (inside T j)
       (total hW hWm T A B C D f ξ₀ q i₀) = control hW hWm T A B C D f ξ₀ q j :=
   VectorH2Orthogonality.shift_tsum_extensions (EuclideanSpace.basisFun (Fin r) ℝ) (hWm i₀)
     T (time T) (duration T) (inside T) (control hW hWm T A B C D f ξ₀ q)
@@ -80,7 +87,8 @@ theorem cost_formula (hT : 0 < T) :
   dsimp only [SwitchingSummability.weighted]
   rw [SwitchingDynamics.moment_zero,hr]
   have hpow : (f.L/(T:ℝ)^2)^(2*f.p)/(f.L/(T:ℝ)^2) = f.L^(2*f.p-1)/(T:ℝ)^(4*f.p-2) := by
-    rw [hp,pow_succ,mul_div_cancel_right₀ _ (div_ne_zero hL (pow_ne_zero _ hT0)),div_pow,←pow_mul,he]
+    rw [hp,pow_succ,mul_div_cancel_right₀ _ (div_ne_zero hL (pow_ne_zero _ hT0)),div_pow,←pow_mul,
+        he]
     simp
   calc
     _ = (8/7:ℝ)*f.M^2*((f.L/(T:ℝ)^2)^(2*f.p)/(f.L/(T:ℝ)^2))*(∫ ω, ‖ξ₀.val ω‖^2 ∂μ) := by ring
@@ -93,3 +101,5 @@ theorem paper_energy_bound (i₀ : Fin m) (hT : 0 < T) (hT1 : T ≤ 1) :
   rwa [cost_formula hW hWm T A B C D f ξ₀ q hT] at h
 
 end LinearStochastic.SwitchingControl
+
+end

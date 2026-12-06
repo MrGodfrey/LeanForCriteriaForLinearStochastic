@@ -3,22 +3,27 @@ module
 public import LinearStochastic.ProcessQuadraticInner
 public import LinearStochastic.LpLyapunovEstimate
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.Set
 
 /-! The actual expected quadratic generator: continuity from S² domination,
 its pointwise Lyapunov bound, and the exact time-integral decomposition. -/
 noncomputable section
 namespace LinearStochastic.ExpectedQuadraticGenerator
 open MeasureTheory Set
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 variable {Ω E ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Fintype ι]
 
+@[expose]
 def generator (R : ℝ≥0 → Ω → E) (H A : E →L[ℝ] E)
     (C : ι → E →L[ℝ] E) (t : ℝ≥0) : ℝ :=
   (∑ i, ∫ ω, inner ℝ (C i (R t ω)) (H (C i (R t ω))) ∂μ) +
     2 * ∫ ω, inner ℝ (A (R t ω)) (H (R t ω)) ∂μ
 
+omit [IsProbabilityMeasure μ] in
 theorem continuous_clamped (T : ℝ≥0) (R : ℝ≥0 → Ω → E)
     (hm : ∀ t, AEStronglyMeasurable (R t) μ)
     (hc : ∀ᵐ ω ∂μ, ContinuousOn (fun t => R t ω) (Iic T))
@@ -51,6 +56,7 @@ theorem generator_le (R : ℝ≥0 → Ω → E) (H A : E →L[ℝ] E)
     integral_finsetSum _ (fun i _ => hd i),integral_const_mul,integral_const_mul] at hi
   exact hi
 
+omit [IsProbabilityMeasure μ] in
 theorem integral_generator (T : ℝ≥0) (R : ℝ≥0 → Ω → E)
     (hm : ∀ t, AEStronglyMeasurable (R t) μ)
     (hc : ∀ᵐ ω ∂μ, ContinuousOn (fun t => R t ω) (Iic T))
@@ -72,7 +78,8 @@ theorem integral_generator (T : ℝ≥0) (R : ℝ≥0 → Ω → E)
     simp only [ContinuousLinearMap.comp_apply,he s hs]
   have ha : IntegrableOn (fun s : ℝ => ∫ ω, inner ℝ (A (R s.toNNReal ω))
       (H (R s.toNNReal ω)) ∂μ) (Ioc 0 (t:ℝ)) := by
-    have h := (ProcessQuadraticInner.continuous_expected_product_clamped T R hm hc h2 A H).integrableOn_Icc (μ := volume)
+    have h := (ProcessQuadraticInner.continuous_expected_product_clamped T R hm hc h2 A
+        H).integrableOn_Icc (μ := volume)
       (a := 0) (b := (t:ℝ))
     apply (h.mono_set Ioc_subset_Icc_self).congr
     filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hs
@@ -82,3 +89,5 @@ theorem integral_generator (T : ℝ≥0) (R : ℝ≥0 → Ω → E)
     integral_finsetSum _ (fun i _ => hd i),integral_const_mul]
 
 end LinearStochastic.ExpectedQuadraticGenerator
+
+end

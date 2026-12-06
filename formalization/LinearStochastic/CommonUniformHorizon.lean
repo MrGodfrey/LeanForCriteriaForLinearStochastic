@@ -2,26 +2,29 @@ module
 
 public import LinearStochastic.CommonPicardHorizon
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! Filtration-independent short-time bounds and a genuine finite equal mesh
 for every finite horizon. -/
-set_option autoImplicit false
 noncomputable section
 namespace LinearStochastic.CommonUniformHorizon
 open MeasureTheory ProbabilityTheory
-open scoped NNReal BigOperators
+open scoped _root_.NNReal _root_.BigOperators
 open CommonPicardHorizon
 variable {κ ι : Type*} [Fintype κ] [Fintype ι]
 
-def bound (T : ℝ≥0) (A : Matrix κ κ ℝ) (C : ι → Matrix κ κ ℝ) : ℝ :=
+@[expose] def bound (T : ℝ≥0) (A : Matrix κ κ ℝ) (C : ι → Matrix κ κ ℝ) : ℝ :=
   (T:ℝ)*matrixSize A + Real.sqrt (T:ℝ)*∑ i, matrixSize (C i)
 
 theorem bound_mono (A : Matrix κ κ ℝ) (C : ι → Matrix κ κ ℝ) :
     Monotone (fun T ↦ bound T A C) := by
   intro s t h
   exact add_le_add (mul_le_mul_of_nonneg_right (show (s:ℝ) ≤ t from h) (matrixSize_nonneg A))
-    (mul_le_mul_of_nonneg_right (Real.sqrt_le_sqrt h) (Finset.sum_nonneg fun i _ ↦ matrixSize_nonneg (C i)))
+    (mul_le_mul_of_nonneg_right (Real.sqrt_le_sqrt h)
+      (Finset.sum_nonneg fun i _ ↦ matrixSize_nonneg (C i)))
 
 /-- The positive contraction bound is uniform over all restarted filtrations
 and probability spaces because it uses only the literal matrix entries. -/
@@ -61,3 +64,5 @@ theorem exists_mesh (T : ℝ≥0) (A : Matrix κ κ ℝ) (C : ι → Matrix κ �
     exact_mod_cast (show (T:ℝ) ≤ (δ:ℝ)*((n:ℝ)+1) by nlinarith)
   exact (bound_mono A C hm).trans_lt hb
 end LinearStochastic.CommonUniformHorizon
+
+end

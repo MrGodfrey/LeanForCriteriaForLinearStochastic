@@ -3,19 +3,22 @@ module
 public import LinearStochastic.JointBrownianIntegral
 public import LinearStochastic.CommonItoCross
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 noncomputable section
 namespace LinearStochastic.JointBrownian
 open MeasureTheory ProbabilityTheory CommonItoCLM CommonItoCross
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 variable (ι : Type*) [Fintype ι]
 
 /-- Actual whole Brownian paths in distinct coordinates are independent. -/
 theorem channels_independent {i j : ι} (hij : i ≠ j) :
     IndepFun (fun ω t ↦ process ι i t ω) (fun ω t ↦ process ι j t ω) (law ι) := by
   exact (iIndepFun_pi (fun _ : ι ↦
-    (measurable_pi_lambda (fun t ↦ measurable_brownian t)).aemeasurable)).indepFun hij
+    (Measurable.of_eval (fun t ↦ measurable_brownian t)).aemeasurable)).indepFun hij
 
 /-- Independence of the entire pair of future paths from all channel histories. -/
 theorem pair_forward_independent (i j : ι) :
@@ -37,6 +40,7 @@ theorem itoIntegral_cross_inner {i j : ι} (hij : i ≠ j) (T : ℝ≥0)
 
 /-- The complete finite-channel integral is the actual sum of the constructed
 continuous channel integrals, on the common joint predictable L2 domain. -/
+@[expose]
 def sumIntegral (T : ℝ≥0) (f : ι → Lp ℝ 2 (predictableMeasure ι T)) : Lp ℝ 2 (law ι) :=
   ∑ i, itoIntegral ι i T (f i)
 
@@ -59,3 +63,5 @@ theorem sumIntegral_norm_sq (T : ℝ≥0) (f : ι → Lp ℝ 2 (predictableMeasu
   simpa only [real_inner_self_eq_norm_sq] using sumIntegral_inner ι T f f
 
 end LinearStochastic.JointBrownian
+
+end

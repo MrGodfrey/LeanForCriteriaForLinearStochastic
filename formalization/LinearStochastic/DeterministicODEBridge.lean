@@ -2,16 +2,19 @@ module
 
 public import LinearStochastic.DeterministicControlClassification
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Every classical deterministic measurable finite-energy ODE solution is
 admitted by the raw-solution interface. This closes the reverse semantic bridge;
 classical necessity is not restricted to specially constructed Gramian paths. -/
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.DeterministicODEBridge
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal
+open scoped _root_.NNReal
 open CommonItoMultichannel ZeroObservationMatrices
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
   [IsProbabilityMeasure μ] [μ.IsComplete] {n r m : ℕ}
@@ -21,6 +24,7 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
 
 /-- A wholly deterministic ODE path, with its ordinary measurable L² control.
 This definition has no probability space or Brownian motion parameter. -/
+@[expose]
 def OdePath (x : EuclideanSpace ℝ (Fin n)) (q : ℝ≥0 → EuclideanSpace ℝ (Fin n)) : Prop :=
   ∃ d : ℝ≥0 → EuclideanSpace ℝ (Fin r), StronglyMeasurable d ∧
     MemLp d 2 (CommonItoCLM.timeMeasure_T T) ∧ ContinuousOn q (Iic T) ∧
@@ -31,7 +35,8 @@ by a genuine measurable representative preserves every ODE integral. -/
 theorem odePath_of_memLp_control (x : EuclideanSpace ℝ (Fin n))
     (q : ℝ≥0 → EuclideanSpace ℝ (Fin n)) (d : ℝ≥0 → EuclideanSpace ℝ (Fin r))
     (hd : MemLp d 2 (CommonItoCLM.timeMeasure_T T)) (hc : ContinuousOn q (Iic T))
-    (heq : ∀ t, t≤T → q t=x+∫ s in Ioc 0 (t:ℝ), matrixMap A (q s.toNNReal)+matrixMap B (d s.toNNReal)) :
+    (heq : ∀ t, t ≤ T →
+      q t = x+∫ s in Ioc 0 (t:ℝ), matrixMap A (q s.toNNReal) + matrixMap B (d s.toNNReal)) :
     OdePath T A B x q := by
   let d' := hd.aestronglyMeasurable.mk d
   have he : d=ᵐ[CommonItoCLM.timeMeasure_T T] d' := hd.aestronglyMeasurable.ae_eq_mk
@@ -48,7 +53,7 @@ theorem odePath_of_memLp_control (x : EuclideanSpace ℝ (Fin n))
 
 /-- The actual Gramian construction gives wholly deterministic classical
 ODE paths and finite-energy controls, with exact arbitrary endpoints. -/
-theorem ode_exact_of_kalman (hT : 0 < T) (hK : (Deterministic.kalman A B n).rank=n)
+theorem ode_exact_of_kalman (hT : 0 < T) (hK : (Deterministic.kalman A B n).rank = n)
     (x y : EuclideanSpace ℝ (Fin n)) :
     ∃ q, OdePath T A B x q ∧ q T=y := by
   let hobs := DeterministicGramianMatrices.observable_of_kalman_rank A B hK
@@ -59,7 +64,8 @@ theorem ode_exact_of_kalman (hT : 0 < T) (hK : (Deterministic.kalman A B n).rank
   let d := fun t=>KnownTargetControl.control 0 T K (fun _ : Unit=>z) t ()
   let q := fun t=>KnownTargetState.path (matrixMap A) (matrixMap B) K 0 x (fun _ : Unit=>z) t ()
   have hd : StronglyMeasurable d :=
-    (KnownTargetControl.measurable_template 0 T K (fun _ : Unit=>z) id measurable_id hKc stronglyMeasurable_const).comp_measurable (g:=fun t : ℝ≥0=>(t,()))
+    (KnownTargetControl.measurable_template 0 T K (fun _ : Unit=>z) id measurable_id hKc
+        stronglyMeasurable_const).comp_measurable (g:=fun t : ℝ≥0=>(t,()))
       (measurable_id.prodMk measurable_const)
   obtain ⟨M,_,hM⟩ := KnownTargetControl.exists_norm_bound 0 T K (fun _ : Unit=>z) hKc
   have hd2 : MemLp d 2 (CommonItoCLM.timeMeasure_T T) :=
@@ -102,12 +108,14 @@ theorem path_of_ode (x : EuclideanSpace ℝ (Fin n)) (q : ℝ≥0 → EuclideanS
   have hzeroX : (0 : EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n)).compLp X=0 := by
     apply Lp.ext
     filter_upwards [(0 : EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n)).coeFn_compLp X,
-      Lp.coeFn_zero (EuclideanSpace ℝ (Fin n)) 2 (spacetimeMeasure (JointUsualNatural.usual (μ:=μ) W hWm) μ T)] with z hf hz
+      Lp.coeFn_zero (EuclideanSpace ℝ (Fin n)) 2 (spacetimeMeasure (JointUsualNatural.usual
+          (μ:=μ) W hWm) μ T)] with z hf hz
     simp only [hf,hz,zero_apply,Pi.zero_apply]
   have hzerou : (0 : EuclideanSpace ℝ (Fin r) →L[ℝ] EuclideanSpace ℝ (Fin n)).compLp u=0 := by
     apply Lp.ext
     filter_upwards [(0 : EuclideanSpace ℝ (Fin r) →L[ℝ] EuclideanSpace ℝ (Fin n)).coeFn_compLp u,
-      Lp.coeFn_zero (EuclideanSpace ℝ (Fin n)) 2 (spacetimeMeasure (JointUsualNatural.usual (μ:=μ) W hWm) μ T)] with z hf hz
+      Lp.coeFn_zero (EuclideanSpace ℝ (Fin n)) 2 (spacetimeMeasure (JointUsualNatural.usual
+          (μ:=μ) W hWm) μ T)] with z hf hz
     simp only [hf,hz,zero_apply,Pi.zero_apply]
   refine ⟨d,u,X,⟨hv,hv2,hp,hRc,hR2,hu,hX,?_⟩⟩
   intro t ht
@@ -124,18 +132,19 @@ theorem path_of_ode (x : EuclideanSpace ℝ (Fin n)) (q : ℝ≥0 → EuclideanS
 
 /-- The exact endpoint is unaffected by this honest deterministic extension. -/
 theorem exact_of_ode (x y : EuclideanSpace ℝ (Fin n))
-    (q : ℝ≥0 → EuclideanSpace ℝ (Fin n)) (hq : OdePath T A B x q) (hend : q T=y) :
+    (q : ℝ≥0 → EuclideanSpace ℝ (Fin n)) (hq : OdePath T A B x q) (hend : q T = y) :
     DeterministicControlClassification.ExactReach hW hWm hInd T A B x y :=
   ⟨(fun t=>q (min t T)),path_of_ode hW hWm hInd T A B x q hq,by simpa only [min_self] using hend⟩
 
 /-- Likewise for arbitrary deterministic approximation errors. -/
 theorem approximate_of_ode (x y : EuclideanSpace ℝ (Fin n)) (ε : ℝ)
-    (q : ℝ≥0 → EuclideanSpace ℝ (Fin n)) (hq : OdePath T A B x q) (herr : ‖q T-y‖^2<ε) :
+    (q : ℝ≥0 → EuclideanSpace ℝ (Fin n)) (hq : OdePath T A B x q) (herr : ‖q T-y‖ ^ 2<ε) :
     DeterministicControlClassification.ApproxReach hW hWm hInd T A B x y ε :=
   ⟨(fun t=>q (min t T)),path_of_ode hW hWm hInd T A B x q hq,by simpa only [min_self] using herr⟩
 
 /-- The four classical properties defined purely by deterministic ODE paths;
 there is no Brownian or probability argument in this definition. -/
+@[expose]
 def OdeHolds (p : PaperControlProperties.Property) : Prop :=
   match p with
   | .EC=>∀ x y, ∃ q, OdePath T A B x q ∧ q T=y
@@ -163,7 +172,8 @@ theorem ode_classification (hn : 0 < n) (hm : 0 < m) (hT : 0 < T)
       | ANC=>
         obtain ⟨q,hq,he⟩ := h x ε hε
         exact approximate_of_ode hW hWm hInd T A B x 0 ε q hq (by simpa only [sub_zero] using he)
-    exact (DeterministicControlClassification.holds_iff_kalman hW hWm hInd T A B hn hm hT .ANC).mp ha
+    exact (DeterministicControlClassification.holds_iff_kalman hW hWm hInd T A B hn hm hT .ANC).mp
+        ha
   · intro hK
     cases p with
     | EC=>exact ode_exact_of_kalman T A B hT hK
@@ -178,3 +188,5 @@ theorem ode_classification (hn : 0 < n) (hm : 0 < m) (hT : 0 < T)
       exact ⟨q,hq,by simpa [he] using hε⟩
 
 end LinearStochastic.DeterministicODEBridge
+
+end

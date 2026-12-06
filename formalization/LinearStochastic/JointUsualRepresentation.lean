@@ -3,12 +3,15 @@ module
 public import LinearStochastic.JointUsualIndependence
 public import LinearStochastic.CommonFiltrationTransport
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 noncomputable section
 namespace LinearStochastic.JointUsualRepresentation
 open MeasureTheory ProbabilityTheory CommonItoMultichannel
-open scoped NNReal BigOperators
+open scoped _root_.NNReal _root_.BigOperators
 variable {Ω ι : Type*} [mΩ : MeasurableSpace Ω] [Fintype ι]
   {μ : Measure Ω} [IsProbabilityMeasure μ]
   (W : ι → ℝ≥0 → Ω → ℝ) (hW : ∀ i, IsPreBrownianReal (W i) μ)
@@ -40,7 +43,8 @@ theorem represented (T : ℝ≥0) (F : Lp ℝ 2 μ)
   have hraw := JointUsualNatural.natural_measurable_of_usual W hWm hW hInd hWc T F hFm
   obtain ⟨ξ,hξ,f,he⟩ := JointMartingaleRepresentation.represented W hW hWm hInd hWc T F hraw
   let hle := JointUsualNatural.natural_le_usual (μ := μ) W hWm
-  let g : BSDEIntegralRange.ChannelH2 (ι := ι) (𝓕 := JointUsualNatural.usual (μ := μ) W hWm) (μ := μ) T :=
+  let g : BSDEIntegralRange.ChannelH2 (ι := ι) (𝓕 := JointUsualNatural.usual (μ := μ) W hWm) (μ :=
+    μ) T :=
     WithLp.toLp 2 (fun i => CommonFiltrationTransport.integrandInclusion hle T (f i))
   refine ⟨ξ,hξ.mono (hle 0),g,?_⟩
   rw [he]
@@ -54,3 +58,5 @@ theorem represented (T : ℝ≥0) (F : Lp ℝ 2 μ)
   exact (CommonFiltrationTransport.integral_inclusion (hW i) (hWm i) hle T (f i)).symm
 
 end LinearStochastic.JointUsualRepresentation
+
+end

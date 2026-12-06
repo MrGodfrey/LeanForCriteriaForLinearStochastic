@@ -2,16 +2,18 @@ module
 
 public import LinearStochastic.HilbertBrownianRealization
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! Genuine arbitrary-horizon uniqueness of section-based terminal states,
 proved by reconstructing continuous S² solutions and applying actual global
 pathwise uniqueness, not by assuming a terminal-map property. -/
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.HilbertBrownianUniqueness
 open MeasureTheory ProbabilityTheory
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel SectionLinearDuality HilbertLocalSolution HilbertBrownianRealization
 variable {Ω E U κ τ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
@@ -29,10 +31,12 @@ theorem terminal_unique (i₀ : ι) (T : ℝ≥0)
     (ξ : Ω → E) (hξ : StronglyMeasurable[𝓕 0] ξ) (hξ2 : MemLp ξ 2 μ)
     (u : Lp U 2 (spacetimeMeasure 𝓕 μ T))
     (X Y : Lp E 2 (spacetimeMeasure 𝓕 μ T)) (XT YT : Ω → E)
-    (hX : SectionIntegralSolution b (fun i => (hW i).toIsPreBrownianReal) hWm T ξ (A.compLp X+B.compLp u)
-      (fun i => (C i).compLp X+(D i).compLp u) X XT)
-    (hY : SectionIntegralSolution b (fun i => (hW i).toIsPreBrownianReal) hWm T ξ (A.compLp Y+B.compLp u)
-      (fun i => (C i).compLp Y+(D i).compLp u) Y YT) : XT =ᵐ[μ] YT := by
+    (hX : SectionIntegralSolution b (fun i => (hW i).toIsPreBrownianReal) hWm T ξ
+        (A.compLp X + B.compLp u)
+      (fun i => (C i).compLp X + (D i).compLp u) X XT)
+    (hY : SectionIntegralSolution b (fun i => (hW i).toIsPreBrownianReal) hWm T ξ
+        (A.compLp Y + B.compLp u)
+      (fun i => (C i).compLp Y + (D i).compLp u) Y YT) : XT =ᵐ[μ] YT := by
   let q := coordinateSolution b c hW hWm i₀ T A B C D ξ hξ hξ2 u X XT hX
   let r := coordinateSolution b c hW hWm i₀ T A B C D ξ hξ hξ2 u Y YT hY
   have hp := CommonBrownianGlobal.global_unique hW hWm i₀ T
@@ -51,7 +55,10 @@ theorem terminal_unique (i₀ : ι) (T : ℝ≥0)
   filter_upwards [hp,hx,hy] with ω hp hx hy
   calc
     XT ω = ∑ j, inner ℝ (b j) (XT ω) • b j := (b.sum_repr' _).symm
-    _ = ∑ j, inner ℝ (b j) (YT ω) • b j := Finset.sum_congr rfl (fun j _ => by rw [hx j,hy j,hp j T le_rfl])
+    _ = ∑ j, inner ℝ (b j) (YT ω) • b j :=
+      Finset.sum_congr rfl (fun j _ => by rw [hx j,hy j,hp j T le_rfl])
     _ = YT ω := b.sum_repr' _
 
 end LinearStochastic.HilbertBrownianUniqueness
+
+end

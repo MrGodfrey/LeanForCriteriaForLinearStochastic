@@ -4,16 +4,21 @@ public import LinearStochastic.CommonProcessSpace
 public import LinearStochastic.SectionLinearDuality
 public import LinearStochastic.SectionSolutionLinearity
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Ordinary progressive controls and raw continuous S² paths are connected
 in both directions to the actual predictable L² section interface. Every
 coefficient class is proved to represent the literal raw coefficient process. -/
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.ProgressiveControlSection
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace
+open scoped _root_.NNReal _root_.InnerProductSpace
 open CommonItoMultichannel VectorItoProduct LinearDuality SectionLinearDuality
 variable {Ω E U κ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
@@ -27,7 +32,8 @@ omit hW hWm b [Fintype κ] [Fintype ι] in
 /-- Any ordinary progressive L² control and actual progressive S² state have
 genuine predictable representatives with the same ambient product-measure values. -/
 theorem representatives (T : ℝ≥0) (v : ℝ≥0 → Ω → U) (R : ℝ≥0 → Ω → E)
-    (hv : IsStronglyProgressive 𝓕 v) (hv2 : MemLp (Function.uncurry v) 2 ((CommonItoCLM.timeMeasure_T T).prod μ))
+    (hv : IsStronglyProgressive 𝓕 v)
+      (hv2 : MemLp (Function.uncurry v) 2 ((CommonItoCLM.timeMeasure_T T).prod μ))
     (hR : IsStronglyProgressive 𝓕 R) (hc : ∀ᵐ ω ∂μ, ContinuousOn (fun t => R t ω) (Iic T))
     (hR2 : MemLp (ContinuousDoobL2.pathSup R T) 2 μ) :
     ∃ (u : Lp U 2 (spacetimeMeasure 𝓕 μ T)) (X : Lp E 2 (spacetimeMeasure 𝓕 μ T)),
@@ -38,7 +44,8 @@ theorem representatives (T : ℝ≥0) (v : ℝ≥0 → Ω → U) (R : ℝ≥0 �
     (CommonProcessSpace.spacetime_memLp_of_s2 hR T hc hR2)
   exact ⟨u,X,hu,hX⟩
 
-omit hW hWm b [Fintype κ] [Fintype ι] [CompleteSpace E] [CompleteSpace U] [IsProbabilityMeasure μ] in
+omit hW hWm b [Fintype κ] [Fintype ι] [CompleteSpace E] [CompleteSpace U]
+  [IsProbabilityMeasure μ] in
 /-- The actual coefficient class is the literal original raw coefficient
 process in product measure, for the drift and separately for every diffusion. -/
 theorem coefficient_ae (T : ℝ≥0) (A : E →L[ℝ] E) (B : U →L[ℝ] E)
@@ -48,9 +55,9 @@ theorem coefficient_ae (T : ℝ≥0) (A : E →L[ℝ] E) (B : U →L[ℝ] E)
     (hX : (X : ℝ≥0 × Ω → E) =ᵐ[(CommonItoCLM.timeMeasure_T T).prod μ] Function.uncurry R) :
     ((A.compLp X+B.compLp u : Lp E 2 (spacetimeMeasure 𝓕 μ T)) : ℝ≥0 × Ω → E)
       =ᵐ[(CommonItoCLM.timeMeasure_T T).prod μ] fun z => A (R z.1 z.2)+B (v z.1 z.2) := by
-  filter_upwards [ae_of_ae_trim 𝓕.predictable_le_prod (Lp.coeFn_add (A.compLp X) (B.compLp u)),
-    ae_of_ae_trim 𝓕.predictable_le_prod (A.coeFn_compLp X),
-    ae_of_ae_trim 𝓕.predictable_le_prod (B.coeFn_compLp u),hu,hX] with z ha hA hB hu hX
+  filter_upwards [ae_of_ae_trim (predictable_le_prod 𝓕) (Lp.coeFn_add (A.compLp X) (B.compLp u)),
+    ae_of_ae_trim (predictable_le_prod 𝓕) (A.coeFn_compLp X),
+    ae_of_ae_trim (predictable_le_prod 𝓕) (B.coeFn_compLp u),hu,hX] with z ha hA hB hu hX
   rw [ha,Pi.add_apply,hA,hB,hu,hX]
   rfl
 
@@ -64,7 +71,8 @@ theorem primitive_ae (T : ℝ≥0) (s : ℝ) (hs : s ≤ T)
     (hX : (X : ℝ≥0 × Ω → E) =ᵐ[(CommonItoCLM.timeMeasure_T T).prod μ] Function.uncurry R) :
     (fun ω => ∫ t in Ioc 0 s, (A.compLp X+B.compLp u) (t.toNNReal,ω)) =ᵐ[μ]
       fun ω => ∫ t in Ioc 0 s, A (R t.toNNReal ω)+B (v t.toNNReal ω) := by
-  have he := ((RealTimeBridge.toNNReal_measurePreserving T).prod (MeasurePreserving.id μ)).quasiMeasurePreserving.ae_eq_comp
+  have he := ((RealTimeBridge.toNNReal_measurePreserving T).prod
+      (MeasurePreserving.id μ)).quasiMeasurePreserving.ae_eq_comp
     (coefficient_ae T A B v R u X hu hX)
   have hf := Measure.ae_ae_of_ae_prod (Measure.measurePreserving_swap.quasiMeasurePreserving.ae he)
   filter_upwards [hf] with ω hω
@@ -100,11 +108,13 @@ theorem RawSolution.to_section (T : ℝ≥0) (ξ : Ω → E)
       (fun i => (C i).compLp X+(D i).compLp u) X (R T) := by
   have eq (t : ℝ≥0) (ht : t ≤ T) : R t =ᵐ[μ] integralState b hW hWm T ξ
       (A.compLp X+B.compLp u) (fun i => (C i).compLp X+(D i).compLp u) (t:ℝ) := by
-    filter_upwards [q.equation t ht,primitive_ae T t (by exact_mod_cast ht) A B v R u X q.control_rep q.state_rep]
+    filter_upwards [q.equation t ht,primitive_ae T t (by exact_mod_cast ht) A B v R u X
+        q.control_rep q.state_rep]
       with ω he hd
     simpa only [integralState,Real.toNNReal_coe,hd] using he
   constructor
-  · have hr := ((RealTimeBridge.toNNReal_measurePreserving T).prod (MeasurePreserving.id μ)).quasiMeasurePreserving.ae_eq_comp q.state_rep
+  · have hr := ((RealTimeBridge.toNNReal_measurePreserving T).prod
+      (MeasurePreserving.id μ)).quasiMeasurePreserving.ae_eq_comp q.state_rep
     filter_upwards [Measure.ae_ae_of_ae_prod hr,ae_restrict_mem measurableSet_Ioc] with s hs hsm
     have he := eq s.toNNReal (Real.toNNReal_le_iff_le_coe.mpr hsm.2)
     rw [Real.coe_toNNReal s hsm.1.le] at he
@@ -121,11 +131,11 @@ theorem RawSolution.of_class_path (T : ℝ≥0) (ξ : Ω → E)
     (hp : IsStronglyProgressive 𝓕 R) (hc : ∀ᵐ ω ∂μ, ContinuousOn (fun t => R t ω) (Iic T))
     (h2 : MemLp (ContinuousDoobL2.pathSup R T) 2 μ)
     (hX : (X : ℝ≥0 × Ω → E) =ᵐ[(CommonItoCLM.timeMeasure_T T).prod μ] Function.uncurry R)
-    (he : ∀ t, t ≤ T → R t =ᵐ[μ] integralState b hW hWm T ξ (A.compLp X+B.compLp u)
-      (fun i => (C i).compLp X+(D i).compLp u) (t:ℝ)) :
+    (he : ∀ t, t ≤ T → R t =ᵐ[μ] integralState b hW hWm T ξ (A.compLp X + B.compLp u)
+      (fun i => (C i).compLp X + (D i).compLp u) (t : ℝ)) :
     RawSolution b hW hWm T ξ A B C D (fun t ω => u (t,ω)) R u X := by
   have hu : IsStronglyPredictable 𝓕 (fun t ω => u (t,ω)) := Lp.stronglyMeasurable u
-  refine ⟨hu.isStronglyProgressive,memLp_of_memLp_trim 𝓕.predictable_le_prod (Lp.memLp u),
+  refine ⟨hu.isStronglyProgressive,memLp_of_memLp_trim (predictable_le_prod 𝓕) (Lp.memLp u),
     hp,hc,h2,Filter.EventuallyEq.rfl,hX,?_⟩
   intro t ht
   filter_upwards [he t ht,primitive_ae T t (by exact_mod_cast ht) A B
@@ -140,7 +150,8 @@ theorem representatives_of_progressive [MeasurableSpace E] [MeasurableSpace U]
     [SecondCountableTopology E] [SecondCountableTopology U]
     [OpensMeasurableSpace E] [OpensMeasurableSpace U]
     (T : ℝ≥0) (v : ℝ≥0 → Ω → U) (R : ℝ≥0 → Ω → E)
-    (hv : IsProgressive 𝓕 v) (hv2 : MemLp (Function.uncurry v) 2 ((CommonItoCLM.timeMeasure_T T).prod μ))
+    (hv : IsProgressive 𝓕 v)
+      (hv2 : MemLp (Function.uncurry v) 2 ((CommonItoCLM.timeMeasure_T T).prod μ))
     (hR : IsProgressive 𝓕 R) (hc : ∀ᵐ ω ∂μ, ContinuousOn (fun t => R t ω) (Iic T))
     (hR2 : MemLp (ContinuousDoobL2.pathSup R T) 2 μ) :
     ∃ (u : Lp U 2 (spacetimeMeasure 𝓕 μ T)) (X : Lp E 2 (spacetimeMeasure 𝓕 μ T)),
@@ -149,3 +160,5 @@ theorem representatives_of_progressive [MeasurableSpace E] [MeasurableSpace U]
   representatives T v R hv.isStronglyProgressive hv2 hR.isStronglyProgressive hc hR2
 
 end LinearStochastic.ProgressiveControlSection
+
+end

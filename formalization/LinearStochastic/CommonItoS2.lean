@@ -3,13 +3,16 @@ module
 public import LinearStochastic.CommonItoContinuousVersion
 public import LinearStochastic.ContinuousDoobL2
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! Genuine continuous S² versions of the common-filtration stochastic integral. -/
 noncomputable section
 namespace LinearStochastic.CommonItoS2
 open MeasureTheory ProbabilityTheory
-open scoped NNReal ENNReal
+open scoped _root_.NNReal _root_.ENNReal
 open CommonItoCLM CommonItoProcessGeneral CommonItoContinuousVersion ContinuousDoobL2
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
@@ -36,8 +39,10 @@ theorem exists_continuous_s2_modification (T : ℝ≥0)
   have hs := pathSup_memLp hm hc T hXT
   refine ⟨X, hmod, hc, hm, hs, ?_, hs.integrable_sq⟩
   have h := pathSup_eLpNorm_le hm hc T
-  rw [eLpNorm_congr_ae (hmod T le_rfl), ← Lp.enorm_def,
+  rw [eLpNorm_congr_ae (hmod T le_rfl), ← Lp.eNorm_def,
     ← ofReal_norm, itoProcessCLM_norm_terminal hB T hBmeas φ, ofReal_norm] at h
   exact h
 
 end LinearStochastic.CommonItoS2
+
+end

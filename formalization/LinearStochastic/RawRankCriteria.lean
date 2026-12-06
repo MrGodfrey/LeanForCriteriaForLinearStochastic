@@ -2,14 +2,17 @@ module
 
 public import LinearStochastic.RawCompleteClassification
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! The complete finite-rank corollary and reduced finite-word exact-control
 criterion, for the actual original-coefficient stochastic system. -/
 noncomputable section
 namespace LinearStochastic.RawRankCriteria
 open MeasureTheory ProbabilityTheory
-open scoped NNReal
+open scoped _root_.NNReal
 open ZeroObservationMatrices
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
   [IsProbabilityMeasure μ] [μ.IsComplete] {n r m : ℕ}
@@ -18,6 +21,7 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
 
 /-- The paper's δ_n uses the literal finite recursive matrices in their
 proved original-coordinate order. -/
+@[expose]
 def rankDifference (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin r) ℝ)
     (C : Fin m → Matrix (Fin n) (Fin n) ℝ) (D : Fin m → Matrix (Fin n) (Fin r) ℝ) : ℕ :=
   (Matrix.fromCols (Coordinates.finitePair A B C D (n-1)).2
@@ -28,7 +32,8 @@ def rankDifference (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin r) 
 theorem null_rank (hn : 0 < n) (hm : 0 < m) (T : ℝ≥0) (hT : 0 < T)
     (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin r) ℝ)
     (C : Fin m → Matrix (Fin n) (Fin n) ℝ) (D : Fin m → Matrix (Fin n) (Fin r) ℝ) :
-    letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+    letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
+      (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
       JointUsualBrownianGlobal.coordinateForward hW hWm hInd
     (RawControlProperties.Approximate (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm)
       (EuclideanSpace.basisFun (Fin n) ℝ) hW hWm T (matrixMap A) (matrixMap B)
@@ -49,7 +54,8 @@ theorem null_rank (hn : 0 < n) (hm : 0 < m) (T : ℝ≥0) (hT : 0 < T)
 theorem exact_rank (hn : 0 < n) (hm : 0 < m) (T : ℝ≥0) (hT : 0 < T)
     (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin r) ℝ)
     (C : Fin m → Matrix (Fin n) (Fin n) ℝ) (D : Fin m → Matrix (Fin n) (Fin r) ℝ) :
-    letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+    letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
+      (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
       JointUsualBrownianGlobal.coordinateForward hW hWm hInd
     RawExactProperties.Exact (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm)
       (EuclideanSpace.basisFun (Fin n) ℝ) hW hWm T (matrixMap A) (matrixMap B)
@@ -65,8 +71,9 @@ finite-word rank condition built from the canonical J, H, E_i and F. -/
 theorem exact_word_rank (hn : 0 < n) (hm : 0 < m) (T : ℝ≥0) (hT : 0 < T)
     (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin r) ℝ)
     (C : Fin m → Matrix (Fin n) (Fin n) ℝ) (D : Fin m → Matrix (Fin n) (Fin r) ℝ)
-    (hD : (SurjectiveMatrices.stack D).rank=m*n) :
-    letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+    (hD : (SurjectiveMatrices.stack D).rank = m * n) :
+    letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
+      (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
       JointUsualBrownianGlobal.coordinateForward hW hWm hInd
     RawExactProperties.Exact (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm)
       (EuclideanSpace.basisFun (Fin n) ℝ) hW hWm T (matrixMap A) (matrixMap B)
@@ -81,3 +88,5 @@ theorem exact_word_rank (hn : 0 < n) (hm : 0 < m) (T : ℝ≥0) (hT : 0 < T)
     (SurjectiveMatrices.flag_bot_iff_word_matrix_full_rank A B C D hD))
 
 end LinearStochastic.RawRankCriteria
+
+end

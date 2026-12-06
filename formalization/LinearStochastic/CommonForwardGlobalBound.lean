@@ -4,21 +4,23 @@ public import LinearStochastic.CommonForwardTerminal
 public import LinearStochastic.CommonGlobalUniqueness
 public import LinearStochastic.CommonBrownianGlobal
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Quantitative dependence of actual forward endpoints on every finite horizon.
 A genuine prefix/restart induction propagates the local coefficient bound. -/
-set_option autoImplicit false
-set_option maxHeartbeats 1000000
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.CommonForwardGlobalBound
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal BigOperators
+open scoped _root_.NNReal _root_.BigOperators
 open CommonVectorPicard CommonLocalSolution CommonSolutionData CommonForwardTerminal
 open CommonHorizonRestriction CommonSolutionRestriction CommonShiftH2 CommonShiftSimple
 
 /-- Explicit finite iteration of the local endpoint estimate. -/
+@[expose]
 def meshBound (K : ℝ) : ℕ → ℝ
   | 0 => 1
   | n+1 => K*(meshBound K n+1)
@@ -125,7 +127,8 @@ theorem grid_endpoint_difference (i₀ : ι) (δ : ℝ≥0)
     change ‖endpoint hW hWm (a+δ) A B C D ξ u q-endpoint hW hWm (a+δ) A B C D ζ v r‖ ≤
       localBound δ A B C D *
         (‖endpoint hW hWm a A B C D ξ up qp-endpoint hW hWm a A B C D ζ vp rp‖+
-          ‖(fun b ↦ shiftCLM a δ (a+δ) le_rfl (u b))-(fun b ↦ shiftCLM a δ (a+δ) le_rfl (v b))‖) at hfuture
+          ‖(fun b ↦ shiftCLM a δ (a+δ) le_rfl (u b))-(fun b ↦ shiftCLM a δ (a+δ) le_rfl (v b))‖)
+              at hfuture
     have hh := hfuture.trans (mul_le_mul_of_nonneg_left (add_le_add hpast' hshift) hK)
     apply hh.trans
     change localBound δ A B C D *
@@ -188,3 +191,5 @@ theorem brownian_endpoint_continuous_dependence [𝓕.IsComplete μ]
     hWm (CommonBrownianRepair.repaired_measurable hB) he T A B C D ζ v r
   exact hbound ξ ζ hξ hζ hξ2 hζ2 u v q' r'
 end LinearStochastic.CommonForwardGlobalBound
+
+end

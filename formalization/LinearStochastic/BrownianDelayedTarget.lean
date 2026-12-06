@@ -5,16 +5,18 @@ public import LinearStochastic.CommonConditionalContinuity
 public import LinearStochastic.JointUsualBrownianGlobal
 public import LinearStochastic.LpOrthonormalCoordinates
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! Actual delayed conditional expectations converge in L² on the original
 usual Brownian filtration. This is the conditional-expectation step in the
 manuscript's zero-diffusion approximation construction. -/
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.BrownianDelayedTarget
 open MeasureTheory ProbabilityTheory
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonBrownianRepair LpOrthonormalCoordinates
 variable {Ω ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
   [IsProbabilityMeasure μ] [μ.IsComplete] [Fintype ι]
@@ -26,13 +28,15 @@ include hW hInd in
 process, using the proved Brownian representation and continuous Itô map. -/
 theorem continuous_scalar (T : ℝ≥0) (F : Lp ℝ 2 μ)
     (hF : AEStronglyMeasurable[JointUsualNatural.usual (μ:=μ) W hWm T] F μ) :
-    Continuous (fun t => (condExpL2 ℝ ℝ ((JointUsualNatural.usual (μ:=μ) W hWm).le t) F : Lp ℝ 2 μ)) := by
+    Continuous (fun t => (condExpL2 ℝ ℝ ((JointUsualNatural.usual (μ:=μ) W hWm).le t) F : Lp ℝ 2 μ))
+      := by
   let V := repaired hW
   let hV := fun i => (repaired_brownian hW i).toIsPreBrownianReal
   let hVm := repaired_measurable hW
   let hVi := repaired_independent hW hInd
   let hVc := repaired_continuous hW
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (V i) (JointCylinderGeneration.natural V hVm) μ :=
+  letI : ∀ i, CommonItoIsometry.ForwardIndependent (V i)
+    (JointCylinderGeneration.natural V hVm) μ :=
     fun i => JointNaturalForward.coordinateForward V hV hVm hVi i
   letI : ∀ i, CommonItoIsometry.ForwardIndependent (V i) (JointUsualNatural.usual (μ:=μ) V hVm) μ :=
     fun i => JointUsualIndependence.coordinateForward V hV hVm hVi hVc i
@@ -45,7 +49,8 @@ theorem continuous_scalar (T : ℝ≥0) (F : Lp ℝ 2 μ)
   have hc := CommonConditionalContinuity.continuous_conditional_of_represented
     hV hVm (JointUsualIndependence.pairForward V hV hVm hVi hVc)
     (fun _ _ hij => hVi.indepFun hij) T F hr
-  change Continuous (fun t => (condExpL2 ℝ ℝ ((JointUsualNatural.usual (μ:=μ) V hVm).le t) F : Lp ℝ 2 μ)) at hc
+  change Continuous (fun t => (condExpL2 ℝ ℝ ((JointUsualNatural.usual
+      (μ:=μ) V hVm).le t) F : Lp ℝ 2 μ)) at hc
   rw [he]
   exact hc
 
@@ -53,6 +58,7 @@ variable {E κ : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Comple
   [Fintype κ] (b : OrthonormalBasis κ ℝ E)
 
 /-- The actual Hilbert-valued conditional expectation, as an L² class. -/
+@[expose]
 def target (η : Lp E 2 μ) (t : ℝ≥0) : Lp E 2 μ :=
   condExpL2 E ℝ ((JointUsualNatural.usual (μ:=μ) W hWm).le t) η
 
@@ -72,7 +78,8 @@ theorem target_norm_le (η : Lp E 2 μ) (t : ℝ≥0) : ‖target hWm η t‖ �
 omit [μ.IsComplete] [IsProbabilityMeasure μ] [Fintype ι] in
 theorem target_coordinates (η : Lp E 2 μ) (t : ℝ≥0) :
     target hWm η t = assemble b (fun j => (condExpL2 ℝ ℝ
-      ((JointUsualNatural.usual (μ:=μ) W hWm).le t) (VectorItoProduct.coordinate b j η) : Lp ℝ 2 μ)) := by
+      ((JointUsualNatural.usual (μ:=μ) W hWm).le t) (VectorItoProduct.coordinate b j η) : Lp ℝ 2 μ))
+        := by
   rw [←assemble_coordinates b (target hWm η t)]
   congr 1
   funext j
@@ -90,19 +97,23 @@ theorem continuous_target (T : ℝ≥0) (η : Lp E 2 μ)
     (((innerSL ℝ (b j)).continuous.comp_aestronglyMeasurable hη).congr
       (VectorItoProduct.coordinate_ae b j η).symm)
   have he : target hWm η = fun t => assemble b (fun j => (condExpL2 ℝ ℝ
-      ((JointUsualNatural.usual (μ:=μ) W hWm).le t) (VectorItoProduct.coordinate b j η) : Lp ℝ 2 μ)) :=
+      ((JointUsualNatural.usual (μ:=μ) W hWm).le t) (VectorItoProduct.coordinate b j η) : Lp ℝ 2 μ))
+        :=
     funext (target_coordinates hWm b η)
   rw [he]
   change Continuous (fun t => ∑ j, (ContinuousLinearMap.toSpanSingleton ℝ (b j)).compLpL 2 μ
-    (condExpL2 ℝ ℝ ((JointUsualNatural.usual (μ:=μ) W hWm).le t) (VectorItoProduct.coordinate b j η) : Lp ℝ 2 μ))
-  exact continuous_finsetSum _ (fun j _ => ((ContinuousLinearMap.toSpanSingleton ℝ (b j)).compLpL 2 μ).continuous.comp (hc j))
+    (condExpL2 ℝ ℝ ((JointUsualNatural.usual (μ:=μ) W hWm).le t) (VectorItoProduct.coordinate b j η)
+      : Lp ℝ 2 μ))
+  exact continuous_finsetSum _ (fun j _ => ((ContinuousLinearMap.toSpanSingleton ℝ
+      (b j)).compLpL 2 μ).continuous.comp (hc j))
 
 omit [μ.IsComplete] [Fintype ι] in
 theorem target_terminal (T : ℝ≥0) (η : Lp E 2 μ)
     (hη : AEStronglyMeasurable[JointUsualNatural.usual (μ:=μ) W hWm T] η μ) :
     target hWm η T = η := by
   apply Lp.ext
-  have he := (Lp.memLp η).condExpL2_ae_eq_condExp (𝕜:=ℝ) ((JointUsualNatural.usual (μ:=μ) W hWm).le T)
+  have he := (Lp.memLp η).condExpL2_ae_eq_condExp (𝕜:=ℝ)
+    ((JointUsualNatural.usual (μ:=μ) W hWm).le T)
   rw [Lp.toLp_coeFn] at he
   exact he.trans (condExp_of_aestronglyMeasurable' ((JointUsualNatural.usual (μ:=μ) W hWm).le T)
     hη ((Lp.memLp η).integrable one_le_two))
@@ -113,10 +124,14 @@ nonnegative-time subtraction is harmless and the statement includes all h≥0. -
 theorem delayed_tendsto (T : ℝ≥0) (η : Lp E 2 μ)
     (hη : AEStronglyMeasurable[JointUsualNatural.usual (μ:=μ) W hWm T] η μ) :
     Filter.Tendsto (fun h : ℝ≥0 => target hWm η (T-h)) (nhds 0) (nhds η) := by
-  have hc := (continuous_target hW hWm hInd b T η hη).comp ((continuous_const (y:=T)).sub continuous_id)
+  have hc := (continuous_target hW hWm hInd b T η hη).comp ((continuous_const
+      (y:=T)).sub continuous_id)
   change Continuous (fun h : ℝ≥0 => target hWm η (T-h)) at hc
   have ht := hc.tendsto 0
-  change Filter.Tendsto (fun h : ℝ≥0 => target hWm η (T-h)) (nhds 0) (nhds (target hWm η (T-0))) at ht
+  change Filter.Tendsto (fun h : ℝ≥0 => target hWm η (T-h)) (nhds 0)
+    (nhds (target hWm η (T-0))) at ht
   simpa only [tsub_zero,target_terminal hWm T η hη] using ht
 
 end LinearStochastic.BrownianDelayedTarget
+
+end

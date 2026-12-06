@@ -3,14 +3,18 @@ module
 public import LinearStochastic.CommonHorizonRestriction
 public import LinearStochastic.VectorItoNaturality
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Genuine horizon restriction of vector predictable L² classes and their
 constructed vector Itô integrals, on the same sample space and filtration. -/
 noncomputable section
 namespace LinearStochastic.VectorHorizonRestriction
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel VectorItoProduct VectorItoNaturality
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -25,6 +29,7 @@ theorem measure_le {t T : ℝ≥0} (h : t ≤ T) :
 
 variable {E : Type*} [NormedAddCommGroup E]
 
+@[expose]
 def restrict {t T : ℝ≥0} (h : t ≤ T) (f : Lp E 2 (spacetimeMeasure 𝓕 μ T)) :
     Lp E 2 (spacetimeMeasure 𝓕 μ t) := ((Lp.memLp f).mono_measure (measure_le h)).toLp f
 
@@ -48,6 +53,7 @@ variable [InnerProductSpace ℝ E] {κ ι : Type*} [Fintype κ] [Fintype ι]
   (hW : ∀ i, IsPreBrownianReal (W i) μ) (hWm : ∀ i t, Measurable (W i t))
 
 omit [Fintype ι] in
+omit [∀ (i : ι), CommonItoIsometry.ForwardIndependent (W i) 𝓕 μ] in
 theorem coordinate_restrict {t T : ℝ≥0} (h : t ≤ T) (a : κ) (i : ι)
     (f : Lp E 2 (spacetimeMeasure 𝓕 μ T)) :
     coordinate b a (restrict h f) =
@@ -83,3 +89,5 @@ theorem vectorProcess_restrict {s t T : ℝ≥0} (hs : s ≤ t) (h : t ≤ T)
 end Ito
 
 end LinearStochastic.VectorHorizonRestriction
+
+end

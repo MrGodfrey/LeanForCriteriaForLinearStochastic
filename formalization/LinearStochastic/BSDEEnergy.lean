@@ -4,7 +4,10 @@ public import LinearStochastic.DriftMartingaleDuality
 public import LinearStochastic.RealTimeBridge
 public import MathFin.Foundations.FiniteMeasureCauchySchwarz
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.Set
 
 /-! Actual energy estimates used by the backward Picard construction.
 All integrals and conditional expectations are Mathlib/constructed operators.
@@ -12,7 +15,7 @@ No martingale representation or BSDE existence assertion is assumed proved. -/
 noncomputable section
 namespace LinearStochastic.BSDEEnergy
 open MeasureTheory Set
-open scoped NNReal InnerProductSpace
+open scoped _root_.NNReal _root_.InnerProductSpace
 variable {I Ω : Type*} [MeasurableSpace I] [mΩ : MeasurableSpace Ω]
   (ν : Measure I) [IsFiniteMeasure ν] (μ : Measure Ω) [IsFiniteMeasure μ]
 
@@ -57,6 +60,7 @@ theorem scalar_norm_sq {Λ : Type*} [MeasurableSpace Λ] (P : Measure Λ) (f : L
   simp only [Real.inner_apply,pow_two]
 
 /-- Actual pathwise terminal drift, as an L² random variable. -/
+@[expose]
 def terminalDrift (f : Lp ℝ 2 (ν.prod μ)) : Lp ℝ 2 μ :=
   (terminal_drift_memLp ν μ (Function.curry f) (Lp.memLp f)).toLp
     (fun ω => ∫ s, f (s,ω) ∂ν)
@@ -71,7 +75,8 @@ theorem terminalDrift_norm (f : Lp ℝ 2 (ν.prod μ)) :
   have h := terminal_drift_energy ν μ (Function.curry f) (Lp.memLp f)
   have he : ‖terminalDrift ν μ f‖^2 ≤ ν.real univ * ‖f‖^2 := by
     rw [scalar_norm_sq μ,scalar_norm_sq (ν.prod μ)]
-    refine (integral_congr_ae ((terminalDrift_ae ν μ f).mono (fun ω hω => congrArg (fun x : ℝ => x^2) hω))).le.trans ?_
+    refine (integral_congr_ae ((terminalDrift_ae ν μ f).mono (fun ω hω => congrArg (fun x : ℝ
+        => x^2) hω))).le.trans ?_
     exact h
   have hs : (Real.sqrt (ν.real univ) * ‖f‖)^2 = ν.real univ * ‖f‖^2 := by
     rw [mul_pow,Real.sq_sqrt measureReal_nonneg]
@@ -101,6 +106,7 @@ theorem terminalDrift_smul (c : ℝ) (f : Lp ℝ 2 (ν.prod μ)) :
   exact (integral_congr_ae hcf).trans (integral_smul c _)
 
 /-- The constructed terminal drift is a genuine continuous linear operator. -/
+@[expose]
 def terminalDriftCLM : Lp ℝ 2 (ν.prod μ) →L[ℝ] Lp ℝ 2 μ :=
   ({ toFun := terminalDrift ν μ
      map_add' := terminalDrift_add ν μ
@@ -188,3 +194,5 @@ theorem martingale_energy_of_measurable (𝓕 : Filtration I mΩ) (M : I → Ω 
 end Martingale
 
 end LinearStochastic.BSDEEnergy
+
+end

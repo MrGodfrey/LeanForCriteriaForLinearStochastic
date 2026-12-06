@@ -5,7 +5,12 @@ public import BrownianMotion.Auxiliary.Martingale
 public import Mathlib.Data.Finset.Sort
 public import Mathlib
 
-@[expose] public section
+public section
+
+open _root_.Filter
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Topology
 
 /-!
 # Strong L² Doob inequality for continuous martingales
@@ -19,9 +24,10 @@ unproved continuous-time strong Doob declarations in BrownianMotion.DoobLp.
 noncomputable section
 namespace LinearStochastic.ContinuousDoobL2
 open MeasureTheory ProbabilityTheory Filter Topology
-open scoped NNReal ENNReal
+open scoped _root_.NNReal _root_.ENNReal
 
 /-- Ordered enumeration of a finite time set, held at its last time thereafter. -/
+@[expose]
 def grid (s : Finset ℝ≥0) (hs : s.Nonempty) (k : ℕ) : ℝ≥0 :=
   s.orderEmbOfFin rfl ⟨min k (s.card-1),
     lt_of_le_of_lt (min_le_right _ _) (Nat.sub_lt (Finset.card_pos.mpr hs) (by omega))⟩
@@ -72,8 +78,8 @@ theorem finite_max_eLpNorm_le {Ω E : Type*} {mΩ : MeasurableSpace Ω} {μ : Me
     (hX : Martingale X 𝓕 μ) (s : Finset ℝ≥0) (hs : s.Nonempty) :
     eLpNorm (fun ω ↦ s.sup' hs (fun t ↦ ‖X t ω‖)) 2 μ ≤
       2 * eLpNorm (X (s.max' hs)) 2 μ := by
-  have hsample := hX.indexComap (grid_monotone s hs)
-  have h := hsample.eLpNorm_norm_runMax_le (p:=2) (by norm_num) (s.card-1)
+  have hsample := MeasureTheory.Martingale.indexComap hX (grid_monotone s hs)
+  have h := MeasureTheory.Martingale.eLpNorm_norm_runMax_le hsample (p:=2) (by norm_num) (s.card-1)
   have he : (fun ω ↦ s.sup' hs (fun t ↦ ‖X t ω‖)) =
       (fun ω ↦ (Finset.range ((s.card-1)+1)).sup' Finset.nonempty_range_add_one
         (fun k ↦ ‖X (grid s hs k) ω‖)) := funext fun ω ↦ finite_max_eq_grid s hs _
@@ -84,6 +90,7 @@ theorem finite_max_eLpNorm_le {Ω E : Type*} {mΩ : MeasurableSpace Ω} {μ : Me
 
 
 /-- An arbitrary dense sampling, always including the terminal time. -/
+@[expose]
 def sampleSet (T : ℝ≥0) (q : ℕ → Set.Iic T) (n : ℕ) : Finset ℝ≥0 :=
   insert T ((Finset.range n).image (fun k ↦ (q k).val))
 
@@ -110,7 +117,7 @@ theorem sampleSet_monotone (T : ℝ≥0) (q : ℕ → Set.Iic T) :
   exact Finset.image_subset_image (Finset.range_mono hij)
 
 /-- The actual pathwise supremum over the whole closed time interval. -/
-def pathSup {Ω E : Type*} [NormedAddCommGroup E]
+@[expose] def pathSup {Ω E : Type*} [NormedAddCommGroup E]
     (X : ℝ≥0 → Ω → E) (T : ℝ≥0) (ω : Ω) : ℝ :=
   ⨆ t : Set.Iic T, ‖X t.val ω‖
 
@@ -164,7 +171,8 @@ theorem sampled_max_tendsto {Ω E : Type*} [NormedAddCommGroup E]
       intro k
       apply le_trans _ (le_ciSup hbf (k+1))
       apply Finset.le_sup' (f := fun t ↦ ‖X t ω‖)
-      exact Finset.mem_insert_of_mem (Finset.mem_image.mpr ⟨k, Finset.mem_range.mpr (by omega), rfl⟩)
+      exact Finset.mem_insert_of_mem (Finset.mem_image.mpr ⟨k, Finset.mem_range.mpr (by omega),
+        rfl⟩)
   rw [← he]
   exact tendsto_atTop_ciSup hm hbf
 
@@ -175,7 +183,7 @@ theorem pathSup_aestronglyMeasurable {Ω E : Type*} {mΩ : MeasurableSpace Ω}
     {𝓕 : Filtration ℝ≥0 mΩ} {X : ℝ≥0 → Ω → E}
     (hX : StronglyAdapted 𝓕 X) (hc : ∀ ω, Continuous (fun t ↦ X t ω)) (T : ℝ≥0) :
     AEStronglyMeasurable (pathSup X T) μ := by
-  letI : Nonempty (Set.Iic T) := ⟨⟨T, show T ≤ T from le_rfl⟩⟩
+  let : Nonempty (Set.Iic T) := ⟨⟨T, show T ≤ T from le_rfl⟩⟩
   let q := TopologicalSpace.denseSeq (Set.Iic T)
   have hq : DenseRange q := TopologicalSpace.denseRange_denseSeq _
   let f : ℕ → Ω → ℝ := fun n ω ↦ (sampleSet T q n).sup' (sampleSet_nonempty T q n)
@@ -197,7 +205,7 @@ theorem pathSup_eLpNorm_le {Ω E : Type*} {mΩ : MeasurableSpace Ω} {μ : Measu
     {𝓕 : Filtration ℝ≥0 mΩ} {X : ℝ≥0 → Ω → E}
     (hX : Martingale X 𝓕 μ) (hc : ∀ ω, Continuous (fun t ↦ X t ω)) (T : ℝ≥0) :
     eLpNorm (pathSup X T) 2 μ ≤ 2 * eLpNorm (X T) 2 μ := by
-  letI : Nonempty (Set.Iic T) := ⟨⟨T, show T ≤ T from le_rfl⟩⟩
+  let : Nonempty (Set.Iic T) := ⟨⟨T, show T ≤ T from le_rfl⟩⟩
   let q := TopologicalSpace.denseSeq (Set.Iic T)
   have hq : DenseRange q := TopologicalSpace.denseRange_denseSeq _
   let f : ℕ → Ω → ℝ := fun n ω ↦ (sampleSet T q n).sup' (sampleSet_nonempty T q n)
@@ -236,3 +244,5 @@ theorem integrable_pathSup_sq {Ω E : Type*} {mΩ : MeasurableSpace Ω} {μ : Me
 
 end LinearStochastic.ContinuousDoobL2
 
+
+end

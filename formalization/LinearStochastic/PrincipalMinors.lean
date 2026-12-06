@@ -4,15 +4,17 @@ public import Mathlib.Analysis.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 public import Mathlib.Algebra.Polynomial.Eval.Degree
 
-@[expose] public section
+public section
+
 
 noncomputable section
 namespace LinearStochastic.PrincipalMinors
-open scoped BigOperators
+open scoped _root_.BigOperators
 open Polynomial Matrix
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- All principal minors, including the determinant of the empty submatrix. -/
+@[expose]
 def AllPrincipalNonneg (M : Matrix ι ι ℝ) : Prop :=
   ∀ s : Finset ι, 0 ≤ (M.submatrix (Subtype.val : s → ι) (Subtype.val : s → ι)).det
 
@@ -58,10 +60,12 @@ theorem det_one_add_ge_one (M : Matrix ι ι ℝ) (hM : AllPrincipalNonneg M)
   rw [hzero,eval_det_one_add] at he
   exact he
 
+omit [Fintype ι] in
 /-- The converse principal-minor criterion is derived from the actual Hermitian
 spectrum: a negative eigenvalue would make I+tM singular for a positive t. -/
-theorem psd_of_principal_nonneg (M : Matrix ι ι ℝ) (hM : M.IsHermitian)
+theorem psd_of_principal_nonneg [Finite ι] (M : Matrix ι ι ℝ) (hM : M.IsHermitian)
     (hp : AllPrincipalNonneg M) : M.PosSemidef := by
+  let := Fintype.ofFinite ι
   apply hM.posSemidef_iff_eigenvalues_nonneg.mpr
   intro i
   by_contra hn
@@ -69,11 +73,13 @@ theorem psd_of_principal_nonneg (M : Matrix ι ι ℝ) (hM : M.IsHermitian)
   let t : ℝ := -(hM.eigenvalues i)⁻¹
   have ht : 0 < t := neg_pos.mpr (inv_lt_zero.mpr hn')
   have hd : 0 < (1 + t • M).det := lt_of_lt_of_le zero_lt_one (det_one_add_ge_one M hp t ht.le)
-  have hu : IsUnit (1 + t • M) := ((1 + t • M).isUnit_iff_isUnit_det).mpr (isUnit_iff_ne_zero.mpr hd.ne')
+  have hu : IsUnit (1 + t • M) :=
+    ((1 + t • M).isUnit_iff_isUnit_det).mpr (isUnit_iff_ne_zero.mpr hd.ne')
   have he : (1 + t • M).mulVec (hM.eigenvectorBasis i) = 0 := by
     rw [Matrix.add_mulVec,Matrix.one_mulVec,Matrix.smul_mulVec,hM.mulVec_eigenvectorBasis,
       smul_smul]
-    rw [show (⇑(hM.eigenvectorBasis i) : ι → ℝ) + (t * hM.eigenvalues i) • ⇑(hM.eigenvectorBasis i) =
+    rw [show (⇑(hM.eigenvectorBasis i) : ι →
+      ℝ) + (t * hM.eigenvalues i) • ⇑(hM.eigenvectorBasis i) =
       (1 + t * hM.eigenvalues i) • ⇑(hM.eigenvectorBasis i) by rw [add_smul,one_smul]]
     have hz : 1 + t * hM.eigenvalues i = 0 := by
       dsimp [t]
@@ -87,11 +93,13 @@ theorem psd_of_principal_nonneg (M : Matrix ι ι ℝ) (hM : M.IsHermitian)
   rw [hz',norm_zero] at hh
   norm_num at hh
 
+omit [Fintype ι] in
 /-- A real symmetric matrix is positive semidefinite exactly when every
 principal minor is nonnegative; there is no dimension or invertibility restriction. -/
-theorem psd_iff_principal_nonneg (M : Matrix ι ι ℝ) (hM : M.IsSymm) :
+theorem psd_iff_principal_nonneg [Finite ι] (M : Matrix ι ι ℝ) (hM : M.IsSymm) :
     M.PosSemidef ↔ AllPrincipalNonneg M :=
   ⟨psd_principal_nonneg M,psd_of_principal_nonneg M (Matrix.isHermitian_iff_isSymm.mpr hM)⟩
 
-#print axioms psd_iff_principal_nonneg
 end LinearStochastic.PrincipalMinors
+
+end

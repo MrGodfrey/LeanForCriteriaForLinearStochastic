@@ -4,16 +4,21 @@ public import LinearStochastic.SwitchingState
 public import LinearStochastic.SwitchingFeedbackIdentity
 public import LinearStochastic.RawPathOfRepresentative
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! The constructed full-horizon S² state uses the literal deterministic
 switching gain. The feedback is an actual ordinary progressive L² process. -/
-set_option maxHeartbeats 1000000
 noncomputable section
 namespace LinearStochastic.SwitchingActualFeedback
 open MeasureTheory ProbabilityTheory
-open scoped NNReal InnerProductSpace
-open CommonItoMultichannel FeedbackIntervalRestart SwitchingFeedbackFamily SwitchingTimeMesh SwitchingDynamics
+open scoped _root_.NNReal _root_.InnerProductSpace
+open CommonItoMultichannel FeedbackIntervalRestart SwitchingFeedbackFamily SwitchingTimeMesh
+    SwitchingDynamics
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {n r m : ℕ} [Nonempty (Fin n)]
   {W : Fin m → ℝ≥0 → Ω → ℝ} {𝓕 : Filtration ℝ≥0 mΩ} [𝓕.IsComplete μ]
@@ -46,26 +51,30 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
   refine ⟨SwitchingFeedbackIdentity.feedback_progressive (EuclideanSpace.basisFun (Fin n) ℝ)
     (EuclideanSpace.basisFun (Fin r) ℝ) T _ g.path g.progressive,?_⟩
   exact (memLp_congr_ae (control_is_feedback hW hWm T A B C D f ξ₀ q i₀ g hT hT1)).mp
-    (memLp_of_memLp_trim 𝓕.predictable_le_prod (Lp.memLp _))
+    (memLp_of_memLp_trim (predictable_le_prod 𝓕) (Lp.memLp _))
 
  theorem raw_solution (hT : 0 < T) (hT1 : T ≤ 1) :
     ProgressiveControlSection.RawSolution (EuclideanSpace.basisFun (Fin n) ℝ)
       (fun i => (hW i).toIsPreBrownianReal) hWm T ξ₀.val
       A.toEuclideanLin.toContinuousLinearMap B.toEuclideanLin.toContinuousLinearMap
-      (fun i => (C i).toEuclideanLin.toContinuousLinearMap) (fun i => (D i).toEuclideanLin.toContinuousLinearMap)
-      (SwitchingFeedbackIdentity.feedback T (fun j => (f.U j*(f.P j)⁻¹).toEuclideanLin.toContinuousLinearMap) g.path)
+      (fun i => (C i).toEuclideanLin.toContinuousLinearMap)
+        (fun i => (D i).toEuclideanLin.toContinuousLinearMap)
+      (SwitchingFeedbackIdentity.feedback T (fun j => (f.U j*(f.P
+          j)⁻¹).toEuclideanLin.toContinuousLinearMap) g.path)
       g.path (SwitchingControl.total hW hWm T A B C D f ξ₀ q i₀) g.X :=
   RawPathOfRepresentative.raw_solution (EuclideanSpace.basisFun (Fin n) ℝ)
     (fun i => (hW i).toIsPreBrownianReal) hWm T ξ₀.val
     A.toEuclideanLin.toContinuousLinearMap B.toEuclideanLin.toContinuousLinearMap
-    (fun i => (C i).toEuclideanLin.toContinuousLinearMap) (fun i => (D i).toEuclideanLin.toContinuousLinearMap)
+    (fun i => (C i).toEuclideanLin.toContinuousLinearMap)
+      (fun i => (D i).toEuclideanLin.toContinuousLinearMap)
     _ g.path _ g.X (feedback_admissible hW hWm T A B C D f ξ₀ q i₀ g hT hT1).1
     (control_is_feedback hW hWm T A B C D f ξ₀ q i₀ g hT hT1)
     g.progressive g.continuous g.squareSup g.representative g.equation
 
  theorem energy_bound (hT : 0 < T) (hT1 : T ≤ 1) :
     (∫ s in Set.Ioc 0 (T:ℝ), ∫ ω,
-      ‖SwitchingFeedbackIdentity.feedback T (fun j => (f.U j*(f.P j)⁻¹).toEuclideanLin.toContinuousLinearMap)
+      ‖SwitchingFeedbackIdentity.feedback T (fun j => (f.U j*(f.P
+          j)⁻¹).toEuclideanLin.toContinuousLinearMap)
         g.path s.toNNReal ω‖^2 ∂μ) ≤
       ((8/7:ℝ)*f.M^2*f.L^(2*f.p-1)/(T:ℝ)^(4*f.p-2))*(∫ ω, ‖ξ₀.val ω‖^2 ∂μ) := by
   rw [←ExpectedStateEnergy.norm_sq_eq_integral T _ _
@@ -73,3 +82,5 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
   exact SwitchingControl.paper_energy_bound hW hWm T A B C D f ξ₀ q i₀ hT hT1
 
 end LinearStochastic.SwitchingActualFeedback
+
+end

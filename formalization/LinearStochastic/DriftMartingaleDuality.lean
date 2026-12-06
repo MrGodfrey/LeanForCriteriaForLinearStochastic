@@ -2,7 +2,9 @@ module
 
 public import Mathlib
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
 
 /-!
 # The expectation cross term between a Bochner drift and a genuine L² martingale
@@ -14,7 +16,7 @@ integral or desired duality identity is postulated.
 noncomputable section
 namespace LinearStochastic.DriftMartingaleDuality
 open MeasureTheory
-open scoped ENNReal InnerProductSpace
+open scoped _root_.ENNReal _root_.InnerProductSpace
 
 variable {Ω E I : Type*} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
@@ -120,5 +122,6 @@ theorem drift_martingale_cross_expectation
         _ = _ := integral_congr_ae ((hM.2 s T hs).mono fun ω hω =>
           congrArg (fun x => inner ℝ (f s ω) x) hω)
 
-#print axioms drift_martingale_cross_expectation
 end LinearStochastic.DriftMartingaleDuality
+
+end

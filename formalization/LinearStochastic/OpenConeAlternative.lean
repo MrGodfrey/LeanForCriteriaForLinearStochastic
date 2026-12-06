@@ -2,7 +2,8 @@ module
 
 public import Mathlib.Analysis.LocallyConvex.Separation
 
-@[expose] public section
+public section
+
 
 /-!
 # Separation of a linear range from an open convex cone
@@ -38,7 +39,7 @@ theorem separating_annihilator (L : Submodule ℝ E) (C : Set E)
   · intro hzero
     obtain ⟨x, hx⟩ := hne
     have := hp x hx
-    simpa [hzero] using this
+    simp [hzero] at this
   · intro x hx
     change -(f x) = 0
     rw [hz x hx, neg_zero]

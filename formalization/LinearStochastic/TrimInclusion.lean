@@ -3,16 +3,19 @@ module
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.AEMeasurable
 public import Mathlib.Probability.Process.Predictable
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
 
 noncomputable section
 namespace LinearStochastic.TrimInclusion
 open MeasureTheory
-open scoped NNReal
+open scoped _root_.NNReal
 variable {α : Type*} {m n : MeasurableSpace α} [m₀ : MeasurableSpace α]
   (ν : Measure α) (hm : m ≤ m₀) (hn : n ≤ m₀) (hmn : m ≤ n)
 
 /-- The actual measurable-L² subspace inclusion preserves the ambient element. -/
+@[expose]
 def measurableInclusion : lpMeas ℝ ℝ m 2 ν →ₗᵢ[ℝ] lpMeas ℝ ℝ n 2 ν where
   toFun f := ⟨f.1, f.2.mono hmn⟩
   map_add' _ _ := rfl
@@ -21,6 +24,7 @@ def measurableInclusion : lpMeas ℝ ℝ m 2 ν →ₗᵢ[ℝ] lpMeas ℝ ℝ n 
 
 /-- Inclusion of actual trimmed L² spaces, using the canonical measurable-Lp
 isometric equivalences; no arbitrary inclusion operator is supplied. -/
+@[expose]
 def inclusion : Lp ℝ 2 (ν.trim hm) →ₗᵢ[ℝ] Lp ℝ 2 (ν.trim hn) :=
   (lpMeasToLpTrimLie ℝ ℝ 2 ν hn).toLinearIsometry.comp
     ((measurableInclusion ν hmn).comp
@@ -41,3 +45,5 @@ theorem predictable_mono {Ω : Type*} {mΩ : MeasurableSpace Ω}
   · exact measurableSet_predictable_Ioi_prod (h t A hA)
 
 end LinearStochastic.TrimInclusion
+
+end

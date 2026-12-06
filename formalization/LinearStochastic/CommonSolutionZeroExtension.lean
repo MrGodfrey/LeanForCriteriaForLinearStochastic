@@ -3,17 +3,21 @@ module
 public import LinearStochastic.VectorH2Extension
 public import LinearStochastic.CommonSolutionPaste
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Actual zero-initial SDE solutions can be placed after a zero time segment.
 The predictable state and input are the real isometric window extensions, and
 all path and stochastic integral identities are proved. -/
 noncomputable section
-set_option maxHeartbeats 1500000
-set_option backward.isDefEq.respectTransparency false
 namespace LinearStochastic.CommonSolutionZeroExtension
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal ENNReal BigOperators
+open scoped _root_.NNReal _root_.ENNReal _root_.BigOperators
 open CommonItoMultichannel CommonVectorPicard CommonLocalSolution CommonSolutionData
 open CommonHorizonRestriction CommonShiftH2 CommonShiftSimple CommonIntegralPaste CommonItoCLM
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -27,8 +31,9 @@ has the literal zero path. -/
 theorem zero_equation (T : ℝ≥0) :
     IntegralEquation (𝓕:=𝓕) hW hWm T 0 0 (fun _ ↦ 0) 0 := by
   have ha : ((0 : H2 𝓕 μ T) : ℝ≥0 × Ω → ℝ) =ᵐ[(timeMeasure_T T).prod μ] (fun _ ↦ 0) :=
-    ae_of_ae_trim 𝓕.predictable_le_prod (Lp.coeFn_zero ℝ 2 (spacetimeMeasure 𝓕 μ T))
-  have hp := CommonLocalCoefficients.primitive_congr_spacetime T (f:=fun t ω ↦ (0 : H2 𝓕 μ T) (t,ω)) (g:=0) ha
+    ae_of_ae_trim (predictable_le_prod 𝓕) (Lp.coeFn_zero ℝ 2 (spacetimeMeasure 𝓕 μ T))
+  have hp := CommonLocalCoefficients.primitive_congr_spacetime T (f:=fun t ω ↦ (0 : H2 𝓕 μ T) (t,ω))
+    (g:=0) ha
   intro t ht
   have hi : ∀ᵐ ω ∂μ, ∀ i : ι,
       CommonItoProcessGeneral.itoProcessCLM (hW i) T t (hWm i) (0 : H2 𝓕 μ T) ω = 0 := by
@@ -42,16 +47,19 @@ theorem zero_equation (T : ℝ≥0) :
   simp only [Pi.zero_apply,hd,hi,zero_add,Finset.sum_const_zero]
 
 local instance shiftedForwardFamily (a : ℝ≥0) :
-    ∀ i, CommonItoIsometry.ForwardIndependent (CommonTimeShift.driver (W i) a) (CommonTimeShift.filtration 𝓕 a) μ :=
+    ∀ i, CommonItoIsometry.ForwardIndependent (CommonTimeShift.driver (W i) a)
+      (CommonTimeShift.filtration 𝓕 a) μ :=
   fun _ ↦ CommonTimeShift.forwardIndependent a
 
 /-- A genuine local zero-initial solution is translated onto [a,a+δ], retaining
 its actual H² state as the exact zero extension and its terminal path. -/
+@[expose]
 def extend (i₀ : ι) (a δ : ℝ≥0)
     (A : Matrix κ κ ℝ) (B : Matrix κ ν ℝ) (C : ι → Matrix κ κ ℝ) (D : ι → Matrix κ ν ℝ)
     (u : ν → H2 (CommonTimeShift.filtration 𝓕 a) μ δ)
     (q : Solution (𝓕:=CommonTimeShift.filtration 𝓕 a)
-      (fun i ↦ CommonTimeShift.preBrownian (hW i) a) (fun i ↦ shiftedMeas (hWm i) a) δ A B C D 0 u) :
+      (fun i ↦ CommonTimeShift.preBrownian (hW i) a) (fun i ↦ shiftedMeas (hWm i) a) δ A B C D 0 u)
+        :
     Solution hW hWm (a+δ) A B C D 0
       (fun j ↦ CommonH2Extension.extendShift (𝓕:=𝓕) (μ:=μ) (hWm i₀) a δ (a+δ) le_rfl (u j)) := by
   let ext := CommonH2Extension.extendShift (𝓕:=𝓕) (μ:=μ) (hWm i₀) a δ (a+δ) le_rfl
@@ -70,7 +78,8 @@ def extend (i₀ : ι) (a δ : ℝ≥0)
       simp [ContinuousDoobL2.pathSup]
     rw [he]
     exact MemLp.zero
-  have hrep (j : κ) : (X j : ℝ≥0 × Ω → ℝ) =ᵐ[(timeMeasure_T (a+δ)).prod μ] Function.uncurry (R j) := by
+  have hrep (j : κ) : (X j : ℝ≥0 × Ω →
+    ℝ) =ᵐ[(timeMeasure_T (a+δ)).prod μ] Function.uncurry (R j) := by
     have hw := VectorH2Extension.window_ae (μ:=μ) a δ (a+δ) le_rfl
       (fun z ↦ q.X j z = q.path j z.1 z.2) (q.representative j)
     have htime : ∀ᵐ t ∂timeMeasure_T (a+δ), t ≤ a+δ := by
@@ -85,10 +94,11 @@ def extend (i₀ : ι) (a δ : ℝ≥0)
     by_cases hh : z.1 ≤ a
     · simp [hh,not_lt_of_ge hh]
     · have hw' : a < z.1 ∧ z.1 ≤ a+δ := ⟨lt_of_not_ge hh,ht⟩
-      rw [if_pos hw',if_neg hh]
-      exact hw hw' 
+      rw [ite_eq_left hw',ite_eq_right hh]
+      exact hw hw'
   have hpre (M : Matrix κ κ ℝ) (N : Matrix κ ν ℝ) (j : κ) :
-      restriction (hWm i₀) (show a ≤ a+δ from le_add_right le_rfl) (driftInput (a+δ) M N v X j) = 0 := by
+      restriction (hWm i₀) (show a ≤ a+δ from le_add_right le_rfl) (driftInput (a+δ) M N v X j) =
+        0 := by
     simp only [driftInput,Pi.add_apply,matrixAction_apply]
     simp only [map_add,map_sum,map_smul]
     have hx (k : κ) : restriction (hWm i₀) (show a ≤ a+δ from le_add_right le_rfl) (X k) = 0 :=
@@ -134,7 +144,8 @@ theorem extend_state_norm (i₀ : ι) (a δ : ℝ≥0)
     (A : Matrix κ κ ℝ) (B : Matrix κ ν ℝ) (C : ι → Matrix κ κ ℝ) (D : ι → Matrix κ ν ℝ)
     (u : ν → H2 (CommonTimeShift.filtration 𝓕 a) μ δ)
     (q : Solution (𝓕:=CommonTimeShift.filtration 𝓕 a)
-      (fun i ↦ CommonTimeShift.preBrownian (hW i) a) (fun i ↦ shiftedMeas (hWm i) a) δ A B C D 0 u) :
+      (fun i ↦ CommonTimeShift.preBrownian (hW i) a) (fun i ↦ shiftedMeas (hWm i) a) δ A B C D 0 u)
+        :
     ‖(extend hW hWm i₀ a δ A B C D u q).X‖ = ‖q.X‖ := by
   apply le_antisymm
   · apply (pi_norm_le_iff_of_nonneg (norm_nonneg _)).mpr
@@ -145,5 +156,8 @@ theorem extend_state_norm (i₀ : ι) (a δ : ℝ≥0)
   · apply (pi_norm_le_iff_of_nonneg (norm_nonneg _)).mpr
     intro j
     have hh := norm_le_pi_norm (extend hW hWm i₀ a δ A B C D u q).X j
-    simpa only [extend,(CommonH2Extension.extendShift (𝓕:=𝓕) (μ:=μ) (hWm i₀) a δ (a+δ) le_rfl).norm_map] using hh
+    simpa only [extend,(CommonH2Extension.extendShift (𝓕:=𝓕) (μ:=μ) (hWm i₀) a δ
+        (a+δ) le_rfl).norm_map] using hh
 end LinearStochastic.CommonSolutionZeroExtension
+
+end

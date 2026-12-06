@@ -2,7 +2,8 @@ module
 
 public import LinearStochastic.AlgebraBlocks
 
-@[expose] public section
+public section
+
 
 /-!
 # Exact reduced elimination inside an obstruction space
@@ -14,7 +15,7 @@ numerical rank thresholds are not part of these exact statements.
 noncomputable section
 namespace LinearStochastic.ReducedElimination
 open Module
-open scoped BigOperators
+open scoped _root_.BigOperators
 
 section Algebra
 variable {𝕜 E U X Y ι : Type*} [Field 𝕜]
@@ -23,10 +24,12 @@ variable {𝕜 E U X Y ι : Type*} [Field 𝕜]
 variable (s : AdjointCoefficients (𝕜 := 𝕜) (E := E) (U := U) (ι := ι))
 
 /-- The two row blocks of manuscript `L_k`. -/
+@[expose]
 def reducedL (V : X →ₗ[𝕜] E) (Q : E →ₗ[𝕜] Y) : X →ₗ[𝕜] U × Y :=
   (s.B.comp V).prod (Q.comp (s.A.comp V))
 
 /-- The two row blocks of manuscript `M_k`, retaining every noise channel. -/
+@[expose]
 def reducedM (V : X →ₗ[𝕜] E) (Q : E →ₗ[𝕜] Y) : (ι → X) →ₗ[𝕜] U × Y :=
   (∑ i, (s.D i).comp (V.comp (LinearMap.proj i))).prod
     (Q.comp (∑ i, (s.C i).comp (V.comp (LinearMap.proj i))))
@@ -74,14 +77,16 @@ end Algebra
 
 section Orthogonal
 variable {X F G H : Type*}
-  [NormedAddCommGroup X] [InnerProductSpace ℝ X] [FiniteDimensional ℝ X]
+  [NormedAddCommGroup X] [InnerProductSpace ℝ X] [instFiniteDimensionalℝX : FiniteDimensional ℝ X]
   [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
   [NormedAddCommGroup G] [InnerProductSpace ℝ G] [FiniteDimensional ℝ G]
   [NormedAddCommGroup H] [InnerProductSpace ℝ H] [FiniteDimensional ℝ H]
 
+omit instFiniteDimensionalℝX in
 /-- Left-kernel elimination is exact. Orthonormality is more than needed:
 spanning `ker M†` already determines the same residual kernel. -/
-theorem feasible_eq_residual_ker (L : X →ₗ[ℝ] G) (M : F →ₗ[ℝ] G)
+theorem feasible_eq_residual_ker
+    [FiniteDimensional ℝ X] (L : X →ₗ[ℝ] G) (M : F →ₗ[ℝ] G)
     (U₀ : H →ₗ[ℝ] G) (hU : U₀.range = M.adjoint.ker) :
     feasibleSpace L M = (U₀.adjoint.comp L).ker := by
   have hk : U₀.adjoint.ker = M.range := by
@@ -119,3 +124,5 @@ theorem complement_update (S N : Submodule ℝ X) (h : N ≤ S) :
 
 end Orthogonal
 end LinearStochastic.ReducedElimination
+
+end

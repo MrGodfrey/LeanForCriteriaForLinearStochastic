@@ -2,26 +2,32 @@ module
 
 public import LinearStochastic.CommonItoCross
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 noncomputable section
 namespace LinearStochastic.CommonItoMultichannel
 open MeasureTheory ProbabilityTheory CommonItoCLM CommonItoCross
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {ι : Type*} [Fintype ι] {W : ι → ℝ≥0 → Ω → ℝ} {𝓕 : Filtration ℝ≥0 mΩ}
   [∀ i, CommonItoIsometry.ForwardIndependent (W i) 𝓕 μ]
   (hW : ∀ i, IsPreBrownianReal (W i) μ) (hWm : ∀ i t, Measurable (W i t))
 
 /-- The common predictable spacetime measure for an arbitrary sample space. -/
-def spacetimeMeasure (𝓕 : Filtration ℝ≥0 mΩ) (μ : Measure Ω) (T : ℝ≥0) :=
-  ((timeMeasure_T T).prod μ).trim 𝓕.predictable_le_prod
+@[expose] def spacetimeMeasure (𝓕 : Filtration ℝ≥0 mΩ) (μ : Measure Ω) (T : ℝ≥0) :=
+  ((timeMeasure_T T).prod μ).trim (predictable_le_prod 𝓕)
 
+@[expose]
 def channelIntegral (i : ι) (T : ℝ≥0) :
     Lp ℝ 2 (spacetimeMeasure 𝓕 μ T) →L[ℝ] Lp ℝ 2 μ :=
   itoIntegralCLM_T (𝓕:=𝓕) (hW i) T (hWm i)
 
-def sumIntegral (T : ℝ≥0) (f : ι → Lp ℝ 2 (spacetimeMeasure 𝓕 μ T)) : Lp ℝ 2 μ :=
+@[expose] def sumIntegral (T : ℝ≥0) (f : ι → Lp ℝ 2 (spacetimeMeasure 𝓕 μ T)) : Lp ℝ 2 μ :=
   ∑ i, channelIntegral (𝓕:=𝓕) hW hWm i T (f i)
 
 /-- Generic multi-channel bilinear Itô isometry. All assumptions are actual
@@ -52,3 +58,5 @@ theorem sumIntegral_norm_sq
   simpa only [real_inner_self_eq_norm_sq] using sumIntegral_inner hW hWm hpair hchannels T f f
 
 end LinearStochastic.CommonItoMultichannel
+
+end

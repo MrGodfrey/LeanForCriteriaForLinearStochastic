@@ -4,14 +4,20 @@ public import LinearStochastic.CoordinateIntegralReconstruction
 public import LinearStochastic.ContinuousRealization
 public import LinearStochastic.CommonLocalSolution
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Actual continuous coordinate realizations, including the constructed
 Picard solutions, supply the Hilbert-valued sectionwise integral interface. -/
 noncomputable section
 namespace LinearStochastic.CoordinateSectionSolution
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel CommonVectorPicard CommonPicardRealization CommonLocalSolution
 open LpOrthonormalCoordinates CoordinateIntegralReconstruction LinearDuality SectionLinearDuality
 
@@ -24,6 +30,7 @@ variable {Ω E κ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsPr
   (hWc : ∀ i ω, Continuous fun t ↦ W i t ω)
 
 omit hW hWc [CompleteSpace E] in
+omit [∀ (i : ι), CommonItoIsometry.ForwardIndependent (W i) 𝓕 μ] in
 theorem state_space_ae (i₀ : ι) (T : ℝ≥0) (ξ : κ → Ω → ℝ)
     (f : κ → H2 𝓕 μ T) (φ : ι → κ → H2 𝓕 μ T) (X : κ → H2 𝓕 μ T)
     (hX : ∀ a, X a =ᵐ[spacetimeMeasure 𝓕 μ T]
@@ -35,8 +42,9 @@ theorem state_space_ae (i₀ : ι) (T : ℝ≥0) (ξ : κ → Ω → ℝ)
       X a z = realization hWm i₀ T (ξ a) (f a) (fun i => φ i a) z.1 z.2 := by
     rw [ae_all_iff]
     exact hX
-  have hr := ((RealTimeBridge.toNNReal_measurePreserving T).prod (MeasurePreserving.id μ)).quasiMeasurePreserving.ae
-    (ae_of_ae_trim 𝓕.predictable_le_prod hc)
+  have hr := ((RealTimeBridge.toNNReal_measurePreserving T).prod
+      (MeasurePreserving.id μ)).quasiMeasurePreserving.ae
+    (ae_of_ae_trim (predictable_le_prod 𝓕) hc)
   filter_upwards [assemble_real_ae b T X,hr] with z he hr
   rw [he]
   exact Finset.sum_congr rfl (fun a _ => congrArg (fun q : ℝ => q • b a) (hr a))
@@ -81,7 +89,8 @@ def continuousRealization (i₀ : ι) (T : ℝ≥0) (ξ : κ → Ω → ℝ)
   path s ω := state b hWm i₀ T ξ f φ s.toNNReal ω
   continuous := state_continuous b hW hWm hWc i₀ T ξ f φ
   spacetime := (state_space_ae b hWm i₀ T ξ f φ X hX).symm
-  initial := by simpa only [Real.toNNReal_zero] using (state_initial_ae b hW hWm hWc i₀ T ξ f φ).symm
+  initial := by simpa only [Real.toNNReal_zero] using
+      (state_initial_ae b hW hWm hWc i₀ T ξ f φ).symm
   terminal := by simp only [Real.toNNReal_coe]; rfl
 
 include hWc in
@@ -104,5 +113,6 @@ theorem section_solution (i₀ : ι) (T : ℝ≥0) (ξ : κ → Ω → ℝ)
     exact hs
   · exact state_integral_ae b hW hWm hWc i₀ T T le_rfl ξ f φ
 
-#print axioms section_solution
 end LinearStochastic.CoordinateSectionSolution
+
+end

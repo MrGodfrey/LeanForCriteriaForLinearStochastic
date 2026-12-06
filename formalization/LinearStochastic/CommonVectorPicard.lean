@@ -4,9 +4,11 @@ public import LinearStochastic.CommonDriftPredictable
 public import LinearStochastic.CommonItoMultichannel
 public import Mathlib.MeasureTheory.Function.LpSpace.Complete
 
-@[expose] public section
+public section
 
-set_option maxHeartbeats 1000000
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+
 
 /-!
 # Actual short-horizon matrix Picard equation in predictable H²
@@ -21,7 +23,7 @@ concatenation are separate statements, not claimed by this fixed point alone.
 noncomputable section
 namespace LinearStochastic.CommonVectorPicard
 open MeasureTheory ProbabilityTheory
-open scoped NNReal BigOperators
+open scoped _root_.NNReal _root_.BigOperators
 open CommonItoMultichannel
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
@@ -31,6 +33,7 @@ abbrev H2 (𝓕 : Filtration ℝ≥0 mΩ) (μ : Measure Ω) (T : ℝ≥0) :=
   Lp ℝ 2 (spacetimeMeasure 𝓕 μ T)
 
 /-- The actual finite matrix action on predictable coordinate processes. -/
+@[expose]
 def matrixAction {κ ν : Type*} [Fintype κ] [Fintype ν]
     (T : ℝ≥0) (A : Matrix κ ν ℝ) :
     (ν → H2 𝓕 μ T) →L[ℝ] (κ → H2 𝓕 μ T) :=
@@ -50,13 +53,14 @@ variable {ι : Type*} [Fintype ι] {W : ι → ℝ≥0 → Ω → ℝ}
 
 /-- Coordinatewise actual deterministic drift integral; the driver index only
 selects the existing common-domain presentation and is not used in its increments. -/
-def driftVector {κ : Type*} [Fintype κ] (i₀ : ι) (T : ℝ≥0) :
+@[expose] def driftVector {κ : Type*} [Fintype κ] (i₀ : ι) (T : ℝ≥0) :
     (κ → H2 𝓕 μ T) →L[ℝ] (κ → H2 𝓕 μ T) :=
   ContinuousLinearMap.pi fun a ↦
     (CommonDriftPredictable.driftProcessAssembled (𝓕:=𝓕) T (hWm i₀)).comp
       (ContinuousLinearMap.proj a)
 
 omit [Fintype ι] in
+omit [∀ (i : ι), CommonItoIsometry.ForwardIndependent (W i) 𝓕 μ] in
 theorem driftVector_norm_le {κ : Type*} [Fintype κ] (i₀ : ι) (T : ℝ≥0)
     (X : κ → H2 𝓕 μ T) : ‖driftVector hWm i₀ T X‖ ≤ (T : ℝ) * ‖X‖ := by
   apply (pi_norm_le_iff_of_nonneg (mul_nonneg T.coe_nonneg (norm_nonneg X))).mpr
@@ -66,7 +70,7 @@ theorem driftVector_norm_le {κ : Type*} [Fintype κ] (i₀ : ι) (T : ℝ≥0)
 
 /-- The actual Itô process assembled in predictable H², one Brownian channel
 at a time and one literal state coordinate at a time. -/
-def itoVector {κ : Type*} [Fintype κ] (i : ι) (T : ℝ≥0)
+@[expose] def itoVector {κ : Type*} [Fintype κ] (i : ι) (T : ℝ≥0)
     (X : κ → H2 𝓕 μ T) : κ → H2 𝓕 μ T :=
   fun a ↦ CommonItoPredictable.itoProcessAssembled (hW i) T (hWm i) (hWc i) (X a)
 
@@ -94,7 +98,7 @@ theorem itoVector_norm_le {κ : Type*} [Fintype κ] (i : ι) (T : ℝ≥0)
 
 variable {κ ν : Type*} [Fintype κ] [Fintype ν]
 
-def picardMap (i₀ : ι) (T : ℝ≥0) (A : Matrix κ κ ℝ) (B : Matrix κ ν ℝ)
+@[expose] def picardMap (i₀ : ι) (T : ℝ≥0) (A : Matrix κ κ ℝ) (B : Matrix κ ν ℝ)
     (C : ι → Matrix κ κ ℝ) (D : ι → Matrix κ ν ℝ)
     (η : κ → H2 𝓕 μ T) (u : ν → H2 𝓕 μ T) (X : κ → H2 𝓕 μ T) : κ → H2 𝓕 μ T :=
   η + driftVector hWm i₀ T (matrixAction T A X + matrixAction T B u) +
@@ -102,7 +106,7 @@ def picardMap (i₀ : ι) (T : ℝ≥0) (A : Matrix κ κ ℝ) (B : Matrix κ ν
 
 /-- A genuine coefficient-dependent contraction constant in the finite-coordinate
 H² norm, with no assumption about the unknown solution. -/
-def rate (T : ℝ≥0) (A : Matrix κ κ ℝ) (C : ι → Matrix κ κ ℝ) : ℝ :=
+@[expose] def rate (T : ℝ≥0) (A : Matrix κ κ ℝ) (C : ι → Matrix κ κ ℝ) : ℝ :=
   (T : ℝ) * ‖matrixAction (𝓕:=𝓕) (μ:=μ) T A‖ +
     Real.sqrt (T : ℝ) * ∑ i, ‖matrixAction (𝓕:=𝓕) (μ:=μ) T (C i)‖
 
@@ -118,7 +122,8 @@ theorem picardMap_contraction (i₀ : ι) (T : ℝ≥0)
   have hd : picardMap hW hWm hWc i₀ T A B C D η u X - picardMap hW hWm hWc i₀ T A B C D η u Y =
       driftVector hWm i₀ T (matrixAction T A (X-Y)) +
         ∑ i, itoVector hW hWm hWc i T (matrixAction T (C i) (X-Y)) := by
-    simp only [picardMap, map_add, map_sub, itoVector_add, itoVector_sub, Finset.sum_sub_distrib, Finset.sum_add_distrib]
+    simp only [picardMap, map_add, map_sub, itoVector_add, itoVector_sub, Finset.sum_sub_distrib,
+      Finset.sum_add_distrib]
     abel
   rw [hd]
   calc
@@ -138,9 +143,9 @@ theorem picardMap_contraction (i₀ : ι) (T : ℝ≥0)
 theorem exists_unique_fixedPoint (i₀ : ι) (T : ℝ≥0)
     (A : Matrix κ κ ℝ) (B : Matrix κ ν ℝ) (C : ι → Matrix κ κ ℝ) (D : ι → Matrix κ ν ℝ)
     (η : κ → H2 𝓕 μ T) (u : ν → H2 𝓕 μ T)
-    (hc : rate (𝓕:=𝓕) (μ:=μ) T A C < 1) :
+    (hc : rate (𝓕 := 𝓕) (μ := μ) T A C < 1) :
     ∃! X, picardMap hW hWm hWc i₀ T A B C D η u X = X := by
-  letI : CompleteSpace (κ → H2 𝓕 μ T) := by
+  let : CompleteSpace (κ → H2 𝓕 μ T) := by
     unfold H2
     infer_instance
   have hr := rate_nonneg (𝓕:=𝓕) (μ:=μ) T A C
@@ -155,3 +160,5 @@ theorem exists_unique_fixedPoint (i₀ : ι) (T : ℝ≥0)
     fun Y hY ↦ hcontract.fixedPoint_unique hY⟩
 
 end LinearStochastic.CommonVectorPicard
+
+end

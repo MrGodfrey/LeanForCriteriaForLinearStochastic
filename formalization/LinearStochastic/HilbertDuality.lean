@@ -2,7 +2,8 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 
-@[expose] public section
+public section
+
 
 /-!
 The Hilbert-space fact used at the beginning of `lem:approximate`.

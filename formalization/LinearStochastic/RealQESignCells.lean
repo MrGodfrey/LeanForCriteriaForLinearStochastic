@@ -6,7 +6,9 @@ public import Mathlib.Topology.Order.IntermediateValue
 public import Mathlib.Analysis.Polynomial.Basic
 public import Mathlib.Tactic
 
-@[expose] public section
+public section
+
+open _root_.Set
 
 /-!
 # Polynomial sign-cell reconstruction primitives
@@ -160,8 +162,6 @@ theorem increasing_right_cell_root_iff (P : ℝ[X]) (a : ℝ)
     intro x hx
     exact hm.injOn hx.1.le hr.1.le (hx.2.trans hroot.symm)
 
-#print axioms positive_infinity_signs
-#print axioms increasing_right_cell_root_iff
-#print axioms increasing_cell_trichotomy
-#print axioms decreasing_cell_root_iff
 end LinearStochastic.RealQESignCells
+
+end

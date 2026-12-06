@@ -3,7 +3,8 @@ module
 public import LinearStochastic.SwitchingRates
 public import LinearStochastic.PolynomialFeedbackGrowth
 
-@[expose] public section
+public section
+
 
 /-! Countably many actual feasible matrix feedbacks chosen at the concrete
 switching rates. A single polynomial bound and switching constant work for
@@ -37,7 +38,8 @@ theorem exists_family (T : ℝ) (hT : 0 < T) (hT1 : T ≤ 1) (hm : 0 < m)
     (C : Fin m → Matrix (Fin n) (Fin n) ℝ) (D : Fin m → Matrix (Fin n) (Fin r) ℝ)
     (hflag : (AdjointCoefficients.fromMatrices A B C D).flag n = ⊥) :
     Nonempty (Family T A B C D) := by
-  obtain ⟨M,hM,p,hp,hpoly⟩ := PolynomialFeedbackGrowth.zero_flag_polynomial_feedback A B C D hm hflag
+  obtain ⟨M,hM,p,hp,hpoly⟩ :=
+    PolynomialFeedbackGrowth.zero_flag_polynomial_feedback A B C D hm hflag
   obtain ⟨L,hL,hLp,hsmall⟩ := Switching.exists_switching_constant M p
   have hfamily (j : ℕ) := hpoly (rate L T j) (rate_ge_one L T hL hT hT1 j)
   choose P U hP hneg hcond hgain using hfamily
@@ -52,3 +54,5 @@ theorem uniform_contraction (T : ℝ) (hT : 0 < T) (hT1 : T ≤ 1)
     q.small hT hT1 j
 
 end LinearStochastic.SwitchingFeedbackFamily
+
+end

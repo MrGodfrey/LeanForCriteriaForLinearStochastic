@@ -5,14 +5,18 @@ public import LinearStochastic.SectionZeroDecomposition
 public import LinearStochastic.ContinuousSubspace
 public import LinearStochastic.AlgebraFlag
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Genuine subspace constraints on an integral solution force its drift and
 every diffusion coefficient into the same subspace. -/
 noncomputable section
 namespace LinearStochastic.SubspaceIntegralSolution
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel VectorItoProduct LinearDuality SectionLinearDuality
 
 section Projection
@@ -21,6 +25,7 @@ variable {Ω E : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
 
 /-- The actual orthogonal complementary projection, valued in the ambient
 space so the same vector Itô construction applies. -/
+@[expose]
 def complementProjection (V : Submodule ℝ E) : E →L[ℝ] E :=
   ContinuousLinearMap.id ℝ E - V.starProjection
 
@@ -101,5 +106,6 @@ theorem coefficients_mem
     fun i => (compLp_eq_zero_iff (mΩ := 𝓕.predictable) V (φ i)).mp (hcoeff.2 i)⟩
 end Stochastic
 
-#print axioms coefficients_mem
 end LinearStochastic.SubspaceIntegralSolution
+
+end

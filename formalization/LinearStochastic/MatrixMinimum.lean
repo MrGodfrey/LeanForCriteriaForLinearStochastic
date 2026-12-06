@@ -3,22 +3,24 @@ module
 public import LinearStochastic.MatrixNormalization
 public import LinearStochastic.QuadraticMinimum
 
-@[expose] public section
+public section
 
-set_option maxHeartbeats 800000
+
 noncomputable section
 namespace LinearStochastic.MatrixMinimum
-open scoped BigOperators Matrix.Norms.Frobenius
+open scoped _root_.BigOperators Matrix.Norms.Frobenius
 open LMIMatrixCoordinates MatrixNormalization QuadraticMinimum
 variable {n r m : ℕ}
 
-theorem isClosed_symmetric {k : Type*} [Fintype k] [DecidableEq k] :
+theorem isClosed_symmetric {k : Type*} :
     IsClosed {P : Matrix k k ℝ | P.IsSymm} := by
   change IsClosed {P : Matrix k k ℝ | P.transpose = P}
   exact isClosed_eq continuous_id.matrix_transpose continuous_id
 
-theorem isClosed_posSemidef {k : Type*} [Fintype k] [DecidableEq k] :
+theorem isClosed_posSemidef {k : Type*} [Finite k] :
     IsClosed {P : Matrix k k ℝ | P.PosSemidef} := by
+  classical
+  let := Fintype.ofFinite k
   have hc : IsClosed (⋂ x : k → ℝ,
       {P : Matrix k k ℝ | 0 ≤ dotProduct (star x) (P.mulVec x)}) := by
     apply isClosed_iInter
@@ -85,6 +87,6 @@ theorem zero_flag_minimum
         matrixObjective (P,K) ≤ matrixObjective (P',K') :=
   exists_feasible_minimum A B C D ρ (feasible_of_zero_flag A B C D hflag ρ)
 
-#print axioms zero_flag_minimum
-#print axioms isClosed_feasible_graph
 end LinearStochastic.MatrixMinimum
+
+end

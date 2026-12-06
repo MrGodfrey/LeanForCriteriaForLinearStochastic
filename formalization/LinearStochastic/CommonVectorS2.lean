@@ -3,7 +3,10 @@ module
 public import LinearStochastic.CommonFiltrationCompletion
 public import LinearStochastic.VectorItoProduct
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! Continuous S² versions of the actual finite-channel vector Itô integral on
 an arbitrary complete common filtration. The input space and terminal integral
@@ -12,7 +15,7 @@ or martingale representation hypothesis is introduced. -/
 noncomputable section
 namespace LinearStochastic.CommonVectorS2
 open MeasureTheory ProbabilityTheory
-open scoped NNReal ENNReal BigOperators
+open scoped _root_.NNReal _root_.ENNReal _root_.BigOperators
 open CommonItoMultichannel CommonItoMartingaleVersion VectorItoProduct
 
 variable {Ω E κ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -70,3 +73,5 @@ theorem exists_continuous_s2_vector (T : ℝ≥0)
     _ = _ := by rw [eLpNorm_congr_ae (heq T le_rfl)]
 
 end LinearStochastic.CommonVectorS2
+
+end

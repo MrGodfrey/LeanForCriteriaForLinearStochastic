@@ -3,14 +3,20 @@ module
 public import LinearStochastic.SectionLinearDuality
 public import LinearStochastic.VectorItoNaturality
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! The actual Lebesgue and Itô decomposition is preserved by a state-space
 linear map. The proof uses only fixed-time equalities of the raw Itô version. -/
 noncomputable section
 namespace LinearStochastic.SectionSolutionNaturality
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel VectorItoProduct LinearDuality SectionLinearDuality
 
 section Drift
@@ -26,7 +32,7 @@ theorem real_compLp_ae (T : ℝ≥0) (L : E →L[ℝ] E)
     (fun z : ℝ × Ω => L.compLp f (z.1.toNNReal,z.2)) =ᵐ[
       (volume.restrict (Ioc 0 (T : ℝ))).prod μ]
       fun z => L (f (z.1.toNNReal,z.2)) := by
-  have h := ae_eq_of_ae_eq_trim (hm := 𝓕.predictable_le_prod) (L.coeFn_compLp f)
+  have h := ae_eq_of_ae_eq_trim (hm := (predictable_le_prod 𝓕)) (L.coeFn_compLp f)
   exact ((RealTimeBridge.toNNReal_measurePreserving T).prod
     (MeasurePreserving.id μ)).quasiMeasurePreserving.ae_eq_comp h
 
@@ -39,7 +45,8 @@ theorem primitive_comp_ae (T : ℝ≥0) (s : ℝ) (hs : s ≤ T) (L : E →L[ℝ
       fun ω => L (∫ t in Ioc 0 s, f (t.toNNReal,ω)) := by
   have he := Measure.ae_ae_of_ae_prod
     (Measure.measurePreserving_swap.quasiMeasurePreserving.ae (real_compLp_ae T L f))
-  have hi := ((RealTimeBridge.predictable_memLp_real_extension T μ 𝓕 f).integrable one_le_two).prod_left_ae
+  have hi := ((RealTimeBridge.predictable_memLp_real_extension T μ 𝓕 f).integrable
+      one_le_two).prod_left_ae
   filter_upwards [he,hi] with ω he hi
   have hsub : Ioc (0 : ℝ) s ⊆ Ioc 0 (T : ℝ) := Ioc_subset_Ioc_right hs
   have hes : (fun t => L.compLp f (t.toNNReal,ω)) =ᵐ[volume.restrict (Ioc 0 s)]
@@ -87,5 +94,6 @@ theorem SectionIntegralSolution.map (T : ℝ≥0) (L : E →L[ℝ] E) (ξ : Ω �
     rw [hstate,hx]
 end Processes
 
-#print axioms SectionIntegralSolution.map
 end LinearStochastic.SectionSolutionNaturality
+
+end

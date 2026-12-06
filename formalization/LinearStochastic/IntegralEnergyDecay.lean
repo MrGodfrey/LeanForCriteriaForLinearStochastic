@@ -3,7 +3,10 @@ module
 public import Mathlib.Analysis.ODE.Gronwall
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.Set
 
 /-! Exponential decay follows from a genuine integral energy identity and a
 pointwise dissipative generator bound. This deterministic lemma keeps both
@@ -11,11 +14,11 @@ inputs explicit; stochastic applications must prove them from the real SDE. -/
 noncomputable section
 namespace LinearStochastic.IntegralEnergyDecay
 open Set MeasureTheory
-open scoped Topology
+open scoped _root_.Topology
 
 theorem decay_of_integral_identity (e q : ℝ → ℝ) (ρ T : ℝ) (hT : 0 ≤ T)
     (hq : Continuous q)
-    (he : ∀ t ∈ Icc 0 T, e t = e 0 + ∫ s in (0:ℝ)..t, q s)
+    (he : ∀ t ∈ Icc 0 T, e t = e 0 + ∫ s in (0 : ℝ)..t, q s)
     (hbound : ∀ t ∈ Ico 0 T, q t ≤ -ρ * e t) :
     e T ≤ e 0 * Real.exp (-ρ * T) := by
   let g : ℝ → ℝ := fun t => e 0 + ∫ s in (0:ℝ)..t, q s
@@ -37,3 +40,5 @@ theorem decay_of_integral_identity (e q : ℝ → ℝ) (ρ T : ℝ) (hT : 0 ≤ 
   exact h
 
 end LinearStochastic.IntegralEnergyDecay
+
+end

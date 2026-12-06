@@ -2,12 +2,18 @@ module
 
 public import LinearStochastic.ZeroIntegralSolution
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 noncomputable section
 namespace LinearStochastic.ZeroIntegralDrift
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace BigOperators Topology
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators _root_.Topology
 open CommonItoMultichannel VectorItoProduct LinearDuality ZeroIntegralSolution
 
 section Measurability
@@ -21,7 +27,11 @@ theorem primitive_stronglyMeasurable (f : ℝ × Ω → E) (hf : StronglyMeasura
   let q : ((ℝ × Ω) × ℝ) → E := fun z =>
     if 0 < z.2 ∧ z.2 ≤ z.1.1 then f (z.2,z.1.2) else 0
   have hq : StronglyMeasurable q := by
-    apply (hf.comp_measurable (measurable_snd.prodMk (measurable_snd.comp measurable_fst))).piecewise
+    change StronglyMeasurable (Set.piecewise
+      {z : (ℝ × Ω) × ℝ | 0 < z.2 ∧ z.2 ≤ z.1.1}
+      (fun z => f (z.2, z.1.2)) 0)
+    apply (hf.comp_measurable (measurable_snd.prodMk (measurable_snd.comp
+        measurable_fst))).piecewise
     · exact (measurableSet_lt measurable_const measurable_snd).inter
         (measurableSet_le measurable_snd (measurable_fst.comp measurable_fst))
     · exact stronglyMeasurable_zero
@@ -38,7 +48,7 @@ primitive; no exchange of two uncountable null-set families is assumed. -/
 theorem drift_zero_of_primitive_sections (T : ℝ) (hT : 0 < T)
     (μ : Measure Ω) [SFinite μ] (f : ℝ × Ω → E) (hf : StronglyMeasurable f)
     (hi : Integrable f ((volume.restrict (Ioc 0 T)).prod μ))
-    (hz : ∀ᵐ t ∂volume.restrict (Ioc 0 T), ∀ᵐ ω ∂μ, (∫ s in Ioc 0 t, f (s,ω)) = 0) :
+    (hz : ∀ᵐ t ∂volume.restrict (Ioc 0 T), ∀ᵐ ω ∂μ, (∫ s in Ioc 0 t, f (s, ω)) = 0) :
     f =ᵐ[(volume.restrict (Ioc 0 T)).prod μ] 0 := by
   have hm := primitive_stronglyMeasurable f hf
   have hzm : MeasurableSet {z : ℝ × Ω | (∫ s in Ioc 0 z.1, f (s,z.2)) = 0} :=
@@ -84,7 +94,8 @@ theorem vectorProcess_zero_ae (T t : ℝ≥0) :
     rw [ae_all_iff]
     exact hz
   filter_upwards [hzall] with ω hω
-  simp only [vectorProcess,ItoExpectedProduct.sumProcess,hc,hω,Finset.sum_const_zero,zero_smul,Pi.zero_apply]
+  simp only [vectorProcess,ItoExpectedProduct.sumProcess,hc,hω,Finset.sum_const_zero,zero_smul,
+      Pi.zero_apply]
 
 omit [InnerProductSpace ℝ E] [CompleteSpace E] in
 /-- The predictable L² zero class is zero after the actual change from the
@@ -92,9 +103,10 @@ nonnegative clock to the manuscript's real spacetime measure. -/
 theorem real_zero_ae (T : ℝ≥0) :
     (fun z : ℝ × Ω => (0 : Lp E 2 (spacetimeMeasure 𝓕 μ T)) (z.1.toNNReal,z.2))
       =ᵐ[(volume.restrict (Ioc 0 (T : ℝ))).prod μ] 0 := by
-  have hz := ae_eq_of_ae_eq_trim (hm := 𝓕.predictable_le_prod)
+  have hz := ae_eq_of_ae_eq_trim (hm := (predictable_le_prod 𝓕))
     (Lp.coeFn_zero E 2 (spacetimeMeasure 𝓕 μ T))
-  exact ((RealTimeBridge.toNNReal_measurePreserving T).prod (MeasurePreserving.id μ)).quasiMeasurePreserving.ae_eq_comp hz
+  exact ((RealTimeBridge.toNNReal_measurePreserving T).prod
+      (MeasurePreserving.id μ)).quasiMeasurePreserving.ae_eq_comp hz
 
 omit [CompleteSpace E] in
 /-- Real-spacetime almost-everywhere zero is the actual zero predictable L²
@@ -131,7 +143,7 @@ theorem zero_decomposition
   have hz := (real_zero_ae (𝓕 := 𝓕) (E := E) T).symm.trans hspace
   let F : ℝ × Ω → E := fun z => f (z.1.toNNReal,z.2)
   have hF : StronglyMeasurable F :=
-    ((Lp.stronglyMeasurable f).mono 𝓕.predictable_le_prod).comp_measurable
+    ((Lp.stronglyMeasurable f).mono (predictable_le_prod 𝓕)).comp_measurable
       ((measurable_real_toNNReal.comp measurable_fst).prodMk measurable_snd)
   have hFi : Integrable F ((volume.restrict (Ioc 0 (T : ℝ))).prod μ) :=
     (RealTimeBridge.predictable_memLp_real_extension T μ 𝓕 f).integrable one_le_two
@@ -145,5 +157,6 @@ theorem zero_decomposition
   exact drift_zero_of_primitive_sections T (by exact_mod_cast hT) μ F hF hFi hprim
 end Stochastic
 
-#print axioms zero_decomposition
 end LinearStochastic.ZeroIntegralDrift
+
+end

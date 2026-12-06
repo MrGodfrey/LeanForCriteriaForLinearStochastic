@@ -3,7 +3,10 @@ module
 public import LinearStochastic.ActualControlProperties
 public import LinearStochastic.SectionDriverTransport
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! The actual controllability predicates preserve their controls, state
 classes and terminal variables when the Brownian driver is repaired on a
@@ -11,7 +14,7 @@ common null set. No abstract terminal-map identification is assumed. -/
 noncomputable section
 namespace LinearStochastic.ControlDriverTransport
 open MeasureTheory ProbabilityTheory
-open scoped NNReal
+open scoped _root_.NNReal
 open ActualControlProperties
 variable {Ω E U κ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -53,3 +56,5 @@ theorem approximateNull_iff :
       (fun i => (he i).mono (fun _ hω t => (hω t).symm)) T _ _ _ _ _ hX,herr⟩
 
 end LinearStochastic.ControlDriverTransport
+
+end

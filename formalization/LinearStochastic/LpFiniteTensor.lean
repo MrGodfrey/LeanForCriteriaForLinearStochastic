@@ -2,7 +2,9 @@ module
 
 public import LinearStochastic.VectorItoProduct
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
 
 /-! The actual finite-coordinate lift of a scalar L² linear map commutes with
 finite-dimensional state-space linear maps. This will be instantiated with the
@@ -10,13 +12,14 @@ constructed scalar Itô maps, rather than assuming an Itô naturality axiom. -/
 noncomputable section
 namespace LinearStochastic.LpFiniteTensor
 open MeasureTheory
-open scoped InnerProductSpace BigOperators
+open scoped _root_.InnerProductSpace _root_.BigOperators
 variable {Ω Λ E κ : Type*} [mΩ : MeasurableSpace Ω] [mΛ : MeasurableSpace Λ]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [Fintype κ]
 
 /-- A fixed state vector times an actual scalar L² random variable, bilinear
 in both arguments. -/
+@[expose]
 def injection (μ : Measure Ω) : E →ₗ[ℝ] Lp ℝ 2 μ →ₗ[ℝ] Lp E 2 μ :=
   ((ContinuousLinearMap.lsmul ℝ ℝ).flip : E →L[ℝ] ℝ →L[ℝ] E).compLpₗ₂ 2 μ
 
@@ -61,7 +64,7 @@ theorem lp_expansion (μ : Measure Ω) (b : OrthonormalBasis κ ℝ E) (f : Lp E
   exact b.sum_repr' (f ω)
 
 /-- Actual finite-coordinate lift of a scalar L² map. -/
-def lift (ν : Measure Λ) (μ : Measure Ω) (b : OrthonormalBasis κ ℝ E)
+@[expose] def lift (ν : Measure Λ) (μ : Measure Ω) (b : OrthonormalBasis κ ℝ E)
     (S : Lp ℝ 2 ν →ₗ[ℝ] Lp ℝ 2 μ) : Lp E 2 ν →ₗ[ℝ] Lp E 2 μ :=
   ∑ a, (injection μ (b a)).comp (S.comp ((innerSL ℝ (b a)).compLpₗ 2 ν))
 
@@ -83,5 +86,6 @@ theorem lift_comp (ν : Measure Λ) (μ : Measure Ω) (b : OrthonormalBasis κ �
   rw [he]
   simp only [map_sum,comp_injection,lift_injection]
 
-#print axioms lift_comp
 end LinearStochastic.LpFiniteTensor
+
+end

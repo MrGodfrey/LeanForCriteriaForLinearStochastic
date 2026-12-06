@@ -3,17 +3,20 @@ module
 public import LinearStochastic.BSDEPathPaste
 public import LinearStochastic.CommonSolutionRestriction
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Exact prefixes and deterministic restarts of actual backward solutions,
 with genuine endpoint random variables and H²-class reconstruction. -/
-set_option autoImplicit false
-set_option maxHeartbeats 1000000
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.BSDEPathRestriction
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal BigOperators
+open scoped _root_.NNReal _root_.BigOperators
 open CommonItoL2 CommonItoCLM CommonVectorPicard BSDEMatrixPicard BSDEPathData
 open CommonHorizonRestriction CommonShiftH2 CommonShiftSimple
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -23,6 +26,7 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
   (hW : ∀ i, IsPreBrownianReal (W i) μ) (hWm : ∀ i t, Measurable (W i t))
 
 /-- The actual L² section at any time of a genuine backward solution. -/
+@[expose]
 def sectionLp (T : ℝ≥0) (A : Matrix κ κ ℝ) (C : ι → Matrix κ κ ℝ)
     (η : κ → Lp ℝ 2 μ) (q : Solution (𝓕:=𝓕) hW hWm T A C η)
     (t : ℝ≥0) (ht : t ≤ T) (b : κ) : Lp ℝ 2 μ :=
@@ -35,6 +39,7 @@ theorem sectionLp_ae (T : ℝ≥0) (A : Matrix κ κ ℝ) (C : ι → Matrix κ 
   (section_memLp hW hWm T A C η q b t ht).2.coeFn_toLp
 
 /-- Restrict a genuine solution to its actual initial interval and endpoint. -/
+@[expose]
 def prefixSolution (i₀ : ι) (a T : ℝ≥0) (ha : a ≤ T)
     (A : Matrix κ κ ℝ) (C : ι → Matrix κ κ ℝ) (η : κ → Lp ℝ 2 μ)
     (q : Solution (𝓕:=𝓕) hW hWm T A C η) :
@@ -54,9 +59,10 @@ def prefixSolution (i₀ : ι) (a T : ℝ≥0) (ha : a ≤ T)
       (q.progressive b) (q.continuous b) (hc b) (q.squareSup b)
   · intro b
     have hm : (timeMeasure_T a).prod μ ≤ (timeMeasure_T T).prod μ :=
-      Measure.prod_mono (Measure.restrict_mono (show Ioc (0:ℝ≥0) a ⊆ Ioc 0 T from fun _ ht ↦ ⟨ht.1,ht.2.trans ha⟩) le_rfl) le_rfl
+      Measure.prod_mono (Measure.restrict_mono (show Ioc (0:ℝ≥0) a ⊆ Ioc 0 T from fun _ ht ↦ ⟨ht.1,
+          ht.2.trans ha⟩) le_rfl) le_rfl
     have hh : (X.1 b : ℝ≥0 × Ω → ℝ) =ᵐ[(timeMeasure_T a).prod μ] (q.X.1 b) :=
-      ae_of_ae_trim 𝓕.predictable_le_prod (restriction_ae (hWm i₀) ha (q.X.1 b))
+      ae_of_ae_trim (predictable_le_prod 𝓕) (restriction_ae (hWm i₀) ha (q.X.1 b))
     exact hh.trans ((q.representative b).filter_mono (ae_mono hm))
   · intro b
     exact (sectionLp_ae hW hWm T A C η q a ha b).symm
@@ -68,8 +74,9 @@ def prefixSolution (i₀ : ι) (a T : ℝ≥0) (ha : a ≤ T)
 
 /-- A true deterministic restart has the original terminal random variable,
 actual translated state/noise classes and the full shifted filtration. -/
+@[expose]
 def shifted (a δ : ℝ≥0) (A : Matrix κ κ ℝ) (C : ι → Matrix κ κ ℝ)
-    (η : κ → Lp ℝ 2 μ) (q : Solution (𝓕:=𝓕) hW hWm (a+δ) A C η) :
+    (η : κ → Lp ℝ 2 μ) (q : Solution (𝓕:=𝓕) hW hWm (a + δ) A C η) :
     Solution (𝓕:=CommonTimeShift.filtration 𝓕 a)
       (fun i ↦ CommonTimeShift.preBrownian (hW i) a) (fun i ↦ shiftedMeas (hWm i) a)
       δ A C η := by
@@ -94,7 +101,8 @@ def shifted (a δ : ℝ≥0) (A : Matrix κ κ ℝ) (C : ι → Matrix κ κ ℝ
     exact CommonSolutionRestriction.timeMap_S2 δ (a+δ) (fun t ↦ a+t) (q.path b) hm
       (hp b) (q.continuous b) (hc b) (q.squareSup b)
   · intro b
-    exact (shift_ae a δ (a+δ) le_rfl (q.X.1 b)).trans (pull_ae a δ (a+δ) le_rfl (q.representative b))
+    exact (shift_ae a δ (a+δ) le_rfl (q.X.1 b)).trans (pull_ae a δ (a+δ) le_rfl
+        (q.representative b))
   · intro b
     have he := CommonIntegralRestriction.shift_equation hW hWm a δ (a+δ) le_rfl
       (q.path b 0) (-driver (a+δ) A C q.X b) (fun i ↦ q.X.2 b i) (q.path b) (q.equation b)
@@ -102,6 +110,7 @@ def shifted (a δ : ℝ≥0) (A : Matrix κ κ ℝ) (C : ι → Matrix κ κ ℝ
     simpa only [R,add_zero] using he
 
 /-- A terminal representative may change only by equality of its actual L² class. -/
+@[expose]
 def withTerminal (T : ℝ≥0) (A : Matrix κ κ ℝ) (C : ι → Matrix κ κ ℝ)
     (η ζ : κ → Lp ℝ 2 μ) (q : Solution (𝓕:=𝓕) hW hWm T A C η)
     (he : η = ζ) : Solution (𝓕:=𝓕) hW hWm T A C ζ := by
@@ -112,17 +121,17 @@ def withTerminal (T : ℝ≥0) (A : Matrix κ κ ℝ) (C : ι → Matrix κ κ �
 omit [Fintype ι] in
 /-- Prefix and translated second piece determine an actual global H² class.
 This is proved by exact time-measure decomposition and inverse clock transport. -/
-theorem h2_ext (i₀ : ι) (a δ : ℝ≥0) (f g : H2 𝓕 μ (a+δ))
-    (hpre : restriction (hWm i₀) (show a ≤ a+δ from le_add_right le_rfl) f =
-      restriction (hWm i₀) (show a ≤ a+δ from le_add_right le_rfl) g)
-    (hshift : shiftCLM a δ (a+δ) le_rfl f = shiftCLM a δ (a+δ) le_rfl g) : f = g := by
+theorem h2_ext (i₀ : ι) (a δ : ℝ≥0) (f g : H2 𝓕 μ (a + δ))
+    (hpre : restriction (hWm i₀) (show a ≤ a + δ from le_add_right le_rfl) f =
+      restriction (hWm i₀) (show a ≤ a + δ from le_add_right le_rfl) g)
+    (hshift : shiftCLM a δ (a + δ) le_rfl f = shiftCLM a δ (a + δ) le_rfl g) : f = g := by
   have hp : (f : ℝ≥0 × Ω → ℝ) =ᵐ[(timeMeasure_T a).prod μ] g := by
     have hf : (restriction (hWm i₀) (show a ≤ a+δ from le_add_right le_rfl) f : ℝ≥0 × Ω → ℝ)
         =ᵐ[(timeMeasure_T a).prod μ] f :=
-      ae_of_ae_trim 𝓕.predictable_le_prod (restriction_ae (hWm i₀) (le_add_right le_rfl) f)
+      ae_of_ae_trim (predictable_le_prod 𝓕) (restriction_ae (hWm i₀) (le_add_right le_rfl) f)
     have hg : (restriction (hWm i₀) (show a ≤ a+δ from le_add_right le_rfl) g : ℝ≥0 × Ω → ℝ)
         =ᵐ[(timeMeasure_T a).prod μ] g :=
-      ae_of_ae_trim 𝓕.predictable_le_prod (restriction_ae (hWm i₀) (le_add_right le_rfl) g)
+      ae_of_ae_trim (predictable_le_prod 𝓕) (restriction_ae (hWm i₀) (le_add_right le_rfl) g)
     rw [hpre] at hf
     exact hf.symm.trans hg
   have hs : (fun z : ℝ≥0 × Ω ↦ f (a+z.1,z.2)) =ᵐ[(timeMeasure_T δ).prod μ]
@@ -131,7 +140,8 @@ theorem h2_ext (i₀ : ι) (a δ : ℝ≥0) (f g : H2 𝓕 μ (a+δ))
     rw [show shift a δ (a+δ) le_rfl f = shift a δ (a+δ) le_rfl g from hshift] at hf
     exact hf.symm.trans (shift_ae a δ (a+δ) le_rfl g)
   have hb : (f : ℝ≥0 × Ω → ℝ) =ᵐ[(timeMeasure.restrict (Ioc a (a+δ))).prod μ] g := by
-    have hh := ((CommonH2Paste.sub_interval a δ).prod (MeasurePreserving.id μ)).quasiMeasurePreserving.ae hs
+    have hh := ((CommonH2Paste.sub_interval a δ).prod
+        (MeasurePreserving.id μ)).quasiMeasurePreserving.ae hs
     have ht : ∀ᵐ t ∂timeMeasure.restrict (Ioc a (a+δ)), a ≤ t := by
       filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht using ht.1.le
     filter_upwards [hh,Measure.quasiMeasurePreserving_fst.ae ht] with z hz ht
@@ -140,8 +150,10 @@ theorem h2_ext (i₀ : ι) (a δ : ℝ≥0) (f g : H2 𝓕 μ (a+δ))
     exact hz
   apply Lp.ext
   apply (Lp.stronglyMeasurable _).ae_eq_trim_of_stronglyMeasurable
-    𝓕.predictable_le_prod (Lp.stronglyMeasurable _)
+    (predictable_le_prod 𝓕) (Lp.stronglyMeasurable _)
   rw [CommonH2Paste.time_split,Measure.add_prod]
   exact ae_add_measure_iff.mpr ⟨hp,hb⟩
 
 end LinearStochastic.BSDEPathRestriction
+
+end

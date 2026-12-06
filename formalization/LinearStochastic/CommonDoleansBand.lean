@@ -4,12 +4,15 @@ public import LinearStochastic.CommonNaturalIntegral
 public import LinearStochastic.CommonIntegrandSupport
 public import MathFin.Foundations.DoleansStepRepresentation
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 noncomputable section
 namespace LinearStochastic.CommonDoleansBand
 open MeasureTheory ProbabilityTheory CommonItoCLM
-open scoped NNReal
+open scoped _root_.NNReal
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ} {𝓕 : Filtration ℝ≥0 mΩ}
   [hF : CommonItoIsometry.ForwardIndependent B 𝓕 μ]
@@ -35,7 +38,7 @@ theorem band_mem_range (hBc : ∀ ω, Continuous fun t => B t ω)
       (fun ω => Real.exp (σ * B b ω - σ ^ 2 * (b : ℝ) / 2) -
         Real.exp (σ * B a ω - σ ^ 2 * (a : ℝ) / 2)) =ᵐ[μ]
           itoIntegralCLM_T (𝓕 := 𝓕) hB T hBm φ := by
-  letI : CommonItoIsometry.ForwardIndependent B (MathFin.ItoIntegralL2.natFiltration hBm) μ :=
+  let : CommonItoIsometry.ForwardIndependent B (MathFin.ItoIntegralL2.natFiltration hBm) μ :=
     CommonNaturalIntegral.naturalForward hB hBm
   obtain ⟨φ,ha,hb,he⟩ := MathFin.constDoleans_band_mem_range hB hBm hBc a b T hab hbT σ
   let h := natural_le (μ := μ) (𝓕 := 𝓕) hBm
@@ -48,3 +51,5 @@ theorem band_mem_range (hBc : ∀ ω, Continuous fun t => B t ω)
   exact he
 
 end LinearStochastic.CommonDoleansBand
+
+end

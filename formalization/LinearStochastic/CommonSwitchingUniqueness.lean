@@ -5,19 +5,23 @@ public import LinearStochastic.SwitchingTimeMesh
 public import LinearStochastic.SwitchingGain
 public import LinearStochastic.CommonSolutionRestriction
 
-@[expose] public section
+public section
+
+open _root_.Filter
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
+open _root_.Topology
 
 /-! Actual uniqueness for the singular switching closed loop. Controls of two
 solutions may differ; on each interval their proved state-feedback class
 relations convert both equations to the same constant closed-loop equation. -/
-set_option autoImplicit false
-set_option maxHeartbeats 2000000
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.CommonSwitchingUniqueness
 open MeasureTheory ProbabilityTheory Set Filter Topology
-open scoped NNReal BigOperators
-open CommonVectorPicard CommonLocalSolution CommonSolutionData CommonClosedLoopSolution SwitchingTimeMesh
+open scoped _root_.NNReal _root_.BigOperators
+open CommonVectorPicard CommonLocalSolution CommonSolutionData CommonClosedLoopSolution
+    SwitchingTimeMesh
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {𝓕 : Filtration ℝ≥0 mΩ} [𝓕.IsComplete μ]
   {κ ν ι : Type*} [Fintype κ] [Fintype ν] [Fintype ι]
@@ -37,7 +41,7 @@ local instance shiftedForwardFamily (a : ℝ≥0) :
 include i₀ in
 /-- The two controls may differ, but their actual constant-gain relations give
 the same autonomous closed-loop equation after a true deterministic restart. -/
-theorem on_window (a δ : ℝ≥0) (h : a+δ ≤ T) (G : Matrix ν κ ℝ)
+theorem on_window (a δ : ℝ≥0) (h : a + δ ≤ T) (G : Matrix ν κ ℝ)
     (hi : ∀ b, q.path b a =ᵐ[μ] r.path b a)
     (hu : (fun b => CommonShiftH2.shiftCLM a δ T h (u b)) =
       matrixAction δ G (fun b => CommonShiftH2.shiftCLM a δ T h (q.X b)))
@@ -72,9 +76,11 @@ theorem inside (j : ℕ) : time T j+duration T j ≤ T := by rw [next_time]; exa
 
 variable (G : ℕ → Matrix ν κ ℝ)
   (hu : ∀ j, (fun b => CommonShiftH2.shiftCLM (time T j) (duration T j) T (inside T j) (u b)) =
-    matrixAction (duration T j) (G j) (fun b => CommonShiftH2.shiftCLM (time T j) (duration T j) T (inside T j) (q.X b)))
+    matrixAction (duration T j) (G j)
+      (fun b => CommonShiftH2.shiftCLM (time T j) (duration T j) T (inside T j) (q.X b)))
   (hv : ∀ j, (fun b => CommonShiftH2.shiftCLM (time T j) (duration T j) T (inside T j) (v b)) =
-    matrixAction (duration T j) (G j) (fun b => CommonShiftH2.shiftCLM (time T j) (duration T j) T (inside T j) (r.X b)))
+    matrixAction (duration T j) (G j)
+      (fun b => CommonShiftH2.shiftCLM (time T j) (duration T j) T (inside T j) (r.X b)))
 
 include i₀ hu hv in
 /-- Induction uses the actual local closed-loop uniqueness, not equality of the
@@ -130,6 +136,9 @@ theorem unique :
       (hrc b T (by change T ≤ T; exact le_rfl)).tendsto.comp hm
     apply tendsto_nhds_unique hqT
     apply hrT.congr'
-    exact Filter.Eventually.of_forall (fun j => by simpa only [add_zero] using (hh j b 0 zero_le).symm)
+    exact Filter.Eventually.of_forall (fun j => by simpa only [add_zero] using
+        (hh j b 0 zero_le).symm)
 
 end LinearStochastic.CommonSwitchingUniqueness
+
+end

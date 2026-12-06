@@ -11,13 +11,17 @@ uses the actual common-filtration clamp proof.
 -/
 public import LinearStochastic.CommonHorizonClamp
 
-@[expose] public section
+public section
 
-set_option autoImplicit false
+open _root_.Filter
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
+
 noncomputable section
 namespace LinearStochastic.CommonHorizonRestriction
 open MeasureTheory ProbabilityTheory Set Filter
-open scoped NNReal ENNReal
+open scoped _root_.NNReal _root_.ENNReal
 open CommonItoL2 CommonItoCLM CommonItoProcess CommonItoProcessGeneral CommonHorizonClamp
 section MonoMeasureLp
 variable {α : Type*} {_mα : MeasurableSpace α} {μ ν : Measure α}
@@ -28,6 +32,7 @@ variable {α : Type*} {_mα : MeasurableSpace α} {μ ν : Measure α}
 `MemLp.mono_measure` but no packaged CLM; generic measure theory, a natural upstream
 candidate. Specialises to measure restriction (`ν = μ.restrict s`, via
 `Measure.restrict_le_self`). -/
+@[expose]
 noncomputable def monoMeasureLp (h : ν ≤ μ) : Lp ℝ 2 μ →L[ℝ] Lp ℝ 2 ν :=
   LinearMap.mkContinuous
     { toFun := fun f ↦ ((Lp.memLp f).mono_measure h).toLp
@@ -64,6 +69,7 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
   [CommonItoIsometry.ForwardIndependent B 𝓕 μ]
   (hB : IsPreBrownianReal B μ) (hBm : ∀ t, Measurable (B t))
 
+omit [CommonItoIsometry.ForwardIndependent B 𝓕 μ] in
 /-- True monotonicity of the predictable trimmed horizon measures. -/
 theorem measure_le {t T : ℝ≥0} (h : t ≤ T) :
     trimMeasure_T (𝓕:=𝓕) (μ:=μ) t hBm ≤ trimMeasure_T (𝓕:=𝓕) (μ:=μ) T hBm := by
@@ -73,16 +79,19 @@ theorem measure_le {t T : ℝ≥0} (h : t ≤ T) :
   exact ⟨⟨hz.1.1,hz.1.2.trans h⟩,hz.2⟩
 
 /-- Actual restriction on the same common filtration, represented by identity. -/
+@[expose]
 def restriction {t T : ℝ≥0} (h : t ≤ T) :
     Lp ℝ 2 (trimMeasure_T (𝓕:=𝓕) (μ:=μ) T hBm) →L[ℝ]
       Lp ℝ 2 (trimMeasure_T (𝓕:=𝓕) (μ:=μ) t hBm) := monoMeasureLp (measure_le hBm h)
 
+omit [CommonItoIsometry.ForwardIndependent B 𝓕 μ] in
 theorem restriction_ae {t T : ℝ≥0} (h : t ≤ T)
-    (f : Lp ℝ 2 (trimMeasure_T (𝓕:=𝓕) (μ:=μ) T hBm)) :
+    (f : Lp ℝ 2 (trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBm)) :
     restriction hBm h f =ᵐ[trimMeasure_T (𝓕:=𝓕) (μ:=μ) t hBm] f := monoMeasureLp_coeFn _ f
 
+omit [CommonItoIsometry.ForwardIndependent B 𝓕 μ] in
 theorem restriction_simple {t T : ℝ≥0} (h : t ≤ T)
-    (V : TBoundedSP (𝓕:=𝓕) T hBm) :
+    (V : TBoundedSP (𝓕 := 𝓕) T hBm) :
     restriction hBm h (simpleAssembly_T (𝓕:=𝓕) (μ:=μ) T hBm V) =
       simpleProcessL2_T (𝓕:=𝓕) (μ:=μ) t hBm V.val := by
   apply Lp.ext
@@ -94,7 +103,7 @@ theorem restriction_simple {t T : ℝ≥0} (h : t ≤ T)
 /-- The actual stochastic process value does not depend on a later choice of
 integrand horizon. Equality is proved on clamped simple sums and by density. -/
 theorem process_restriction {s t T : ℝ≥0} (hs : s ≤ t) (h : t ≤ T)
-    (f : Lp ℝ 2 (trimMeasure_T (𝓕:=𝓕) (μ:=μ) T hBm)) :
+    (f : Lp ℝ 2 (trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBm)) :
     itoProcessCLM (𝓕:=𝓕) hB t s hBm (restriction hBm h f) =
       itoProcessCLM (𝓕:=𝓕) hB T s hBm f := by
   refine (simpleAssembly_T_denseRange (𝓕:=𝓕) (μ:=μ) T hBm).induction_on f
@@ -108,9 +117,11 @@ theorem process_restriction {s t T : ℝ≥0} (hs : s ≤ t) (h : t ≤ T)
     (memLp_itoSimpleProcess hB hBm V.val s).coeFn_toLp.symm
 
 theorem terminal_restriction {t T : ℝ≥0} (h : t ≤ T)
-    (f : Lp ℝ 2 (trimMeasure_T (𝓕:=𝓕) (μ:=μ) T hBm)) :
+    (f : Lp ℝ 2 (trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBm)) :
     itoIntegralCLM_T (𝓕:=𝓕) hB t hBm (restriction hBm h f) =
       itoProcessCLM (𝓕:=𝓕) hB T t hBm f := by
   rw [←itoProcessCLM_terminal_eq]
   exact process_restriction hB hBm le_rfl h f
 end LinearStochastic.CommonHorizonRestriction
+
+end

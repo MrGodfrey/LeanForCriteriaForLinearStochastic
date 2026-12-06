@@ -4,7 +4,9 @@ public import LinearStochastic.ParametricMinimum
 public import LinearStochastic.LMIStability
 public import Mathlib.Topology.Order.LeftRight
 
-@[expose] public section
+public section
+
+open _root_.Set
 
 noncomputable section
 namespace LinearStochastic.ParametricMinimum
@@ -39,6 +41,8 @@ theorem upperSemicontinuous_value
   rw [objective_smul] at hmin
   exact hmin.trans_lt hca
 
+/-- Continuity of the manuscript's attained Frobenius minimum on the entire
+closed ray [1,∞), derived from the original normalized LMI. -/
 theorem continuous_value
     (R : X → E × F → Prop) (hc : IsClosed {p : X × (E × F) | R p.1 p.2})
     (hne : ∀ x, ∃ z, R x z)
@@ -60,10 +64,12 @@ variable (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin r) ℝ)
 /-- Continuity of the manuscript's attained Frobenius minimum on the entire
 closed ray [1,∞), derived from the original normalized LMI. -/
 theorem continuous_value : Continuous (value A B C D hfeas) := by
+  unfold value
   apply ParametricMinimum.continuous_value
   intro ρ z hz c hc
   have h := MatrixStability.scaled_feasible_near A B C D ρ z.1 z.2 hz c hc
   exact continuous_subtype_val.continuousAt.eventually h
 
-#print axioms continuous_value
 end LinearStochastic.MatrixValue
+
+end

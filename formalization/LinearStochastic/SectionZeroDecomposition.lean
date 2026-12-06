@@ -3,14 +3,20 @@ module
 public import LinearStochastic.ZeroIntegralDrift
 public import LinearStochastic.SectionLinearDuality
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Decomposition uniqueness for the genuine sectionwise integral-solution
 interface; no product measurability of the raw Itô representative is assumed. -/
 noncomputable section
 namespace LinearStochastic.SectionZeroDecomposition
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace BigOperators Topology
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators _root_.Topology
 open CommonItoMultichannel VectorItoProduct LinearDuality ZeroIntegralDrift
 open SectionLinearDuality
 section Stochastic
@@ -57,19 +63,21 @@ theorem zero_decomposition
   have hz0 := Measure.ae_ae_of_ae_prod (real_zero_ae (μ := μ) (𝓕 := 𝓕) (E := E) T)
   let F : ℝ × Ω → E := fun z => f (z.1.toNNReal,z.2)
   have hF : StronglyMeasurable F :=
-    ((Lp.stronglyMeasurable f).mono 𝓕.predictable_le_prod).comp_measurable
+    ((Lp.stronglyMeasurable f).mono (predictable_le_prod 𝓕)).comp_measurable
       ((measurable_real_toNNReal.comp measurable_fst).prodMk measurable_snd)
   have hFi : Integrable F ((volume.restrict (Ioc 0 (T : ℝ))).prod μ) :=
     (RealTimeBridge.predictable_memLp_real_extension T μ 𝓕 f).integrable one_le_two
   have hprim : ∀ᵐ t ∂volume.restrict (Ioc 0 (T : ℝ)), ∀ᵐ ω ∂μ,
       (∫ s in Ioc 0 t, F (s,ω)) = 0 := by
     filter_upwards [hspace,hz0] with t ht ht0
-    filter_upwards [ht,ht0,ZeroIntegralDrift.vectorProcess_zero_ae (𝓕 := 𝓕) b hW hWm T t.toNNReal] with ω hω h0 hito
+    filter_upwards [ht,ht0,ZeroIntegralDrift.vectorProcess_zero_ae (𝓕 :=
+      𝓕) b hW hWm T t.toNNReal] with ω hω h0 hito
     simp only [integralState,Pi.zero_apply] at hω hito
     rw [h0] at hω
     simpa only [F,hito,zero_add,add_zero,Pi.zero_apply] using hω.symm
   apply predictable_zero_of_real_ae T f
   exact drift_zero_of_primitive_sections T (by exact_mod_cast hT) μ F hF hFi hprim
 end Stochastic
-#print axioms zero_decomposition
 end LinearStochastic.SectionZeroDecomposition
+
+end

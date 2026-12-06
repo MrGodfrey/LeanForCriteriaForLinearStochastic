@@ -4,7 +4,10 @@ public import LinearStochastic.CommonPicardRealization
 public import LinearStochastic.CommonPicardHorizon
 public import LinearStochastic.ProgressivePredictable
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! Local controlled matrix integral solutions with actual progressive controls
 and F₀-measurable square-integrable initial coordinates. The pathwise realization
@@ -14,7 +17,7 @@ state, as opposed to its stochastic integral term, are not asserted here. -/
 noncomputable section
 namespace LinearStochastic.CommonLocalSolution
 open MeasureTheory ProbabilityTheory
-open scoped NNReal ENNReal BigOperators
+open scoped _root_.NNReal _root_.ENNReal _root_.BigOperators
 open CommonItoMultichannel CommonVectorPicard CommonInitialPredictable CommonPicardRealization
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {𝓕 : Filtration ℝ≥0 mΩ} {ι κ ν : Type*} [Fintype ι] [Fintype κ] [Fintype ν]
@@ -23,15 +26,15 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilit
   (hW : ∀ i, IsPreBrownianReal (W i) μ) (hWm : ∀ i t, Measurable (W i t))
   (hWc : ∀ i ω, Continuous fun t ↦ W i t ω)
 
-def driftInput (T : ℝ≥0) (A : Matrix κ κ ℝ) (B : Matrix κ ν ℝ)
+@[expose] def driftInput (T : ℝ≥0) (A : Matrix κ κ ℝ) (B : Matrix κ ν ℝ)
     (u : ν → H2 𝓕 μ T) (X : κ → H2 𝓕 μ T) : κ → H2 𝓕 μ T :=
   matrixAction T A X + matrixAction T B u
 
-def noiseInput (T : ℝ≥0) (C : ι → Matrix κ κ ℝ) (D : ι → Matrix κ ν ℝ)
+@[expose] def noiseInput (T : ℝ≥0) (C : ι → Matrix κ κ ℝ) (D : ι → Matrix κ ν ℝ)
     (u : ν → H2 𝓕 μ T) (X : κ → H2 𝓕 μ T) (i : ι) : κ → H2 𝓕 μ T :=
   matrixAction T (C i) X + matrixAction T (D i) u
 
-def stateProcess (i₀ : ι) (T : ℝ≥0)
+@[expose] def stateProcess (i₀ : ι) (T : ℝ≥0)
     (A : Matrix κ κ ℝ) (B : Matrix κ ν ℝ) (C : ι → Matrix κ κ ℝ) (D : ι → Matrix κ ν ℝ)
     (ξ : κ → Ω → ℝ) (u : ν → H2 𝓕 μ T) (X : κ → H2 𝓕 μ T) (a : κ) : ℝ≥0 → Ω → ℝ :=
   realization hWm i₀ T (ξ a) (driftInput T A B u X a) (fun i ↦ noiseInput T C D u X i a)
@@ -70,7 +73,7 @@ theorem exists_progressive_control_solution (i₀ : ι) (T : ℝ≥0)
     (hξ2 : ∀ a, MemLp (ξ a) 2 μ)
     (v : ν → ℝ≥0 → Ω → ℝ) (hv : ∀ b, IsProgressive 𝓕 (v b))
     (hv2 : ∀ b, MemLp (Function.uncurry (v b)) 2 ((CommonItoCLM.timeMeasure_T T).prod μ))
-    (hc : rate (𝓕:=𝓕) (μ:=μ) T A C < 1) :
+    (hc : rate (𝓕 := 𝓕) (μ := μ) T A C < 1) :
     ∃ (u : ν → H2 𝓕 μ T) (X : κ → H2 𝓕 μ T),
       (∀ b, (u b : ℝ≥0 × Ω → ℝ) =ᵐ[(CommonItoCLM.timeMeasure_T T).prod μ] Function.uncurry (v b)) ∧
       (picardMap hW hWm hWc i₀ T A B C D (fun a ↦ initialH2 (hξ a) (hξ2 a) T) u X = X) ∧
@@ -89,3 +92,5 @@ theorem exists_progressive_control_solution (i₀ : ι) (T : ℝ≥0)
     exact fun a ↦ realization_continuousOn hW hWm hWc i₀ T (ξ a) _ _
 
 end LinearStochastic.CommonLocalSolution
+
+end

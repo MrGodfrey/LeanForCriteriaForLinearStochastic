@@ -3,11 +3,12 @@ module
 public import LinearStochastic.LMICoefficients
 public import LinearStochastic.AlgebraFlagTransport
 
-@[expose] public section
+public section
+
 
 noncomputable section
 namespace LinearStochastic.LMIMatrixCoordinates
-open scoped BigOperators InnerProductSpace
+open scoped _root_.BigOperators _root_.InnerProductSpace
 open ConeBlocks
 variable {n r m : ℕ}
 
@@ -15,6 +16,7 @@ section Flatten
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Standard channel-first curry/uncurry coordinates, preserving every state coordinate. -/
+@[expose]
 def flattenLinear : BlockSpace (EuclideanSpace ℝ (Fin n)) ι ≃ₗ[ℝ]
     EuclideanSpace ℝ (ι × Fin n) where
   toFun x := WithLp.toLp 2 (fun p => x p.1 p.2)
@@ -25,6 +27,7 @@ def flattenLinear : BlockSpace (EuclideanSpace ℝ (Fin n)) ι ≃ₗ[ℝ]
   right_inv _ := rfl
 
 /-- Flattening is an isometry, not merely a vector-space identification. -/
+@[expose]
 def flatten : BlockSpace (EuclideanSpace ℝ (Fin n)) ι ≃ₗᵢ[ℝ]
     EuclideanSpace ℝ (ι × Fin n) :=
   (flattenLinear (n := n) (ι := ι)).isometryOfInner (by
@@ -33,18 +36,21 @@ def flatten : BlockSpace (EuclideanSpace ℝ (Fin n)) ι ≃ₗᵢ[ℝ]
     rfl)
 
 /-- The actual linear coordinate transformation on block operators. -/
+@[expose]
 def flattenEnd :
     (BlockSpace (EuclideanSpace ℝ (Fin n)) ι →ₗ[ℝ] BlockSpace (EuclideanSpace ℝ (Fin n)) ι) ≃ₗ[ℝ]
     (EuclideanSpace ℝ (ι × Fin n) →ₗ[ℝ] EuclideanSpace ℝ (ι × Fin n)) :=
   (flatten (n := n) (ι := ι)).toLinearEquiv.arrowCongr (flatten (n := n) (ι := ι)).toLinearEquiv
 
 /-- Standard-coordinate matrix of a genuine block operator. -/
+@[expose]
 def blockMatrix :
     (BlockSpace (EuclideanSpace ℝ (Fin n)) ι →ₗ[ℝ] BlockSpace (EuclideanSpace ℝ (Fin n)) ι) ≃ₗ[ℝ]
       Matrix (ι × Fin n) (ι × Fin n) ℝ :=
   (flattenEnd (n := n) (ι := ι)).trans Matrix.toEuclideanLin.symm
 
 /-- Literal insertion of a matrix into a chosen row/column block. -/
+@[expose]
 def embed (i j : ι) (M : Matrix (Fin n) (Fin n) ℝ) :
     Matrix (ι × Fin n) (ι × Fin n) ℝ :=
   fun p q => if p.1 = i then if q.1 = j then M p.2 q.2 else 0 else 0
@@ -55,9 +61,15 @@ theorem flatten_liftBlock (i j : ι) (M : Matrix (Fin n) (Fin n) ℝ) :
       (embed i j M).toEuclideanLin := by
   ext x p
   rcases p with ⟨a,b⟩
-  simp [flattenEnd, flatten, flattenLinear, LMICoefficients.liftBlock,
-    ConeBlocks.inject, ConeBlocks.project, embed, Matrix.toLpLin_apply,
-    Matrix.mulVec, dotProduct, Fintype.sum_prod_type]
+  simp only [flattenEnd, flatten, flattenLinear, LinearEquiv.isometryOfInner_toLinearEquiv,
+      LMICoefficients.liftBlock, inject, project, LinearEquiv.arrowCongr_apply,
+      LinearEquiv.symm_mk, LinearEquiv.coe_mk, LinearMap.coe_mk, AddHom.coe_mk,
+      LinearMap.coe_comp, LinearEquiv.coe_coe, LinearMap.coe_single, Function.comp_apply,
+      PiLp.projₗ_apply, Matrix.toLpLin_apply, WithLp.linearEquiv_symm_apply,
+      AddEquiv.toEquiv_eq_coe, Equiv.invFun_as_coe, AddEquiv.coe_toEquiv_symm,
+      WithLp.addEquiv_symm_apply, PiLp.toLp_single, Matrix.mulVec, dotProduct, embed, ite_mul,
+      zero_mul, Finset.sum_ite_irrel, Fintype.sum_prod_type, Finset.sum_const_zero,
+      Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
   change ((PiLp.single 2 i (WithLp.toLp 2 (M.mulVec (fun b => x (j,b))))) :
     BlockSpace (EuclideanSpace ℝ (Fin n)) ι) a b = _
   by_cases h : a = i <;> simp [h, PiLp.single_apply, Matrix.mulVec, dotProduct]
@@ -122,6 +134,7 @@ theorem matrix_adjoint {a b : ℕ}
   exact h.symm
 
 /-- The exact manuscript block LMI, with state block `none` followed by every `some i`. -/
+@[expose]
 def matrixLMI (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin r) ℝ)
     (C : Fin m → Matrix (Fin n) (Fin n) ℝ) (D : Fin m → Matrix (Fin n) (Fin r) ℝ)
     (ρ : ℝ) (P : Matrix (Fin n) (Fin n) ℝ) (K : Matrix (Fin r) (Fin n) ℝ) :
@@ -203,7 +216,8 @@ theorem arbitrary_rate_matrix_feasible
     have hs' : (-LMICoefficients.lmi A.toEuclideanLin B.toEuclideanLin
         (fun i => (C i).toEuclideanLin) (fun i => (D i).toEuclideanLin) ρ P K).IsSymmetric := by
       intro x y
-      simpa only [LinearMap.neg_apply, inner_neg_left, inner_neg_right] using congrArg Neg.neg (hs x y)
+      simpa only [LinearMap.neg_apply, inner_neg_left,
+        inner_neg_right] using congrArg Neg.neg (hs x y)
     have hp := blockMatrix_posDef (-LMICoefficients.lmi A.toEuclideanLin B.toEuclideanLin
       (fun i => (C i).toEuclideanLin) (fun i => (D i).toEuclideanLin) ρ P K) hs'
       (fun x hx => PositiveCone.uniformPositive_strict _ hneg x hx)
@@ -225,7 +239,6 @@ theorem arbitrary_rate_positive_matrix_feasible (hm : 0 < m)
   obtain ⟨P, K, _, h⟩ := arbitrary_rate_matrix_feasible A B C D hflag ρ
   exact ⟨P, K, positive_lyapunov_of_matrix_lmi A B C D ρ P K ⟨0,hm⟩ h, h⟩
 
-#print axioms arbitrary_rate_positive_matrix_feasible
-#print axioms lmi_coordinate_identity
-#print axioms arbitrary_rate_matrix_feasible
 end LinearStochastic.LMIMatrixCoordinates
+
+end

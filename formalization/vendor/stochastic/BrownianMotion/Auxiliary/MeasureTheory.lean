@@ -1,9 +1,9 @@
 module
 
-/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
+/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 
 public import BrownianMotion.Auxiliary.Algebra
+public import BrownianMotion.Auxiliary.ENNReal
 public import BrownianMotion.Auxiliary.Metric
 public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 public import Mathlib.Probability.Distributions.Gaussian.Real
@@ -58,28 +58,6 @@ namespace ProbabilityTheory
 lemma eq_gaussianReal_integral_variance {μ : Measure ℝ} {m : ℝ} {v : ℝ≥0}
     (h : μ = gaussianReal m v) : μ = gaussianReal μ[id] Var[id; μ].toNNReal := by
   simp [h]
-
-section iIndepFun
-
-variable {ι : Type*} [Fintype ι] {Ω : ι → Type*} {mΩ : ∀ i, MeasurableSpace (Ω i)}
-  {μ : (i : ι) → Measure (Ω i)}
-
-variable [∀ i, IsProbabilityMeasure (μ i)]
-
-lemma variance_pi {X : Π i, Ω i → ℝ} (h : ∀ i, MemLp (X i) 2 (μ i)) :
-    Var[∑ i, fun ω ↦ X i (ω i); Measure.pi μ] = ∑ i, Var[X i; μ i] := by
-  rw [IndepFun.variance_sum]
-  · congr with i
-    change Var[(X i) ∘ (fun ω ↦ ω i); Measure.pi μ] = _
-    rw [← variance_map, (measurePreserving_eval _ i).map_eq]
-    · rw [(measurePreserving_eval _ i).map_eq]
-      exact (h i).aestronglyMeasurable.aemeasurable
-    · exact Measurable.aemeasurable (by fun_prop)
-  · exact fun i _ ↦ (h i).comp_measurePreserving (measurePreserving_eval _ i)
-  · exact fun i _ j _ hij ↦
-      (iIndepFun_pi fun i ↦ (h i).aestronglyMeasurable.aemeasurable).indepFun hij
-
-end iIndepFun
 
 section covariance
 
@@ -239,6 +217,43 @@ lemma InnerProductSpace.volume_closedBall_div' {E : Type*} [NormedAddCommGroup E
     · simp
     all_goals simp_all
 
+/-- The measure of a closed ball for a left-invariant measure does not depend on its center. -/
+lemma MeasureTheory.Measure.addHaar_closedEBall_center {E : Type*} [SeminormedAddCommGroup E]
+    [MeasurableSpace E] [BorelSpace E] (μ : Measure E) [μ.IsAddLeftInvariant] (x : E)
+    (r : ℝ≥0∞) :
+    μ (closedEBall x r) = μ (closedEBall (0 : E) r) := by
+  have : closedEBall (0 : E) r = (x + ·) ⁻¹' closedEBall x r := by
+    ext y
+    simp [eDist_eq_eNorm_sub]
+  rw [this, measure_preimage_add]
+
+/-- The measure of a closed ball of radius `r` for an additive Haar measure in dimension `d` is
+`r ^ d` times the measure of the unit ball. -/
+lemma MeasureTheory.Measure.addHaar_closedEBall {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+    (μ : Measure E) [μ.IsAddHaarMeasure] (x : E) (r : ℝ≥0∞) :
+    μ (closedEBall x r) = r ^ Module.finrank ℝ E * μ (ball (0 : E) 1) := by
+  rcases subsingleton_or_nontrivial E with hE | hE
+  · rw [Module.finrank_zero_of_subsingleton, pow_zero, one_mul,
+      Subsingleton.eq_univ_of_nonempty ⟨x, mem_closedEBall_self⟩,
+      Subsingleton.eq_univ_of_nonempty (nonempty_ball.2 one_pos)]
+  rcases eq_top_or_lt_top r with rfl | hr
+  · rw [closedEBall_top, MeasureTheory.measure_univ_of_isAddLeftInvariant,
+      ENNReal.top_pow Module.finrank_pos.ne', ENNReal.top_mul (measure_ball_pos μ _ one_pos).ne']
+  lift r to ℝ≥0 using hr.ne
+  rw [closedEBall_coe, MeasureTheory.Measure.addHaar_closedBall μ x r.coe_nonneg,
+    ENNReal.ofReal_pow r.coe_nonneg, ENNReal.ofReal_coe_nnreal]
+
+/-- For an additive Haar measure in dimension `d`, the ratio of the measures of two closed balls of
+radii `r` and `s` is `(r / s) ^ d`. -/
+lemma MeasureTheory.Measure.addHaar_closedEBall_div {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+    (μ : Measure E) [μ.IsAddHaarMeasure] (x y : E) (r s : ℝ≥0∞) :
+    μ (closedEBall x r) / μ (closedEBall y s) = (r / s) ^ Module.finrank ℝ E := by
+  rw [addHaar_closedEBall, addHaar_closedEBall,
+    ENNReal.mul_div_mul_right _ _ (measure_ball_pos μ _ one_pos).ne' measure_ball_lt_top.ne,
+    ENNReal.div_pow]
+
 section covariance
 
 namespace ProbabilityTheory
@@ -271,13 +286,6 @@ lemma MeasurableSpace.comap_process {Ω T : Type*} {𝓧 : T → Type*} [∀ t, 
       ⨆ t, MeasurableSpace.comap (X t) inferInstance := by
   simp_rw [MeasurableSpace.pi, MeasurableSpace.comap_iSup, MeasurableSpace.comap_comp]
   rfl
-
-lemma MeasurableSpace.comap_le_comap
-    {Ω 𝓧 𝓨 : Type*} [m𝓧 : MeasurableSpace 𝓧] [m𝓨 : MeasurableSpace 𝓨]
-    {X : Ω → 𝓧} {Y : Ω → 𝓨} (f : 𝓧 → 𝓨) (hf : Measurable f) (h : Y = f ∘ X) :
-    m𝓨.comap Y ≤ m𝓧.comap X := by
-  rw [h, ← MeasurableSpace.comap_comp]
-  exact MeasurableSpace.comap_mono hf.comap_le
 
 lemma MeasurableSpace.generateFrom_singleton_eq_comap_indicator_one {Ω : Type*} {A : Set Ω} :
     MeasurableSpace.generateFrom {A} =

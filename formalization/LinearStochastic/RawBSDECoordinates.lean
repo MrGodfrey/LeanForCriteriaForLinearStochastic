@@ -5,16 +5,20 @@ public import LinearStochastic.HilbertSectionCoordinates
 public import LinearStochastic.BSDEHilbertGlobal
 public import LinearStochastic.ProgressivePredictable
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Arbitrary genuine Hilbert-valued raw backward solutions, rather than only
 constructed solutions, give the coordinate record used by global uniqueness. -/
 noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1200000
 namespace LinearStochastic.RawBSDECoordinates
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel VectorItoProduct LinearDuality LpOrthonormalCoordinates
 open HilbertLocalSolution BSDEHilbertCoordinates ContinuousDoobL2
 variable {Ω E κ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -47,7 +51,8 @@ theorem coordinate_squareSup (T : ℝ≥0) (R : ℝ≥0 → Ω → E)
     MemLp (pathSup (fun t ω=>inner ℝ (b a) (R t ω)) T) 2 μ := by
   have hcoord : IsStronglyProgressive 𝓕 (fun t ω=>inner ℝ (b a) (R t ω)) :=
     fun t=>(innerSL ℝ (b a)).continuous.comp_stronglyMeasurable (hR t)
-  have hcc : ∀ᵐ ω ∂μ, ContinuousOn (fun t=>inner ℝ (b a) (R t ω)) (Iic T) := hc.mono (fun ω hω=>(innerSL ℝ (b a)).continuous.comp_continuousOn hω)
+  have hcc : ∀ᵐ ω ∂μ, ContinuousOn (fun t=>inner ℝ (b a) (R t ω)) (Iic T) :=
+    hc.mono (fun ω hω=>(innerSL ℝ (b a)).continuous.comp_continuousOn hω)
   apply h2.mono' (CommonStateS2.pathSup_measurableOn T hcoord.stronglyAdapted hcc)
   filter_upwards [hc,hcc] with ω hω ha
   have hcomp : IsCompact (Iic T) := by rw [←Icc_bot]; exact isCompact_Icc
@@ -66,6 +71,7 @@ theorem coordinate_squareSup (T : ℝ≥0) (R : ℝ≥0 → Ω → E)
 
 /-- No canonical-solution assumption: project any genuine raw vector solution
 into the exact coordinate Solution record used by the global uniqueness proof. -/
+@[expose]
 def toCoordinates (T : ℝ≥0) (A : E →L[ℝ] E) (C : ι → E →L[ℝ] E) (η : Lp E 2 μ)
     (q : RawSolution (𝓕:=𝓕) b hW hWm T A C η) :
     BSDEPathData.Solution (𝓕:=𝓕) hW hWm T (coefficientMatrix b b A)
@@ -73,7 +79,8 @@ def toCoordinates (T : ℝ≥0) (A : E →L[ℝ] E) (C : ι → E →L[ℝ] E) (
   let Q : BSDEMatrixPicard.PairH2 (κ:=κ) (ι:=ι) (𝓕:=𝓕) (μ:=μ) T :=
     (fun a=>coordinate b a q.Y, fun a=>WithLp.toLp 2 (fun i=>coordinate b a (q.Z i)))
   have hf (a : κ) : coordinate b a (-(A.adjoint.compLp q.Y+∑ i,(C i).adjoint.compLp (q.Z i))) =
-      -BSDEMatrixPicard.driver T (coefficientMatrix b b A) (fun i=>coefficientMatrix b b (C i)) Q a := by
+      -BSDEMatrixPicard.driver T (coefficientMatrix b b A)
+        (fun i=>coefficientMatrix b b (C i)) Q a := by
     have h := assemble_neg (mΛ:=𝓕.predictable) b
       (BSDEMatrixPicard.driver T (coefficientMatrix b b A) (fun i=>coefficientMatrix b b (C i)) Q)
     rw [assemble_driver] at h
@@ -87,7 +94,8 @@ def toCoordinates (T : ℝ≥0) (A : E →L[ℝ] E) (C : ι → E →L[ℝ] E) (
     (fun a=>q.continuous.mono (fun _ h=>(innerSL ℝ (b a)).continuous.comp_continuousOn h)),
     coordinate_squareSup b T q.path q.progressive q.continuous q.squareSup,?_,?_,?_⟩
   · intro a
-    exact Filter.EventuallyEq.trans (ae_of_ae_trim 𝓕.predictable_le_prod (coordinate_ae (mΩ:=𝓕.predictable) b a q.Y))
+    exact Filter.EventuallyEq.trans (ae_of_ae_trim (predictable_le_prod 𝓕) (coordinate_ae
+        (mΩ:=𝓕.predictable) b a q.Y))
       (q.representative.fun_comp (innerSL ℝ (b a)))
   · intro a
     exact (q.terminal.fun_comp (innerSL ℝ (b a))).trans (coordinate_ae b a η).symm
@@ -114,7 +122,8 @@ def fromCoordinates (T : ℝ≥0) (A : E →L[ℝ] E) (C : ι → E →L[ℝ] E)
   let Z := fun i=>assemble (mΛ:=𝓕.predictable) b (fun a=>q.X.2 a i)
   let R := CoordinatePathSolution.reconstruct b q.path
   have hp : IsStronglyProgressive 𝓕 R :=
-    CoordinatePathSolution.reconstruct_progressive b q.path (fun a=>(q.progressive a).isStronglyProgressive)
+    CoordinatePathSolution.reconstruct_progressive b q.path
+        (fun a=>(q.progressive a).isStronglyProgressive)
   have hc : ∀ᵐ ω ∂μ, ContinuousOn (fun t=>R t ω) (Iic T) := by
     have hall : ∀ᵐ ω ∂μ, ∀ a, ContinuousOn (fun t=>q.path a t ω) (Iic T) := by
       rw [ae_all_iff]; exact q.continuous
@@ -122,7 +131,8 @@ def fromCoordinates (T : ℝ≥0) (A : E →L[ℝ] E) (C : ι → E →L[ℝ] E)
     apply continuousOn_finsetSum
     exact fun a _=>(hω a).smul continuousOn_const
   have hf : assemble (mΛ:=𝓕.predictable) b
-      (-BSDEMatrixPicard.driver T (coefficientMatrix b b A) (fun i=>coefficientMatrix b b (C i)) q.X) =
+      (-BSDEMatrixPicard.driver T (coefficientMatrix b b A)
+        (fun i=>coefficientMatrix b b (C i)) q.X) =
         -(A.adjoint.compLp Y+∑ i,(C i).adjoint.compLp (Z i)) := by
     rw [assemble_neg (mΛ:=𝓕.predictable),assemble_driver]
   refine ⟨Y,Z,R,hp,hc,?_,?_,?_,?_⟩
@@ -130,7 +140,8 @@ def fromCoordinates (T : ℝ≥0) (A : E →L[ℝ] E) (C : ι → E →L[ℝ] E)
       (fun a=>(q.progressive a).isStronglyProgressive) q.continuous q.squareSup
   · have hall : ∀ᵐ z ∂(CommonItoCLM.timeMeasure_T T).prod μ, ∀ a, q.X.1 a z=q.path a z.1 z.2 := by
       rw [ae_all_iff]; exact q.representative
-    filter_upwards [ae_of_ae_trim 𝓕.predictable_le_prod (assemble_ae (mΛ:=𝓕.predictable) b q.X.1),hall] with z he hz
+    filter_upwards [ae_of_ae_trim (predictable_le_prod 𝓕) (assemble_ae (mΛ:=𝓕.predictable) b q.X.1),
+        hall] with z he hz
     exact he.trans (Finset.sum_congr rfl (fun a _=>congrArg (fun r:ℝ=>r • b a) (hz a)))
   · have hall : ∀ᵐ ω ∂μ, ∀ a, q.path a T ω=coordinate b a η ω := by
       rw [ae_all_iff]; exact q.terminal
@@ -139,7 +150,8 @@ def fromCoordinates (T : ℝ≥0) (A : E →L[ℝ] E) (C : ι → E →L[ℝ] E)
     exact (Finset.sum_congr rfl (fun a _=>congrArg (fun r:ℝ=>r • b a) (hω a))).trans he.symm
   · intro t ht
     have he := CoordinatePathSolution.integral_ae b hW hWm T t ht (fun a=>q.path a 0)
-      (-BSDEMatrixPicard.driver T (coefficientMatrix b b A) (fun i=>coefficientMatrix b b (C i)) q.X)
+      (-BSDEMatrixPicard.driver T (coefficientMatrix b b A)
+        (fun i=>coefficientMatrix b b (C i)) q.X)
       (fun i a=>q.X.2 a i) q.path q.equation
     rw [hf] at he
     exact he
@@ -156,3 +168,5 @@ theorem ordinary_noise_classes (T : ℝ≥0) (V : ι → ℝ≥0 → Ω → E)
   exact ⟨Z,hZ⟩
 
 end LinearStochastic.RawBSDECoordinates
+
+end

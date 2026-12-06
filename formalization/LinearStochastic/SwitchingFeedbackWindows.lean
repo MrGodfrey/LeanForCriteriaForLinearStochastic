@@ -3,17 +3,20 @@ module
 public import LinearStochastic.SwitchingFeedbackIdentity
 public import LinearStochastic.VectorH2Orthogonality
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! The converse actual feedback bridge: an ordinary raw feedback identity
 implies the genuine translated predictable L² class equation on each interval. -/
-set_option autoImplicit false
-set_option maxHeartbeats 1000000
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.SwitchingFeedbackWindows
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoL2 CommonItoCLM CommonItoMultichannel SwitchingTimeMesh SwitchingFeedbackIdentity
 variable {Ω E U κ τ : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {𝓕 : Filtration ℝ≥0 mΩ}
@@ -38,11 +41,11 @@ theorem window_of_feedback (T : ℝ≥0) (hT : 0 < T) (K : ℕ → E →L[ℝ] U
   have hlocal := VectorH2Orthogonality.pull_ae (time T j) (duration T j) T (mesh_inside T j) he
   have ht : ∀ᵐ z ∂(timeMeasure_T (duration T j)).prod μ, z.1 < duration T j :=
     Measure.quasiMeasurePreserving_fst.ae ((ae_away_mesh (duration T j)).mono (fun _ h => h.1))
-  have hc := ae_of_ae_trim (CommonTimeShift.filtration 𝓕 (time T j)).predictable_le_prod
+  have hc := ae_of_ae_trim (predictable_le_prod (CommonTimeShift.filtration 𝓕 (time T j)))
     ((K j).coeFn_compLp (VectorH2Extension.shift b (time T j) (duration T j) T (mesh_inside T j) X))
   apply Lp.ext
   apply (Lp.stronglyMeasurable _).ae_eq_trim_of_stronglyMeasurable
-    (CommonTimeShift.filtration 𝓕 (time T j)).predictable_le_prod (Lp.stronglyMeasurable _)
+    (predictable_le_prod (CommonTimeShift.filtration 𝓕 (time T j))) (Lp.stronglyMeasurable _)
   filter_upwards [VectorH2Extension.shift_ae c (time T j) (duration T j) T (mesh_inside T j) u,
     VectorH2Extension.shift_ae b (time T j) (duration T j) T (mesh_inside T j) X,
     hlocal,ht,hc] with z hu hx he ht hc
@@ -65,3 +68,5 @@ theorem feedback_ae_iff (T : ℝ≥0) (hT : 0 < T) (K : ℕ → E →L[ℝ] U)
     fun hw => feedback_ae b c T hT K u X R hR hw⟩
 
 end LinearStochastic.SwitchingFeedbackWindows
+
+end

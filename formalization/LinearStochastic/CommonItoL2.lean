@@ -13,23 +13,29 @@ CommonItoIsometry.ForwardIndependent rather than scalar-past factorization.
 -/
 public import LinearStochastic.CommonItoIsometry
 public import BrownianMotion.StochasticIntegral.SimpleProcess
-public import BrownianMotion.StochasticIntegral.L2M
+public import BrownianMotion.StochasticIntegral.Predictable
+public import Mathlib.Probability.Process.Predictable
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 noncomputable section
 namespace LinearStochastic
 namespace CommonItoL2
 
 open MeasureTheory ProbabilityTheory MathFin
-open scoped NNReal ENNReal InnerProductSpace
+open scoped _root_.NNReal _root_.ENNReal _root_.InnerProductSpace
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   {B : ℝ≥0 → Ω → ℝ} {𝓕 : Filtration ℝ≥0 mΩ}
   [CommonItoIsometry.ForwardIndependent B 𝓕 μ]
 
 /-- Direct common-filtration adaptedness: no scalar-past factorization. -/
-theorem adaptedAt_of_measurable_common (hBmeas : ∀ t, Measurable (B t)) {s : ℝ≥0}
+theorem adaptedAt_of_measurable_common (_hBmeas : ∀ t, Measurable (B t)) {s : ℝ≥0}
     {f : Ω → ℝ} (hf : Measurable[𝓕 s] f) :
     CommonItoIsometry.AdaptedAt 𝓕 s f := hf
 
@@ -51,7 +57,7 @@ consumes `SimpleProcess.integral` directly, at a genuine time `t : ℝ≥0`.
 Restoring the consumption relation — `itoSimple = integral … t` for any `t`
 dominating `V`'s finite support — is a follow-up recorded in
 `docs/upstream-consumption-review-2026-07-27.md`. -/
-noncomputable def itoSimple (hBmeas : ∀ t, Measurable (B t))
+@[expose] noncomputable def itoSimple (_hBmeas : ∀ t, Measurable (B t))
     (V : SimpleProcess ℝ (𝓕)) : Ω → ℝ :=
   fun ω ↦ V.value.sum fun p v ↦ v ω * (B p.2 ω - B p.1 ω)
 
@@ -83,6 +89,7 @@ theorem memLp_itoSimple (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurabl
     V.valueBound (ae_of_all _ (V.value_le_valueBound p))
 
 /-- The terminal Itô integral of a simple process as an element of `Lp ℝ 2 μ`. -/
+@[expose]
 noncomputable def itoSimpleLp (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
     (V : SimpleProcess ℝ (𝓕)) : Lp ℝ 2 μ :=
   (memLp_itoSimple hB hBmeas V).toLp _
@@ -116,7 +123,7 @@ theorem itoSimple_sq_integral (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Mea
   calc ∫ ω, (itoSimple hBmeas V ω) ^ 2 ∂μ
       = ∫ ω, ∑ p ∈ V.value.support, ∑ q ∈ V.value.support, a p ω * a q ω ∂μ := by
         refine integral_congr_ae (Filter.Eventually.of_forall fun ω ↦ ?_)
-        show itoSimple hBmeas V ω ^ 2
+        change itoSimple hBmeas V ω ^ 2
           = ∑ p ∈ V.value.support, ∑ q ∈ V.value.support, a p ω * a q ω
         rw [show itoSimple hBmeas V ω = ∑ p ∈ V.value.support, a p ω from by
               rw [itoSimple_apply]; rfl, sq, Finset.sum_mul_sum]
@@ -144,7 +151,7 @@ lemma lp_two_norm_sq {α : Type*} {mα : MeasurableSpace α} {ν : Measure α}
   rw [← h]
   refine integral_congr_ae ?_
   filter_upwards with a
-  show (g a) * (g a) = (g a) ^ 2
+  change (g a) * (g a) = (g a) ^ 2
   ring
 
 /-- **The Itô isometry in `Lp`-norm form.** `‖itoSimpleLp V‖²` equals the predictable-
@@ -163,7 +170,7 @@ theorem itoSimpleLp_norm_sq (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measu
 
 /-! ### The time measure `ν` — Lebesgue on `ℝ≥0`
 
-The CLM domain is `L2Predictable ν μ = Lp ℝ 2 ((ν.prod μ).trim 𝓕.predictable_le_prod)`
+The CLM domain is `L2Predictable ν μ = Lp ℝ 2 ((ν.prod μ).trim (predictable_le_prod 𝓕))`
 (Degenne's `L2M`). The interval overlap appearing in the isometry **is** Lebesgue length
 (it comes from `E[(Bₜ−Bₛ)²] = t−s`), so `ν` must be Lebesgue measure on the time axis `ℝ≥0`.
 Since `ℝ≥0` carries no canonical `volume`, we take the comap of `volume` along the (closed,
@@ -174,7 +181,7 @@ lemma measurableEmbedding_nnrealCoe : MeasurableEmbedding ((↑) : ℝ≥0 → �
   NNReal.isClosedEmbedding_coe.measurableEmbedding
 
 /-- Lebesgue measure on the time axis `ℝ≥0` — the comap of `volume` along `ℝ≥0 ↪ ℝ`. -/
-noncomputable def timeMeasure : Measure ℝ≥0 := Measure.comap ((↑) : ℝ≥0 → ℝ) volume
+@[expose] noncomputable def timeMeasure : Measure ℝ≥0 := Measure.comap ((↑) : ℝ≥0 → ℝ) volume
 
 /-- `timeMeasure` of a time interval `(a, b]` is its length `b - a`. -/
 lemma timeMeasure_Ioc (a b : ℝ≥0) :
@@ -223,12 +230,14 @@ time band. It is the atom of every simple process (`rectTerm` below is this at t
 with weight `V.value p`) and, in the tower above, the integrand on which a stochastic integral
 is pinned to its Riemann–Stieltjes value. It depends on neither the driver nor the
 filtration. -/
+@[expose]
 noncomputable def elemIntegrand (a b : ℝ≥0) (Z : Ω → ℝ) : ℝ≥0 × Ω → ℝ :=
   fun z ↦ (Set.Ioc a b).indicator (fun _ ↦ (1 : ℝ)) z.1 * Z z.2
 
 /-- The contribution of one interval `p` to the uncurried simple process, in product
 form `𝟙_{(p.1,p.2]}(t) · V(p)(ω)` — the elementary integrand at the band `p`. -/
-noncomputable def rectTerm (hBmeas : ∀ t, Measurable (B t))
+@[expose]
+noncomputable def rectTerm (_hBmeas : ∀ t, Measurable (B t))
     (V : SimpleProcess ℝ (𝓕)) (p : ℝ≥0 × ℝ≥0) :
     ℝ≥0 × Ω → ℝ :=
   elemIntegrand p.1 p.2 (V.value p)
@@ -243,16 +252,17 @@ lemma rectTerm_eq_indicator (hBmeas : ∀ t, Measurable (B t))
   simp only [Set.mem_prod, Set.mem_univ, and_true]
   split_ifs <;> simp
 
+omit [CommonItoIsometry.ForwardIndependent B 𝓕 μ] in
 /-- **Each rectangle term is `L²`** in the product measure: its time-support is the
 finite-measure interval `(p.1,p.2]` and `V(p)` is bounded. -/
 lemma memLp_rectTerm (hBmeas : ∀ t, Measurable (B t))
     (V : SimpleProcess ℝ (𝓕)) (p : ℝ≥0 × ℝ≥0) :
     MemLp (rectTerm hBmeas V p) 2 (timeMeasure.prod μ) := by
-  haveI : IsFiniteMeasure (timeMeasure.restrict (Set.Ioc p.1 p.2)) :=
+  have : IsFiniteMeasure (timeMeasure.restrict (Set.Ioc p.1 p.2)) :=
     ⟨by rw [Measure.restrict_apply MeasurableSet.univ, Set.univ_inter, timeMeasure_Ioc];
         exact ENNReal.ofReal_lt_top⟩
   rw [rectTerm_eq_indicator,
-      memLp_indicator_iff_restrict (measurableSet_Ioc.prod MeasurableSet.univ),
+      memLp_indicator_iff_restrict (measurableSet_Ioc.prod MeasurableSet.univ).nullMeasurableSet,
       ← Measure.prod_restrict, Measure.restrict_univ]
   have hmeas : Measurable (fun z : ℝ≥0 × Ω ↦ V.value p z.2) :=
     ((V.measurable_value p).mono ((𝓕).le p.1) le_rfl).comp measurable_snd
@@ -272,7 +282,7 @@ lemma uncurry_ae_eq_sum_rectTerm_of_ae_fst_ne_zero {m : MeasurableSpace (ℝ≥0
     (V : SimpleProcess ℝ (𝓕)) :
     Function.uncurry ⇑V =ᵐ[ν] fun z ↦ ∑ p ∈ V.value.support, rectTerm hBmeas V p z := by
   filter_upwards [hν] with z hz
-  show ⇑V z.1 z.2 = _
+  change ⇑V z.1 z.2 = _
   rw [SimpleProcess.apply_eq, Set.indicator_of_notMem (by simpa using hz), zero_add, Finsupp.sum]
   refine Finset.sum_congr rfl fun p _ ↦ ?_
   rw [rectTerm, elemIntegrand, Set.indicator_apply, Set.indicator_apply]
@@ -285,6 +295,7 @@ lemma ae_fst_ne_zero_prod (μ : Measure Ω) [SFinite μ] :
       show {z : ℝ≥0 × Ω | z.1 ≠ 0}ᶜ = {(0 : ℝ≥0)} ×ˢ (Set.univ : Set Ω) from by ext z; simp,
       Measure.prod_prod, timeMeasure_singleton, zero_mul]
 
+omit [CommonItoIsometry.ForwardIndependent B 𝓕 μ] in
 /-- **The uncurried simple process is a.e. the finite sum of its rectangle terms.**
 They agree off the time-fibre `{⊥}`, which is `timeMeasure.prod μ`-null. -/
 lemma uncurry_ae_eq_sum_rectTerm (hBmeas : ∀ t, Measurable (B t))
@@ -293,6 +304,7 @@ lemma uncurry_ae_eq_sum_rectTerm (hBmeas : ∀ t, Measurable (B t))
       =ᵐ[timeMeasure.prod μ] fun z ↦ ∑ p ∈ V.value.support, rectTerm hBmeas V p z :=
   uncurry_ae_eq_sum_rectTerm_of_ae_fst_ne_zero (ae_fst_ne_zero_prod μ) hBmeas V
 
+omit [CommonItoIsometry.ForwardIndependent B 𝓕 μ] in
 /-- **The uncurried simple process is `L²`** in the product measure (finite sum of
 `L²` rectangle terms). -/
 lemma memLp_uncurry_prod (hBmeas : ∀ t, Measurable (B t))
@@ -301,13 +313,14 @@ lemma memLp_uncurry_prod (hBmeas : ∀ t, Measurable (B t))
   (memLp_congr_ae (uncurry_ae_eq_sum_rectTerm hBmeas V)).mpr
     (memLp_finsetSum _ fun p _ ↦ memLp_rectTerm hBmeas V p)
 
+omit [CommonItoIsometry.ForwardIndependent B 𝓕 μ] in
 /-- The uncurried simple process is `L²` in the **trimmed** (predictable) product
 measure: it is predictable-strongly-measurable (`SimpleProcess.isStronglyPredictable`)
 with the same finite `L²` norm as in the untrimmed product (`eLpNorm_trim`). -/
 lemma memLp_uncurry_trim (hBmeas : ∀ t, Measurable (B t))
     (V : SimpleProcess ℝ (𝓕)) :
     MemLp (Function.uncurry ⇑V) 2
-      ((timeMeasure.prod μ).trim (𝓕).predictable_le_prod) :=
+      ((timeMeasure.prod μ).trim (predictable_le_prod (𝓕))) :=
   by
     unfold MemLp
     rw [eLpNorm_trim _ V.isStronglyPredictable]
@@ -318,11 +331,12 @@ its uncurried version. The codomain `Lp ℝ 2 ((timeMeasure.prod μ).trim …)` 
 Degenne's `L2Predictable timeMeasure μ`; we keep it unfolded here so the `Lp` norm instance is
 available (the opaque `L2Predictable` def has none), and re-wrap as `L2Predictable` only at the
 final continuous integral. The Itô isometry identifies its norm with that of `itoSimpleLp`. -/
-noncomputable def simpleProcessL2 (hBmeas : ∀ t, Measurable (B t))
+@[expose] noncomputable def simpleProcessL2 (hBmeas : ∀ t, Measurable (B t))
     (V : SimpleProcess ℝ (𝓕)) :
-    Lp ℝ 2 ((timeMeasure.prod μ).trim (𝓕).predictable_le_prod) :=
+    Lp ℝ 2 ((timeMeasure.prod μ).trim (predictable_le_prod (𝓕))) :=
   (memLp_uncurry_trim hBmeas V).toLp (Function.uncurry ⇑V)
 
+omit [CommonItoIsometry.ForwardIndependent B 𝓕 μ] in
 /-- **Cross-integral of two rectangle terms.** Fubini (`integral_prod_mul`) factorises it
 into the time-overlap `vol((p]∩(q]) = max 0 (min p.2 q.2 − max p.1 q.1)` and the sample
 correlation `E[V(p)·V(q)]`. -/
@@ -349,6 +363,7 @@ lemma integral_rectTerm_mul (hBmeas : ∀ t, Measurable (B t))
   rw [integral_indicator_one (measurableSet_Ioc.inter measurableSet_Ioc),
       Measure.real_def, timeMeasure_Ioc_inter, ENNReal.toReal_ofReal', max_comm]
 
+omit [CommonItoIsometry.ForwardIndependent B 𝓕 μ] in
 /-- **The embedding is an `L²` isometry onto the Itô-isometry double sum.** Its squared norm
 in `L2Predictable` equals the same predictable-rectangle double sum as the elementary Itô
 integral `itoSimpleLp` (the squared increment-sum expands and Fubini-factorises termwise).
@@ -364,7 +379,7 @@ theorem simpleProcessL2_norm_sq (hBmeas : ∀ t, Measurable (B t))
       = ∫ z, (Function.uncurry ⇑V z) ^ 2 ∂(timeMeasure.prod μ) := by
     rw [lp_two_norm_sq (simpleProcessL2 (μ := μ) hBmeas V)]
     have hco : (fun z ↦ (simpleProcessL2 (μ := μ) hBmeas V z) ^ 2)
-        =ᵐ[(timeMeasure.prod μ).trim (𝓕).predictable_le_prod]
+        =ᵐ[(timeMeasure.prod μ).trim (predictable_le_prod (𝓕))]
           fun z ↦ (Function.uncurry ⇑V z) ^ 2 := by
       filter_upwards [(memLp_uncurry_trim hBmeas V).coeFn_toLp] with z hz
       rw [show (simpleProcessL2 (μ := μ) hBmeas V) z = Function.uncurry ⇑V z from hz]
@@ -373,7 +388,7 @@ theorem simpleProcessL2_norm_sq (hBmeas : ∀ t, Measurable (B t))
     have hsm2 : StronglyMeasurable[(𝓕).predictable]
         (fun z ↦ Function.uncurry ⇑V z * Function.uncurry ⇑V z) :=
       V.isStronglyPredictable.mul V.isStronglyPredictable
-    exact (integral_trim (𝓕).predictable_le_prod hsm2).symm
+    exact (integral_trim (predictable_le_prod (𝓕)) hsm2).symm
   rw [hStepA]
   -- Step B: expand the square into the rectangle double sum and integrate termwise.
   have hint : ∀ p ∈ V.value.support, ∀ q ∈ V.value.support,
@@ -411,6 +426,7 @@ lemma itoSimple_smul (hBmeas : ∀ t, Measurable (B t)) (c : ℝ)
   exact Finsupp.sum_congr fun p _ ↦ by simp [mul_assoc]
 
 /-- **The elementary Itô integral as a linear map** `SimpleProcess →ₗ[ℝ] Lp ℝ 2 μ`. -/
+@[expose]
 noncomputable def itoAssembly (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t)) :
     SimpleProcess ℝ (𝓕) →ₗ[ℝ] Lp ℝ 2 μ where
   toFun V := itoSimpleLp hB hBmeas V
@@ -426,22 +442,23 @@ noncomputable def itoAssembly (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Mea
     exact itoSimple_smul hBmeas c V
 
 /-- The uncurried simple process is additive. -/
-lemma uncurry_coe_add (hBmeas : ∀ t, Measurable (B t))
+lemma uncurry_coe_add (_hBmeas : ∀ t, Measurable (B t))
     (V W : SimpleProcess ℝ (𝓕)) :
     Function.uncurry ⇑(V + W) = Function.uncurry ⇑V + Function.uncurry ⇑W := by
   rw [SimpleProcess.coe_add]; rfl
 
 /-- The uncurried simple process is homogeneous. -/
-lemma uncurry_coe_smul (hBmeas : ∀ t, Measurable (B t)) (c : ℝ)
+lemma uncurry_coe_smul (_hBmeas : ∀ t, Measurable (B t)) (c : ℝ)
     (V : SimpleProcess ℝ (𝓕)) :
     Function.uncurry ⇑(c • V) = c • Function.uncurry ⇑V := by
   rw [SimpleProcess.coe_smul]; rfl
 
 /-- **The embedding into the predictable `L²` as a linear map**
 `SimpleProcess →ₗ[ℝ] Lp ℝ 2 ((timeMeasure.prod μ).trim …)`. -/
+@[expose]
 noncomputable def simpleAssembly (hBmeas : ∀ t, Measurable (B t)) :
     SimpleProcess ℝ (𝓕)
-      →ₗ[ℝ] Lp ℝ 2 ((timeMeasure.prod μ).trim (𝓕).predictable_le_prod) where
+      →ₗ[ℝ] Lp ℝ 2 ((timeMeasure.prod μ).trim (predictable_le_prod (𝓕))) where
   toFun V := simpleProcessL2 (μ := μ) hBmeas V
   map_add' V W := by
     rw [simpleProcessL2, simpleProcessL2, simpleProcessL2,
@@ -461,9 +478,11 @@ theorem assembly_isometry (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measura
     (V : SimpleProcess ℝ (𝓕)) :
     ‖itoAssembly (μ := μ) hB hBmeas V‖ = ‖simpleAssembly (μ := μ) hBmeas V‖ := by
   have hsq : ‖itoAssembly (μ := μ) hB hBmeas V‖ ^ 2 = ‖simpleAssembly (μ := μ) hBmeas V‖ ^ 2 := by
-    show ‖(itoSimpleLp hB hBmeas V : Lp ℝ 2 μ)‖ ^ 2 = ‖simpleProcessL2 (μ := μ) hBmeas V‖ ^ 2
+    change ‖(itoSimpleLp hB hBmeas V : Lp ℝ 2 μ)‖ ^ 2 = ‖simpleProcessL2 (μ := μ) hBmeas V‖ ^ 2
     rw [itoSimpleLp_norm_sq hB hBmeas V, simpleProcessL2_norm_sq hBmeas V]
   exact (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp hsq
 
 end CommonItoL2
 end LinearStochastic
+
+end

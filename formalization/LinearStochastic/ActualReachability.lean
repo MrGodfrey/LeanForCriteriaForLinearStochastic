@@ -3,14 +3,17 @@ module
 public import LinearStochastic.SectionSolutionLinearity
 public import LinearStochastic.SectionTerminalSpace
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! Reachable terminals of the genuine forward stochastic equation form a
 linear subspace of the actual terminal L² space. -/
 noncomputable section
 namespace LinearStochastic.ActualReachability
 open MeasureTheory ProbabilityTheory
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel SectionLinearDuality
 
 variable {Ω E U κ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -23,6 +26,7 @@ variable {Ω E U κ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [Is
 
 /-- The elements are actual terminal L² classes reached from zero, with an
 actual predictable control and an actual sectionwise integral solution. -/
+@[expose]
 def terminals (T : ℝ≥0) (A : E →L[ℝ] E) (B : U →L[ℝ] E)
     (C : ι → E →L[ℝ] E) (D : ι → U →L[ℝ] E) : Submodule ℝ (Lp E 2 μ) where
   carrier := {η | ∃ (u : Lp U 2 (spacetimeMeasure 𝓕 μ T)) (X : Lp E 2 (spacetimeMeasure 𝓕 μ T)),
@@ -78,3 +82,5 @@ theorem terminals_le_terminalSpace (T : ℝ≥0) (A : E →L[ℝ] E) (B : U →L
     _ X _ hX stronglyMeasurable_zero
 
 end LinearStochastic.ActualReachability
+
+end

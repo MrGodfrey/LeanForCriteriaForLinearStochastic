@@ -3,12 +3,15 @@ module
 public import LinearStochastic.JointBrownian
 public import LinearStochastic.CommonItoIsometry
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 noncomputable section
 namespace LinearStochastic.JointBrownian
 open MeasureTheory ProbabilityTheory
-open scoped NNReal
+open scoped _root_.NNReal
 variable (ι : Type*) [Fintype ι]
 
 /-- The full future process vector is independent of the complete joint past. -/
@@ -18,8 +21,8 @@ theorem joint_past_independent_forward (s : ℝ≥0) :
   apply indepFun_pi_pair (fun _ : ι ↦ gaussianLimit)
     (fun _ ω (u : Set.Iic s) ↦ brownian u ω)
     (fun _ ω u ↦ brownian (s+u) ω - brownian s ω)
-    (fun _ ↦ measurable_pi_lambda (fun u ↦ measurable_brownian u))
-    (fun _ ↦ measurable_pi_lambda (fun u ↦
+    (fun _ ↦ Measurable.of_eval (fun u ↦ measurable_brownian u))
+    (fun _ ↦ Measurable.of_eval (fun u ↦
       (measurable_brownian (s+u)).sub (measurable_brownian s)))
   intro i
   exact (isBrownianReal_brownian.toIsPreBrownianReal.indepFun_shift s).symm
@@ -34,3 +37,5 @@ instance commonForwardIndependent (i : ι) :
     exact h
 
 end LinearStochastic.JointBrownian
+
+end

@@ -3,7 +3,12 @@ module
 public import LinearStochastic.CommonInitialPredictable
 public import LinearStochastic.CommonDriftPathwise
 
-@[expose] public section
+public section
+
+open _root_.Filter
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Topology
 
 /-! A genuine pathwise realization of the controlled H² Picard map. The scalar
 coordinate process is defined by the actual continuous-limit drift and Itô
@@ -12,7 +17,7 @@ and its paths are continuous almost surely on the finite horizon. -/
 noncomputable section
 namespace LinearStochastic.CommonPicardRealization
 open MeasureTheory ProbabilityTheory Filter Topology
-open scoped NNReal ENNReal BigOperators
+open scoped _root_.NNReal _root_.ENNReal _root_.BigOperators
 open CommonItoL2 CommonItoCLM CommonItoContinuous CommonItoPredictable
 open CommonDriftPredictable CommonDriftModification CommonDriftPathwise
 open CommonItoMultichannel CommonVectorPicard CommonInitialPredictable
@@ -22,16 +27,17 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilit
   (hW : ∀ i, IsPreBrownianReal (W i) μ) (hWm : ∀ i t, Measurable (W i t))
   (hWc : ∀ i ω, Continuous fun t ↦ W i t ω)
 
+@[expose]
 def realization (i₀ : ι) (T : ℝ≥0) (ξ : Ω → ℝ)
     (g : H2 𝓕 μ T) (σ : ι → H2 𝓕 μ T) (t : ℝ≥0) (ω : Ω) : ℝ :=
   ξ ω + driftContinuousMod T (hWm i₀) g t ω + ∑ i, itoContinuousMod T (hWm i) (σ i) t ω
 
 /-- The genuine drift CLM with the common predictable domain written explicitly. -/
-def driftScalar (i₀ : ι) (T : ℝ≥0) : H2 𝓕 μ T →L[ℝ] H2 𝓕 μ T :=
+@[expose] def driftScalar (i₀ : ι) (T : ℝ≥0) : H2 𝓕 μ T →L[ℝ] H2 𝓕 μ T :=
   driftProcessAssembled (𝓕:=𝓕) (μ:=μ) T (hWm i₀)
 
 /-- The genuine Itô space-time map with the same common predictable domain. -/
-def itoScalar (i : ι) (T : ℝ≥0) (f : H2 𝓕 μ T) : H2 𝓕 μ T :=
+@[expose] def itoScalar (i : ι) (T : ℝ≥0) (f : H2 𝓕 μ T) : H2 𝓕 μ T :=
   itoProcessAssembled (hW i) T (hWm i) (hWc i) f
 
 include hW hWc
@@ -46,7 +52,8 @@ theorem realization_predictable (i₀ : ι) (T : ℝ≥0) {ξ : Ω → ℝ}
       convert (Finset.stronglyMeasurable_sum Finset.univ fun i _ ↦
           itoContinuousMod_isStronglyPredictable (hW i) T (hWm i) (hWc i) (σ i)) using 1
       funext z
-      exact (Finset.sum_apply z Finset.univ (fun i ↦ Function.uncurry (itoContinuousMod T (hWm i) (σ i)))).symm)
+      exact (Finset.sum_apply z Finset.univ (fun i ↦ Function.uncurry (itoContinuousMod T (hWm i)
+          (σ i)))).symm)
 
 theorem realization_continuousOn (i₀ : ι) (T : ℝ≥0) (ξ : Ω → ℝ)
     (g : H2 𝓕 μ T) (σ : ι → H2 𝓕 μ T) :
@@ -117,3 +124,5 @@ theorem realization_initial (i₀ : ι) (T : ℝ≥0) (ξ : Ω → ℝ)
     add_zero, hz, Finset.sum_const_zero] using he
 
 end LinearStochastic.CommonPicardRealization
+
+end

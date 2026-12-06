@@ -3,18 +3,19 @@ module
 public import LinearStochastic.CommonSolutionRestriction
 public import LinearStochastic.CommonUniformHorizon
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Genuine arbitrary-horizon pathwise uniqueness. The proof restricts and
 restarts arbitrary actual solutions, derives local Picard equations, and uses
 a finite mesh whose strict contraction bound is independent of filtration. -/
-set_option autoImplicit false
-set_option maxHeartbeats 1000000
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.CommonGlobalUniqueness
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal ENNReal BigOperators
+open scoped _root_.NNReal _root_.ENNReal _root_.BigOperators
 open CommonItoL2 CommonItoCLM CommonVectorPicard CommonLocalSolution
 open CommonSolutionData CommonHorizonRestriction CommonShiftH2 CommonShiftSimple
 open CommonSolutionRestriction CommonSolutionFixedPoint
@@ -99,3 +100,5 @@ theorem global_unique (i₀ : ι) (T : ℝ≥0)
   rw [he] at hh
   exact hh u q r
 end LinearStochastic.CommonGlobalUniqueness
+
+end

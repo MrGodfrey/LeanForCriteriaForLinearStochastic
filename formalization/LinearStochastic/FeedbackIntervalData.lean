@@ -2,7 +2,11 @@ module
 
 public import LinearStochastic.MatrixFeedbackPath
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Data produced by the actual constant-feedback solution theorem. The
 terminal square-integrability and adaptedness are proved, so this record can
@@ -10,7 +14,7 @@ be restarted using the full original sigma algebra at its endpoint. -/
 noncomputable section
 namespace LinearStochastic.FeedbackIntervalData
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel LinearDuality SectionLinearDuality MatrixGrowthBounds
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {n r m : ℕ} [Nonempty (Fin n)]
@@ -33,9 +37,11 @@ structure Data (T : ℝ≥0) (ρ : ℝ)
   solution : SectionIntegralSolution (EuclideanSpace.basisFun (Fin n) ℝ)
     (fun i => (hW i).toIsPreBrownianReal) hWm T ξ
     (A.toEuclideanLin.toContinuousLinearMap.compLp X +
-      B.toEuclideanLin.toContinuousLinearMap.compLp ((U*P⁻¹).toEuclideanLin.toContinuousLinearMap.compLp X))
+      B.toEuclideanLin.toContinuousLinearMap.compLp
+          ((U*P⁻¹).toEuclideanLin.toContinuousLinearMap.compLp X))
     (fun i => (C i).toEuclideanLin.toContinuousLinearMap.compLp X +
-      (D i).toEuclideanLin.toContinuousLinearMap.compLp ((U*P⁻¹).toEuclideanLin.toContinuousLinearMap.compLp X)) X (path T)
+      (D i).toEuclideanLin.toContinuousLinearMap.compLp
+          ((U*P⁻¹).toEuclideanLin.toContinuousLinearMap.compLp X)) X (path T)
   equation : ∀ t, t ≤ T → path t =ᵐ[μ] integralState (EuclideanSpace.basisFun (Fin n) ℝ)
     (fun i => (hW i).toIsPreBrownianReal) hWm T ξ
     ((A+B*(U*P⁻¹)).toEuclideanLin.toContinuousLinearMap.compLp X)
@@ -73,3 +79,5 @@ theorem terminal_memLp (T : ℝ≥0) (ρ : ℝ)
     (fun i => (hW i).toIsPreBrownianReal) hWm T ξ (q.path T) _ q.X _ q.solution hξ
 
 end LinearStochastic.FeedbackIntervalData
+
+end

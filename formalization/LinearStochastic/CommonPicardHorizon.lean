@@ -2,7 +2,10 @@ module
 
 public import LinearStochastic.CommonInitialPredictable
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! An actual positive contraction horizon for every fixed finite collection
 of matrix coefficients. Uniform entry-sum bounds remove any unproved continuity
@@ -10,12 +13,12 @@ assumption on the horizon-dependent space-time operator norms. -/
 noncomputable section
 namespace LinearStochastic.CommonPicardHorizon
 open MeasureTheory ProbabilityTheory
-open scoped NNReal BigOperators
+open scoped _root_.NNReal _root_.BigOperators
 open CommonVectorPicard
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {𝓕 : Filtration ℝ≥0 mΩ} {κ ν ι : Type*} [Fintype κ] [Fintype ν] [Fintype ι]
 
-def matrixSize (A : Matrix κ ν ℝ) : ℝ := ∑ a, ∑ b, |A a b|
+@[expose] def matrixSize (A : Matrix κ ν ℝ) : ℝ := ∑ a, ∑ b, |A a b|
 
 theorem matrixSize_nonneg (A : Matrix κ ν ℝ) : 0 ≤ matrixSize A := by
   unfold matrixSize
@@ -38,7 +41,8 @@ theorem matrixAction_norm_le (T : ℝ≥0) (A : Matrix κ ν ℝ) :
       mul_le_mul_of_nonneg_left (norm_le_pi_norm X b) (abs_nonneg _)
     _ = (∑ b, |A a b|) * ‖X‖ := (Finset.sum_mul _ _ _).symm
     _ ≤ matrixSize A * ‖X‖ := mul_le_mul_of_nonneg_right
-      (Finset.single_le_sum (fun i _ ↦ Finset.sum_nonneg fun b _ ↦ abs_nonneg (A i b)) (Finset.mem_univ a))
+      (Finset.single_le_sum (fun i _ ↦ Finset.sum_nonneg fun b _ ↦ abs_nonneg (A i b))
+        (Finset.mem_univ a))
       (norm_nonneg X)
 
 omit [IsProbabilityMeasure μ] in
@@ -80,3 +84,5 @@ theorem exists_positive_contraction_horizon (A : Matrix κ κ ℝ) (C : ι → M
   nlinarith
 
 end LinearStochastic.CommonPicardHorizon
+
+end

@@ -2,11 +2,12 @@ module
 
 public import LinearStochastic.MatrixGrowthBounds
 
-@[expose] public section
+public section
+
 
 noncomputable section
 namespace LinearStochastic.MatrixDimensionObjective
-open scoped BigOperators Matrix.Norms.Frobenius
+open scoped _root_.BigOperators Matrix.Norms.Frobenius
 open LMIPolynomial MatrixNormalization
 variable {n r m : ℕ}
 
@@ -46,6 +47,6 @@ theorem feasible_dimension_le_objective
     (n : ℝ) ≤ QuadraticMinimum.matrixObjective (P,K) :=
   dimension_le_objective P K (feasible_ge_one A B C D ρ P K h i)
 
-#print axioms dimension_le_frobenius_sq
-#print axioms feasible_dimension_le_objective
 end LinearStochastic.MatrixDimensionObjective
+
+end

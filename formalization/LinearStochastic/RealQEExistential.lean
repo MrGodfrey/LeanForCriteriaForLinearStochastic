@@ -4,7 +4,8 @@ public import LinearStochastic.RealQEProjectionCorrectness
 public import LinearStochastic.SemialgebraicCoordinates
 public import Mathlib.Algebra.MvPolynomial.Equiv
 
-@[expose] public section
+public section
+
 
 /-!
 # Existential real quantifier elimination for polynomial sign formulas
@@ -16,10 +17,12 @@ truth labels use classical logic, so no executable QE decision procedure is clai
 -/
 noncomputable section
 namespace LinearStochastic.RealQEExistential
-open SemialgebraicCoordinates RealQEFiniteCells RealQERecursiveProjection RealQEProjectionCorrectness
+open SemialgebraicCoordinates RealQEFiniteCells RealQERecursiveProjection
+    RealQEProjectionCorrectness
 variable {σ : Type*}
 
 /-- The actual finite polynomial atoms of the existing quantifier-free syntax. -/
+@[expose]
 def atoms : SignFormula σ → List (MvPolynomial σ ℝ)
   | .falsum => []
   | .zero p => [p]
@@ -114,6 +117,7 @@ theorem finite_sign_determined_semialgebraic (cs : List (MvPolynomial σ ℝ))
   exact ⟨φ,fun v => hφ v trivial⟩
 
 /-- none is the quantified variable; some i is the retained parameter coordinate. -/
+@[expose]
 def extend (v : σ → ℝ) (x : ℝ) : Option σ → ℝ := fun i => Option.elim i x v
 
 /-- The library's actual polynomial equivalence preserves this precise variable order. -/
@@ -126,6 +130,7 @@ theorem eval_option_polynomial (p : MvPolynomial (Option σ) ℝ) (v : σ → �
     (MvPolynomial.optionEquivLeft_elim_eval (R := ℝ) (S₁ := σ) v x p).symm
 
 /-- The finite coefficient list used to eliminate exactly one real variable. -/
+@[expose]
 def existentialCoefficients (φ : SignFormula (Option σ)) : List (MvPolynomial σ ℝ) :=
   projectionCoefficients ((atoms φ).map (MvPolynomial.optionEquivLeft ℝ σ))
 
@@ -139,7 +144,8 @@ theorem existential_truth_same_signs (φ : SignFormula (Option σ)) (v w : σ �
         SameSign (MvPolynomial.eval v c) (MvPolynomial.eval w c))
       (x : ℝ) : ∃ y, φ.Holds (extend v x) ↔ φ.Holds (extend w y) := by
     obtain ⟨y,hy⟩ := projection_sign_witness
-      ((atoms φ).map (MvPolynomial.optionEquivLeft ℝ σ)) (MvPolynomial.eval v) (MvPolynomial.eval w) h x
+      ((atoms φ).map (MvPolynomial.optionEquivLeft ℝ σ)) (MvPolynomial.eval v)
+        (MvPolynomial.eval w) h x
     refine ⟨y,holds_of_same_signs φ _ _ ?_⟩
     intro p hp
     have hs := hy (MvPolynomial.optionEquivLeft ℝ σ p) (List.mem_map.mpr ⟨p,hp,rfl⟩)
@@ -169,8 +175,6 @@ theorem exists_option (S : Set (Option σ → ℝ)) (hS : IsSemialgebraic S) :
   intro v
   simpa only [hφ,Set.mem_ofPred_eq] using hψ v
 
-#print axioms finite_sign_determined_semialgebraic
-#print axioms existential_truth_same_signs
-#print axioms exists_formula
-#print axioms exists_option
 end LinearStochastic.RealQEExistential
+
+end

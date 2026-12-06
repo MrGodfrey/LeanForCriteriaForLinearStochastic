@@ -2,16 +2,18 @@ module
 
 public import LinearStochastic.ActualTerminalOperator
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! The Hilbert adjoint of the genuine SDE terminal operator is the genuine
 BSDE observation. This strengthens a pairing-only interface to an equality of
 actual Hilbert-space elements; no abstract observation map is postulated. -/
 noncomputable section
-set_option backward.isDefEq.respectTransparency false
 namespace LinearStochastic.ActualAdjointIdentity
 open MeasureTheory ProbabilityTheory
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel SectionLinearDuality ActualTerminalOperator
 variable {Ω E U κ τ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
@@ -67,3 +69,5 @@ theorem adjoint_zero_iff (i₀ : ι) (T : ℝ≥0)
   rw [adjoint_eq b c hW hWm hpair hchannels i₀ T A B C D ζ η hζ hζ2 Y Z hY]
 
 end LinearStochastic.ActualAdjointIdentity
+
+end

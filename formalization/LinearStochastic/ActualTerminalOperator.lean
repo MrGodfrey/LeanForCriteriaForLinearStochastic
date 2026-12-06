@@ -6,18 +6,19 @@ public import LinearStochastic.HilbertGlobalSolution
 public import LinearStochastic.ActualControlProperties
 public import LinearStochastic.TerminalObservationBound
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! The bounded terminal control operator is constructed from the actual
 original Brownian SDE. Its domain and target are the genuine predictable H²
 control space and F_T L² space; existence, uniqueness, linearity and boundedness
 are each proved from the equation. -/
 noncomputable section
-set_option maxHeartbeats 1000000
-set_option backward.isDefEq.respectTransparency false
 namespace LinearStochastic.ActualTerminalOperator
 open MeasureTheory ProbabilityTheory
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel SectionLinearDuality SectionSolutionLinearity
 open CommonBrownianRepair
 variable {Ω E U κ τ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -51,6 +52,7 @@ theorem exists_terminal (u : Lp U 2 (spacetimeMeasure 𝓕 μ T)) :
 
 /-- A genuine endpoint is selected; uniqueness will show the selection is
 irrelevant. It is never an arbitrary abstract input-output map. -/
+@[expose]
 def terminal (u : Lp U 2 (spacetimeMeasure 𝓕 μ T)) : lpMeas E ℝ (𝓕 T) 2 μ :=
   (exists_terminal (𝓕:=𝓕) b c hW hWm i₀ T A B C D u).choose
 
@@ -64,7 +66,7 @@ theorem terminal_spec (u : Lp U 2 (spacetimeMeasure 𝓕 μ T)) :
 theorem terminal_eq (u : Lp U 2 (spacetimeMeasure 𝓕 μ T))
     (X : Lp E 2 (spacetimeMeasure 𝓕 μ T)) (η : Lp E 2 μ)
     (hX : SectionIntegralSolution b (fun i ↦ (hW i).toIsPreBrownianReal) hWm T (0 : Ω → E)
-      (A.compLp X+B.compLp u) (fun i ↦ (C i).compLp X+(D i).compLp u) X η) :
+      (A.compLp X + B.compLp u) (fun i ↦ (C i).compLp X + (D i).compLp u) X η) :
     (terminal (𝓕:=𝓕) b c hW hWm i₀ T A B C D u : Lp E 2 μ) = η := by
   obtain ⟨Y,hY⟩ := terminal_spec (𝓕:=𝓕) b c hW hWm i₀ T A B C D u
   apply Lp.ext
@@ -73,6 +75,7 @@ theorem terminal_eq (u : Lp U 2 (spacetimeMeasure 𝓕 μ T))
 
 /-- Linearity follows by adding and scaling the actual integral solutions,
 then identifying the resulting endpoint by true SDE uniqueness. -/
+@[expose]
 def terminalLinear : Lp U 2 (spacetimeMeasure 𝓕 μ T) →ₗ[ℝ] lpMeas E ℝ (𝓕 T) 2 μ where
   toFun := terminal (𝓕:=𝓕) b c hW hWm i₀ T A B C D
   map_add' u v := by
@@ -120,6 +123,7 @@ theorem terminalLinear_bounded : ∃ K : ℝ, ∀ u,
   exact hK u X _ hX
 
 /-- The actual continuous linear terminal control map. -/
+@[expose]
 def terminalCLM : Lp U 2 (spacetimeMeasure 𝓕 μ T) →L[ℝ] lpMeas E ℝ (𝓕 T) 2 μ :=
   (terminalLinear (𝓕:=𝓕) b c hW hWm i₀ T A B C D).mkContinuous
     (terminalLinear_bounded (𝓕:=𝓕) b c hW hWm i₀ T A B C D).choose
@@ -128,7 +132,8 @@ def terminalCLM : Lp U 2 (spacetimeMeasure 𝓕 μ T) →L[ℝ] lpMeas E ℝ (�
 /-- Exact controllability really implies surjectivity of this constructed
 operator, retaining the paper's full F_T target space. -/
 theorem surjective_of_exact
-    (h : ActualControlProperties.Exact (𝓕:=𝓕) b (fun i ↦ (hW i).toIsPreBrownianReal) hWm T A B C D) :
+    (h : ActualControlProperties.Exact (𝓕:=𝓕) b (fun i ↦ (hW i).toIsPreBrownianReal) hWm T A B C D)
+      :
     Function.Surjective (terminalCLM (𝓕:=𝓕) b c hW hWm i₀ T A B C D) := by
   intro η
   obtain ⟨u,X,hX⟩ := h 0 η (lpMeas.aestronglyMeasurable η)
@@ -137,3 +142,5 @@ theorem surjective_of_exact
   exact terminal_eq (𝓕:=𝓕) b c hW hWm i₀ T A B C D u X η hX
 
 end LinearStochastic.ActualTerminalOperator
+
+end

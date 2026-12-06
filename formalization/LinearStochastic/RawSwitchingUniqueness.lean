@@ -3,17 +3,18 @@ module
 public import LinearStochastic.HilbertSwitchingUniqueness
 public import LinearStochastic.ProgressiveControlSection
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Ordinary progressive raw S² solutions of the literal singular feedback
 have a unique state path and control class. No equality of controls is presumed. -/
-set_option autoImplicit false
-set_option maxHeartbeats 1000000
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.RawSwitchingUniqueness
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace
+open scoped _root_.NNReal _root_.InnerProductSpace
 open CommonItoMultichannel ProgressiveControlSection
 variable {Ω E U κ τ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
@@ -45,3 +46,5 @@ theorem unique (hT : 0 < T) (K : ℕ → E →L[ℝ] U) (R S : ℝ≥0 → Ω �
     hT K R S q.state_rep r.state_rep q.continuous r.continuous q.control_rep r.control_rep
 
 end LinearStochastic.RawSwitchingUniqueness
+
+end

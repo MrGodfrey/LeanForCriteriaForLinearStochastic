@@ -3,17 +3,23 @@ module
 public import LinearStochastic.CommonLocalCoefficients
 public import LinearStochastic.CommonLocalUniqueness
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.Filter
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Actual raw integral-solution equations imply the H² Picard equation.
 The premise is an initial-value Lebesgue/constructed-Itô decomposition, not a
 fixed-point equality. One common probability-one set supplies the product-a.e.
 identity without assuming arbitrary fixed-time representatives jointly measurable. -/
-set_option autoImplicit false
 noncomputable section
 namespace LinearStochastic.CommonRawFixedPoint
 open MeasureTheory ProbabilityTheory Set Filter
-open scoped NNReal ENNReal BigOperators
+open scoped _root_.NNReal _root_.ENNReal _root_.BigOperators
 open CommonItoL2 CommonItoCLM CommonItoMultichannel CommonVectorPicard
 open CommonPicardRealization CommonInitialPredictable CommonLocalSolution
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -50,7 +56,7 @@ theorem raw_integral_implies_fixedPoint (i₀ : ι) (T : ℝ≥0)
     (R : κ → ℝ≥0 → Ω → ℝ)
     (hXR : ∀ a, (X a : ℝ≥0 × Ω → ℝ) =ᵐ[(timeMeasure_T T).prod μ] Function.uncurry (R a))
     (heq : ∀ᵐ ω ∂μ, ∀ a t, t ≤ T → R a t ω =
-      ξ a ω + (∫ s in Ioc (0 : ℝ≥0) t, driftInput T A B u X a (s,ω) ∂timeMeasure) +
+      ξ a ω + (∫ s in Ioc (0 : ℝ≥0) t, driftInput T A B u X a (s, ω) ∂timeMeasure) +
       ∑ i, CommonItoContinuous.itoContinuousMod T (hWm i) (noiseInput T C D u X i a) t ω) :
     picardMap hW hWm hWc i₀ T A B C D (fun a ↦ initialH2 (hξ a) (hξ2 a) T) u X = X := by
   funext a
@@ -58,7 +64,8 @@ theorem raw_integral_implies_fixedPoint (i₀ : ι) (T : ℝ≥0)
   have hr : ∀ᵐ ω ∂μ, ∀ t, t ≤ T → R a t ω = stateProcess hWm i₀ T A B C D ξ u X a t ω := by
     filter_upwards [heq,hd] with ω he hd
     intro t ht
-    change R a t ω = ξ a ω + CommonDriftPredictable.driftContinuousMod T (hWm i₀) (driftInput T A B u X a) t ω + _
+    change R a t ω =
+      ξ a ω + CommonDriftPredictable.driftContinuousMod T (hWm i₀) (driftInput T A B u X a) t ω + _
     rw [hd t ht]
     exact he a t ht
   have hp : picardMap hW hWm hWc i₀ T A B C D
@@ -67,12 +74,12 @@ theorem raw_integral_implies_fixedPoint (i₀ : ι) (T : ℝ≥0)
     rw [picardMap_coordinate]
     exact assembled_ae_realization hW hWm hWc i₀ T (hξ a) (hξ2 a) _ _
   apply Lp.ext
-  apply (Lp.stronglyMeasurable _).ae_eq_trim_of_stronglyMeasurable 𝓕.predictable_le_prod
+  apply (Lp.stronglyMeasurable _).ae_eq_trim_of_stronglyMeasurable (predictable_le_prod 𝓕)
     (Lp.stronglyMeasurable _)
   have hpamb : (picardMap hW hWm hWc i₀ T A B C D
       (fun a ↦ initialH2 (hξ a) (hξ2 a) T) u X a : ℝ≥0 × Ω → ℝ) =ᵐ[(timeMeasure_T T).prod μ]
       Function.uncurry (stateProcess hWm i₀ T A B C D ξ u X a) :=
-    ae_of_ae_trim 𝓕.predictable_le_prod hp
+    ae_of_ae_trim (predictable_le_prod 𝓕) hp
   filter_upwards [hpamb,product_ae_of_horizon_indistinguishable T hr,hXR a] with z hp hr hx
   exact hp.trans (hr.symm.trans hx.symm)
 
@@ -122,7 +129,7 @@ theorem raw_solutions_indistinguishable (i₀ : ι) (T : ℝ≥0) (hT : 0 < T)
     (hS : ∀ᵐ ω ∂μ, ∀ a, ContinuousOn (fun t ↦ S a t ω) (Iic T))
     (v : ν → ℝ≥0 → Ω → ℝ)
     (hu : ∀ b, (u b : ℝ≥0 × Ω → ℝ) =ᵐ[(timeMeasure_T T).prod μ] Function.uncurry (v b))
-    (hc : rate (𝓕:=𝓕) (μ:=μ) T A C < 1)
+    (hc : rate (𝓕 := 𝓕) (μ := μ) T A C < 1)
     (heR : ∀ᵐ ω ∂μ, ∀ a t, t ≤ T → R a t ω =
       ξ a ω + (∫ s in Ioc (0 : ℝ≥0) t,
         ((∑ b, A a b * R b s ω) + ∑ b, B a b * v b s ω) ∂timeMeasure) +
@@ -145,3 +152,5 @@ theorem raw_solutions_indistinguishable (i₀ : ι) (T : ℝ≥0) (hT : 0 < T)
   exact (hXR a).symm.trans (hYS a)
 
 end LinearStochastic.CommonRawFixedPoint
+
+end

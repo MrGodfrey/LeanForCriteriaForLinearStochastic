@@ -3,7 +3,10 @@ module
 public import LinearStochastic.FilteredIto
 public import Mathlib
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-!
 A constructed continuous stochastic integration map for one Gaussian increment,
@@ -14,7 +17,7 @@ continuous-time predictable-process integration on all time meshes.
 noncomputable section
 namespace LinearStochastic.FilteredItoL2
 open MeasureTheory ProbabilityTheory
-open scoped NNReal
+open scoped _root_.NNReal
 open LinearStochastic.StochasticFoundation
 
 variable {Ω : Type*} (past : MeasurableSpace Ω) [mΩ : MeasurableSpace Ω] {P : Measure Ω}
@@ -30,7 +33,7 @@ include hfuture in
 of the increment, without choosing a pointwise-adapted representative as a new assumption. -/
 theorem ae_adapted_independent {f : Ω → ℝ} (hf : AEStronglyMeasurable[past] f P) :
     IndepFun f Δ P := by
-  letI : MeasurableSpace Ω := mΩ
+  let : MeasurableSpace Ω := mΩ
   have hi := adapted_independent_increment past hfuture hf.stronglyMeasurable_mk.measurable
   exact hi.congr hf.ae_eq_mk.symm Filter.EventuallyEq.rfl
 
@@ -39,10 +42,11 @@ include hlaw hfuture
 /-- The random product is truly L² even for a.e. adapted L² classes. -/
 theorem product_memLp (f : A₂) :
     MemLp (fun ω ↦ f.val ω * Δ ω) 2 P := by
-  letI : MeasurableSpace Ω := mΩ
+  let : MeasurableSpace Ω := mΩ
   exact elementary_integral_memLp hlaw
     (ae_adapted_independent past Δ hfuture (lpMeas.aestronglyMeasurable f)) (Lp.memLp f.val)
 
+@[expose]
 def integral (f : A₂) : L₂ := by
   letI : MeasurableSpace Ω := mΩ
   exact (product_memLp past Δ v hlaw hfuture f).toLp (fun ω ↦ f.val ω * Δ ω)
@@ -52,6 +56,7 @@ theorem integral_coe (f : A₂) :
   MemLp.coeFn_toLp _
 
 /-- Linearity is proved for the actual random-product L² equivalence classes. -/
+@[expose]
 def integralLinear : A₂ →ₗ[ℝ] L₂ := by
   letI : MeasurableSpace Ω := mΩ
   exact {
@@ -92,11 +97,13 @@ theorem norm_sq_integral (f : L₂) : ‖f‖ ^ 2 = ∫ ω, f ω ^ 2 ∂P := by
 
 theorem integral_norm_sq (f : A₂) :
     ‖integralLinear past Δ v hlaw hfuture f‖ ^ 2 = ‖f‖ ^ 2 * v := by
-  letI : MeasurableSpace Ω := mΩ
+  let : MeasurableSpace Ω := mΩ
   rw [norm_sq_integral]
   calc
     _ = ∫ ω, (f.val ω * Δ ω) ^ 2 ∂P :=
-      integral_congr_ae ((integral_coe past Δ v hlaw hfuture f).mono fun ω hω ↦ by change (integral past Δ v hlaw hfuture f ω)^2 = _; rw [hω])
+      integral_congr_ae ((integral_coe past Δ v hlaw hfuture f).mono fun ω hω ↦ by
+        change (integral past Δ v hlaw hfuture f ω)^2 = _
+        rw [hω])
     _ = (∫ ω, f.val ω ^ 2 ∂P) * v := elementary_integral_isometry hlaw
       (ae_adapted_independent past Δ hfuture (lpMeas.aestronglyMeasurable f)) (Lp.memLp f.val)
     _ = ‖f‖ ^ 2 * v := by rw [← norm_sq_integral]; rfl
@@ -108,6 +115,7 @@ theorem integral_norm (f : A₂) :
   ring
 
 /-- The actual bounded operator on the entire adapted L² subspace. -/
+@[expose]
 def integralCLM : A₂ →L[ℝ] L₂ :=
   (integralLinear past Δ v hlaw hfuture).mkContinuous (Real.sqrt v)
     (fun f ↦ (integral_norm past Δ v hlaw hfuture f).le)
@@ -128,6 +136,7 @@ theorem integral_tendsto {α : Type*} {l : Filter α}
 omit hlaw hfuture in
 /-- Simple random variables for the past, embedded through the genuine trim
 isometry into the original probability-space L² subspace. -/
+@[expose]
 def adaptedSimple (hm : past ≤ mΩ) :
     @Lp.simpleFunc Ω ℝ past _ 2 (P.trim hm) → A₂ :=
   fun f ↦ (lpMeasToLpTrimLie ℝ ℝ 2 P hm).symm f.val
@@ -144,7 +153,7 @@ omit hlaw in
 theorem integralIsometry_closed_range (hm : past ≤ mΩ)
     (hunit : HasLaw Δ (gaussianReal 0 1) P) :
     IsClosed (Set.range (integralIsometry past Δ hfuture hunit)) := by
-  letI : Fact (past ≤ mΩ) := ⟨hm⟩
+  let : Fact (past ≤ mΩ) := ⟨hm⟩
   exact (integralIsometry past Δ hfuture hunit).isometry.isClosedEmbedding.isClosed_range
 
 omit hlaw in
@@ -155,7 +164,7 @@ theorem integralIsometry_simple_closure (hm : past ≤ mΩ)
     closure (Set.range (fun f ↦ integralIsometry past Δ hfuture hunit
       (adaptedSimple past (P := P) hm f))) =
       Set.range (integralIsometry past Δ hfuture hunit) := by
-  letI : Fact (past ≤ mΩ) := ⟨hm⟩
+  let : Fact (past ≤ mΩ) := ⟨hm⟩
   have hc := (integralIsometry past Δ hfuture hunit).isometry.isClosedEmbedding
   change closure (Set.range ((integralIsometry past Δ hfuture hunit) ∘
     (adaptedSimple past (P := P) hm))) = _
@@ -163,3 +172,5 @@ theorem integralIsometry_simple_closure (hm : past ≤ mΩ)
     Set.image_univ]
 
 end LinearStochastic.FilteredItoL2
+
+end

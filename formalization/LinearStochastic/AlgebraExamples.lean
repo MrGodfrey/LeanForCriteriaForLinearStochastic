@@ -2,7 +2,8 @@ module
 
 public import LinearStochastic.AlgebraFlagTransport
 
-@[expose] public section
+public section
+
 
 /-!
 # The manuscript's concrete coefficient families
@@ -16,11 +17,12 @@ assumed, and no assertion about random terminal targets is added.
 noncomputable section
 namespace LinearStochastic.Examples
 open Module
-open scoped BigOperators Matrix
+open scoped _root_.BigOperators Matrix
 
 namespace SingularDiffusion
 
 def B : Matrix (Fin 1) (Fin 3) ℝ := !![1, 0, 0]
+@[expose]
 def D (ε : ℝ) : Fin 2 → Matrix (Fin 1) (Fin 3) ℝ :=
   ![!![0, 1, 0], !![0, 1, ε]]
 def coefficients (ε : ℝ) := AdjointCoefficients.fromMatrices (0 : Matrix (Fin 1) (Fin 1) ℝ)
@@ -82,14 +84,14 @@ theorem joint_rank_zero : (SurjectiveMatrices.stack (D 0)).rank = 1 := by
       ext p
       rcases p with ⟨i,j⟩
       fin_cases i <;> fin_cases j <;>
-        simp [c, SurjectiveMatrices.stack, D, 
+        simp [c, SurjectiveMatrices.stack, D,
           Matrix.mulVec, dotProduct, Fin.sum_univ_succ]
     · rintro ⟨a, rfl⟩
       refine ⟨![0,a,0], ?_⟩
       ext p
       rcases p with ⟨i,j⟩
       fin_cases i <;> fin_cases j <;>
-        simp [c, SurjectiveMatrices.stack, D, 
+        simp [c, SurjectiveMatrices.stack, D,
           Matrix.mulVec, dotProduct, Fin.sum_univ_succ]
   rw [Matrix.rank, hr, LinearMap.finrank_range_of_inj hc, Module.finrank_self]
 
@@ -103,7 +105,7 @@ theorem joint_rank_ne_zero (ε : ℝ) (hε : ε ≠ 0) :
     ext p
     rcases p with ⟨i,j⟩
     fin_cases i <;> fin_cases j <;>
-      simp [SurjectiveMatrices.stack, D, 
+      simp [SurjectiveMatrices.stack, D,
         Matrix.mulVec, dotProduct, Fin.sum_univ_succ]
     field_simp
     ring
@@ -118,20 +120,20 @@ theorem joint_rank (ε : ℝ) :
     simpa using joint_rank_zero
   · simpa [hε] using joint_rank_ne_zero ε hε
 
-#print axioms flag_one
-#print axioms joint_rank_zero
-#print axioms joint_rank_ne_zero
 end SingularDiffusion
 
 
 namespace Nonrobustness
 
+@[expose]
 def A : Matrix (Fin 2) (Fin 2) ℝ := !![0, 1; 0, 0]
 def B : Matrix (Fin 2) (Fin 1) ℝ := !![0; 1]
-def C (m : ℕ) (ε : ℝ) (j : Fin (m+1)) : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] def C (m : ℕ) (ε : ℝ) (j : Fin (m + 1)) : Matrix (Fin 2) (Fin 2) ℝ :=
   if j = 0 then ε • A else 0
+@[expose]
 def coefficients (m : ℕ) (ε : ℝ) := AdjointCoefficients.fromMatrices A B (C m ε)
   (fun _ : Fin (m+1) => (0 : Matrix (Fin 2) (Fin 1) ℝ))
+@[expose]
 def firstAxis : Submodule ℝ (Fin 2 → ℝ) := ℝ ∙ ![1,0]
 
 theorem mem_firstAxis (v : Fin 2 → ℝ) : v ∈ firstAxis ↔ v 1 = 0 := by
@@ -147,7 +149,7 @@ theorem mem_firstAxis (v : Fin 2 → ℝ) : v ∈ firstAxis ↔ v 1 = 0 := by
 
 /-- The observation constraint is v₂=0 for every number of noise channels. -/
 theorem observation (m : ℕ) (ε : ℝ) (v : Fin 2 → ℝ)
-    (w : Fin (m+1) → Fin 2 → ℝ) :
+    (w : Fin (m + 1) → Fin 2 → ℝ) :
     (coefficients m ε).B v + ∑ j, (coefficients m ε).D j (w j) = ![v 1] := by
   ext i
   fin_cases i
@@ -156,7 +158,7 @@ theorem observation (m : ℕ) (ε : ℝ) (v : Fin 2 → ℝ)
 
 /-- The exact remaining drift constraint displayed in rem:nonrobustness. -/
 theorem drift (m : ℕ) (ε : ℝ) (v : Fin 2 → ℝ)
-    (w : Fin (m+1) → Fin 2 → ℝ) :
+    (w : Fin (m + 1) → Fin 2 → ℝ) :
     (coefficients m ε).A v + ∑ j, (coefficients m ε).C j (w j) =
       ![0, v 0 + ε * w 0 0] := by
   have hc (j : Fin (m+1)) : (coefficients m ε).C j (w j) =
@@ -167,11 +169,12 @@ theorem drift (m : ℕ) (ε : ℝ) (v : Fin 2 → ℝ)
       fin_cases i <;> simp [coefficients, AdjointCoefficients.fromMatrices, C, A,
         Matrix.toLin'_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_succ]
     · simp [coefficients, AdjointCoefficients.fromMatrices, C, hj]
-  simp only [hc, Finset.sum_ite_eq', Finset.mem_univ, if_true]
+  simp only [hc, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   ext i
   fin_cases i <;> simp [coefficients, AdjointCoefficients.fromMatrices, A,
     Matrix.toLin'_apply]
 
+/-- The first obstruction is zero for every parameter, including ε=0. -/
 theorem flag_one (m : ℕ) (ε : ℝ) : (coefficients m ε).flag 1 = firstAxis := by
   ext v
   constructor
@@ -195,7 +198,8 @@ theorem flag_two_zero (m : ℕ) : (coefficients m 0).flag 2 = ⊥ := by
   obtain ⟨hv, w, _, _, ha⟩ := hv
   rw [mem_firstAxis] at hv
   rw [drift, mem_firstAxis] at ha
-  simp at ha
+  simp only [Nat.succ_eq_add_one, Nat.reduceAdd, Fin.isValue, zero_mul, add_zero,
+    Matrix.cons_val_one, Matrix.cons_val_fin_one] at ha
   ext i
   fin_cases i
   · exact ha
@@ -273,8 +277,7 @@ theorem joint_diffusion_rank (m : ℕ) :
   change (0 : Matrix (Fin (m+1) × Fin 2) (Fin 1) ℝ).rank = 0
   exact Matrix.rank_zero
 
-#print axioms flag_two_zero
-#print axioms flag_two_ne_zero
-#print axioms delta_two_ne_zero
 end Nonrobustness
 end LinearStochastic.Examples
+
+end

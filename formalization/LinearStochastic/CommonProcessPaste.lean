@@ -3,17 +3,20 @@ module
 public import LinearStochastic.CommonProcessSpace
 public import LinearStochastic.CommonTimeShift
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Measurable and continuous deterministic pasting on the original filtration. -/
-set_option autoImplicit false
 noncomputable section
 namespace LinearStochastic.CommonProcessPaste
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal ENNReal
+open scoped _root_.NNReal _root_.ENNReal
 variable {Ω E : Type*} [mΩ : MeasurableSpace Ω]
 
-def paste (a : ℝ≥0) (R S : ℝ≥0 → Ω → E) (t : ℝ≥0) (ω : Ω) : E :=
+@[expose] def paste (a : ℝ≥0) (R S : ℝ≥0 → Ω → E) (t : ℝ≥0) (ω : Ω) : E :=
   if t ≤ a then R t ω else S (t-a) ω
 
 /-- Progressive processes paste in the actual original filtration when the
@@ -26,7 +29,7 @@ theorem progressive [MeasurableSpace E] {𝓕 : Filtration ℝ≥0 mΩ}
   by_cases hTa : T ≤ a
   · convert hR T using 1
     funext z
-    exact if_pos (z.1.property.trans hTa)
+    exact ite_eq_left (z.1.property.trans hTa)
   · have haT : a ≤ T := le_of_not_ge hTa
     have heF : CommonTimeShift.filtration 𝓕 a (T-a) = 𝓕 T := by
       change 𝓕 (a+(T-a)) = 𝓕 T
@@ -37,10 +40,13 @@ theorem progressive [MeasurableSpace E] {𝓕 : Filtration ℝ≥0 mΩ}
         (fun z : Iic T × Ω ↦ S (z.1.val-a) z.2) := by
       have he : (fun z : Iic T × Ω ↦ S (z.1.val-a) z.2) =
           (fun z : Iic (T-a) × Ω ↦ S z.1.val z.2) ∘
-            (fun z : Iic T × Ω ↦ ((⟨z.1.val-a,tsub_le_tsub_right (show z.1.val ≤ T from z.1.property) a⟩ : Iic (T-a)),z.2)) := rfl
+            (fun z : Iic T × Ω ↦ ((⟨z.1.val-a,tsub_le_tsub_right (show z.1.val ≤
+              T from z.1.property) a⟩ : Iic (T-a)),z.2)) := rfl
       rw [he]
-      exact hm.comp (((measurable_subtype_coe.comp measurable_fst).sub measurable_const).subtype_mk.prodMk measurable_snd)
-    exact Measurable.ite (measurableSet_le (measurable_subtype_coe.comp measurable_fst) measurable_const) (hR T) hs
+      exact hm.comp (((measurable_subtype_coe.comp measurable_fst).sub
+          measurable_const).subtype_mk.prodMk measurable_snd)
+    exact Measurable.ite (measurableSet_le (measurable_subtype_coe.comp measurable_fst)
+        measurable_const) (hR T) hs
 
 /-- Continuity at the joining point follows from the actual endpoint identity. -/
 theorem continuousOn [TopologicalSpace E] (a δ : ℝ≥0) (R S : ℝ≥0 → E)
@@ -62,22 +68,23 @@ theorem continuousOn [TopologicalSpace E] (a δ : ℝ≥0) (R S : ℝ≥0 → E)
   apply hc.continuousOn.congr
   intro t ht
   by_cases hta : t ≤ a
-  · simp only [id_eq,if_pos hta,min_eq_left hta]
-  · have hsub : t-a ≤ δ := (tsub_le_iff_right).mpr (by simpa only [add_comm δ a] using (show t ≤ a+δ from ht))
-    simp only [id_eq,if_neg hta,min_eq_left hsub]
+  · simp only [id_eq,ite_eq_left hta,min_eq_left hta]
+  · have hsub : t-a ≤ δ :=
+    (tsub_le_iff_right).mpr (by simpa only [add_comm δ a] using (show t ≤ a+δ from ht))
+    simp only [id_eq,ite_eq_right hta,min_eq_left hsub]
 
 omit mΩ in
 /-- The endpoint of the original left process remains the pasted initial time. -/
 theorem paste_zero (a : ℝ≥0) (R S : ℝ≥0 → Ω → E) : paste a R S 0 = R 0 := by
   funext ω
-  exact if_pos zero_le
+  exact ite_eq_left zero_le
 
 omit mΩ in
 /-- The terminal value is the actual second process endpoint for a positive new interval. -/
 theorem paste_terminal (a δ : ℝ≥0) (hδ : 0 < δ) (R S : ℝ≥0 → Ω → E) :
     paste a R S (a+δ) = S δ := by
   funext ω
-  simp only [paste,not_le_of_gt (lt_add_of_pos_right a hδ),if_false,add_tsub_cancel_left]
+  simp only [paste,not_le_of_gt (lt_add_of_pos_right a hδ),ite_false,add_tsub_cancel_left]
 /-- Pasting genuine continuous S² pieces preserves the whole-path L² bound.
 The second path uses its own restarted clock and the same sample measure. -/
 theorem paste_S2 (μ : Measure Ω) {𝓕 : Filtration ℝ≥0 mΩ}
@@ -89,14 +96,16 @@ theorem paste_S2 (μ : Measure Ω) {𝓕 : Filtration ℝ≥0 mΩ}
     (h2R : MemLp (ContinuousDoobL2.pathSup R a) 2 μ)
     (h2S : MemLp (ContinuousDoobL2.pathSup S δ) 2 μ) :
     MemLp (ContinuousDoobL2.pathSup (paste a R S) (a+δ)) 2 μ := by
-  letI : Nonempty (Iic (a+δ)) := ⟨⟨a+δ,show a+δ ≤ a+δ from le_rfl⟩⟩
+  let : Nonempty (Iic (a+δ)) := ⟨⟨a+δ,show a+δ ≤ a+δ from le_rfl⟩⟩
   have hp := progressive a hR hS
   have hc : ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ paste a R S t ω) (Iic (a+δ)) := by
     filter_upwards [hcR,hcS,he] with ω hr hs he
     exact continuousOn a δ (fun t ↦ R t ω) (fun t ↦ S t ω) hr hs he
-  apply (h2R.add h2S).mono' (CommonStateS2.pathSup_measurableOn (a+δ) hp.isStronglyProgressive.stronglyAdapted hc)
+  apply (h2R.add h2S).mono' (CommonStateS2.pathSup_measurableOn
+      (a+δ) hp.isStronglyProgressive.stronglyAdapted hc)
   filter_upwards [hcR,hcS] with ω hr hs
-  have hn : 0 ≤ ContinuousDoobL2.pathSup (paste a R S) (a+δ) ω := Real.iSup_nonneg fun _ ↦ norm_nonneg _
+  have hn : 0 ≤ ContinuousDoobL2.pathSup (paste a R S) (a+δ) ω :=
+    Real.iSup_nonneg fun _ ↦ norm_nonneg _
   change |ContinuousDoobL2.pathSup (paste a R S) (a+δ) ω| ≤ _
   rw [abs_of_nonneg hn]
   have hbR : BddAbove (range (fun t : Iic a ↦ ‖R t.val ω‖)) := by
@@ -111,11 +120,14 @@ theorem paste_S2 (μ : Measure Ω) {𝓕 : Filtration ℝ≥0 mΩ}
   intro t
   by_cases ht : t.val ≤ a
   · change ‖if t.val ≤ a then R t.val ω else S (t.val-a) ω‖ ≤ _
-    rw [if_pos ht]
+    rw [ite_eq_left ht]
     exact (le_ciSup hbR ⟨t.val,ht⟩).trans (le_add_of_nonneg_right hnS)
-  · have htd : t.val-a ≤ δ := tsub_le_iff_right.mpr (by simpa only [add_comm δ a] using (show t.val ≤ a+δ from t.property))
+  · have htd : t.val-a ≤ δ :=
+    tsub_le_iff_right.mpr (by simpa only [add_comm δ a] using (show t.val ≤ a+δ from t.property))
     change ‖if t.val ≤ a then R t.val ω else S (t.val-a) ω‖ ≤ _
-    rw [if_neg ht]
+    rw [ite_eq_right ht]
     exact (le_ciSup hbS ⟨t.val-a,htd⟩).trans (le_add_of_nonneg_left hnR)
 
 end LinearStochastic.CommonProcessPaste
+
+end

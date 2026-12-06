@@ -3,12 +3,15 @@ module
 public import LinearStochastic.JointUsualRepresentation
 public import LinearStochastic.CommonShiftRepresentation
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 noncomputable section
 namespace LinearStochastic.JointUsualShiftRepresentation
 open MeasureTheory ProbabilityTheory CommonTimeShift
-open scoped NNReal
+open scoped _root_.NNReal
 variable {Ω ι : Type*} [mΩ : MeasurableSpace Ω] [Fintype ι]
   {μ : Measure Ω} [IsProbabilityMeasure μ]
   (W : ι → ℝ≥0 → Ω → ℝ) (hW : ∀ i, IsPreBrownianReal (W i) μ)
@@ -29,7 +32,8 @@ theorem represented (a δ : ℝ≥0) (F : Lp ℝ 2 μ)
       fun i => JointUsualIndependence.coordinateForward W hW hWm hInd hWc i
     BSDEIntegralRange.Represented (𝓕 := filtration (JointUsualNatural.usual (μ := μ) W hWm) a)
       (fun i => preBrownian (hW i) a) (fun i => CommonShiftSimple.shiftedMeas (hWm i) a)
-      (CommonShiftRepresentation.pair_shift (JointUsualIndependence.pairForward W hW hWm hInd hWc) a)
+      (CommonShiftRepresentation.pair_shift (JointUsualIndependence.pairForward W hW hWm hInd hWc)
+          a)
       (CommonShiftRepresentation.channels_shift (fun i j hij => hInd.indepFun hij) a) δ F := by
   letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
       (JointCylinderGeneration.natural W hWm) μ :=
@@ -43,3 +47,5 @@ theorem represented (a δ : ℝ≥0) (F : Lp ℝ 2 μ)
     (JointUsualRepresentation.represented W hW hWm hInd hWc (a+δ) F hFm)
 
 end LinearStochastic.JointUsualShiftRepresentation
+
+end

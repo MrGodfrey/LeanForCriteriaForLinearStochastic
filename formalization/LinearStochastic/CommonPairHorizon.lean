@@ -2,14 +2,17 @@ module
 
 public import LinearStochastic.CommonPicardHorizon
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! A common genuinely positive Picard horizon for two actual coefficient
 families, even when their state dimensions differ. -/
 noncomputable section
 namespace LinearStochastic.CommonPairHorizon
 open MeasureTheory ProbabilityTheory
-open scoped NNReal BigOperators
+open scoped _root_.NNReal _root_.BigOperators
 open CommonVectorPicard CommonPicardHorizon
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   {𝓕 : Filtration ℝ≥0 mΩ} {κ ν ι : Type*} [Fintype κ] [Fintype ν] [Fintype ι]
@@ -54,3 +57,5 @@ theorem exists_common_contraction_horizon (A₁ : Matrix κ κ ℝ) (C₁ : ι �
     exact hb.trans_lt (hbound a₂ c₂ ha₂ hc₂ (by dsimp [K]; linarith))
 
 end LinearStochastic.CommonPairHorizon
+
+end

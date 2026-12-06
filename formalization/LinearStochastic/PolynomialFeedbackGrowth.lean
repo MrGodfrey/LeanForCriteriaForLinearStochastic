@@ -3,7 +3,8 @@ module
 public import LinearStochastic.SemialgebraicMinimum
 public import LinearStochastic.MatrixGrowthBounds
 
-@[expose] public section
+public section
+
 
 noncomputable section
 namespace LinearStochastic.PolynomialFeedbackGrowth
@@ -34,7 +35,8 @@ theorem normalized_polynomial_feedback (i : Fin m)
     rw [hg,←MatrixValue.valueReal_on_ray A B C D hfeas ρ hρ]
     exact (le_abs_self _).trans (hbound ρ hρ)
   refine ⟨P,K,hP,hf,?_,(feasible_gain_bound A B C D ρ P K hf i).trans hobj⟩
-  exact (conditionNumber_le_objective P K hP.isHermitian (feasible_ge_one A B C D ρ P K hf i)).trans hobj
+  exact (conditionNumber_le_objective P K hP.isHermitian
+      (feasible_ge_one A B C D ρ P K hf i)).trans hobj
 
 /-- The manuscript's full feedback-growth lemma, starting from the actual
 strict LMI feasibility at every rate and ending with the actual spectral
@@ -69,3 +71,5 @@ theorem zero_flag_polynomial_feedback (hm : 0 < m)
     (fun ρ _ => LMIMatrixCoordinates.arbitrary_rate_matrix_feasible A B C D hflag ρ)
 
 end LinearStochastic.PolynomialFeedbackGrowth
+
+end

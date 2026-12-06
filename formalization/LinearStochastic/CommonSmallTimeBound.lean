@@ -2,16 +2,19 @@ module
 
 public import LinearStochastic.CommonForwardBounds
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! Actual small-time zero-initial SDE state estimates. The vanishing bound
 comes from the constructed Picard operator and its actual integral norms. -/
 noncomputable section
-set_option maxHeartbeats 800000
 namespace LinearStochastic.CommonSmallTimeBound
 open MeasureTheory ProbabilityTheory
-open scoped NNReal BigOperators Topology
-open CommonVectorPicard CommonLocalSolution CommonSolutionData CommonForwardBounds CommonPicardHorizon
+open scoped _root_.NNReal _root_.BigOperators _root_.Topology
+open CommonVectorPicard CommonLocalSolution CommonSolutionData CommonForwardBounds
+    CommonPicardHorizon
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {𝓕 : Filtration ℝ≥0 mΩ} {ι κ ν : Type*} [Fintype ι] [Fintype κ] [Fintype ν]
   {W : ι → ℝ≥0 → Ω → ℝ}
@@ -52,7 +55,7 @@ theorem state_bound (i₀ : ι) (T : ℝ≥0)
   simpa only [sub_zero,sub_self,norm_zero,zero_add] using hb
 
 /-- Explicit coefficient-only factor for an additive-noise system. -/
-def additiveFactor (T : ℝ≥0) (A : Matrix κ κ ℝ) (B : Matrix κ ν ℝ)
+@[expose] def additiveFactor (T : ℝ≥0) (A : Matrix κ κ ℝ) (B : Matrix κ ν ℝ)
     (D : ι → Matrix κ ν ℝ) : ℝ := inputBound T B D/(1-(T:ℝ)*matrixSize A)
 
 omit hW hWm hWc [IsProbabilityMeasure μ] in
@@ -75,7 +78,7 @@ is used in the terminal spike construction. -/
 theorem additive_state_bound (i₀ : ι) (T : ℝ≥0)
     (A : Matrix κ κ ℝ) (B : Matrix κ ν ℝ) (D : ι → Matrix κ ν ℝ)
     (u : ν → H2 𝓕 μ T) (q : Solution hW hWm T A B (fun _ ↦ 0) D 0 u)
-    (hc : (T:ℝ)*matrixSize A < 1) :
+    (hc : (T:ℝ) * matrixSize A < 1) :
     ‖q.X‖ ≤ additiveFactor T A B D*‖u‖ := by
   have hz : CommonUniformHorizon.bound T A (fun _ : ι ↦ (0 : Matrix κ κ ℝ)) =
       (T:ℝ)*matrixSize A := by simp [CommonUniformHorizon.bound,matrixSize]
@@ -83,3 +86,5 @@ theorem additive_state_bound (i₀ : ι) (T : ℝ≥0)
   rw [hz] at hb
   simpa only [additiveFactor,div_mul_eq_mul_div] using hb
 end LinearStochastic.CommonSmallTimeBound
+
+end

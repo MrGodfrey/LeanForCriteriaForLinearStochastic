@@ -4,14 +4,17 @@ public import LinearStochastic.ActualReachability
 public import LinearStochastic.ActualObservationDuality
 public import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! The actual reachable subspace in the true F_T L² Hilbert space, its
 orthogonal complement, and the exact approximation consequence of density. -/
 noncomputable section
 namespace LinearStochastic.ActualReachableDensity
 open MeasureTheory ProbabilityTheory
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel SectionLinearDuality ActualReachability ActualObservationDuality
 
 variable {Ω E U κ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -24,6 +27,7 @@ variable {Ω E U κ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [Is
 
 /-- Reachability regarded inside the original terminal-measurable Hilbert
 space. This is the actual reachable subspace, not its linear span. -/
+@[expose]
 def relativeTerminals (T : ℝ≥0) (A : E →L[ℝ] E) (B : U →L[ℝ] E)
     (C : ι → E →L[ℝ] E) (D : ι → U →L[ℝ] E) :
     Submodule ℝ (lpMeas E ℝ (𝓕 T) 2 μ) :=
@@ -67,7 +71,7 @@ theorem dense_of_annihilator_zero (T : ℝ≥0) (A : E →L[ℝ] E) (B : U →L[
     (hzero : ∀ η : Lp E 2 μ, AEStronglyMeasurable[𝓕 T] η μ →
       AnnihilatesForwardTerminals (𝓕:=𝓕) b hW hWm T A B C D η → η = 0) :
     Dense (relativeTerminals (𝓕:=𝓕) b hW hWm T A B C D : Set (lpMeas E ℝ (𝓕 T) 2 μ)) := by
-  letI : Fact (𝓕 T ≤ mΩ) := ⟨𝓕.le T⟩
+  let : Fact (𝓕 T ≤ mΩ) := ⟨𝓕.le T⟩
   apply Submodule.dense_iff_topologicalClosure_eq_top.mpr
   apply Submodule.topologicalClosure_eq_top_iff.mpr
   apply (Submodule.eq_bot_iff _).mpr
@@ -81,7 +85,7 @@ omit [CompleteSpace U] in
 controllability, with a true original control and a true forward solution. -/
 theorem approximation_of_dense (T : ℝ≥0) (A : E →L[ℝ] E) (B : U →L[ℝ] E)
     (C : ι → E →L[ℝ] E) (D : ι → U →L[ℝ] E)
-    (hd : Dense (relativeTerminals (𝓕:=𝓕) b hW hWm T A B C D : Set (lpMeas E ℝ (𝓕 T) 2 μ)))
+    (hd : Dense (relativeTerminals (𝓕 := 𝓕) b hW hWm T A B C D : Set (lpMeas E ℝ (𝓕 T) 2 μ)))
     (η : Lp E 2 μ) (hη : AEStronglyMeasurable[𝓕 T] η μ) (ε : ℝ) (hε : 0 < ε) :
     ∃ (u : Lp U 2 (spacetimeMeasure 𝓕 μ T)) (X : Lp E 2 (spacetimeMeasure 𝓕 μ T)) (XT : Lp E 2 μ),
       SectionIntegralSolution b hW hWm T 0 (A.compLp X+B.compLp u)
@@ -97,3 +101,5 @@ theorem approximation_of_dense (T : ℝ≥0) (A : E →L[ℝ] E) (B : U →L[ℝ
   nlinarith [Real.sq_sqrt hε.le,norm_nonneg ((x : Lp E 2 μ)-η)]
 
 end LinearStochastic.ActualReachableDensity
+
+end

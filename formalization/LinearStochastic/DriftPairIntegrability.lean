@@ -2,12 +2,15 @@ module
 
 public import LinearStochastic.DriftProductExpectation
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.Set
 
 noncomputable section
 namespace LinearStochastic.DriftPairIntegrability
 open MeasureTheory Set
-open scoped InnerProductSpace
+open scoped _root_.InnerProductSpace
 variable {Ω E : Type*} [mΩ : MeasurableSpace Ω]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
 
@@ -127,7 +130,6 @@ theorem martingale_pair_expectation_integrable (ν : Measure ℝ) [IsFiniteMeasu
   exact (martingale_pair_sections ν P 𝓕 M hM f hf hadapt T hMT hT).mono
     (fun s hs => hs.2.symm)
 
-#print axioms terminal_product_integrable
-#print axioms past_pair_expectation_integrable
-#print axioms martingale_pair_sections
 end LinearStochastic.DriftPairIntegrability
+
+end

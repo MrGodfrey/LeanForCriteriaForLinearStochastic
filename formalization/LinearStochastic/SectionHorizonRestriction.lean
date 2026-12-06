@@ -3,15 +3,22 @@ module
 public import LinearStochastic.VectorHorizonRestriction
 public import LinearStochastic.SectionLinearDuality
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Actual restriction of sectionwise integral solutions, preserving the
 specified initial value and using the genuine endpoint at the shorter time. -/
 noncomputable section
 namespace LinearStochastic.SectionHorizonRestriction
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace BigOperators
-open CommonItoMultichannel VectorItoProduct LinearDuality SectionLinearDuality VectorHorizonRestriction
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
+open CommonItoMultichannel VectorItoProduct LinearDuality SectionLinearDuality
+    VectorHorizonRestriction
 
 variable {Ω E : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   [NormedAddCommGroup E] {𝓕 : Filtration ℝ≥0 mΩ}
@@ -20,8 +27,9 @@ theorem real_restrict_ae {t T : ℝ≥0} (h : t ≤ T) (f : Lp E 2 (spacetimeMea
     (fun z : ℝ × Ω => restrict h f (z.1.toNNReal,z.2)) =ᵐ[
       (volume.restrict (Ioc 0 (t:ℝ))).prod μ]
       fun z => f (z.1.toNNReal,z.2) := by
-  exact ((RealTimeBridge.toNNReal_measurePreserving t).prod (MeasurePreserving.id μ)).quasiMeasurePreserving.ae_eq_comp
-    (ae_of_ae_trim 𝓕.predictable_le_prod (restrict_ae h f))
+  exact ((RealTimeBridge.toNNReal_measurePreserving t).prod
+      (MeasurePreserving.id μ)).quasiMeasurePreserving.ae_eq_comp
+    (ae_of_ae_trim (predictable_le_prod 𝓕) (restrict_ae h f))
 
 theorem primitive_restrict [NormedSpace ℝ E] {t T : ℝ≥0} (h : t ≤ T)
     (s : ℝ) (hs : s ≤ t) (f : Lp E 2 (spacetimeMeasure 𝓕 μ T)) :
@@ -53,7 +61,7 @@ theorem section_restrict {t T : ℝ≥0} (h : t ≤ T) (ξ XT Xt : Ω → E)
     (f X : Lp E 2 (spacetimeMeasure 𝓕 μ T))
     (φ : ι → Lp E 2 (spacetimeMeasure 𝓕 μ T))
     (hX : SectionIntegralSolution b hW hWm T ξ f φ X XT)
-    (hXt : Xt =ᵐ[μ] integralState b hW hWm T ξ f φ (t:ℝ)) :
+    (hXt : Xt =ᵐ[μ] integralState b hW hWm T ξ f φ (t : ℝ)) :
     SectionIntegralSolution b hW hWm t ξ (restrict h f) (fun i => restrict h (φ i))
       (restrict h X) Xt := by
   constructor
@@ -68,3 +76,5 @@ theorem section_restrict {t T : ℝ≥0} (h : t ≤ T) (ξ XT Xt : Ω → E)
   · exact hXt.trans (integralState_restrict b hW hWm h t le_rfl ξ f φ).symm
 
 end LinearStochastic.SectionHorizonRestriction
+
+end

@@ -5,7 +5,10 @@ public import Mathlib.Analysis.SpecialFunctions.Exponential
 public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.MeasureTheory.Measure.OpenPos
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.Set
 
 /-! A true exponential observation vanishing on a positive interval forces
 all Kalman power observations to vanish. This supplies the analytic step in
@@ -13,14 +16,14 @@ the finite-horizon deterministic Gramian construction. -/
 noncomputable section
 namespace LinearStochastic.DeterministicExponential
 open MeasureTheory Set
-open scoped InnerProductSpace
+open scoped _root_.InnerProductSpace
 variable {E U : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
   [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
   (A : E →L[ℝ] E) (B : E →L[ℝ] U)
 
 /-- The k-th actual exponential observation. Here A and B have adjoint
 orientation, so k=0 is the usual Gramian observation Bᵀe^{tAᵀ}v. -/
-def observe (k : ℕ) (v : E) (t : ℝ) : U := B ((NormedSpace.exp (t • A)) ((A^k) v))
+@[expose] def observe (k : ℕ) (v : E) (t : ℝ) : U := B ((NormedSpace.exp (t • A)) ((A^k) v))
 
 omit [CompleteSpace U] in
 /-- Differentiation increases the Kalman power by one. -/
@@ -62,3 +65,5 @@ theorem powers_zero_of_observe_zero (h : ℝ) (hh : 0 < h) (v : E)
   simpa only [observe,zero_smul,NormedSpace.exp_zero,one_apply_eq_self] using hc h0
 
 end LinearStochastic.DeterministicExponential
+
+end

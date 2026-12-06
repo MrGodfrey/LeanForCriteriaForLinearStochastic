@@ -3,17 +3,20 @@ module
 public import LinearStochastic.BrownianInitialTrivial
 public import LinearStochastic.ProgressiveControlSection
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! The paper's original ordinary-progressive forward/adjoint duality, on
 its original usual Brownian filtration. The random initial adjoint is proved
 to be a deterministic vector almost surely; the control pairing is written
 with the supplied ordinary progressive control, not a narrower control class. -/
 noncomputable section
-set_option backward.isDefEq.respectTransparency false
 namespace LinearStochastic.BrownianRawDuality
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel SectionLinearDuality ProgressiveControlSection
 variable {Ω E U κ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
@@ -32,7 +35,8 @@ theorem raw_pairing (T : ℝ≥0) (v : ℝ≥0 → Ω → U)
     (hu : (u : ℝ≥0 × Ω → U) =ᵐ[(CommonItoCLM.timeMeasure_T T).prod μ] Function.uncurry v) :
     (∫ ω, (∫ s in Ioc 0 (T:ℝ), inner ℝ (u (s.toNNReal,ω)) (obs s.toNNReal ω)) ∂μ) =
       ∫ ω, (∫ s in Ioc 0 (T:ℝ), inner ℝ (v s.toNNReal ω) (obs s.toNNReal ω)) ∂μ := by
-  have he := ((RealTimeBridge.toNNReal_measurePreserving T).prod (MeasurePreserving.id μ)).quasiMeasurePreserving.ae_eq_comp hu
+  have he := ((RealTimeBridge.toNNReal_measurePreserving T).prod
+      (MeasurePreserving.id μ)).quasiMeasurePreserving.ae_eq_comp hu
   have hf := Measure.ae_ae_of_ae_prod (Measure.measurePreserving_swap.quasiMeasurePreserving.ae he)
   apply integral_congr_ae
   filter_upwards [hf] with ω hω
@@ -66,7 +70,8 @@ theorem raw_duality
   have hi : (∫ ω, inner ℝ v₀ (ζ ω) ∂μ) = inner ℝ v₀ z₀ := by
     rw [integral_congr_ae (hz.mono (fun _ h => congrArg (inner ℝ v₀) h))]
     simp only [integral_const,probReal_univ,one_smul]
-  rw [hi,raw_pairing T v u (fun t ω => B.adjoint (Y (t,ω))+∑ i, (D i).adjoint (Z i (t,ω))) q.control_rep] at hd
+  rw [hi,raw_pairing T v u (fun t ω => B.adjoint (Y (t,ω))+∑ i,
+    (D i).adjoint (Z i (t,ω))) q.control_rep] at hd
   exact sub_eq_iff_eq_add.mpr (by simpa only [add_comm] using hd)
 
 
@@ -105,3 +110,5 @@ theorem usual_raw_duality [μ.IsComplete]
 
 end LinearStochastic.BrownianRawDuality
 
+
+end

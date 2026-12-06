@@ -13,7 +13,10 @@ objects refer to the specified common filtration, not scalar natural history.
 public import LinearStochastic.CommonItoProcessMartingale
 public import LinearStochastic.CommonItoCLM
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 noncomputable section
 namespace LinearStochastic
@@ -21,7 +24,7 @@ namespace CommonItoProcessGeneral
 
 open MeasureTheory ProbabilityTheory
 open CommonItoL2 CommonItoCLM CommonItoProcess
-open scoped NNReal ENNReal
+open scoped _root_.NNReal _root_.ENNReal
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} {𝓕 : Filtration ℝ≥0 mΩ}
@@ -38,7 +41,7 @@ endpoint), and conditional expectation is an L² contraction. This is the bound
 theorem itoSimpleProcessLp_norm_le (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
     (V : SimpleProcess ℝ (𝓕)) (hVT : ∀ p ∈ V.value.support, p.2 ≤ T) :
     ‖itoSimpleProcessLp hB hBmeas V t‖ ≤ ‖simpleProcessL2_T (𝓕 := 𝓕) (μ := μ) T hBmeas V‖ := by
-  haveI : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
+  have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
   -- `‖simpleProcessL2_T (𝓕 := 𝓕) T V‖ = ‖itoSimpleLp V‖`: the T-Itô isometry on simple processes.
   have hnorm_eq : ‖simpleProcessL2_T (𝓕 := 𝓕) (μ := μ) T hBmeas V‖ = ‖itoSimpleLp hB hBmeas V‖ :=
     (assembly_isometry_T (𝓕 := 𝓕) hB T hBmeas ⟨V, hVT⟩).symm
@@ -61,18 +64,19 @@ theorem itoSimpleProcessLp_norm_le (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (
 
 /-- **B1a's t-process as a linear map** on the `T`-bounded simple processes,
 `V ↦ (V●B)_t`. The target of the `extendOfNorm` extension. -/
+@[expose]
 noncomputable def itoProcessLM (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u)) :
     TBoundedSP (𝓕 := 𝓕) T hBmeas →ₗ[ℝ] Lp ℝ 2 μ where
   toFun V := itoSimpleProcessLp hB hBmeas V.val t
   map_add' V W := by
-    show itoSimpleProcessLp hB hBmeas ((V + W).val) t = _
+    change itoSimpleProcessLp hB hBmeas ((V + W).val) t = _
     rw [Submodule.coe_add, itoSimpleProcessLp, itoSimpleProcessLp, itoSimpleProcessLp,
         ← MemLp.toLp_add (memLp_itoSimpleProcess hB hBmeas V.val t)
           (memLp_itoSimpleProcess hB hBmeas W.val t)]
     congr 1
     exact itoSimpleProcess_add hBmeas V.val W.val t
   map_smul' c V := by
-    show itoSimpleProcessLp hB hBmeas ((c • V).val) t = _
+    change itoSimpleProcessLp hB hBmeas ((c • V).val) t = _
     rw [Submodule.coe_smul, itoSimpleProcessLp, itoSimpleProcessLp, RingHom.id_apply,
         ← MemLp.toLp_const_smul c (memLp_itoSimpleProcess hB hBmeas V.val t)]
     congr 1
@@ -83,6 +87,7 @@ noncomputable def itoProcessLM (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u)
 builds `itoIntegralCLM_T (𝓕 := 𝓕)`), via `LinearMap.extendOfNorm` with the contraction
 bound `itoSimpleProcessLp_norm_le`. For `φ ∈ L²(predictable, [0,T])`, this is
 `∫₀ᵗ φ dB ∈ L²(μ)`. -/
+@[expose]
 noncomputable def itoProcessCLM (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u)) :
     Lp ℝ 2 (trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBmeas) →L[ℝ] Lp ℝ 2 μ :=
   (itoProcessLM hB T t hBmeas).extendOfNorm (simpleAssembly_T (𝓕 := 𝓕) (μ := μ) T hBmeas)
@@ -94,7 +99,8 @@ theorem itoProcessCLM_simpleAssembly_T (T t : ℝ≥0) (hBmeas : ∀ u, Measurab
     (V : TBoundedSP (𝓕 := 𝓕) T hBmeas) :
     itoProcessCLM hB T t hBmeas (simpleAssembly_T (𝓕 := 𝓕) (μ := μ) T hBmeas V)
       = itoSimpleProcessLp hB hBmeas V.val t := by
-  rw [itoProcessCLM, LinearMap.extendOfNorm_eq (simpleAssembly_T_denseRange (𝓕 := 𝓕) (μ := μ) T hBmeas)
+  rw [itoProcessCLM, LinearMap.extendOfNorm_eq (simpleAssembly_T_denseRange (𝓕 := 𝓕) (μ :=
+    μ) T hBmeas)
     ⟨1, fun W ↦ by rw [one_mul]; exact itoSimpleProcessLp_norm_le hB T t hBmeas W.val W.property⟩]
   rfl
 
@@ -120,7 +126,8 @@ theorem condExp_itoSimple_eq (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
       =ᵐ[μ] fun ω ↦ itoSimpleProcess hBmeas V t ω := by
   have hT'eq : itoSimpleProcess hBmeas V (max t T) = itoSimple hBmeas V :=
     itoSimpleProcess_eq_itoSimple hBmeas V fun p hp ↦ (hVT p hp).trans (le_max_right t T)
-  simpa only [hT'eq] using (itoSimpleProcess_isMartingale hB hBmeas V).2 t (max t T) (le_max_left t T)
+  simpa only [hT'eq] using (itoSimpleProcess_isMartingale hB hBmeas V).2 t (max t T)
+    (le_max_left t T)
 
 /-- **The key identity.** The general Itô integral at time `t` is the
 conditional-expectation projection of its terminal value `∫₀ᵀ φ dB` onto `𝓕_t`:
@@ -200,11 +207,13 @@ theorem itoProcessCLM_norm_le (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
       (𝕜 := ℝ) ((𝓕).le t)
     rwa [Lp.toLp_coeFn] at h
   rw [Lp.norm_def, ← itoIntegralCLM_T_norm (𝓕 := 𝓕) hB T hBmeas φ, Lp.norm_def]
-  refine ENNReal.toReal_mono (Lp.memLp (itoIntegralCLM_T (𝓕 := 𝓕) hB T hBmeas φ)).eLpNorm_lt_top.ne ?_
+  refine ENNReal.toReal_mono (Lp.memLp (itoIntegralCLM_T (𝓕 :=
+    𝓕) hB T hBmeas φ)).eLpNorm_lt_top.ne ?_
   rw [eLpNorm_congr_ae hae]
   exact eLpNorm_condExp_le_eLpNorm _ (by simp)
 
-/-- **At the terminal time the process is the terminal integral.** `(φ●B)_T = itoIntegralCLM_T (𝓕 := 𝓕) φ`
+/-- **At the terminal time the process is the terminal integral.** `(φ●B)_T = itoIntegralCLM_T (𝓕 :=
+   𝓕) φ`
 as `Lp` elements: both are continuous-linear in `φ` and reproduce `itoSimple V` on the dense
 simple processes (`(V●B)_T = itoSimple V`). -/
 theorem itoProcessCLM_terminal_eq (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
@@ -266,3 +275,5 @@ theorem itoIntegralProcessGen_l2_continuous (T : ℝ≥0) (hBmeas : ∀ u, Measu
 
 end CommonItoProcessGeneral
 end LinearStochastic
+
+end

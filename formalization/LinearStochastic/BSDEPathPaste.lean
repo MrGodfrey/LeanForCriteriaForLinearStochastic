@@ -2,16 +2,18 @@ module
 
 public import LinearStochastic.BSDEPathData
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Exact concatenation of actual backward solutions. Noise classes are pasted
 using genuine predictable L² construction, not an assumed global coefficient. -/
-set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.BSDEPathPaste
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal BigOperators
+open scoped _root_.NNReal _root_.BigOperators
 open CommonItoL2 CommonItoCLM CommonVectorPicard BSDEMatrixPicard BSDEPathData
 open CommonHorizonRestriction CommonShiftH2 CommonShiftSimple CommonH2Paste
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -52,10 +54,13 @@ theorem exists_paste (i₀ : ι) (a δ : ℝ≥0) (hδ : 0 < δ)
   choose Z hZ using fun b ↦ CommonProcessSpace.exists_predictable_H2 (hp b) (a+δ) (hc b) (h2 b)
   let X : PairH2 (κ:=κ) (ι:=ι) (𝓕:=𝓕) (μ:=μ) (a+δ) :=
     (Z,fun b ↦ WithLp.toLp 2 (fun i ↦ pasteH2 a δ (q.X.2 b i) (r.X.2 b i)))
-  have hpre (b : κ) : restriction (hWm i₀) (show a ≤ a+δ from le_add_right le_rfl) (X.1 b) = q.X.1 b :=
-    CommonPastedClasses.restriction_paste (hWm i₀) a δ (q.path b) (r.path b) (q.X.1 b) (Z b) (q.representative b) (hZ b)
+  have hpre (b : κ) : restriction (hWm i₀) (show a ≤ a+δ from le_add_right le_rfl) (X.1 b) =
+    q.X.1 b :=
+    CommonPastedClasses.restriction_paste (hWm i₀) a δ (q.path b) (r.path b) (q.X.1 b) (Z b)
+      (q.representative b) (hZ b)
   have hshift (b : κ) : shiftCLM a δ (a+δ) le_rfl (X.1 b) = r.X.1 b :=
-    CommonPastedClasses.shift_paste a δ (q.path b) (r.path b) (r.X.1 b) (Z b) (r.representative b) (hZ b)
+    CommonPastedClasses.shift_paste a δ (q.path b) (r.path b) (r.X.1 b) (Z b) (r.representative b)
+      (hZ b)
   have hnpre (b : κ) (i j : ι) :
       restriction (hWm j) (show a ≤ a+δ from le_add_right le_rfl) (X.2 b i) = q.X.2 b i :=
     restriction_pasteH2 (hWm j) a δ (q.X.2 b i) (r.X.2 b i)
@@ -91,3 +96,5 @@ theorem exists_paste (i₀ : ι) (a δ : ℝ≥0) (hδ : 0 < δ)
     simpa only [R,CommonProcessPaste.paste_zero] using hh
 
 end LinearStochastic.BSDEPathPaste
+
+end

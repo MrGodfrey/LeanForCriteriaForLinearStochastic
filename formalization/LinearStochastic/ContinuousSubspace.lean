@@ -6,7 +6,10 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.Set
 
 noncomputable section
 namespace LinearStochastic.ContinuousSubspace
@@ -54,7 +57,8 @@ theorem process_mem_subspace_every_time {Ω F : Type*} [MeasurableSpace Ω]
     (hc : ∀ᵐ ω ∂μ, ContinuousOn (fun t => X t ω) (Icc 0 T))
     (hX : ∀ᵐ z ∂(volume.restrict (Ioc 0 T)).prod μ, X z.1 z.2 ∈ V) :
     ∀ᵐ ω ∂μ, ∀ t ∈ Icc 0 T, X t ω ∈ V :=
-  process_mem_closed_every_time μ T hT V V.closed_of_finiteDimensional ⟨0,V.zero_mem⟩ X hc hX
+  process_mem_closed_every_time μ T hT V V.isClosed_of_finiteDimensional ⟨0,V.zero_mem⟩ X hc hX
 
-#print axioms process_mem_subspace_every_time
 end LinearStochastic.ContinuousSubspace
+
+end

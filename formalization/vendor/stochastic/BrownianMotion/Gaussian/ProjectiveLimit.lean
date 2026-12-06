@@ -5,13 +5,12 @@ Authors: Rémy Degenne
 -/
 module
 
-/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
+/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 
 public import BrownianMotion.Auxiliary.MeasureTheory
 public import BrownianMotion.Auxiliary.NNReal
 public import BrownianMotion.Gaussian.Gaussian
-public import KolmogorovExtension4.KolmogorovExtension
+public import Mathlib.MeasureTheory.Constructions.KolmogorovExtension
 public import Mathlib.Analysis.InnerProductSpace.GramMatrix
 public import Mathlib.Probability.Distributions.Gaussian.Fernique
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
@@ -32,6 +31,7 @@ variable {ι : Type*} [Finite ι]
 variable {α : Type*} {mα : MeasurableSpace α} {μ : Measure α}
 
 /- In an `L2` space, the matrix of intersections of pairs of sets is positive semi-definite. -/
+omit [Finite ι] in
 lemma posSemidef_interMatrix {μ : Measure α} {v : ι → (Set α)}
     (hv₁ : ∀ j, MeasurableSet (v j)) (hv₂ : ∀ j, μ (v j) ≠ ∞ := by finiteness) :
     Matrix.PosSemidef (Matrix.of fun i j : ι ↦ μ.real (v i ∩ v j)) := by

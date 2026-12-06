@@ -4,16 +4,18 @@ public import LinearStochastic.ShiftedSwitchingGain
 public import LinearStochastic.VectorH2Extension
 public import LinearStochastic.VectorH2Orthogonality
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Literal identification of a zero-extended local feedback with the
 translated deterministic gain applied to the actual global state. -/
-set_option maxHeartbeats 1500000
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.ShiftedFeedbackIdentity
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace
+open scoped _root_.NNReal _root_.InnerProductSpace
 open CommonItoCLM CommonItoMultichannel
 variable {Ω E U κ τ : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {𝓕 : Filtration ℝ≥0 mΩ}
@@ -21,7 +23,7 @@ variable {Ω E U κ τ : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [Is
   [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
   [Fintype κ] [Fintype τ] (b : OrthonormalBasis κ ℝ E) (c : OrthonormalBasis τ ℝ U)
 
-def feedback (a δ : ℝ≥0) (K : ℕ → E →L[ℝ] U) (R : ℝ≥0 → Ω → E) : ℝ≥0 → Ω → U :=
+@[expose] def feedback (a δ : ℝ≥0) (K : ℕ → E →L[ℝ] U) (R : ℝ≥0 → Ω → E) : ℝ≥0 → Ω → U :=
   fun t ω => ShiftedSwitchingGain.gain a δ K t (R t ω)
 
 include b c in
@@ -40,7 +42,7 @@ variable {W : ℝ≥0 → Ω → ℝ} [CommonItoIsometry.ForwardIndependent W �
   (hWm : ∀ t, Measurable (W t))
 
 omit [CompleteSpace U] in
-theorem feedback_ae (a δ T : ℝ≥0) (h : a+δ = T) (K : ℕ → E →L[ℝ] U)
+theorem feedback_ae (a δ T : ℝ≥0) (h : a + δ = T) (K : ℕ → E →L[ℝ] U)
     (v : Lp U 2 (spacetimeMeasure (CommonTimeShift.filtration 𝓕 a) μ δ))
     (Y : Lp E 2 (spacetimeMeasure (CommonTimeShift.filtration 𝓕 a) μ δ))
     (X : Lp E 2 (spacetimeMeasure 𝓕 μ T)) (R S : ℝ≥0 → Ω → E)
@@ -76,9 +78,11 @@ theorem feedback_ae (a δ T : ℝ≥0) (h : a+δ = T) (K : ℕ → E →L[ℝ] U
   by_cases ha : a ≤ z.1
   · have haz : a < z.1 := lt_of_le_of_ne ha hne.symm
     have hz : z.1 ≤ a+δ := h.symm ▸ ht
-    rw [if_pos ⟨haz,hz⟩,ShiftedSwitchingGain.gain,if_pos ha]
+    rw [ite_eq_left ⟨haz,hz⟩,ShiftedSwitchingGain.gain,ite_eq_left ha]
     simpa only [add_tsub_cancel_of_le ha] using hw ⟨haz,hz⟩
-  · rw [if_neg (fun hh => ha hh.1.le),ShiftedSwitchingGain.gain,if_neg ha]
+  · rw [ite_eq_right (fun hh => ha hh.1.le),ShiftedSwitchingGain.gain,ite_eq_right ha]
     rfl
 
 end LinearStochastic.ShiftedFeedbackIdentity
+
+end

@@ -3,13 +3,14 @@ module
 public import LinearStochastic.SquareSVD
 public import LinearStochastic.TallQRElimination
 
-@[expose] public section
+public section
+
 
 /-! Literal selected singular rows and the full O0/O1 staircase subspaces. -/
 noncomputable section
 namespace LinearStochastic.SVDResidual
 open Module
-open scoped BigOperators InnerProductSpace
+open scoped _root_.BigOperators _root_.InnerProductSpace
 variable {E F X ι : Type*}
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
@@ -17,6 +18,7 @@ variable {E F X ι : Type*}
   [Fintype ι]
 
 /-- Actual selected rows of an orthogonal coordinate transform. -/
+@[expose]
 def rows (b : OrthonormalBasis ι ℝ F) (s : Set ι) [DecidablePred (· ∈ s)]
     (L : X →ₗ[ℝ] F) : X →ₗ[ℝ] EuclideanSpace ℝ s where
   toFun x := WithLp.toLp 2 (fun i => b.repr (L x) i.val)
@@ -56,7 +58,8 @@ theorem selected_left_rows (L : X →ₗ[ℝ] F) (M : E →ₗ[ℝ] F)
   rfl
 
 omit [FiniteDimensional ℝ X] in
-/-- Direct full-left spectral elimination applies also to wide M and never asks for a right factor. -/
+/-- Direct full-left spectral elimination applies also to wide M and never asks for a right factor.
+-/
 theorem wide_or_tall_full_left_rows (L : X →ₗ[ℝ] F) (M : E →ₗ[ℝ] F) :
     (rows (SpectralNullspace.leftBasis M)
       {i : Fin (finrank ℝ F) | finrank ℝ M.range ≤ i.val} L).ker = feasibleSpace L M :=
@@ -122,6 +125,7 @@ theorem tail_card {n s : ℕ} (hs : s ≤ n) :
 
 open TallQRElimination
 /-- Actual zero rows from the paired square SVD, concatenated with every bottom QR row. -/
+@[expose]
 def tallResidual {p h : ℕ} (L : X →ₗ[ℝ] Space p) (M : Space h →ₗ[ℝ] Space p)
     (hp : h ≤ p) :=
   (rows (SquareSVD.leftBasis (triangular M hp) rfl)
@@ -160,8 +164,11 @@ theorem wide_thin_omits_kernel (R : X →ₗ[ℝ] F) (hw : finrank ℝ F < finra
 
 omit [FiniteDimensional ℝ X] in
 /-- When the residual has no rows, its kernel is the entire current coordinate space. -/
-theorem empty_rows_ker {κ : Type*} [Fintype κ] [IsEmpty κ]
+theorem empty_rows_ker {κ : Type*} [Finite κ] [IsEmpty κ]
     (R : X →ₗ[ℝ] EuclideanSpace ℝ κ) : R.ker = ⊤ := by
+  let := Fintype.ofFinite κ
   have hr : R = 0 := Subsingleton.elim _ _
   rw [hr, LinearMap.ker_zero]
 end LinearStochastic.SVDResidual
+
+end

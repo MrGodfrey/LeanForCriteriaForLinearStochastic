@@ -3,17 +3,19 @@ module
 public import LinearStochastic.ActualTerminalDensity
 public import LinearStochastic.RawExactProperties
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! Actual initial-state null controllability is exactly membership of the
 negative uncontrolled endpoint in the terminal map's range or its closure. -/
 noncomputable section
-set_option maxHeartbeats 1000000
-set_option backward.isDefEq.respectTransparency false
 namespace LinearStochastic.ActualNullRange
 open MeasureTheory ProbabilityTheory
-open scoped NNReal InnerProductSpace
-open CommonItoMultichannel SectionLinearDuality SectionSolutionLinearity ActualTerminalOperator CommonBrownianRepair
+open scoped _root_.NNReal _root_.InnerProductSpace
+open CommonItoMultichannel SectionLinearDuality SectionSolutionLinearity ActualTerminalOperator
+    CommonBrownianRepair
 variable {Ω E U κ τ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
   [NormedAddCommGroup U] [InnerProductSpace ℝ U]
@@ -58,10 +60,12 @@ theorem affine_solution (v : E) (Y : Lp E 2 (spacetimeMeasure 𝓕 μ T))
   obtain ⟨X,hX⟩ := terminal_spec (𝓕:=𝓕) b c hW hWm i₀ T A B C D u
   let θ : Lp E 2 μ := terminalCLM (𝓕:=𝓕) b c hW hWm i₀ T A B C D u
   have h := SectionIntegralSolution.add b (fun i=>(hW i).toIsPreBrownianReal) hWm T
-    (fun _=>v) 0 (A.compLp Y+B.compLp (0 : Lp U 2 (spacetimeMeasure 𝓕 μ T))) (A.compLp X+B.compLp u) Y X
+    (fun _=>v) 0 (A.compLp Y+B.compLp (0 : Lp U 2 (spacetimeMeasure 𝓕 μ T)))
+      (A.compLp X+B.compLp u) Y X
     (fun i=>(C i).compLp Y+(D i).compLp (0 : Lp U 2 (spacetimeMeasure 𝓕 μ T)))
     (fun i=>(C i).compLp X+(D i).compLp u) (η:Lp E 2 μ) θ hY hX
-  have hd : (A.compLp Y+B.compLp (0 : Lp U 2 (spacetimeMeasure 𝓕 μ T)))+(A.compLp X+B.compLp u)=A.compLp (Y+X)+B.compLp u := by
+  have hd : (A.compLp Y+B.compLp (0 : Lp U 2 (spacetimeMeasure 𝓕 μ T)))+(A.compLp X+B.compLp
+      u)=A.compLp (Y+X)+B.compLp u := by
     simp only [←ContinuousLinearMap.compLpₗ_apply,map_zero,map_add]; abel
   have hn : (fun i=>(C i).compLp Y+(D i).compLp (0 : Lp U 2 (spacetimeMeasure 𝓕 μ T)))+
       (fun i=>(C i).compLp X+(D i).compLp u)=fun i=>(C i).compLp (Y+X)+(D i).compLp u := by
@@ -129,7 +133,11 @@ theorem approximate_iff_closure (v : E) (Y : Lp E 2 (spacetimeMeasure 𝓕 μ T)
     obtain ⟨X,hX⟩ := affine_solution b c hW hWm i₀ T A B C D v Y η hY u
     refine ⟨u,X,_,hX,?_⟩
     rw [dist_comm,dist_eq_norm,sub_neg_eq_add,add_comm] at hu
-    change ‖(η:Lp E 2 μ)+(terminalCLM (𝓕:=𝓕) b c hW hWm i₀ T A B C D u : Lp E 2 μ)‖<Real.sqrt ε at hu
+    change ‖(η:Lp E 2 μ)+(terminalCLM (𝓕:=𝓕) b c hW hWm i₀ T A B C D u : Lp E 2 μ)‖<Real.sqrt ε
+        at hu
     change ‖(η:Lp E 2 μ)+(terminalCLM (𝓕:=𝓕) b c hW hWm i₀ T A B C D u : Lp E 2 μ)‖^2<ε
-    nlinarith [Real.sq_sqrt hε.le,norm_nonneg ((η:Lp E 2 μ)+(terminalCLM (𝓕:=𝓕) b c hW hWm i₀ T A B C D u : Lp E 2 μ))]
+    nlinarith [Real.sq_sqrt hε.le,norm_nonneg ((η:Lp E 2 μ)+(terminalCLM
+        (𝓕:=𝓕) b c hW hWm i₀ T A B C D u : Lp E 2 μ))]
 end LinearStochastic.ActualNullRange
+
+end

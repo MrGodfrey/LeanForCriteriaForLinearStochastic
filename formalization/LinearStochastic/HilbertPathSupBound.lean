@@ -3,16 +3,19 @@ module
 public import LinearStochastic.PathSupNorm
 public import LinearStochastic.VectorItoProduct
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Exact orthonormal-coordinate estimates for the actual Hilbert S² norm.
 The path norm is the original Hilbert norm, not the Pi maximum norm used in
 intermediate finite-coordinate Picard estimates. -/
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.HilbertPathSupBound
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open ContinuousDoobL2 VectorItoProduct
 variable {Ω E κ : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
@@ -58,7 +61,7 @@ the sum of its scalar-coordinate S² norms. -/
 theorem reconstruction {𝓕 : Filtration ℝ≥0 mΩ} [IsProbabilityMeasure μ]
     (T : ℝ≥0) (X : κ → ℝ≥0 → Ω → ℝ)
     (ha : ∀ j, StronglyAdapted 𝓕 (X j))
-    (hc : ∀ j, ∀ᵐ ω ∂μ, ContinuousOn (fun t=>X j t ω) (Iic T))
+    (hc : ∀ j, ∀ᵐ ω ∂μ, ContinuousOn (fun t => X j t ω) (Iic T))
     (h2 : ∀ j, MemLp (pathSup (X j) T) 2 μ) :
     PathSupNorm.norm (μ:=μ) (fun t ω=>∑ j,X j t ω • b j) T ≤
       ∑ j, PathSupNorm.norm (μ:=μ) (X j) T := by
@@ -70,3 +73,5 @@ theorem reconstruction {𝓕 : Filtration ℝ≥0 mΩ} [IsProbabilityMeasure μ]
   simpa only [PathSupNorm.norm,basis_pathSup] using hh
 
 end LinearStochastic.HilbertPathSupBound
+
+end

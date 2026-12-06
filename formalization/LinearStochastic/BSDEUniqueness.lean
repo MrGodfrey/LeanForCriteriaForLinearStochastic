@@ -2,17 +2,18 @@ module
 
 public import LinearStochastic.BSDELocal
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! Genuine initial-value H² decomposition and terminal boundary imply the
 actual backward Picard equation. Uniqueness is therefore not restricted to
 objects that merely assume a fixed-point equation. -/
-set_option maxHeartbeats 1000000
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.BSDEUniqueness
 open MeasureTheory ProbabilityTheory
-open scoped NNReal BigOperators
+open scoped _root_.NNReal _root_.BigOperators
 open CommonItoMultichannel CommonVectorPicard BSDEIntegralRange BSDEProcessLift BSDEMatrixPicard
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {𝓕 : Filtration ℝ≥0 mΩ}
@@ -20,7 +21,7 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
 /-- Equality of genuine initial conditional projections determines the actual
 constant predictable lifts. -/
 theorem initialLift_eq_of_projection_eq (T : ℝ≥0) (χ ψ : Lp ℝ 2 μ)
-    (h : initialProjection (𝓕:=𝓕) χ = initialProjection (𝓕:=𝓕) ψ) :
+    (h : initialProjection (𝓕 := 𝓕) χ = initialProjection (𝓕 := 𝓕) ψ) :
     initialLift (𝓕:=𝓕) T χ = initialLift (𝓕:=𝓕) T ψ := by
   have hz : initialProjection (𝓕:=𝓕) (χ-ψ) = 0 := by
     change ((condExpL2 ℝ ℝ (𝓕.le 0) (χ-ψ)) : Lp ℝ 2 μ) = 0
@@ -28,7 +29,8 @@ theorem initialLift_eq_of_projection_eq (T : ℝ≥0) (χ ψ : Lp ℝ 2 μ)
     exact sub_eq_zero.mpr h
   have he := initialLift_norm_sq (𝓕:=𝓕) T (χ-ψ)
   rw [hz,norm_zero,zero_pow (by decide : 2 ≠ 0),mul_zero,initialLift_sub] at he
-  exact sub_eq_zero.mp (norm_eq_zero.mp (by nlinarith [norm_nonneg (initialLift (𝓕:=𝓕) T χ-initialLift T ψ)]))
+  exact sub_eq_zero.mp (norm_eq_zero.mp (by nlinarith [norm_nonneg (initialLift
+      (𝓕:=𝓕) T χ-initialLift T ψ)]))
 
 variable {ι κ : Type*} [Fintype ι] [Fintype κ] {W : ι → ℝ≥0 → Ω → ℝ}
   [∀ i, CommonItoIsometry.ForwardIndependent (W i) 𝓕 μ]
@@ -43,7 +45,7 @@ not assumed to equal the desired conditional expectation. -/
 theorem decomposition_implies_fixedPoint (i₀ : ι) (T : ℝ≥0)
     (A : Matrix κ κ ℝ) (C : ι → Matrix κ κ ℝ) (η ξ : κ → Lp ℝ 2 μ)
     (hξ : ∀ a, AEStronglyMeasurable[𝓕 0] (ξ a) μ)
-    (X : PairH2 (κ:=κ) (ι:=ι) (𝓕:=𝓕) (μ:=μ) T)
+    (X : PairH2 (κ := κ) (ι := ι) (𝓕 := 𝓕) (μ := μ) T)
     (hstate : ∀ a, X.1 a = initialLift T (ξ a) + drift hWm i₀ T (-(driver T A C X a)) +
       ∑ i, CommonItoPredictable.itoProcessAssembled (hW i) T (hWm i) (hWc i) (X.2 a i))
     (hterminal : ∀ a, η a = ξ a + BSDETerminal.terminal 𝓕 T (-(driver T A C X a)) +
@@ -56,7 +58,8 @@ theorem decomposition_implies_fixedPoint (i₀ : ι) (T : ℝ≥0)
   have hc (a : κ) : coefficients hW hWm hpair hchannels T
       (terminalInput T (η a) (driver T A C X a)) = X.2 a :=
     coefficients_of_decomposition hW hWm hpair hchannels T _ (ξ a) (hξ a) (X.2 a) (hd a)
-  have hi (a : κ) : initialLift (𝓕:=𝓕) T (terminalInput T (η a) (driver T A C X a)) = initialLift T (ξ a) := by
+  have hi (a : κ) : initialLift (𝓕:=𝓕) T (terminalInput T (η a) (driver T A C X a)) =
+    initialLift T (ξ a) := by
     apply initialLift_eq_of_projection_eq
     rw [initial_of_decomposition hW hWm hpair hchannels T _ (ξ a) (hξ a) (X.2 a) (hd a),
       initialProjection_of_measurable (ξ a) (hξ a)]
@@ -74,7 +77,7 @@ theorem decomposition_unique (i₀ : ι) (T : ℝ≥0)
     (A : Matrix κ κ ℝ) (C : ι → Matrix κ κ ℝ) (η ξ ζ : κ → Lp ℝ 2 μ)
     (hξ : ∀ a, AEStronglyMeasurable[𝓕 0] (ξ a) μ)
     (hζ : ∀ a, AEStronglyMeasurable[𝓕 0] (ζ a) μ)
-    (X Y : PairH2 (κ:=κ) (ι:=ι) (𝓕:=𝓕) (μ:=μ) T)
+    (X Y : PairH2 (κ := κ) (ι := ι) (𝓕 := 𝓕) (μ := μ) T)
     (hc : BSDEMatrixPicard.rate T A C < 1)
     (hX : ∀ a, X.1 a = initialLift T (ξ a) + drift hWm i₀ T (-(driver T A C X a)) +
       ∑ i, CommonItoPredictable.itoProcessAssembled (hW i) T (hWm i) (hWc i) (X.2 a i))
@@ -86,7 +89,10 @@ theorem decomposition_unique (i₀ : ι) (T : ℝ≥0)
       integral hW hWm hpair hchannels T (Y.2 a)) : X = Y := by
   have hx := decomposition_implies_fixedPoint hW hWm hWc hpair hchannels i₀ T A C η ξ hξ X hX htX
   have hy := decomposition_implies_fixedPoint hW hWm hWc hpair hchannels i₀ T A C η ζ hζ Y hY htY
-  obtain ⟨Z,_,hz⟩ := BSDEMatrixPicard.exists_unique_fixedPoint hW hWm hWc hpair hchannels i₀ T A C η hc
+  obtain ⟨Z,_,hz⟩ :=
+    BSDEMatrixPicard.exists_unique_fixedPoint hW hWm hWc hpair hchannels i₀ T A C η hc
   exact (hz X hx).trans (hz Y hy).symm
 
 end LinearStochastic.BSDEUniqueness
+
+end

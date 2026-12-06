@@ -2,17 +2,19 @@ module
 
 public import LinearStochastic.BSDERealization
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Actual local coordinate BSDE construction, conditional only on an explicit
 martingale-representation statement about the already constructed Itô range.
 This interface is intended to be instantiated by a separately proved MR theorem. -/
-set_option maxHeartbeats 1000000
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.BSDELocal
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal BigOperators
+open scoped _root_.NNReal _root_.BigOperators
 open CommonItoMultichannel CommonVectorPicard BSDEIntegralRange BSDEProcessLift
 open BSDEMatrixPicard BSDERealization
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -31,8 +33,9 @@ theorem terminalInput_measurable (T : ℝ≥0) (η : Lp ℝ 2 μ) (f : H2 𝓕 �
     (Lp.coeFn_add η (BSDETerminal.terminal 𝓕 T f)).symm
 
 /-- Actual continuous coordinate paths associated to the matrix backward iterate. -/
+@[expose]
 def solutionPath (i₀ : ι) (T : ℝ≥0) (A : Matrix κ κ ℝ) (C : ι → Matrix κ κ ℝ)
-    (η : κ → Lp ℝ 2 μ) (X : PairH2 (κ:=κ) (ι:=ι) (𝓕:=𝓕) (μ:=μ) T) :
+    (η : κ → Lp ℝ 2 μ) (X : PairH2 (κ := κ) (ι := ι) (𝓕 := 𝓕) (μ := μ) T) :
     κ → ℝ≥0 → Ω → ℝ :=
   fun a ↦ path hW hWm hpair hchannels i₀ T (η a) (driver T A C X a)
 
@@ -40,7 +43,7 @@ include hWc
 
 /-- The actual fixed point agrees in predictable space-time with its continuous path. -/
 theorem fixedPoint_path_class (i₀ : ι) (T : ℝ≥0) (A : Matrix κ κ ℝ) (C : ι → Matrix κ κ ℝ)
-    (η : κ → Lp ℝ 2 μ) (X : PairH2 (κ:=κ) (ι:=ι) (𝓕:=𝓕) (μ:=μ) T)
+    (η : κ → Lp ℝ 2 μ) (X : PairH2 (κ := κ) (ι := ι) (𝓕 := 𝓕) (μ := μ) T)
     (hX : BSDEMatrixPicard.picardMap hW hWm hWc hpair hchannels i₀ T A C η X = X) (a : κ) :
     X.1 a =ᵐ[spacetimeMeasure 𝓕 μ T]
       Function.uncurry (solutionPath hW hWm hpair hchannels i₀ T A C η X a) := by
@@ -51,7 +54,7 @@ theorem fixedPoint_path_class (i₀ : ι) (T : ℝ≥0) (A : Matrix κ κ ℝ) (
 
 /-- The diffusion in the equation is the actual second fixed-point component. -/
 theorem fixedPoint_integral_identity (i₀ : ι) (T : ℝ≥0) (A : Matrix κ κ ℝ) (C : ι → Matrix κ κ ℝ)
-    (η : κ → Lp ℝ 2 μ) (X : PairH2 (κ:=κ) (ι:=ι) (𝓕:=𝓕) (μ:=μ) T)
+    (η : κ → Lp ℝ 2 μ) (X : PairH2 (κ := κ) (ι := ι) (𝓕 := 𝓕) (μ := μ) T)
     (hX : BSDEMatrixPicard.picardMap hW hWm hWc hpair hchannels i₀ T A C η X = X)
     (a : κ) {t : ℝ≥0} (ht : t ≤ T) :
     solutionPath hW hWm hpair hchannels i₀ T A C η X a t =ᵐ[μ] fun ω ↦
@@ -90,7 +93,8 @@ theorem exists_local_backward (i₀ : ι) (T : ℝ≥0) (A : Matrix κ κ ℝ) (
       (∀ a, IsStronglyPredictable 𝓕 (solutionPath hW hWm hpair hchannels i₀ T A C η X a)) ∧
       (∀ a, ∀ᵐ ω ∂μ, ContinuousOn
         (fun t ↦ solutionPath hW hWm hpair hchannels i₀ T A C η X a t ω) (Icc 0 T)) := by
-  obtain ⟨X,hX,_⟩ := BSDEMatrixPicard.exists_unique_fixedPoint hW hWm hWc hpair hchannels i₀ T A C η hc
+  obtain ⟨X,hX,_⟩ :=
+    BSDEMatrixPicard.exists_unique_fixedPoint hW hWm hWc hpair hchannels i₀ T A C η hc
   exact ⟨X,hX,fixedPoint_path_class hW hWm hWc hpair hchannels i₀ T A C η X hX,
     fixedPoint_terminal hW hWm hWc hpair hchannels i₀ T A C η hη hMR X,
     fun a ↦ path_predictable hW hWm hWc hpair hchannels i₀ T _ _,
@@ -99,8 +103,10 @@ theorem exists_local_backward (i₀ : ι) (T : ℝ≥0) (A : Matrix κ κ ℝ) (
 /-- The constructed coordinate paths have genuine S² norm on complete filtrations. -/
 theorem solutionPath_S2 [𝓕.IsComplete μ] (i₀ : ι) (T : ℝ≥0) (A : Matrix κ κ ℝ)
     (C : ι → Matrix κ κ ℝ) (η : κ → Lp ℝ 2 μ)
-    (X : PairH2 (κ:=κ) (ι:=ι) (𝓕:=𝓕) (μ:=μ) T) (a : κ) :
+    (X : PairH2 (κ := κ) (ι := ι) (𝓕 := 𝓕) (μ := μ) T) (a : κ) :
     MemLp (ContinuousDoobL2.pathSup (solutionPath hW hWm hpair hchannels i₀ T A C η X a) T) 2 μ :=
   path_S2 hW hWm hWc hpair hchannels i₀ T _ _
 
 end LinearStochastic.BSDELocal
+
+end

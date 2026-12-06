@@ -12,11 +12,16 @@ specified common filtration. The conclusion packages a true Martingale.
 -/
 public import LinearStochastic.CommonItoContinuous
 
-@[expose] public section
+public section
+
+open _root_.Filter
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Topology
 
 noncomputable section
 open MeasureTheory ProbabilityTheory Filter Topology
-open scoped NNReal ENNReal
+open scoped _root_.NNReal _root_.ENNReal
 
 namespace LinearStochastic
 namespace CommonNullAugmentation
@@ -27,7 +32,7 @@ variable {Ω : Type*} {m0 : MeasurableSpace Ω} {μ : Measure Ω}
 `≤ m0`). It contains every measurable null set; augmenting a filtration by it
 supplies the **completeness** (null-set augmentation) needed to repair an
 a.e.-continuous modification into an everywhere-continuous adapted process. -/
-@[reducible] def nullsAlg (m0 : MeasurableSpace Ω) (μ : Measure Ω) : MeasurableSpace Ω :=
+@[expose, reducible] def nullsAlg (m0 : MeasurableSpace Ω) (μ : Measure Ω) : MeasurableSpace Ω :=
   MeasurableSpace.generateFrom {s | MeasurableSet[m0] s ∧ μ s = 0}
 
 lemma nullsAlg_le : nullsAlg m0 μ ≤ m0 :=
@@ -57,8 +62,8 @@ theorem condExp_sup_nulls [IsFiniteMeasure μ] {m₁ : MeasurableSpace Ω} (hm�
     {f : Ω → ℝ} (hf : Integrable f μ) :
     μ[f | m₁ ⊔ nullsAlg m0 μ] =ᵐ[μ] μ[f | m₁] := by
   have hm : m₁ ⊔ nullsAlg m0 μ ≤ m0 := sup_le hm₁ nullsAlg_le
-  haveI : SigmaFinite (μ.trim hm₁) := (isFiniteMeasure_trim hm₁).toSigmaFinite
-  haveI : SigmaFinite (μ.trim hm) := (isFiniteMeasure_trim hm).toSigmaFinite
+  have : SigmaFinite (μ.trim hm₁) := (isFiniteMeasure_trim hm₁).toSigmaFinite
+  have : SigmaFinite (μ.trim hm) := (isFiniteMeasure_trim hm).toSigmaFinite
   refine (ae_eq_condExp_of_forall_setIntegral_eq hm hf
     (fun s _ _ ↦ integrable_condExp.integrableOn) (fun s hs _ ↦ ?_)
     ((stronglyMeasurable_condExp.mono le_sup_left).aestronglyMeasurable)).symm
@@ -82,16 +87,19 @@ variable {Ω : Type*} {m0 : MeasurableSpace Ω} {μ : Measure Ω}
 augmentation) needed to repair the a.e.-continuous modification into an
 everywhere-continuous *adapted* process; right-continuity, the other half of the
 "usual conditions", is not added and not needed here. -/
-noncomputable def augFiltration (hBmeas : ∀ t, Measurable (B t)) : Filtration ℝ≥0 m0 :=
+@[expose]
+noncomputable def augFiltration (_hBmeas : ∀ t, Measurable (B t)) : Filtration ℝ≥0 m0 :=
   𝓕 ⊔ Filtration.const ℝ≥0 (nullsAlg m0 μ) nullsAlg_le
 
 omit [IsProbabilityMeasure μ] in
+omit [CommonItoIsometry.ForwardIndependent B 𝓕 μ] in
 @[simp] lemma augFiltration_apply (hBmeas : ∀ t, Measurable (B t)) (i : ℝ≥0) :
     augFiltration (𝓕 := 𝓕) (μ := μ) hBmeas i = 𝓕 i ⊔ nullsAlg m0 μ := rfl
 
 /-- The **everywhere-defined representative**: the continuous modification clamped to
 `[0,T]` via `min · T` (constant past `T`), zeroed off the good set `G`. On `G` it is the
 genuine continuous path; off the `μ`-null `Gᶜ` it is `0`. -/
+@[expose]
 noncomputable def itoLocalMod (G : Set Ω) (T t : ℝ≥0) (hBmeas : ∀ s, Measurable (B s))
     (φ : Lp ℝ 2 (trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBmeas)) (ω : Ω) : ℝ :=
   G.indicator (fun ω ↦ itoContinuousMod T hBmeas φ (min t T) ω) ω
@@ -100,9 +108,11 @@ noncomputable def itoLocalMod (G : Set Ω) (T t : ℝ≥0) (hBmeas : ∀ s, Meas
 representative.** There is a process `X : ℝ≥0 → Ω → ℝ` that (i) is a **modification** of
 the `L²` Itô process on the horizon — `X t =ᵐ itoProcessCLM T t φ` for every `t ≤ T`;
 (ii) has **everywhere**-continuous paths; (iii) is a genuine `Martingale` for the
-**null-augmented** Brownian filtration `augFiltration (𝓕 := 𝓕)` (the martingale property holds globally
+**null-augmented** Brownian filtration `augFiltration (𝓕 := 𝓕)`
+(the martingale property holds globally
 on `ℝ≥0`, the clamp `min · T` freezing it past `T`; only the modification clause (i) is
-horizon-scoped); and (iv) is `StronglyMeasurable[augFiltration (𝓕 := 𝓕) i]` at each `i` — the per-horizon
+horizon-scoped); and (iv) is `StronglyMeasurable[augFiltration (𝓕 := 𝓕) i]`
+at each `i` — the per-horizon
 adaptedness, exposed explicitly so the `[0,∞)` gluing arc can consume it. This upgrades the gate
 (`exists_continuous_modification_itoProcess`, an
 a.e.-continuous *modification*) to Degenne's local-martingale interface, whose `∀ ω, IsCadlag`
@@ -220,3 +230,5 @@ theorem exists_continuous_martingale_modification (T : ℝ≥0)
 
 end CommonItoContinuousVersion
 end LinearStochastic
+
+end

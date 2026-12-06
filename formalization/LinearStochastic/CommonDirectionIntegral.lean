@@ -2,12 +2,15 @@ module
 
 public import LinearStochastic.CommonItoMultichannel
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 noncomputable section
 namespace LinearStochastic.CommonDirectionIntegral
 open MeasureTheory ProbabilityTheory CommonItoCLM CommonItoL2
-open scoped NNReal BigOperators Topology
+open scoped _root_.NNReal _root_.BigOperators _root_.Topology
 variable {Ω ι : Type*} [mΩ : MeasurableSpace Ω] [Fintype ι]
   {μ : Measure Ω} [IsProbabilityMeasure μ] {𝓕 : Filtration ℝ≥0 mΩ}
   {W : ι → ℝ≥0 → Ω → ℝ} {B : ℝ≥0 → Ω → ℝ}
@@ -71,3 +74,5 @@ theorem integral_direction (T : ℝ≥0)
   exact simple_direction_Lp hW hWm hB hBm c hlinear V.1
 
 end LinearStochastic.CommonDirectionIntegral
+
+end

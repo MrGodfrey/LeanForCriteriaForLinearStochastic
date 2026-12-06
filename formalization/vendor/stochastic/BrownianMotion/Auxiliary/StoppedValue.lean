@@ -5,10 +5,9 @@ Authors: Etienne Marion
 -/
 module
 
-/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
+/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 
-public import BrownianMotion.Auxiliary.LimitProcess
+public import Mathlib.Probability.Process.LimitProcess
 public import BrownianMotion.StochasticIntegral.Cadlag
 public import Mathlib.Probability.Process.Stopping
 
@@ -60,11 +59,11 @@ noncomputable def stoppedValue' (X : ι → Ω → E) (τ : Ω → WithTop ι)
 @[simp]
 lemma stoppedValue'_of_eq_top (hτ : τ ω = ⊤) :
     𝓕.stoppedValue' X τ P ω = 𝓕.limitProcess X P ω := by
-  rw [stoppedValue', dif_pos hτ]
+  rw [stoppedValue', dite_eq_left hτ]
 
 lemma stoppedValue'_of_ne_top (hτ : τ ω ≠ ⊤) :
     𝓕.stoppedValue' X τ P ω = X ((τ ω).untop hτ) ω := by
-  rw [stoppedValue', dif_neg hτ]
+  rw [stoppedValue', dite_eq_right hτ]
 
 @[simp]
 lemma stoppedValue'_of_eq_coe (hτ : τ ω = t) :

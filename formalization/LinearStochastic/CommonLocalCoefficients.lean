@@ -3,17 +3,23 @@ module
 public import LinearStochastic.CommonDriftS2
 public import LinearStochastic.CommonLocalSolution
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.Filter
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! The actual matrix coefficient processes of the constructed local solution.
 Both the state and ordinary progressive controls are retained under the ambient
 space-time measure. Drift identities hold on one common probability-one set;
 no joint measurability is inferred merely from fixed-time modifications. -/
-set_option autoImplicit false
 noncomputable section
 namespace LinearStochastic.CommonLocalCoefficients
 open MeasureTheory ProbabilityTheory Set Filter
-open scoped NNReal ENNReal BigOperators
+open scoped _root_.NNReal _root_.ENNReal _root_.BigOperators
 open CommonVectorPicard CommonItoMultichannel CommonItoCLM CommonItoL2 CommonLocalSolution
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {𝓕 : Filtration ℝ≥0 mΩ}
@@ -29,7 +35,7 @@ theorem matrixAction_ae {κ ν : Type*} [Fintype κ] [Fintype ν]
     rw [ae_all_iff]
     intro b
     exact Lp.coeFn_smul (A a b) (X b)
-  apply ae_of_ae_trim 𝓕.predictable_le_prod
+  apply ae_of_ae_trim (predictable_le_prod 𝓕)
   filter_upwards [Lp.coeFn_fun_finsetSum Finset.univ (fun b ↦ A a b • X b),hmul] with z hs hm
   rw [hs]
   exact Finset.sum_congr rfl fun b _ ↦ hm b
@@ -48,7 +54,7 @@ theorem linearInput_ae {κ ν : Type*} [Fintype κ] [Fintype ν]
     rw [ae_all_iff]; exact hX
   have hv : ∀ᵐ z ∂(timeMeasure_T T).prod μ, ∀ b, u b z = v b z.1 z.2 := by
     rw [ae_all_iff]; exact hu
-  have hadd := ae_of_ae_trim 𝓕.predictable_le_prod
+  have hadd := ae_of_ae_trim (predictable_le_prod 𝓕)
     (Lp.coeFn_add (matrixAction T A X a) (matrixAction T B u a))
   filter_upwards [matrixAction_ae T A X a,matrixAction_ae T B u a,hadd,hx,hv] with z hA hB hs hx hv
   rw [hs,Pi.add_apply,hA,hB]
@@ -91,7 +97,7 @@ theorem noiseInput_actual (i₀ : ι) (T : ℝ≥0)
       fun z ↦ (∑ b, C i a b * stateProcess hWm i₀ T A B C D ξ u X b z.1 z.2) +
         ∑ b, D i a b * v b z.1 z.2 := by
   exact linearInput_ae T (C i) (D i) X u _ v
-    (fun b ↦ ae_of_ae_trim 𝓕.predictable_le_prod
+    (fun b ↦ ae_of_ae_trim (predictable_le_prod 𝓕)
       (fixedPoint_state_ae hW hWm hWc i₀ T A B C D ξ hξ hξ2 u X hX b)) hu a
 
 /-- The actual local matrix SDE equation on a single probability-one set.
@@ -113,16 +119,20 @@ theorem state_raw_integral_equation (i₀ : ι) (T : ℝ≥0)
   rw [ae_all_iff]
   intro a
   have hin := linearInput_ae T A B X u (stateProcess hWm i₀ T A B C D ξ u X) v
-    (fun b ↦ ae_of_ae_trim 𝓕.predictable_le_prod
+    (fun b ↦ ae_of_ae_trim (predictable_le_prod 𝓕)
       (fixedPoint_state_ae hW hWm hWc i₀ T A B C D ξ hξ hξ2 u X hX b)) hu a
   have hi := primitive_congr_spacetime T
     (f := fun s ω ↦ driftInput T A B u X a (s,ω))
-    (g := fun s ω ↦ (∑ b, A a b * stateProcess hWm i₀ T A B C D ξ u X b s ω) + ∑ b, B a b * v b s ω) hin
+    (g := fun s ω ↦ (∑ b, A a b * stateProcess hWm i₀ T A B C D ξ u X b s ω) +
+      ∑ b, B a b * v b s ω) hin
   have hd := CommonDriftS2.driftContinuousMod_indistinguishable T (hWm i₀) (driftInput T A B u X a)
   filter_upwards [hi,hd] with ω hi hd
   intro t ht
-  change ξ a ω + CommonDriftPredictable.driftContinuousMod T (hWm i₀) (driftInput T A B u X a) t ω + _ = _
+  change ξ a ω + CommonDriftPredictable.driftContinuousMod T (hWm i₀) (driftInput T A B u X a) t ω +
+    _ = _
   rw [hd t ht]
   rw [hi t ht]
 end Solution
 end LinearStochastic.CommonLocalCoefficients
+
+end

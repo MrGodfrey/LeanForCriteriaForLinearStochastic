@@ -3,7 +3,13 @@ module
 public import LinearStochastic.InitialExpectedProduct
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! The genuine SDE/BSDE pairing identity for actual integral solutions.
 An integral solution specifies actual Lebesgue/constructed Itô decompositions,
@@ -12,7 +18,7 @@ for arbitrary terminal data is not assumed proved by this conditional identity. 
 noncomputable section
 namespace LinearStochastic.LinearDuality
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel VectorItoProduct
 
 section Algebra
@@ -53,7 +59,8 @@ theorem observation_ae {ι : Type*} [Fintype ι]
     rw [ae_all_iff]
     exact fun i => (D i).adjoint.coeFn_compLp (Z i)
   filter_upwards [Lp.coeFn_add (B.adjoint.compLp Y) (∑ i, (D i).adjoint.compLp (Z i)),
-    B.adjoint.coeFn_compLp Y, Lp.coeFn_fun_finsetSum Finset.univ (fun i => (D i).adjoint.compLp (Z i)),hz]
+    B.adjoint.coeFn_compLp Y,
+      Lp.coeFn_fun_finsetSum Finset.univ (fun i => (D i).adjoint.compLp (Z i)),hz]
     with z ha hb hs hz
   simp only [Pi.add_apply] at ha
   rw [ha,hb,hs]
@@ -91,7 +98,7 @@ variable {Ω E U κ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [Is
 
 /-- Actual process determined by its initial value, Lebesgue drift and the
 constructed multi-channel vector Itô integral, in the manuscript's real clock. -/
-def integralState (T : ℝ≥0) (ξ : Ω → E)
+@[expose] def integralState (T : ℝ≥0) (ξ : Ω → E)
     (f : Lp E 2 (spacetimeMeasure 𝓕 μ T))
     (φ : ι → Lp E 2 (spacetimeMeasure 𝓕 μ T)) (s : ℝ) (ω : Ω) : E :=
   (∫ t in Ioc 0 s, f (t.toNNReal,ω)) + (ξ ω + vectorProcess b hW hWm T φ s.toNNReal ω)
@@ -201,7 +208,7 @@ theorem forward_backward_duality_real
     hξ hη hξ0 hη0 X Y u Z hX hY, predictable_inner_expectation]
   congr 1
   have hobs := observation_ae B D Y Z
-  have hamb := ae_of_ae_trim 𝓕.predictable_le_prod hobs
+  have hamb := ae_of_ae_trim (predictable_le_prod 𝓕) hobs
   have hreal := ((RealTimeBridge.toNNReal_measurePreserving T).prod
     (MeasurePreserving.id μ)).quasiMeasurePreserving.ae hamb
   have hswap := Measure.ae_ae_of_ae_prod
@@ -212,5 +219,6 @@ theorem forward_backward_duality_real
   filter_upwards [hω] with s hs
   exact congrArg (inner ℝ (u (s.toNNReal,ω))) hs
 end Processes
-#print axioms forward_backward_duality
 end LinearStochastic.LinearDuality
+
+end

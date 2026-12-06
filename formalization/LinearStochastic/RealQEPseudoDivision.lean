@@ -3,10 +3,11 @@ module
 public import Mathlib.Algebra.Polynomial.CancelLeads
 public import Mathlib.Algebra.Polynomial.EraseLead
 public import Mathlib.Algebra.Polynomial.Eval.Defs
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Tactic
 
-@[expose] public section
+public section
+
 
 /-!
 # Denominator-free polynomial reduction for a real QE construction
@@ -32,7 +33,7 @@ theorem exists_pseudodivision (P Q : R[X]) (hQ : Q ≠ 0) :
     refine ⟨1,P,0,by simp [he],?_⟩
     simpa only [degree_zero, bot_lt_iff_ne_bot, ne_eq, degree_eq_bot] using hQ
   · induction hn : P.natDegree using Nat.strong_induction_on generalizing P with
-    | h n ih =>
+    | ind n ih =>
       by_cases hsmall : P.degree < Q.degree
       · exact ⟨0,0,P,by simp,hsmall⟩
       · have hqp : Q.natDegree ≤ P.natDegree :=
@@ -73,7 +74,7 @@ theorem exists_even_pseudodivision (P Q : R[X]) (hQ : Q ≠ 0) :
 /-- Specializing a pseudo-division identity at a root of the divisor leaves the
 scaled dividend equal to the lower-degree remainder. -/
 theorem evaluate_even_remainder (P Q S T : R[X]) (k : ℕ)
-    (hid : (C Q.leadingCoeff)^(2*k)*P = Q*S+T)
+    (hid : (C Q.leadingCoeff) ^ (2 * k) * P = Q * S + T)
     (f : R →+* ℝ) (x : ℝ) (hroot : Q.eval₂ f x = 0) :
     (f Q.leadingCoeff)^(2*k)*P.eval₂ f x = T.eval₂ f x := by
   have h := congrArg (Polynomial.eval₂ f x) hid
@@ -82,7 +83,7 @@ theorem evaluate_even_remainder (P Q S T : R[X]) (k : ℕ)
 /-- Zero and strict-positive signs of the dividend at divisor roots are recoverable
 from the constructed lower-degree remainder, on the nonzero-leading-coefficient branch. -/
 theorem signs_of_even_remainder (P Q S T : R[X]) (k : ℕ)
-    (hid : (C Q.leadingCoeff)^(2*k)*P = Q*S+T)
+    (hid : (C Q.leadingCoeff) ^ (2 * k) * P = Q * S + T)
     (f : R →+* ℝ) (x : ℝ) (hroot : Q.eval₂ f x = 0)
     (hlead : f Q.leadingCoeff ≠ 0) :
     (P.eval₂ f x = 0 ↔ T.eval₂ f x = 0) ∧
@@ -113,8 +114,6 @@ theorem evaluate_eraseLead_of_leading_zero (P : R[X]) (f : R →+* ℝ) (x : ℝ
   simpa only [Polynomial.eval₂_add, Polynomial.eval₂_mul, Polynomial.eval₂_pow,
     Polynomial.eval₂_C, hlead, zero_mul, add_zero] using h
 
-#print axioms exists_sign_preserving_remainder
-#print axioms exists_even_pseudodivision
-#print axioms signs_of_even_remainder
-#print axioms evaluate_eraseLead_of_leading_zero
 end LinearStochastic.RealQEPseudoDivision
+
+end

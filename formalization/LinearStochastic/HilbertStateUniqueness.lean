@@ -2,15 +2,19 @@ module
 
 public import LinearStochastic.HilbertBrownianRealization
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! Uniqueness of the whole genuine Hilbert state class, not merely of its
 terminal value, under the original Brownian assumptions. -/
 noncomputable section
-set_option backward.isDefEq.respectTransparency false
 namespace LinearStochastic.HilbertStateUniqueness
 open MeasureTheory ProbabilityTheory
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel SectionLinearDuality HilbertLocalSolution
 open HilbertBrownianRealization LpOrthonormalCoordinates VectorItoProduct
 variable {Ω E U κ τ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -31,9 +35,9 @@ theorem state_unique (i₀ : ι) (T : ℝ≥0)
     (u : Lp U 2 (spacetimeMeasure 𝓕 μ T))
     (X Y : Lp E 2 (spacetimeMeasure 𝓕 μ T)) (XT YT : Ω → E)
     (hX : SectionIntegralSolution b (fun i => (hW i).toIsPreBrownianReal) hWm T ξ
-      (A.compLp X+B.compLp u) (fun i => (C i).compLp X+(D i).compLp u) X XT)
+      (A.compLp X + B.compLp u) (fun i => (C i).compLp X + (D i).compLp u) X XT)
     (hY : SectionIntegralSolution b (fun i => (hW i).toIsPreBrownianReal) hWm T ξ
-      (A.compLp Y+B.compLp u) (fun i => (C i).compLp Y+(D i).compLp u) Y YT) : X=Y := by
+      (A.compLp Y + B.compLp u) (fun i => (C i).compLp Y + (D i).compLp u) Y YT) : X=Y := by
   let q := coordinateSolution b c hW hWm i₀ T A B C D ξ hξ hξ2 u X XT hX
   let r := coordinateSolution b c hW hWm i₀ T A B C D ξ hξ hξ2 u Y YT hY
   have hp := CommonBrownianGlobal.global_unique hW hWm i₀ T
@@ -49,9 +53,11 @@ theorem state_unique (i₀ : ι) (T : ℝ≥0)
       (r.progressive j) (fun s hs => hp.mono (fun ω hω => hω j s hs))
     apply Lp.ext
     apply (Lp.stronglyMeasurable _).ae_eq_trim_of_stronglyMeasurable
-      𝓕.predictable_le_prod (Lp.stronglyMeasurable _)
+      (predictable_le_prod 𝓕) (Lp.stronglyMeasurable _)
     exact (q.representative j).trans (hm.trans (r.representative j).symm)
   exact (assemble_coordinates (mΛ:=𝓕.predictable) b X).symm.trans
     ((congrArg (assemble (mΛ:=𝓕.predictable) b) heq).trans
       (assemble_coordinates (mΛ:=𝓕.predictable) b Y))
 end LinearStochastic.HilbertStateUniqueness
+
+end

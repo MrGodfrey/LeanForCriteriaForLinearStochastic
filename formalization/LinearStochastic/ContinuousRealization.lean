@@ -3,7 +3,13 @@ module
 public import LinearStochastic.ContinuousSubspace
 public import LinearStochastic.VectorItoProduct
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! An explicit continuous path version of a predictable L² state, including
 its two separately specified endpoint values. This contains no equation or
@@ -11,7 +17,7 @@ controllability conclusion; actual SDE existence must construct this data. -/
 noncomputable section
 namespace LinearStochastic
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal
+open scoped _root_.NNReal
 open CommonItoMultichannel
 
 variable {Ω E : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
@@ -37,7 +43,7 @@ theorem path_mem (T : ℝ≥0) (hT : 0 < T) (ξ XT : Ω → E)
     (r : ContinuousRealization T ξ X XT) (V : Submodule ℝ E)
     (hX : ∀ᵐ z ∂spacetimeMeasure 𝓕 μ T, X z ∈ V) :
     ∀ᵐ ω ∂μ, ∀ t ∈ Icc 0 (T : ℝ), r.path t ω ∈ V := by
-  have hamb := ae_of_ae_trim 𝓕.predictable_le_prod hX
+  have hamb := ae_of_ae_trim (predictable_le_prod 𝓕) hX
   have hreal := ((RealTimeBridge.toNNReal_measurePreserving T).prod
     (MeasurePreserving.id μ)).quasiMeasurePreserving.ae hamb
   apply ContinuousSubspace.process_mem_subspace_every_time μ T (by exact_mod_cast hT) V
@@ -64,3 +70,5 @@ theorem endpoints_mem (T : ℝ≥0) (hT : 0 < T) (ξ XT : Ω → E)
     exact hp T ⟨T.coe_nonneg,le_rfl⟩
 end ContinuousRealization
 end LinearStochastic
+
+end

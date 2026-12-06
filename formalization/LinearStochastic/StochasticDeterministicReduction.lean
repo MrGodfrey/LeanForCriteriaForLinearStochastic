@@ -3,15 +3,17 @@ module
 public import LinearStochastic.PaperControlProperties
 public import LinearStochastic.AlgebraDeterministic
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! The zero-noise stochastic system has the precise Kalman reduction for
 AC, ANC and ENC, while arbitrary-random-target EC fails when n,m>0. -/
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.StochasticDeterministicReduction
 open MeasureTheory ProbabilityTheory
-open scoped NNReal
+open scoped _root_.NNReal
 open PaperControlProperties
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
   [IsProbabilityMeasure μ] [μ.IsComplete] {n r m : ℕ}
@@ -65,3 +67,5 @@ theorem not_exact (hn : 0 < n) (hm : 0 < m) (T : ℝ≥0) (hT : 0 < T)
   exact (Nat.mul_pos hm hn).ne' he.symm
 
 end LinearStochastic.StochasticDeterministicReduction
+
+end

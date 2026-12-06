@@ -3,14 +3,18 @@ module
 public import LinearStochastic.ContinuousDoobL2
 public import LinearStochastic.LinearDuality
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Continuous S² paths have continuous actual expected quadratic products.
 The dominating integrable function is the genuine squared path supremum. -/
 noncomputable section
 namespace LinearStochastic.ContinuousQuadraticExpectation
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace
+open scoped _root_.NNReal _root_.InnerProductSpace
 open ContinuousDoobL2
 variable {Ω E : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
   [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -33,7 +37,8 @@ theorem continuousOn_expected_product (T : ℝ≥0) (R : ℝ≥0 → Ω → E)
     calc
       ‖inner ℝ (A (R t ω)) (B (R t ω))‖ ≤ ‖A (R t ω)‖ * ‖B (R t ω)‖ := norm_inner_le_norm _ _
       _ ≤ (‖A‖ * ‖R t ω‖) * (‖B‖ * ‖R t ω‖) :=
-        mul_le_mul (A.le_opNorm _) (B.le_opNorm _) (norm_nonneg _) (mul_nonneg (norm_nonneg _) (norm_nonneg _))
+        mul_le_mul (A.le_opNorm _) (B.le_opNorm _) (norm_nonneg _)
+          (mul_nonneg (norm_nonneg _) (norm_nonneg _))
       _ = (‖A‖ * ‖B‖) * ‖R t ω‖^2 := by ring
       _ ≤ (‖A‖ * ‖B‖) * (pathSup R T ω)^2 :=
         mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) hs 2)
@@ -43,3 +48,5 @@ theorem continuousOn_expected_product (T : ℝ≥0) (R : ℝ≥0 → Ω → E)
     exact (A.continuous.comp_continuousOn hc).inner (B.continuous.comp_continuousOn hc)
 
 end LinearStochastic.ContinuousQuadraticExpectation
+
+end

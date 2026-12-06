@@ -5,15 +5,18 @@ public import LinearStochastic.KnownTargetGramian
 public import LinearStochastic.ProgressiveControlSection
 public import LinearStochastic.ZeroIntegralDrift
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! The Gramian last-interval construction is a genuine raw controlled
 solution, with ordinary progressive control and actual finite S² state. -/
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.KnownTargetSolution
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal
+open scoped _root_.NNReal
 open DeterministicGramianControl DelayedDeterministicState KnownTargetState
 open CommonItoMultichannel VectorItoProduct ProgressiveControlSection
 variable {Ω E U κ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -23,8 +26,8 @@ variable {Ω E U κ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [Is
   {W : ι → ℝ≥0 → Ω → ℝ} {𝓕 : Filtration ℝ≥0 mΩ}
   [∀ i, CommonItoIsometry.ForwardIndependent (W i) 𝓕 μ]
   (hW : ∀ i, IsPreBrownianReal (W i) μ) (hWm : ∀ i t, Measurable (W i t))
-  (A : E →L[ℝ] E) (B : U →L[ℝ] E) (a T : ℝ≥0) (ha : a<T)
-  (hK : ∀ v : E, (∀ k : ℕ, B.adjoint ((A.adjoint^k) v)=0) → v=0)
+  (A : E →L[ℝ] E) (B : U →L[ℝ] E) (a T : ℝ≥0) (ha : a < T)
+  (hK : ∀ v : E, (∀ k : ℕ, B.adjoint ((A.adjoint ^ k) v) = 0) → v = 0)
 
 omit b hW hWm [Fintype κ] [Fintype ι] [IsProbabilityMeasure μ] mΩ in
 /-- The actual exponential state reaches the given displacement exactly. -/
@@ -66,16 +69,19 @@ theorem exists_solution (x : E) (η : Ω → E)
   have hv2 := KnownTargetControl.memLp a T K ξ hcK hξ hξ2
   have hR := KnownTargetState.progressive A B K a x ξ hcK hξ
   have hRc : ∀ᵐ ω ∂μ, ContinuousOn (fun t => R t ω) (Iic T) :=
-    Filter.Eventually.of_forall (fun ω => (KnownTargetState.continuous A B K a x ξ hcK ω).continuousOn)
+    Filter.Eventually.of_forall (fun ω => (KnownTargetState.continuous A B K a x ξ hcK
+        ω).continuousOn)
   have hR2 := KnownTargetState.squareSup A B K a T x ξ hcK hξ hξ2
   obtain ⟨u,X,hu,hX⟩ := representatives T v R hv hv2 hR hRc hR2
   have hzeroX : (0 : E →L[ℝ] E).compLp X=0 := by
     apply Lp.ext
-    filter_upwards [(0 : E →L[ℝ] E).coeFn_compLp X,Lp.coeFn_zero E 2 (spacetimeMeasure 𝓕 μ T)] with z hf hz
+    filter_upwards [(0 : E →L[ℝ] E).coeFn_compLp X,Lp.coeFn_zero E 2 (spacetimeMeasure 𝓕 μ T)]
+        with z hf hz
     simp only [hf,hz,zero_apply,Pi.zero_apply]
   have hzerou : (0 : U →L[ℝ] E).compLp u=0 := by
     apply Lp.ext
-    filter_upwards [(0 : U →L[ℝ] E).coeFn_compLp u,Lp.coeFn_zero E 2 (spacetimeMeasure 𝓕 μ T)] with z hf hz
+    filter_upwards [(0 : U →L[ℝ] E).coeFn_compLp u,Lp.coeFn_zero E 2 (spacetimeMeasure 𝓕 μ T)]
+        with z hf hz
     simp only [hf,hz,zero_apply,Pi.zero_apply]
   have hn : (fun _ : ι => (0:E →L[ℝ] E).compLp X+(0:U →L[ℝ] E).compLp u)=fun _=>0 := by
     rw [hzeroX,hzerou,add_zero]
@@ -84,7 +90,8 @@ theorem exists_solution (x : E) (η : Ω → E)
     rw [hn]
     filter_upwards [ZeroIntegralDrift.vectorProcess_zero_ae (𝓕:=𝓕) b hW hWm T t] with ω hω
     rw [hω]
-    simpa only [Pi.zero_apply,add_zero,add_comm] using KnownTargetState.equation A B K a T x ξ hcK t ht ω
+    simpa only [Pi.zero_apply,add_zero,add_comm] using KnownTargetState.equation A B K a T x ξ hcK t
+        ht ω
   · intro ω
     have he := terminal A B a T ha hK x (ξ ω)
     change R T ω=(NormedSpace.exp ((T:ℝ) • A)) x+ξ ω at he
@@ -95,3 +102,5 @@ theorem exists_solution (x : E) (η : Ω → E)
   · exact KnownTargetControl.zero_prefix a T K ξ
 
 end LinearStochastic.KnownTargetSolution
+
+end

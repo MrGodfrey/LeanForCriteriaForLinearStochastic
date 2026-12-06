@@ -3,15 +3,19 @@ module
 public import LinearStochastic.CommonIntegralRestriction
 public import LinearStochastic.CommonSolutionFixedPoint
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Actual restriction and restart of continuous S² solution data. -/
-set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.CommonSolutionRestriction
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal ENNReal BigOperators
+open scoped _root_.NNReal _root_.ENNReal _root_.BigOperators
 open CommonItoL2 CommonItoCLM CommonVectorPicard CommonLocalSolution
 open CommonSolutionData CommonHorizonRestriction CommonShiftH2 CommonShiftSimple
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -31,7 +35,8 @@ theorem timeMap_S2 {𝓖 : Filtration ℝ≥0 mΩ} (s T : ℝ≥0) (φ : ℝ≥0
   apply h2.mono' (CommonStateS2.pathSup_measurableOn s hp.isStronglyProgressive.stronglyAdapted hcφ)
   filter_upwards [hc] with ω hω
   change |ContinuousDoobL2.pathSup (fun t ↦ R (φ t)) s ω| ≤ _
-  have hn : 0 ≤ ContinuousDoobL2.pathSup (fun t ↦ R (φ t)) s ω := Real.iSup_nonneg fun _ ↦ norm_nonneg _
+  have hn : 0 ≤ ContinuousDoobL2.pathSup (fun t ↦ R (φ t)) s ω :=
+    Real.iSup_nonneg fun _ ↦ norm_nonneg _
   rw [abs_of_nonneg hn]
   have hcomp : IsCompact (Iic T) := by rw [←Icc_bot]; exact isCompact_Icc
   have hb : BddAbove (range (fun t : Iic T ↦ ‖R t.val ω‖)) := by
@@ -47,6 +52,7 @@ variable {ι κ ν : Type*} [Fintype ι] [Fintype κ] [Fintype ν]
 
 /-- The actual prefix of any genuine solution is again a genuine solution,
 with unchanged raw paths and truly restricted predictable coefficients. -/
+@[expose]
 def prefixSolution (i₀ : ι) (a T : ℝ≥0) (ha : a ≤ T)
     (A : Matrix κ κ ℝ) (B : Matrix κ ν ℝ) (C : ι → Matrix κ κ ℝ) (D : ι → Matrix κ ν ℝ)
     (ξ : κ → Ω → ℝ) (u : ν → H2 𝓕 μ T) (q : Solution hW hWm T A B C D ξ u) :
@@ -61,12 +67,14 @@ def prefixSolution (i₀ : ι) (a T : ℝ≥0) (ha : a ≤ T)
       (show H2 𝓕 μ T →L[ℝ] H2 𝓕 μ a from restriction (hWm i₀) ha) M N q.X u b
   refine ⟨X,q.path,q.progressive,hc,?_,?_,q.initial,?_⟩
   · intro b
-    exact timeMap_S2 a T id (q.path b) (fun _ ht ↦ ht.trans ha) (q.progressive b) (q.continuous b) (hc b) (q.squareSup b)
+    exact timeMap_S2 a T id (q.path b) (fun _ ht ↦ ht.trans ha) (q.progressive b) (q.continuous b)
+      (hc b) (q.squareSup b)
   · intro b
     have hm : (timeMeasure_T a).prod μ ≤ (timeMeasure_T T).prod μ :=
-      Measure.prod_mono (Measure.restrict_mono (show Ioc (0:ℝ≥0) a ⊆ Ioc 0 T from fun _ ht ↦ ⟨ht.1,ht.2.trans ha⟩) le_rfl) le_rfl
+      Measure.prod_mono (Measure.restrict_mono (show Ioc (0:ℝ≥0) a ⊆ Ioc 0 T from fun _ ht ↦ ⟨ht.1,
+          ht.2.trans ha⟩) le_rfl) le_rfl
     have hh : (X b : ℝ≥0 × Ω → ℝ) =ᵐ[(timeMeasure_T a).prod μ] (q.X b) :=
-      ae_of_ae_trim 𝓕.predictable_le_prod (restriction_ae (hWm i₀) ha (q.X b))
+      ae_of_ae_trim (predictable_le_prod 𝓕) (restriction_ae (hWm i₀) ha (q.X b))
     exact hh.trans ((q.representative b).filter_mono (ae_mono hm))
   · intro b
     have he := CommonIntegralRestriction.restrict_equation hW hWm i₀ a T ha (ξ b)
@@ -78,7 +86,8 @@ def prefixSolution (i₀ : ι) (a T : ℝ≥0) (ha : a ≤ T)
 
 /-- The actual shifted solution retains its original endpoint as initial state,
 its actual translated H² coordinates, and continuous S² paths. -/
-def shifted (a δ T : ℝ≥0) (h : a+δ ≤ T)
+@[expose]
+def shifted (a δ T : ℝ≥0) (h : a + δ ≤ T)
     (A : Matrix κ κ ℝ) (B : Matrix κ ν ℝ) (C : ι → Matrix κ κ ℝ) (D : ι → Matrix κ ν ℝ)
     (ξ : κ → Ω → ℝ) (u : ν → H2 𝓕 μ T) (q : Solution hW hWm T A B C D ξ u) :
     Solution (𝓕:=CommonTimeShift.filtration 𝓕 a)
@@ -95,14 +104,16 @@ def shifted (a δ T : ℝ≥0) (h : a+δ ≤ T)
       shiftCLM a δ T h (driftInput T M N u q.X b) =
       driftInput δ M N (fun c ↦ shiftCLM a δ T h (u c)) X b :=
     CommonPastedClasses.map_linearInput δ T
-      (show H2 𝓕 μ T →L[ℝ] H2 (CommonTimeShift.filtration 𝓕 a) μ δ from shiftCLM a δ T h) M N q.X u b
+      (show H2 𝓕 μ T →L[ℝ] H2 (CommonTimeShift.filtration 𝓕 a) μ δ from shiftCLM a δ T h) M N q.X u
+          b
   refine ⟨X,R,hp,hc,?_,?_,?_,?_⟩
   · intro b
     exact timeMap_S2 δ T (fun t ↦ a+t) (q.path b) hm (hp b) (q.continuous b) (hc b) (q.squareSup b)
   · intro b
     exact (shift_ae a δ T h (q.X b)).trans (pull_ae a δ T h (q.representative b))
   · intro b
-    exact Filter.Eventually.of_forall (fun ω ↦ by change q.path b (a+0) ω = q.path b a ω; rw [add_zero])
+    exact Filter.Eventually.of_forall (fun ω ↦ by change q.path b (a+0) ω =
+      q.path b a ω; rw [add_zero])
   · intro b
     have he := CommonIntegralRestriction.shift_equation hW hWm a δ T h (ξ b)
       (driftInput T A B u q.X b) (fun i ↦ noiseInput T C D u q.X i b) (q.path b) (q.equation b)
@@ -111,3 +122,5 @@ def shifted (a δ T : ℝ≥0) (h : a+δ ≤ T)
     · funext i
       exact (hec (C i) (D i) b).symm
 end LinearStochastic.CommonSolutionRestriction
+
+end

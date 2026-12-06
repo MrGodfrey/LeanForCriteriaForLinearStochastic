@@ -4,14 +4,17 @@ public import LinearStochastic.HilbertGlobalSolution
 public import LinearStochastic.InvariantSolutionLift
 public import LinearStochastic.ZeroObservationSeparation
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! Genuinely constructed invariant obstructions on every prescribed finite
 horizon, using the actual globally pasted forward SDE solution. -/
 noncomputable section
 namespace LinearStochastic.GlobalInvariantObstruction
 open MeasureTheory ProbabilityTheory
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel SectionLinearDuality InvariantAdjointDynamics
 open ZeroObservationFlag HilbertLocalSolution
 open HilbertGlobalSolution
@@ -43,7 +46,8 @@ theorem exists_zero_observation (i₀ : ι) (T : ℝ≥0)
   obtain ⟨d⟩ := exists_terminal_dynamics s
   let bV := stdOrthonormalBasis ℝ V
   let c := stdOrthonormalBasis ℝ ℝ
-  obtain ⟨Q,QT,hQ,hQT,_⟩ := HilbertGlobalSolution.exists_section_solution bV c hW hWm hWc i₀ T d.drift
+  obtain ⟨Q,QT,hQ,hQT,_⟩ :=
+    HilbertGlobalSolution.exists_section_solution bV c hW hWm hWc i₀ T d.drift
     (0 : ℝ →L[ℝ] V) d.diffusion (fun _ => (0 : ℝ →L[ℝ] V))
     (fun _ => v₀) stronglyMeasurable_const (memLp_const v₀)
     (0 : Lp ℝ 2 (spacetimeMeasure 𝓕 μ T))
@@ -53,7 +57,8 @@ theorem exists_zero_observation (i₀ : ι) (T : ℝ≥0)
   have hback := InvariantSolutionLift.backward_solution A B C D V d bV b hW hWm T
     (fun _ => v₀) QT Q hQ
   refine ⟨v,hv0,(fun ω => (QT ω : E)),V.subtypeL.comp_memLp' hQT,
-    V.subtypeL.compLp Q,InvariantSolutionLift.liftedNoise (mΛ := 𝓕.predictable) A B C D V d Q,hback,?_⟩
+    V.subtypeL.compLp Q,InvariantSolutionLift.liftedNoise (mΛ :=
+      𝓕.predictable) A B C D V d Q,hback,?_⟩
   exact InvariantSolutionLift.observation_zero (mΛ := 𝓕.predictable) A B C D V d Q
 
 include hWc in
@@ -101,5 +106,6 @@ theorem nonempty_separated_forward_family {τ : Type*} [Fintype τ]
     A B C D (fun _ => v) stronglyMeasurable_const (memLp_const v) u
   exact ⟨X,XT,hXT,hX⟩
 
-#print axioms positive_horizon_separation
 end LinearStochastic.GlobalInvariantObstruction
+
+end

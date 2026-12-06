@@ -3,7 +3,11 @@ module
 public import LinearStochastic.SubspaceIntegralSolution
 public import LinearStochastic.ContinuousRealization
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! The genuine zero-observation induction into the paper's obstruction flag.
 The inputs are an actual backward integral solution and its actual continuous
@@ -11,7 +15,7 @@ path version. Existence for an arbitrary terminal datum is not presumed here. -/
 noncomputable section
 namespace LinearStochastic.ZeroObservationFlag
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel LinearDuality SectionLinearDuality
 
 variable {Ω E U κ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -20,7 +24,7 @@ variable {Ω E U κ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [Is
   [Fintype κ] [Fintype ι]
 
 /-- Precisely the adjoints of the original forward coefficients. -/
-def coefficients (A : E →L[ℝ] E) (B : U →L[ℝ] E)
+@[expose] def coefficients (A : E →L[ℝ] E) (B : U →L[ℝ] E)
     (C : ι → E →L[ℝ] E) (D : ι → U →L[ℝ] E) :
     AdjointCoefficients (𝕜 := ℝ) (E := E) (U := U) (ι := ι) :=
   ⟨A.adjoint.toLinearMap,B.adjoint.toLinearMap,
@@ -104,5 +108,6 @@ theorem terminal_zero_of_flag_bot
   change ∀ᵐ ω ∂μ, YT ω = 0
   simpa only [hflag,Submodule.mem_bot,Pi.zero_apply] using hend
 
-#print axioms terminal_zero_of_flag_bot
 end LinearStochastic.ZeroObservationFlag
+
+end

@@ -4,17 +4,19 @@ public import LinearStochastic.ConeBlocks
 public import LinearStochastic.PositiveDual
 public import LinearStochastic.InputStructure
 
-@[expose] public section
+public section
+
+open _root_.InnerProductSpace
 noncomputable section
 namespace LinearStochastic.LMICoefficients
-open scoped BigOperators
+open scoped _root_.BigOperators
 open ConeBlocks
 variable {E U ι : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E] [NormedAddCommGroup U] [InnerProductSpace ℝ U]
   [FiniteDimensional ℝ U] [Fintype ι] [DecidableEq ι]
 
 /-- Put a linear map in the indicated block, all other blocks being zero. -/
-def liftBlock (i j : ι) (T : E →ₗ[ℝ] E) : BlockSpace E ι →ₗ[ℝ] BlockSpace E ι :=
+@[expose] def liftBlock (i j : ι) (T : E →ₗ[ℝ] E) : BlockSpace E ι →ₗ[ℝ] BlockSpace E ι :=
   (inject i).comp (T.comp (project j))
 
 theorem liftBlock_adjoint (i j : ι) (T : E →ₗ[ℝ] E) :
@@ -22,17 +24,19 @@ theorem liftBlock_adjoint (i j : ι) (T : E →ₗ[ℝ] E) :
   simp [liftBlock, LinearMap.adjoint_comp, inject_adjoint, project_adjoint,
     LinearMap.comp_assoc]
 
-theorem trace_liftBlock (Z : BlockSpace E ι →ₗ[ℝ] BlockSpace E ι)
+omit [Fintype ι] in
+theorem trace_liftBlock [Finite ι] (Z : BlockSpace E ι →ₗ[ℝ] BlockSpace E ι)
     (i j : ι) (T : E →ₗ[ℝ] E) :
     LinearMap.trace ℝ (BlockSpace E ι) (Z.comp (liftBlock i j T)) =
       LinearMap.trace ℝ E ((block Z j i).comp T) := by
+  let := Fintype.ofFinite ι
   unfold liftBlock block
   simp only [← LinearMap.comp_assoc]
   rw [LinearMap.trace_comp_comm']
   congr 1
 
 /-- The actual manuscript LMI, indexed by a state block and all noise blocks. -/
-def lmi (A : E →ₗ[ℝ] E) (B : U →ₗ[ℝ] E) (C : ι → E →ₗ[ℝ] E)
+@[expose] def lmi (A : E →ₗ[ℝ] E) (B : U →ₗ[ℝ] E) (C : ι → E →ₗ[ℝ] E)
     (D : ι → U →ₗ[ℝ] E) (ρ : ℝ) (P : E →ₗ[ℝ] E) (K : E →ₗ[ℝ] U) :
     BlockSpace E (Option ι) →ₗ[ℝ] BlockSpace E (Option ι) :=
   liftBlock none none (A.comp P + P.comp A.adjoint + B.comp K + K.adjoint.comp B.adjoint + ρ • P) +
@@ -40,17 +44,24 @@ def lmi (A : E →ₗ[ℝ] E) (B : U →ₗ[ℝ] E) (C : ι → E →ₗ[ℝ] E)
     liftBlock none (some i) (((C i).comp P + (D i).comp K).adjoint) -
     liftBlock (some i) (some i) P)
 
-theorem liftBlock_add (i j : ι) (S T : E →ₗ[ℝ] E) :
+omit [Fintype ι] in
+omit [FiniteDimensional ℝ E] in
+theorem liftBlock_add [Finite ι] (i j : ι) (S T : E →ₗ[ℝ] E) :
     liftBlock i j (S + T) = liftBlock i j S + liftBlock i j T := by
+  let := Fintype.ofFinite ι
   apply LinearMap.ext
   intro x
-  simp only [liftBlock, LinearMap.comp_apply, LinearMap.add_apply, LinearMap.smul_apply, map_add, map_smul]
+  simp only [liftBlock, LinearMap.comp_apply, LinearMap.add_apply, map_add]
 
-theorem liftBlock_smul (i j : ι) (c : ℝ) (T : E →ₗ[ℝ] E) :
+omit [Fintype ι] in
+omit [FiniteDimensional ℝ E] in
+theorem liftBlock_smul [Finite ι] (i j : ι) (c : ℝ) (T : E →ₗ[ℝ] E) :
     liftBlock i j (c • T) = c • liftBlock i j T := by
+  let := Fintype.ofFinite ι
   apply LinearMap.ext
   intro x
-  simp only [liftBlock, LinearMap.comp_apply, LinearMap.add_apply, LinearMap.smul_apply, map_add, map_smul]
+  simp only [liftBlock, LinearMap.comp_apply, LinearMap.smul_apply,
+    map_smul]
 
 theorem lmi_symmetric (A : E →ₗ[ℝ] E) (B : U →ₗ[ℝ] E) (C : ι → E →ₗ[ℝ] E)
     (D : ι → U →ₗ[ℝ] E) (ρ : ℝ) (P : E →ₗ[ℝ] E) (hP : P.IsSymmetric)
@@ -69,7 +80,7 @@ theorem lmi_symmetric (A : E →ₗ[ℝ] E) (B : U →ₗ[ℝ] E) (C : ι → E 
 end LinearStochastic.LMICoefficients
 
 namespace LinearStochastic.LMICoefficients
-open scoped BigOperators
+open scoped _root_.BigOperators
 open ConeBlocks
 variable {E U ι : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E] [NormedAddCommGroup U] [InnerProductSpace ℝ U]
@@ -89,16 +100,19 @@ theorem trace_comp_adjoint (S T : E →ₗ[ℝ] E) :
   rw [← trace_adjoint (S.comp T.adjoint), LinearMap.adjoint_comp,
     LinearMap.adjoint_adjoint, LinearMap.trace_comp_comm']
 
+omit [FiniteDimensional ℝ E] in
 theorem trace_comp_add (Q S T : E →ₗ[ℝ] E) :
     LinearMap.trace ℝ E (Q.comp (S+T)) =
       LinearMap.trace ℝ E (Q.comp S) + LinearMap.trace ℝ E (Q.comp T) := by
   rw [LinearMap.comp_add, map_add]
 
+omit [FiniteDimensional ℝ E] in
 theorem trace_comp_sub (Q S T : E →ₗ[ℝ] E) :
     LinearMap.trace ℝ E (Q.comp (S-T)) =
       LinearMap.trace ℝ E (Q.comp S) - LinearMap.trace ℝ E (Q.comp T) := by
   rw [LinearMap.comp_sub, map_sub]
 
+omit [FiniteDimensional ℝ E] [DecidableEq ι] in
 theorem trace_comp_sum (Q : E →ₗ[ℝ] E) (T : ι → E →ₗ[ℝ] E) :
     LinearMap.trace ℝ E (Q.comp (∑ i, T i)) =
       ∑ i, LinearMap.trace ℝ E (Q.comp (T i)) := by
@@ -130,7 +144,7 @@ theorem trace_lmi_blocks
 end LinearStochastic.LMICoefficients
 
 namespace LinearStochastic.LMICoefficients
-open scoped BigOperators
+open scoped _root_.BigOperators
 open ConeBlocks
 variable {E U ι : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E] [NormedAddCommGroup U] [InnerProductSpace ℝ U]
@@ -143,7 +157,8 @@ theorem lmi_add (P Q : E →ₗ[ℝ] E) (K L : E →ₗ[ℝ] U) :
   apply LinearMap.ext
   intro x
   simp only [lmi, liftBlock, LinearMap.add_apply, LinearMap.sub_apply, LinearMap.comp_apply,
-    LinearMap.sum_apply, LinearMap.smul_apply, LinearMap.adjoint_comp, map_add, map_sub, map_sum, map_smul, smul_add,
+    LinearMap.sum_apply, LinearMap.smul_apply, LinearMap.adjoint_comp, map_add,
+      map_smul, smul_add,
     Finset.sum_add_distrib, Finset.sum_sub_distrib]
   abel
 
@@ -152,10 +167,12 @@ theorem lmi_smul (P : E →ₗ[ℝ] E) (K : E →ₗ[ℝ] U) (c : ℝ) :
   apply LinearMap.ext
   intro x
   simp only [lmi, liftBlock, LinearMap.add_apply, LinearMap.sub_apply, LinearMap.comp_apply,
-    LinearMap.sum_apply, LinearMap.smul_apply, LinearMap.adjoint_comp, map_add, map_sub, map_sum, map_smul, smul_add,
+    LinearMap.sum_apply, LinearMap.smul_apply, LinearMap.adjoint_comp, map_add,
+      map_smul, smul_add,
     smul_sub, Finset.smul_sum, smul_comm ρ c]
 
 /-- The actual LMI as a linear map into the space of symmetric operators. -/
+@[expose]
 def lmiMap : (selfAdjoint (E →L[ℝ] E) × (E →ₗ[ℝ] U)) →ₗ[ℝ]
     selfAdjoint (BlockSpace E (Option ι) →L[ℝ] BlockSpace E (Option ι)) where
   toFun p := (lmi_symmetric A B C D ρ p.1.val.toLinearMap
@@ -172,7 +189,7 @@ def lmiMap : (selfAdjoint (E →L[ℝ] E) × (E →ₗ[ℝ] U)) →ₗ[ℝ]
 end LinearStochastic.LMICoefficients
 
 namespace LinearStochastic.LMICoefficients
-open scoped BigOperators
+open scoped _root_.BigOperators
 open ConeBlocks
 variable {E U ι : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E] [NormedAddCommGroup U] [InnerProductSpace ℝ U]
@@ -197,6 +214,7 @@ theorem trace_control_pair (Q : E →ₗ[ℝ] E) (hQ : Q.IsSymmetric)
   rw [LinearMap.trace_comp_comm', LinearMap.comp_assoc]
 
 /-- State coefficient obtained by varying the symmetric Lyapunov variable. -/
+@[expose]
 def stateCoefficient
     (Z : BlockSpace E (Option ι) →ₗ[ℝ] BlockSpace E (Option ι))
     (A : E →ₗ[ℝ] E) (C : ι → E →ₗ[ℝ] E) (ρ : ℝ) : E →ₗ[ℝ] E :=
@@ -205,21 +223,25 @@ def stateCoefficient
       (block Z (some i) none).adjoint.comp (C i)) - ∑ i, block Z (some i) (some i)
 
 /-- Input coefficient obtained by varying the full rectangular control variable. -/
+@[expose]
 def inputCoefficient
     (Z : BlockSpace E (Option ι) →ₗ[ℝ] BlockSpace E (Option ι))
     (B : U →ₗ[ℝ] E) (D : ι → U →ₗ[ℝ] E) : E →ₗ[ℝ] U :=
   B.adjoint.comp (block Z none none) + ∑ i, (D i).adjoint.comp (block Z (some i) none)
 
+omit [FiniteDimensional ℝ E] in
 theorem trace_add_comp (Q S T : E →ₗ[ℝ] E) :
     LinearMap.trace ℝ E ((Q+S).comp T) =
       LinearMap.trace ℝ E (Q.comp T) + LinearMap.trace ℝ E (S.comp T) := by
   rw [LinearMap.add_comp, map_add]
 
+omit [FiniteDimensional ℝ E] in
 theorem trace_sub_comp (Q S T : E →ₗ[ℝ] E) :
     LinearMap.trace ℝ E ((Q-S).comp T) =
       LinearMap.trace ℝ E (Q.comp T) - LinearMap.trace ℝ E (S.comp T) := by
   rw [LinearMap.sub_comp, map_sub]
 
+omit [FiniteDimensional ℝ E] [DecidableEq ι] in
 theorem trace_sum_comp (Q : ι → E →ₗ[ℝ] E) (T : E →ₗ[ℝ] E) :
     LinearMap.trace ℝ E ((∑ i, Q i).comp T) =
       ∑ i, LinearMap.trace ℝ E ((Q i).comp T) := by
@@ -242,7 +264,7 @@ theorem stateCoefficient_symmetric
 end LinearStochastic.LMICoefficients
 
 namespace LinearStochastic.LMICoefficients
-open scoped BigOperators
+open scoped _root_.BigOperators
 open ConeBlocks
 variable {E U ι : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E] [NormedAddCommGroup U] [InnerProductSpace ℝ U]
@@ -284,7 +306,7 @@ theorem trace_lmi_coefficients
 end LinearStochastic.LMICoefficients
 
 namespace LinearStochastic.LMICoefficients
-open scoped BigOperators
+open scoped _root_.BigOperators
 open InnerProductSpace ConeBlocks
 variable {E U ι : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E] [NormedAddCommGroup U] [InnerProductSpace ℝ U]
@@ -369,10 +391,9 @@ theorem arbitrary_rate_feasible
 
 end LinearStochastic.LMICoefficients
 
-#print axioms LinearStochastic.LMICoefficients.arbitrary_rate_feasible
 
 namespace LinearStochastic.LMICoefficients
-open scoped BigOperators
+open scoped _root_.BigOperators
 open InnerProductSpace ConeBlocks
 variable {E U ι : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E] [NormedAddCommGroup U] [InnerProductSpace ℝ U]
@@ -382,13 +403,23 @@ theorem lmi_noise_diagonal (A : E →ₗ[ℝ] E) (B : U →ₗ[ℝ] E) (C : ι �
     (D : ι → U →ₗ[ℝ] E) (ρ : ℝ) (P : E →ₗ[ℝ] E) (K : E →ₗ[ℝ] U) (i : ι) :
     block (lmi A B C D ρ P K) (some i) (some i) = -P := by
   ext x
-  simp [block, lmi, liftBlock, project, inject]
+  simp only [block, project, lmi, liftBlock, inject, map_add, LinearMap.adjoint_comp,
+    Finset.sum_sub_distrib, LinearMap.coe_comp, LinearMap.coe_add, LinearEquiv.coe_coe,
+    LinearMap.coe_single, LinearMap.coe_smul, Function.comp_apply, WithLp.linearEquiv_symm_apply,
+    AddEquiv.toEquiv_eq_coe, Equiv.invFun_as_coe, AddEquiv.coe_toEquiv_symm,
+    WithLp.addEquiv_symm_apply, PiLp.toLp_single, Pi.add_apply, PiLp.projₗ_apply, ne_eq,
+    reduceCtorEq, not_false_eq_true, PiLp.single_eq_of_ne, map_zero, add_zero, Pi.smul_apply,
+    smul_zero, Pi.single_zero, LinearMap.sub_apply, LinearMap.coe_sum,
+    Finset.sum_apply, PiLp.single_apply, Option.some.injEq, zero_add, PiLp.sub_apply,
+    WithLp.ofLp_sum, PiLp.ofLp_single, Pi.single_eq_of_ne, Finset.sum_const_zero, zero_sub,
+    LinearMap.neg_apply, neg_inj]
   rw [Finset.sum_eq_single i]
   · simp
   · intro j _ hji
     simp [hji]
   · simp
 
+omit [FiniteDimensional ℝ E] in
 theorem inject_norm (i : ι) (x : E) : ‖inject i x‖ = ‖x‖ := by
   simp [inject]
 
@@ -413,4 +444,5 @@ theorem positive_lyapunov_of_negative_lmi [Nonempty ι]
 
 end LinearStochastic.LMICoefficients
 
-#print axioms LinearStochastic.LMICoefficients.positive_lyapunov_of_negative_lmi
+
+end

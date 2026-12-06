@@ -4,18 +4,19 @@ public import LinearStochastic.CommonBrownianGlobal
 public import LinearStochastic.UsualVersionFiltration
 public import LinearStochastic.JointUsualIndependence
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Actual global controlled SDEs on the usual augmentation of the original
 joint Brownian natural filtration. Brownian paths need only be almost surely
 continuous; all repaired-driver and filtration identifications are proved. -/
-set_option autoImplicit false
-set_option maxHeartbeats 1200000
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.JointUsualBrownianGlobal
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal ENNReal BigOperators
+open scoped _root_.NNReal _root_.ENNReal _root_.BigOperators
 open CommonVectorPicard CommonSolutionData CommonBrownianRepair
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
   [IsProbabilityMeasure μ] [μ.IsComplete] {ι κ ν : Type*} [Fintype ι] [Fintype κ] [Fintype ν]
@@ -55,7 +56,8 @@ theorem pairForward (i j : ι) :
     (repaired_independent hW hInd) (repaired_continuous hW) i j
   have he := UsualVersionFiltration.repaired_usual_eq hWm hW
   rw [he]
-  exact UsualVersionFiltration.pairForward_congr hp ((hW i).mk_ae_forall_eq) ((hW j).mk_ae_forall_eq)
+  exact UsualVersionFiltration.pairForward_congr hp ((hW i).mk_ae_forall_eq)
+    ((hW j).mk_ae_forall_eq)
 
 /-- Global existence on the paper's actual usual Brownian filtration, for
 ordinary progressive controls on the original complete probability space. -/
@@ -73,7 +75,8 @@ theorem exists_global_progressive_control (i₀ : ι) (T : ℝ≥0)
       Nonempty (Solution (fun i ↦ (hW i).toIsPreBrownianReal) hWm T A B C D ξ u) := by
   letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
       (JointUsualNatural.usual (μ:=μ) W hWm) μ := coordinateForward hW hWm hInd
-  choose u hu using fun b ↦ ProgressivePredictable.exists_predictable_Lp_of_progressive μ (hv b) T 2 (hv2 b)
+  choose u hu using fun b ↦ ProgressivePredictable.exists_predictable_Lp_of_progressive μ (hv b) T 2
+      (hv2 b)
   exact ⟨u,hu,CommonBrownianGlobal.exists_global hW hWm i₀ T A B C D ξ hξ hξ2 u⟩
 
 /-- Actual full-horizon pathwise uniqueness on the same usual filtration. -/
@@ -90,3 +93,5 @@ theorem global_unique (i₀ : ι) (T : ℝ≥0)
       (JointUsualNatural.usual (μ:=μ) W hWm) μ := coordinateForward hW hWm hInd
   exact CommonBrownianGlobal.global_unique hW hWm i₀ T A B C D ξ hξ hξ2 u
 end LinearStochastic.JointUsualBrownianGlobal
+
+end

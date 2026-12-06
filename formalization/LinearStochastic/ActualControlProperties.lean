@@ -3,7 +3,10 @@ module
 public import LinearStochastic.GlobalInvariantObstruction
 public import LinearStochastic.ActualApproximation
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! Controllability properties stated with the original controlled integral
  equation, rather than an abstract terminal map. These definitions quantify
@@ -12,7 +15,7 @@ public import LinearStochastic.ActualApproximation
 noncomputable section
 namespace LinearStochastic.ActualControlProperties
 open MeasureTheory ProbabilityTheory
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel SectionLinearDuality
 
 variable {Ω E U κ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -27,27 +30,32 @@ variable {Ω E U κ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [Is
 
 /-- Actual original equation from a deterministic initial state, with an L²
 terminal variable and a predictable L² control. -/
+@[expose]
 def ControlledTerminal (v : E) (u : Lp U 2 (spacetimeMeasure 𝓕 μ T))
     (X : Lp E 2 (spacetimeMeasure 𝓕 μ T)) (XT : Lp E 2 μ) : Prop :=
   SectionIntegralSolution b hW hWm T (fun _ => v) (A.compLp X+B.compLp u)
     (fun i => (C i).compLp X+(D i).compLp u) X XT
 
 /-- Approximate controllability with all original F_T-measurable L² targets. -/
+@[expose]
 def Approximate : Prop :=
   ∀ (v : E) (η : Lp E 2 μ), AEStronglyMeasurable[𝓕 T] η μ → ∀ ε : ℝ, 0 < ε →
     ∃ u X XT, ControlledTerminal (𝓕:=𝓕) b hW hWm T A B C D v u X XT ∧ ‖XT-η‖^2 < ε
 
 /-- Approximate null controllability for every deterministic initial state. -/
+@[expose]
 def ApproximateNull : Prop :=
   ∀ (v : E) (ε : ℝ), 0 < ε →
     ∃ u X XT, ControlledTerminal (𝓕:=𝓕) b hW hWm T A B C D v u X XT ∧ ‖XT‖^2 < ε
 
 /-- Exact controllability; equality in L² is almost-sure terminal equality. -/
+@[expose]
 def Exact : Prop :=
   ∀ (v : E) (η : Lp E 2 μ), AEStronglyMeasurable[𝓕 T] η μ →
     ∃ u X, ControlledTerminal (𝓕:=𝓕) b hW hWm T A B C D v u X η
 
 /-- Exact null controllability by a genuine predictable finite-energy control. -/
+@[expose]
 def ExactNull : Prop :=
   ∀ v : E, ∃ u X, ControlledTerminal (𝓕:=𝓕) b hW hWm T A B C D v u X 0
 
@@ -117,3 +125,5 @@ theorem approximate_of_dense [𝓕.IsComplete μ] {τ : Type*} [Fintype τ]
     (fun _ => v) stronglyMeasurable_const (memLp_const v) η hη ε hε
 
 end LinearStochastic.ActualControlProperties
+
+end

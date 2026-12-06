@@ -5,20 +5,24 @@ public import LinearStochastic.HilbertRestartUniqueness
 public import LinearStochastic.ShiftedFeedbackWindows
 public import LinearStochastic.HilbertSwitchingUniqueness
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Actual Hilbert uniqueness of the delayed singular feedback equation. Both controls
 are permitted to differ; their literal raw feedback identities are converted to
 actual zero-prefix and window classes; proved SDE uniqueness identifies the states. -/
-set_option autoImplicit false
-set_option maxHeartbeats 2000000
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.HilbertDelayedSwitchingUniqueness
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoCLM CommonItoMultichannel CommonVectorPicard CommonLocalSolution
-open LpOrthonormalCoordinates VectorItoProduct LinearDuality SectionLinearDuality HilbertLocalSolution
+open LpOrthonormalCoordinates VectorItoProduct LinearDuality SectionLinearDuality
+    HilbertLocalSolution
 open HilbertSectionCoordinates HilbertBrownianRealization HilbertRestartUniqueness SwitchingTimeMesh
 variable {Ω E U κ τ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
@@ -33,34 +37,44 @@ variable {Ω E U κ τ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} 
   (ξ : Ω → E) (hξ : StronglyMeasurable[𝓕 0] ξ) (hξ2 : MemLp ξ 2 μ)
   (u v : Lp U 2 (spacetimeMeasure 𝓕 μ T)) (X Y : Lp E 2 (spacetimeMeasure 𝓕 μ T))
   (XT YT : Ω → E)
-  (hX : SectionIntegralSolution b (fun i => (hW i).toIsPreBrownianReal) hWm T ξ (A.compLp X+B.compLp u)
-    (fun i => (C i).compLp X+(D i).compLp u) X XT)
-  (hY : SectionIntegralSolution b (fun i => (hW i).toIsPreBrownianReal) hWm T ξ (A.compLp Y+B.compLp v)
-    (fun i => (C i).compLp Y+(D i).compLp v) Y YT)
+  (hX : SectionIntegralSolution b (fun i => (hW i).toIsPreBrownianReal) hWm T ξ
+      (A.compLp X + B.compLp u)
+    (fun i => (C i).compLp X + (D i).compLp u) X XT)
+  (hY : SectionIntegralSolution b (fun i => (hW i).toIsPreBrownianReal) hWm T ξ
+      (A.compLp Y + B.compLp v)
+    (fun i => (C i).compLp Y + (D i).compLp v) Y YT)
 
 include c i₀ hξ hξ2 hX hY in
 /-- Genuine translated feedback equations identify the state classes even when
 the two prescribed controls are different. -/
-theorem state_unique (a δ : ℝ≥0) (h : a+δ = T)
+theorem state_unique (a δ : ℝ≥0) (h : a + δ = T)
     (hp : VectorHorizonRestriction.restrict (show a ≤ T from h ▸ le_add_right le_rfl) u =
       VectorHorizonRestriction.restrict (show a ≤ T from h ▸ le_add_right le_rfl) v)
     (K : ℕ → E →L[ℝ] U)
-    (hu : ∀ j, VectorH2Extension.shift c (a+time δ j) (duration δ j) T (CommonDelayedSwitchingUniqueness.inside T a δ h j) u =
-      (K j).compLp (VectorH2Extension.shift b (a+time δ j) (duration δ j) T (CommonDelayedSwitchingUniqueness.inside T a δ h j) X))
-    (hv : ∀ j, VectorH2Extension.shift c (a+time δ j) (duration δ j) T (CommonDelayedSwitchingUniqueness.inside T a δ h j) v =
-      (K j).compLp (VectorH2Extension.shift b (a+time δ j) (duration δ j) T (CommonDelayedSwitchingUniqueness.inside T a δ h j) Y)) : X = Y := by
+    (hu : ∀ j, VectorH2Extension.shift c (a + time δ j)
+      (duration δ j) T (CommonDelayedSwitchingUniqueness.inside T a δ h j) u =
+      (K j).compLp (VectorH2Extension.shift b (a + time δ j) (duration δ j) T
+          (CommonDelayedSwitchingUniqueness.inside T a δ h j) X))
+    (hv : ∀ j, VectorH2Extension.shift c (a + time δ j)
+      (duration δ j) T (CommonDelayedSwitchingUniqueness.inside T a δ h j) v =
+      (K j).compLp (VectorH2Extension.shift b (a + time δ j) (duration δ j) T
+          (CommonDelayedSwitchingUniqueness.inside T a δ h j) Y)) : X = Y := by
   let q := coordinateSolution b c hW hWm i₀ T A B C D ξ hξ hξ2 u X XT hX
   let r := coordinateSolution b c hW hWm i₀ T A B C D ξ hξ hξ2 v Y YT hY
-  have hqu j : (fun k => CommonShiftH2.shiftCLM (a+time δ j) (duration δ j) T (CommonDelayedSwitchingUniqueness.inside T a δ h j) (coordinate c k u)) =
+  have hqu j : (fun k => CommonShiftH2.shiftCLM (a+time δ j) (duration δ j) T
+      (CommonDelayedSwitchingUniqueness.inside T a δ h j) (coordinate c k u)) =
       matrixAction (duration δ j) (coefficientMatrix c b (K j))
-        (fun k => CommonShiftH2.shiftCLM (a+time δ j) (duration δ j) T (CommonDelayedSwitchingUniqueness.inside T a δ h j) (q.X k)) := by
+        (fun k => CommonShiftH2.shiftCLM (a+time δ j)
+          (duration δ j) T (CommonDelayedSwitchingUniqueness.inside T a δ h j) (q.X k)) := by
     funext k
     rw [←coordinate_shift c T u,hu j,HilbertSwitchingUniqueness.coordinate_comp b c]
     simp only [coordinate_shift]
     rfl
-  have hrv j : (fun k => CommonShiftH2.shiftCLM (a+time δ j) (duration δ j) T (CommonDelayedSwitchingUniqueness.inside T a δ h j) (coordinate c k v)) =
+  have hrv j : (fun k => CommonShiftH2.shiftCLM (a+time δ j) (duration δ j) T
+      (CommonDelayedSwitchingUniqueness.inside T a δ h j) (coordinate c k v)) =
       matrixAction (duration δ j) (coefficientMatrix c b (K j))
-        (fun k => CommonShiftH2.shiftCLM (a+time δ j) (duration δ j) T (CommonDelayedSwitchingUniqueness.inside T a δ h j) (r.X k)) := by
+        (fun k => CommonShiftH2.shiftCLM (a+time δ j)
+          (duration δ j) T (CommonDelayedSwitchingUniqueness.inside T a δ h j) (r.X k)) := by
     funext k
     rw [←coordinate_shift c T v,hv j,HilbertSwitchingUniqueness.coordinate_comp b c]
     simp only [coordinate_shift]
@@ -86,7 +100,7 @@ theorem state_unique (a δ : ℝ≥0) (h : a+δ = T)
       (r.progressive j) (fun t ht => hqr.mono (fun ω hω => hω j t ht))
     apply Lp.ext
     apply (Lp.stronglyMeasurable _).ae_eq_trim_of_stronglyMeasurable
-      𝓕.predictable_le_prod (Lp.stronglyMeasurable _)
+      (predictable_le_prod 𝓕) (Lp.stronglyMeasurable _)
     exact (q.representative j).trans (hm.trans (r.representative j).symm)
   exact (assemble_coordinates (mΛ:=𝓕.predictable) b X).symm.trans
     ((congrArg (assemble (mΛ:=𝓕.predictable) b) heq).trans
@@ -96,7 +110,7 @@ include c i₀ hξ hξ2 hX hY in
 /-- Arbitrary actual continuous solutions with the literal singular raw feedback
 are indistinguishable, including the terminal time. This theorem does not assume
 equality of the two controls or uniqueness of a feedback solution. -/
-theorem unique (a δ : ℝ≥0) (h : a+δ = T) (hδ : 0 < δ) (K : ℕ → E →L[ℝ] U) (R S : ℝ≥0 → Ω → E)
+theorem unique (a δ : ℝ≥0) (h : a + δ = T) (hδ : 0 < δ) (K : ℕ → E →L[ℝ] U) (R S : ℝ≥0 → Ω → E)
     (hR : (X : ℝ≥0 × Ω → E) =ᵐ[(timeMeasure_T T).prod μ] Function.uncurry R)
     (hS : (Y : ℝ≥0 × Ω → E) =ᵐ[(timeMeasure_T T).prod μ] Function.uncurry S)
     (hcR : ∀ᵐ ω ∂μ, ContinuousOn (fun t => R t ω) (Iic T))
@@ -118,8 +132,10 @@ theorem unique (a δ : ℝ≥0) (h : a+δ = T) (hδ : 0 < δ) (K : ℕ → E →
   refine ⟨hXY,?_,CommonContinuousUniqueness.indistinguishable_of_spacetime_ae μ T hT R S hcR hcS hp⟩
   apply Lp.ext
   apply (Lp.stronglyMeasurable _).ae_eq_trim_of_stronglyMeasurable
-    𝓕.predictable_le_prod (Lp.stronglyMeasurable _)
+    (predictable_le_prod 𝓕) (Lp.stronglyMeasurable _)
   filter_upwards [hu,hv,hp] with z hu hv hp
   exact hu.trans ((congrArg (fun x : E => ShiftedSwitchingGain.gain a δ K z.1 x) hp).trans hv.symm)
 
 end LinearStochastic.HilbertDelayedSwitchingUniqueness
+
+end

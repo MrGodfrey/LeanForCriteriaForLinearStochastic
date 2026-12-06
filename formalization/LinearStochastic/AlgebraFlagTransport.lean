@@ -2,7 +2,8 @@ module
 
 public import LinearStochastic.AlgebraSurjectiveMatrices
 
-@[expose] public section
+public section
+
 
 /-!
 # Coordinate invariance of the full obstruction iteration
@@ -14,7 +15,7 @@ The final specialization identifies real matrix transposes with Euclidean adjoin
 noncomputable section
 namespace LinearStochastic.AdjointCoefficients
 open Module
-open scoped BigOperators
+open scoped _root_.BigOperators
 
 section General
 variable {𝕜 E U F W ι : Type*} [Field 𝕜]
@@ -24,6 +25,7 @@ variable {𝕜 E U F W ι : Type*} [Field 𝕜]
   (e : E ≃ₗ[𝕜] F) (f : U ≃ₗ[𝕜] W)
 
 /-- Change of coordinates in the actual A†,B†,C†,D† coefficient maps. -/
+@[expose]
 def transport : AdjointCoefficients (𝕜 := 𝕜) (E := F) (U := W) (ι := ι) where
   A := e.toLinearMap.comp (s.A.comp e.symm.toLinearMap)
   B := f.toLinearMap.comp (s.B.comp e.symm.toLinearMap)
@@ -128,15 +130,14 @@ theorem finitePair_rank_codimension_euclidean (k : ℕ) :
 /-- The canonical word-matrix test is equivalent to the very same ordinary-coordinate
 flag used by the polynomial block-pair criterion, closing the last coordinate interface. -/
 theorem matrix_flag_bot_iff_canonical_word_rank
-    (hD : (SurjectiveMatrices.stack D).rank = m*n) :
+    (hD : (SurjectiveMatrices.stack D).rank = m * n) :
     (fromMatrices A B C D).flag n = ⊥ ↔
       (WordMatrices.cumulativeMatrix (SurjectiveMatrices.reducedGenerators A B C D hD)
         (SurjectiveMatrices.reducedH B D hD) (n-1)).rank = n := by
   rw [matrix_flag_bot_iff_euclidean]
   exact SurjectiveMatrices.flag_bot_iff_word_matrix_full_rank A B C D hD
 
-#print axioms matrix_flag_eq_euclidean_map
-#print axioms matrix_flag_bot_iff_euclidean
-#print axioms matrix_flag_bot_iff_canonical_word_rank
 end Matrices
 end LinearStochastic.AdjointCoefficients
+
+end

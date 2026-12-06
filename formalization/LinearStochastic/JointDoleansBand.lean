@@ -3,19 +3,22 @@ module
 public import LinearStochastic.JointNaturalForward
 public import LinearStochastic.CommonDirectionBand
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 noncomputable section
 namespace LinearStochastic.JointDoleansBand
 open MeasureTheory ProbabilityTheory CommonItoMultichannel
-open scoped NNReal BigOperators
+open scoped _root_.NNReal _root_.BigOperators
 variable {Ω ι : Type*} [mΩ : MeasurableSpace Ω] [Fintype ι]
   {μ : Measure Ω} [IsProbabilityMeasure μ]
   (W : ι → ℝ≥0 → Ω → ℝ) (hW : ∀ i, IsPreBrownianReal (W i) μ)
   (hWm : ∀ i t, Measurable (W i t))
   (hInd : iIndepFun (fun i ω t => W i t ω) μ)
 
-def exponential (v : ι → ℝ) (t : ℝ≥0) (ω : Ω) : ℝ :=
+@[expose] def exponential (v : ι → ℝ) (t : ℝ≥0) (ω : Ω) : ℝ :=
   Real.exp ((∑ i, v i * W i t ω) - (∑ i, v i ^ 2) * (t : ℝ) / 2)
 
 /-- Every actual vector exponential band, including the zero direction, is a
@@ -34,7 +37,7 @@ theorem band_mem_range (hWc : ∀ i ω, Continuous fun t => W i t ω)
       (fun ω => exponential W v b ω - exponential W v a ω) =ᵐ[μ]
         sumIntegral (𝓕 := JointCylinderGeneration.natural W hWm) hW hWm T φ := by
   classical
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
       (JointCylinderGeneration.natural W hWm) μ :=
     fun i => JointNaturalForward.coordinateForward W hW hWm hInd i
   by_cases hv : ∑ i, v i ^ 2 = 0
@@ -45,7 +48,8 @@ theorem band_mem_range (hWc : ∀ i ω, Continuous fun t => W i t ω)
     refine ⟨fun _ => 0,fun _ => ?_,fun _ => ?_,?_⟩
     · exact (Lp.coeFn_zero ℝ 2 _).mono (fun p hp _ => hp)
     · exact (Lp.coeFn_zero ℝ 2 _).mono (fun p hp _ => hp)
-    · have hz : sumIntegral (𝓕 := JointCylinderGeneration.natural W hWm) hW hWm T (fun _ => 0) = 0 := by
+    · have hz : sumIntegral (𝓕 :=
+      JointCylinderGeneration.natural W hWm) hW hWm T (fun _ => 0) = 0 := by
         apply Finset.sum_eq_zero
         intro i _
         exact (channelIntegral hW hWm i T).map_zero
@@ -65,8 +69,9 @@ theorem band_mem_range (hWc : ∀ i ω, Continuous fun t => W i t ω)
     let B := JointBrownianDirections.direction W c
     have hB : IsPreBrownianReal B μ := JointBrownianDirections.direction_preBrownian W hW hInd c hc
     have hBm : ∀ t, Measurable (B t) := JointBrownianDirections.direction_measurable W hWm c
-    have hBc : ∀ ω, Continuous fun t => B t ω := JointBrownianDirections.direction_continuous W hWc c
-    letI : CommonItoIsometry.ForwardIndependent B (JointCylinderGeneration.natural W hWm) μ :=
+    have hBc : ∀ ω, Continuous fun t => B t ω :=
+      JointBrownianDirections.direction_continuous W hWc c
+    let : CommonItoIsometry.ForwardIndependent B (JointCylinderGeneration.natural W hWm) μ :=
       JointNaturalForward.directionForward W hW hWm hInd c
     obtain ⟨φ,ha,hb,he⟩ := CommonDirectionBand.band_mem_range
       (𝓕 := JointCylinderGeneration.natural W hWm) hW hWm hB hBm c
@@ -101,7 +106,7 @@ theorem factored_band_mem_range (hWc : ∀ i ω, Continuous fun t => W i t ω)
       (fun ω => Z ω * (exponential W v b ω - exponential W v a ω)) =ᵐ[μ]
         sumIntegral (𝓕 := JointCylinderGeneration.natural W hWm) hW hWm T φ := by
   classical
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
       (JointCylinderGeneration.natural W hWm) μ :=
     fun i => JointNaturalForward.coordinateForward W hW hWm hInd i
   by_cases hv : ∑ i, v i ^ 2 = 0
@@ -112,7 +117,8 @@ theorem factored_band_mem_range (hWc : ∀ i ω, Continuous fun t => W i t ω)
     refine ⟨fun _ => 0,fun _ => ?_,fun _ => ?_,?_⟩
     · exact (Lp.coeFn_zero ℝ 2 _).mono (fun p hp _ => hp)
     · exact (Lp.coeFn_zero ℝ 2 _).mono (fun p hp _ => hp)
-    · have hz : sumIntegral (𝓕 := JointCylinderGeneration.natural W hWm) hW hWm T (fun _ => 0) = 0 := by
+    · have hz : sumIntegral (𝓕 :=
+      JointCylinderGeneration.natural W hWm) hW hWm T (fun _ => 0) = 0 := by
         apply Finset.sum_eq_zero
         intro i _
         exact (channelIntegral hW hWm i T).map_zero
@@ -132,8 +138,9 @@ theorem factored_band_mem_range (hWc : ∀ i ω, Continuous fun t => W i t ω)
     let B := JointBrownianDirections.direction W c
     have hB : IsPreBrownianReal B μ := JointBrownianDirections.direction_preBrownian W hW hInd c hc
     have hBm : ∀ t, Measurable (B t) := JointBrownianDirections.direction_measurable W hWm c
-    have hBc : ∀ ω, Continuous fun t => B t ω := JointBrownianDirections.direction_continuous W hWc c
-    letI : CommonItoIsometry.ForwardIndependent B (JointCylinderGeneration.natural W hWm) μ :=
+    have hBc : ∀ ω, Continuous fun t => B t ω :=
+      JointBrownianDirections.direction_continuous W hWc c
+    let : CommonItoIsometry.ForwardIndependent B (JointCylinderGeneration.natural W hWm) μ :=
       JointNaturalForward.directionForward W hW hWm hInd c
     have halg (t : ℝ≥0) (ω : Ω) :
         Real.exp (r * B t ω - r ^ 2 * (t : ℝ) / 2) = exponential W v t ω := by
@@ -155,3 +162,5 @@ theorem factored_band_mem_range (hWc : ∀ i ω, Continuous fun t => W i t ω)
     simpa only [halg] using he
 
 end LinearStochastic.JointDoleansBand
+
+end

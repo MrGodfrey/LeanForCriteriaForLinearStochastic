@@ -3,18 +3,21 @@ module
 public import LinearStochastic.TerminalSpikeEstimate
 public import LinearStochastic.ActualObservationBound
 
-@[expose] public section
+public section
+
+open _root_.Filter
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Actual terminal spikes exclude exact controllability when the joint
 controlled diffusion fails to be onto. This first theorem keeps the explicit
 continuous-driver version; the next module transports it to original Brownian
 versions without this intermediate pathwise hypothesis. -/
 noncomputable section
-set_option maxHeartbeats 1800000
-set_option backward.isDefEq.respectTransparency false
 namespace LinearStochastic.ExactDiffusionNecessity
 open MeasureTheory ProbabilityTheory Set Filter
-open scoped NNReal InnerProductSpace BigOperators Topology
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators _root_.Topology
 open CommonItoMultichannel SectionLinearDuality HilbertLocalSolution
 variable {Ω E U κ τ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
@@ -32,17 +35,18 @@ include hWc hpair hchannels in
 any observation lower bound on the same fixed terminal horizon. -/
 theorem spike_obstruction (i₀ : ι) (a δ : ℝ≥0) (hδ : 0 < δ)
     (A : E →L[ℝ] E) (B : U →L[ℝ] E) (C : ι → E →L[ℝ] E) (D : ι → U →L[ℝ] E)
-    (q : ι → E) (hq : ∑ i, ‖q i‖^2 = 1) (hkernel : ∑ i, (D i).adjoint (q i) = 0)
-    (hc : (δ:ℝ)*CommonPicardHorizon.matrixSize (coefficientMatrix b b (-A.adjoint)) < 1)
+    (q : ι → E) (hq : ∑ i, ‖q i‖ ^ 2 = 1) (hkernel : ∑ i, (D i).adjoint (q i) = 0)
+    (hc : (δ:ℝ) * CommonPicardHorizon.matrixSize (coefficientMatrix b b (-A.adjoint)) < 1)
     (K : ℝ) (hK : 0 ≤ K)
-    (hobs : ∀ (Y : Lp E 2 (spacetimeMeasure 𝓕 μ (a+δ))) (η : Lp E 2 μ)
-      (Z : ι → Lp E 2 (spacetimeMeasure 𝓕 μ (a+δ))),
-      SectionIntegralSolution b (fun i ↦ (hW i).toIsPreBrownianReal) hWm (a+δ) 0
+    (hobs : ∀ (Y : Lp E 2 (spacetimeMeasure 𝓕 μ (a + δ))) (η : Lp E 2 μ)
+      (Z : ι → Lp E 2 (spacetimeMeasure 𝓕 μ (a + δ))),
+      SectionIntegralSolution b (fun i ↦ (hW i).toIsPreBrownianReal) hWm (a + δ) 0
         (-(A.adjoint.compLp Y+∑ i, (C i).adjoint.compLp (Z i))) Z Y η →
-      ‖η‖ ≤ K*‖B.adjoint.compLp Y+∑ i, (D i).adjoint.compLp (Z i)‖) :
+      ‖η‖ ≤ K * ‖B.adjoint.compLp Y+∑ i, (D i).adjoint.compLp (Z i)‖) :
     1 ≤ (K*‖B.adjoint‖+Real.sqrt ((a+δ:ℝ≥0):ℝ)*‖A.adjoint‖)*TerminalSpikeState.factor b δ A C q+
       Real.sqrt (δ:ℝ)*‖∑ i, (C i).adjoint (q i)‖ := by
-  obtain ⟨Y,η,hs,hY⟩ := TerminalSpikeState.exists_solution (𝓕:=𝓕) b (fun i ↦ (hW i).toIsPreBrownianReal)
+  obtain ⟨Y,η,hs,hY⟩ :=
+    TerminalSpikeState.exists_solution (𝓕:=𝓕) b (fun i ↦ (hW i).toIsPreBrownianReal)
     hWm hWc i₀ a δ hδ A C q hc
   let Z := TerminalSpikeNoise.noise (𝓕:=𝓕) (μ:=μ) b hWm i₀ a δ (a+δ) le_rfl q
   have hlower := TerminalSpikeEstimate.unit_lower b (fun i ↦ (hW i).toIsPreBrownianReal) hWm
@@ -62,16 +66,19 @@ include c hWc hpair hchannels in
 full joint diffusion, proved by actual terminal spikes and open mapping. -/
 theorem joint_surjective (i₀ : ι) (T : ℝ≥0) (hT : 0 < T)
     (A : E →L[ℝ] E) (B : U →L[ℝ] E) (C : ι → E →L[ℝ] E) (D : ι → U →L[ℝ] E)
-    (hEC : ActualControlProperties.Exact (𝓕:=𝓕) b (fun i ↦ (hW i).toIsPreBrownianReal) hWm T A B C D) :
+    (hEC : ActualControlProperties.Exact (𝓕:=𝓕) b (fun i ↦
+        (hW i).toIsPreBrownianReal) hWm T A B C D) :
     Function.Surjective (InputStructure.jointDiffusion (fun i ↦ (D i).toLinearMap)) := by
   by_contra hD
   obtain ⟨q,hq,hkernel⟩ := DiffusionKernelWitness.exists_unit_kernel D hD
   have hq' := DiffusionKernelWitness.sum_norm_sq_eq_one q hq
-  obtain ⟨K,hK,hobs⟩ := ActualObservationBound.bound_of_exact b c hW hWm hpair hchannels i₀ T A B C D hEC
+  obtain ⟨K,hK,hobs⟩ :=
+    ActualObservationBound.bound_of_exact b c hW hWm hpair hchannels i₀ T A B C D hEC
   let M := CommonPicardHorizon.matrixSize (coefficientMatrix b b (-A.adjoint))
   let G := ‖∑ i, (C i).adjoint (q i)‖
   let F : ℝ≥0 → ℝ := fun δ ↦
-    (K*‖B.adjoint‖+Real.sqrt (T:ℝ)*‖A.adjoint‖)*TerminalSpikeState.factor b δ A C (fun i ↦ q i)+Real.sqrt (δ:ℝ)*G
+    (K*‖B.adjoint‖+Real.sqrt (T:ℝ)*‖A.adjoint‖)*TerminalSpikeState.factor b δ A C (fun i ↦
+        q i)+Real.sqrt (δ:ℝ)*G
   have hf : Tendsto F (𝓝 0) (𝓝 0) := by
     have hs : Tendsto (fun δ : ℝ≥0 ↦ Real.sqrt (δ:ℝ)) (𝓝 0) (𝓝 0) := by
       have hh : Continuous (fun δ : ℝ≥0 ↦ Real.sqrt (δ:ℝ)) := by fun_prop
@@ -103,3 +110,5 @@ theorem joint_surjective (i₀ : ι) (T : ℝ≥0) (hT : 0 < T)
   rw [ha] at hcontra
   exact (not_le_of_gt hs) hcontra
 end LinearStochastic.ExactDiffusionNecessity
+
+end

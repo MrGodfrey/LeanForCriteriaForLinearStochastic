@@ -2,7 +2,10 @@ module
 
 public import LinearStochastic.CommonFiltrationCompletion
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 noncomputable section
 namespace LinearStochastic.CommonNullL2
@@ -21,3 +24,5 @@ theorem measurable_of_null_augmented {m : MeasurableSpace Ω} (hm : m ≤ mΩ)
   exact stronglyMeasurable_condExp.aestronglyMeasurable.congr he
 
 end LinearStochastic.CommonNullL2
+
+end

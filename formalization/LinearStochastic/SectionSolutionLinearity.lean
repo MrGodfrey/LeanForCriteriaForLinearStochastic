@@ -2,14 +2,20 @@ module
 
 public import LinearStochastic.SectionSolutionNaturality
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Linearity of actual sectionwise stochastic integral solutions. It is
 proved from Lebesgue integrability and the constructed Itô linear maps. -/
 noncomputable section
 namespace LinearStochastic.SectionSolutionLinearity
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel VectorItoProduct VectorItoNaturality LinearDuality SectionLinearDuality
 
 section Drift
@@ -22,7 +28,7 @@ theorem real_add_ae (T : ℝ≥0) (f g : Lp E 2 (spacetimeMeasure 𝓕 μ T)) :
     (fun z : ℝ × Ω => (f+g) (z.1.toNNReal,z.2)) =ᵐ[
       (volume.restrict (Ioc 0 (T : ℝ))).prod μ]
       fun z => f (z.1.toNNReal,z.2) + g (z.1.toNNReal,z.2) := by
-  have h := ae_eq_of_ae_eq_trim (hm := 𝓕.predictable_le_prod) (Lp.coeFn_add f g)
+  have h := ae_eq_of_ae_eq_trim (hm := (predictable_le_prod 𝓕)) (Lp.coeFn_add f g)
   exact ((RealTimeBridge.toNNReal_measurePreserving T).prod
     (MeasurePreserving.id μ)).quasiMeasurePreserving.ae_eq_comp h
 
@@ -33,8 +39,10 @@ theorem primitive_add_ae (T : ℝ≥0) (s : ℝ) (hs : s ≤ T)
       fun ω => (∫ t in Ioc 0 s, f (t.toNNReal,ω)) + (∫ t in Ioc 0 s, g (t.toNNReal,ω)) := by
   have he := Measure.ae_ae_of_ae_prod
     (Measure.measurePreserving_swap.quasiMeasurePreserving.ae (real_add_ae T f g))
-  have hf := ((RealTimeBridge.predictable_memLp_real_extension T μ 𝓕 f).integrable one_le_two).prod_left_ae
-  have hg := ((RealTimeBridge.predictable_memLp_real_extension T μ 𝓕 g).integrable one_le_two).prod_left_ae
+  have hf := ((RealTimeBridge.predictable_memLp_real_extension T μ 𝓕 f).integrable
+      one_le_two).prod_left_ae
+  have hg := ((RealTimeBridge.predictable_memLp_real_extension T μ 𝓕 g).integrable
+      one_le_two).prod_left_ae
   filter_upwards [he,hf,hg] with ω he hf hg
   have hsub : Ioc (0 : ℝ) s ⊆ Ioc 0 (T : ℝ) := Ioc_subset_Ioc_right hs
   change (fun t => (f+g) (t.toNNReal,ω)) =ᵐ[volume.restrict (Ioc 0 (T:ℝ))]
@@ -126,7 +134,7 @@ theorem zero_solution (T : ℝ≥0) :
       simpa only [add_eq_left] using hd.symm
     simp only [integralState,hdz,hz,Pi.zero_apply,zero_add]
   constructor
-  · have hz := ae_eq_of_ae_eq_trim (hm:=𝓕.predictable_le_prod)
+  · have hz := ae_eq_of_ae_eq_trim (hm:=(predictable_le_prod 𝓕))
       (Lp.coeFn_zero E 2 (spacetimeMeasure 𝓕 μ T))
     have hr := ((RealTimeBridge.toNNReal_measurePreserving T).prod
       (MeasurePreserving.id μ)).quasiMeasurePreserving.ae_eq_comp hz
@@ -144,3 +152,5 @@ theorem SectionIntegralSolution.terminal_congr (T : ℝ≥0) (ξ XT YT : Ω → 
   ⟨hX.sections,hT.trans hX.terminal⟩
 
 end LinearStochastic.SectionSolutionLinearity
+
+end

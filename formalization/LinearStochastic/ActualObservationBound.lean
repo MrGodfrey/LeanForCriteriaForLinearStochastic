@@ -2,7 +2,10 @@ module
 
 public import LinearStochastic.ActualTerminalOperator
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! Exact controllability of the genuine SDE implies an observability bound
 for every genuine adjoint integral solution, by the actual bounded terminal
@@ -10,7 +13,7 @@ operator, open mapping, and the proved stochastic duality identity. -/
 noncomputable section
 namespace LinearStochastic.ActualObservationBound
 open MeasureTheory ProbabilityTheory
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel SectionLinearDuality ActualTerminalOperator
 variable {Ω E U κ τ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
@@ -27,7 +30,8 @@ include c hpair hchannels in
 exact controllability as genuine integral solutions of the original equation. -/
 theorem bound_of_exact (i₀ : ι) (T : ℝ≥0)
     (A : E →L[ℝ] E) (B : U →L[ℝ] E) (C : ι → E →L[ℝ] E) (D : ι → U →L[ℝ] E)
-    (hEC : ActualControlProperties.Exact (𝓕:=𝓕) b (fun i ↦ (hW i).toIsPreBrownianReal) hWm T A B C D) :
+    (hEC : ActualControlProperties.Exact (𝓕:=𝓕) b (fun i ↦
+        (hW i).toIsPreBrownianReal) hWm T A B C D) :
     ∃ K : ℝ, 0 < K ∧ ∀ (ζ : Ω → E) (η : Lp E 2 μ)
       (_hζ : StronglyMeasurable[𝓕 0] ζ) (_hζ2 : MemLp ζ 2 μ)
       (Y : Lp E 2 (spacetimeMeasure 𝓕 μ T)) (Z : ι → Lp E 2 (spacetimeMeasure 𝓕 μ T)),
@@ -54,3 +58,5 @@ theorem bound_of_exact (i₀ : ι) (T : ℝ≥0)
   simpa only [Pi.zero_apply,inner_zero_left,integral_zero,zero_add] using hd
 
 end LinearStochastic.ActualObservationBound
+
+end

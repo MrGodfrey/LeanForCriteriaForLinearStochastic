@@ -3,7 +3,10 @@ module
 public import LinearStochastic.ActualReachableDensity
 public import LinearStochastic.HilbertGlobalSolution
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! Approximation from arbitrary actual F₀ L² initial data, using density of
 the actual zero-initial reachable subspace and a genuinely constructed forward
@@ -11,7 +14,7 @@ solution. No abstract terminal-map linearity is assumed. -/
 noncomputable section
 namespace LinearStochastic.ActualApproximation
 open MeasureTheory ProbabilityTheory
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel SectionLinearDuality ActualReachability ActualReachableDensity
 
 variable {Ω E U κ τ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -56,7 +59,8 @@ theorem approximation_from_initial (i₀ : ι) (T : ℝ≥0)
     simp only [← ContinuousLinearMap.compLpₗ_apply,map_zero,map_add,add_zero]
     abel
   have hz' : (fun i => (C i).compLp (X₀+X₁)+(D i).compLp u) =
-      (fun i => (C i).compLp X₀+(D i).compLp (0 : Lp U 2 (spacetimeMeasure 𝓕 μ T)))+(fun i => (C i).compLp X₁+(D i).compLp u) := by
+      (fun i => (C i).compLp X₀+(D i).compLp (0 : Lp U 2 (spacetimeMeasure 𝓕 μ T)))+(fun i =>
+          (C i).compLp X₁+(D i).compLp u) := by
     funext i
     simp only [Pi.add_apply,← ContinuousLinearMap.compLpₗ_apply,map_zero,map_add,add_zero]
     abel
@@ -67,3 +71,5 @@ theorem approximation_from_initial (i₀ : ι) (T : ℝ≥0)
   · rwa [show ρ+XT₁-η = XT₁-(η-ρ) from by abel]
 
 end LinearStochastic.ActualApproximation
+
+end

@@ -4,7 +4,9 @@ public import LinearStochastic.MatrixMinimum
 public import Mathlib.Topology.Semicontinuity.Basic
 public import Mathlib.Topology.Maps.Proper.Basic
 
-@[expose] public section
+public section
+
+open _root_.Set
 
 noncomputable section
 namespace LinearStochastic.ParametricMinimum
@@ -25,6 +27,7 @@ theorem exists_minimum (x : X) :
     (hc.preimage (continuous_const.prodMk continuous_id)) (hne x)
 
 /-- A selected actual minimizer, whose existence has already been proved. -/
+@[expose]
 def minimizer (x : X) : E × F := (exists_minimum R hc hne x).choose
 
 theorem minimizer_spec (x : X) :
@@ -32,6 +35,8 @@ theorem minimizer_spec (x : X) :
       ∀ w, R x w → objective (minimizer R hc hne x) ≤ objective w :=
   (exists_minimum R hc hne x).choose_spec
 
+/-- The minimum objective over the feasible fiber at the parameter. -/
+@[expose]
 def value (x : X) : ℝ := objective (minimizer R hc hne x)
 
 theorem value_nonneg (x : X) : 0 ≤ value R hc hne x := objective_nonneg _
@@ -44,7 +49,7 @@ bound is derived from the squared-norm objective, including negative levels. -/
 theorem isClosed_sublevel (c : ℝ) : IsClosed {x | value R hc hne x ≤ c} := by
   let K : Set (E × F) := Metric.closedBall 0 (c+1)
   have hK : IsCompact K := isCompact_closedBall 0 (c+1)
-  letI : CompactSpace K := isCompact_iff_compactSpace.mp hK
+  let : CompactSpace K := isCompact_iff_compactSpace.mp hK
   let S : Set (X × K) := {p | R p.1 p.2.val ∧ objective p.2.val ≤ c}
   have hS : IsClosed S :=
     (hc.preimage (continuous_fst.prodMk (continuous_subtype_val.comp continuous_snd))).inter
@@ -66,6 +71,8 @@ theorem isClosed_sublevel (c : ℝ) : IsClosed {x | value R hc hne x ≤ c} := b
   rw [← he]
   exact isClosedMap_fst_of_compactSpace S hS
 
+/-- The manuscript's actual Frobenius minimum is lower semicontinuous on [1,∞).
+The proof uses the closed parameterized LMI and actual coercive minima. -/
 theorem lowerSemicontinuous_value : LowerSemicontinuous (value R hc hne) := by
   apply lowerSemicontinuous_iff_isClosed_preimage.mpr
   exact isClosed_sublevel R hc hne
@@ -86,8 +93,11 @@ theorem closed_ray_graph : IsClosed {p : Set.Ici (1 : ℝ) ×
   (isClosed_feasible_graph A B C D).preimage
     ((continuous_subtype_val.comp continuous_fst).prodMk continuous_snd)
 
+/-- The attained minimum of the Frobenius objective for the normalized matrix inequality. -/
+@[expose]
 def value (ρ : Set.Ici (1 : ℝ)) : ℝ :=
-  ParametricMinimum.value (fun (ρ : Set.Ici (1 : ℝ)) (z : Matrix (Fin n) (Fin n) ℝ × Matrix (Fin r) (Fin n) ℝ) => Feasible A B C D ρ.val z.1 z.2)
+  ParametricMinimum.value (fun (ρ : Set.Ici (1 : ℝ)) (z : Matrix (Fin n) (Fin n) ℝ × Matrix (Fin r)
+      (Fin n) ℝ) => Feasible A B C D ρ.val z.1 z.2)
     (closed_ray_graph A B C D)
     (fun ρ => let ⟨P,K,h⟩ := hfeas ρ; ⟨(P,K),h⟩) ρ
 
@@ -96,5 +106,6 @@ The proof uses the closed parameterized LMI and actual coercive minima. -/
 theorem lowerSemicontinuous_value : LowerSemicontinuous (value A B C D hfeas) :=
   ParametricMinimum.lowerSemicontinuous_value _ _ _
 
-#print axioms lowerSemicontinuous_value
 end LinearStochastic.MatrixValue
+
+end

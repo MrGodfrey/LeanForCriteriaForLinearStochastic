@@ -4,41 +4,46 @@ public import LinearStochastic.CommonItoVersion
 public import LinearStochastic.CommonFiltrationCompletion
 public import LinearStochastic.CommonItoMultichannel
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! Simultaneous finite-channel repair of Brownian paths on the original
 complete filtration, preserving whole-future independence, joint channel laws,
 and the actual constructed stochastic integrals. -/
-set_option maxHeartbeats 1000000
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.CommonBrownianRepair
 open MeasureTheory ProbabilityTheory
-open scoped NNReal BigOperators
+open scoped _root_.NNReal _root_.BigOperators
 open CommonItoIsometry CommonFiltrationCompletion CommonItoCross CommonItoMultichannel
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
   {ι : Type*} [Fintype ι] {W : ι → ℝ≥0 → Ω → ℝ}
   (hW : ∀ i, IsBrownianReal (W i) μ)
 
 /-- The already constructed continuous Brownian modification, channel by channel. -/
-def repaired : ι → ℝ≥0 → Ω → ℝ := fun i ↦ (hW i).toIsPreBrownianReal.mk (W i)
+@[expose]
+def repaired : ι → ℝ≥0 → Ω → ℝ :=
+  fun i ↦ ProbabilityTheory.IsPreBrownianReal.mk (W i) (hW i).toIsPreBrownianReal
 
 omit [Fintype ι] in
 theorem repaired_brownian (i : ι) : IsBrownianReal (repaired hW i) μ :=
-  (hW i).toIsPreBrownianReal.isBrownianReal_mk
+  ProbabilityTheory.IsPreBrownianReal.isBrownianReal_mk (hW i).toIsPreBrownianReal
 
 omit [Fintype ι] in
 theorem repaired_continuous (i : ι) (ω : Ω) : Continuous fun t ↦ repaired hW i t ω :=
-  (hW i).toIsPreBrownianReal.continuous_mk ω
+  ProbabilityTheory.IsPreBrownianReal.continuous_mk (hW i).toIsPreBrownianReal ω
 
+omit [Fintype ι] in
 /-- One event, simultaneously for every finite channel and every real time. -/
-theorem repaired_indistinguishable : ∀ᵐ ω ∂μ, ∀ i t, repaired hW i t ω = W i t ω := by
+theorem repaired_indistinguishable [Finite ι] : ∀ᵐ ω ∂μ, ∀ i t, repaired hW i t ω = W i t ω := by
+  let := Fintype.ofFinite ι
   rw [ae_all_iff]
-  exact fun i ↦ (hW i).mk_ae_forall_eq
+  exact fun i ↦ (ProbabilityTheory.IsBrownianReal.mk_ae_forall_eq (hW i))
 
 omit [Fintype ι] in
 theorem repaired_paths_ae (i : ι) : (fun ω t ↦ repaired hW i t ω) =ᵐ[μ] (fun ω t ↦ W i t ω) := by
-  filter_upwards [(hW i).mk_ae_forall_eq] with ω hω
+  filter_upwards [(ProbabilityTheory.IsBrownianReal.mk_ae_forall_eq (hW i))] with ω hω
   exact funext hω
 
 omit [Fintype ι] in
@@ -50,7 +55,7 @@ theorem repaired_independent
 
 omit [Fintype ι] in
 theorem repaired_measurable (i : ι) (t : ℝ≥0) : Measurable (repaired hW i t) :=
-  (hW i).toIsPreBrownianReal.measurable_mk t
+  ProbabilityTheory.IsPreBrownianReal.measurable_mk (hW i).toIsPreBrownianReal t
 
 variable {𝓕 : Filtration ℝ≥0 mΩ} [𝓕.IsComplete μ]
   [∀ i, ForwardIndependent (W i) 𝓕 μ]
@@ -60,9 +65,11 @@ instance repaired_forward (i : ι) : ForwardIndependent (repaired hW i) 𝓕 μ 
 
 
 omit [𝓕.IsComplete μ] [∀ i, ForwardIndependent (W i) 𝓕 μ] in
+omit [Fintype ι] in
 /-- Joint future-vector independence is preserved by the same full-path repair. -/
-theorem repaired_pairForward (hp : ∀ i j, PairForwardIndependent (W i) (W j) 𝓕 μ) :
+theorem repaired_pairForward [Finite ι] (hp : ∀ i j, PairForwardIndependent (W i) (W j) 𝓕 μ) :
     ∀ i j, PairForwardIndependent (repaired hW i) (repaired hW j) 𝓕 μ := by
+  let := Fintype.ofFinite ι
   intro i j s
   apply indep_comap_congr _ (hp i j s)
   filter_upwards [repaired_indistinguishable hW] with ω hω
@@ -84,7 +91,9 @@ theorem repaired_integral (T : ℝ≥0) (i : ι) (f : Lp ℝ 2 (spacetimeMeasure
   CommonItoVersion.integral_congr (hW i).toIsPreBrownianReal
     (repaired_brownian hW i).toIsPreBrownianReal (hWm i)
     (repaired_measurable hW i)
-    (by filter_upwards [(hW i).mk_ae_forall_eq] with ω hω using fun t ↦ (hω t).symm) T f
+    (by
+      filter_upwards [ProbabilityTheory.IsBrownianReal.mk_ae_forall_eq (hW i)] with ω hω
+      exact fun t ↦ (hω t).symm) T f
 
 omit [Fintype ι] in
 /-- Every constructed process-time integral is unchanged by the joint repair. -/
@@ -95,7 +104,9 @@ theorem repaired_process (T t : ℝ≥0) (i : ι) (f : Lp ℝ 2 (spacetimeMeasur
   CommonItoVersion.process_congr (hW i).toIsPreBrownianReal
     (repaired_brownian hW i).toIsPreBrownianReal (hWm i)
     (repaired_measurable hW i)
-    (by filter_upwards [(hW i).mk_ae_forall_eq] with ω hω using fun s ↦ (hω s).symm) T t f
+    (by
+      filter_upwards [ProbabilityTheory.IsBrownianReal.mk_ae_forall_eq (hW i)] with ω hω
+      exact fun s ↦ (hω s).symm) T t f
 
 /-- The entire finite-channel integral, rather than just individual channels,
 is unchanged as an actual continuous stochastic integral. -/
@@ -108,3 +119,5 @@ theorem repaired_sumIntegral (T : ℝ≥0) (f : ι → Lp ℝ 2 (spacetimeMeasur
   exact repaired_integral (𝓕:=𝓕) hW hWm T i (f i)
 
 end LinearStochastic.CommonBrownianRepair
+
+end

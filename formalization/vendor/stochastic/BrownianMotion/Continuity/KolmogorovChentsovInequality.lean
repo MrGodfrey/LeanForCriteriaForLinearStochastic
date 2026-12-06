@@ -5,8 +5,7 @@ Authors: Rémy Degenne
 -/
 module
 
-/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
+/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 
 public import BrownianMotion.Continuity.IsKolmogorovProcess
 public import Mathlib.Data.Set.FiniteExhaustion
@@ -19,6 +18,7 @@ public import Mathlib.Data.Set.FiniteExhaustion
 @[expose] public section
 
 open MeasureTheory Filter
+open Metric (HasCoveringExponent)
 open scoped ENNReal NNReal Topology Asymptotics
 
 section aux
@@ -131,7 +131,7 @@ lemma lintegral_div_edist_le_sum_integral_edist_le (hT : Metric.ediam U < ∞)
         rw [hη_succ k, ← mul_assoc, ENNReal.mul_inv_cancel (by norm_num) (by norm_num), one_mul]
         refine le_of_not_ge (Nat.find_min hη_dist ?_)
         simp [hk]
-  refine le_trans ?_ (Summable.le_tsum (ENNReal.summable) k (fun _ _ ↦ zero_le))
+  refine le_trans ?_ (Summable.le_tsum CompleteLattice.summable k (fun _ _ ↦ zero_le))
   rw [ENNReal.div_eq_inv_mul]
   refine mul_le_mul ?_ ?_ zero_le zero_le
   · rw [ENNReal.inv_le_iff_inv_le, ← ENNReal.inv_rpow, mul_assoc, ENNReal.rpow_mul,
@@ -234,7 +234,7 @@ lemma constL_lt_top
   exact Tendsto.comp tendsto_norm_atTop_atTop (tendsto_natCast_atTop_iff.mpr tendsto_id)
 
 lemma finite_kolmogorov_chentsov
-    (hT : HasBoundedCoveringNumber U c d)
+    (hT : HasCoveringExponent U c d)
     (hX : IsAEKolmogorovProcess X P p q M)
     (hd_pos : 0 < d) (hdq_lt : d < q)
     (hβ_pos : 0 < β) (T' : Set T) [hT' : Finite T'] (hT'U : T' ⊆ U) :
@@ -255,10 +255,10 @@ lemma finite_kolmogorov_chentsov
     rw [ENNReal.iSup_eq_zero]; rintro ⟨t, ht⟩
     simp [h ⟨s, hs⟩ ⟨t, ht⟩, hX.p_pos]
   have hM : (M : ℝ≥0∞) ≠ 0 := by
-    contrapose! h_ae
+    refine fun hM_zero ↦ h_ae ?_
     rw [Filter.eventually_all]; intro s
     rw [Filter.eventually_all]; intro t
-    rw_mod_cast [h_ae] at hX
+    rw_mod_cast [hM_zero] at hX
     exact hX.edist_eq_zero_of_const_eq_zero _ _
   have h_diam_zero : 0 < Metric.ediam U := by
     contrapose! h_ae
@@ -271,8 +271,7 @@ lemma finite_kolmogorov_chentsov
     ENNReal.toReal_pos_iff.mpr ⟨h_diam_zero, h_diam⟩
   apply le_trans
     (lintegral_div_edist_le_sum_integral_edist_le h_diam hX hβ_pos hT'U)
-  apply ENNReal.tsum_le_tsum
-  intro k
+  refine tsum_le_tsum fun k ↦ ?_
   wlog hc : c ≠ ∞
   · simp only [not_ne_iff.mp hc, ne_eq, ENNReal.rpow_eq_zero_iff, OfNat.ofNat_ne_zero, false_and,
       ENNReal.ofNat_ne_top, or_self, not_false_eq_true, ENNReal.mul_top, ENNReal.toReal_top,
@@ -361,7 +360,7 @@ lemma finite_kolmogorov_chentsov
     gcongr
     rw [Real.logb_rpow (by simp) (by simp)]
 
-theorem countable_kolmogorov_chentsov (hT : HasBoundedCoveringNumber U c d)
+theorem countable_kolmogorov_chentsov (hT : HasCoveringExponent U c d)
     (hX : IsAEKolmogorovProcess X P p q M)
     (hd_pos : 0 < d) (hdq_lt : d < q) (hβ_pos : 0 < β)
     (T' : Set T) [hT' : Countable T'] (hT'U : T' ⊆ U) :
@@ -384,7 +383,7 @@ theorem countable_kolmogorov_chentsov (hT : HasBoundedCoveringNumber U c d)
     exact iSup_le_iSup_of_subset (Set.prod_mono (K.mono h) (K.mono h))
 
 lemma IsKolmogorovProcess.ae_iSup_rpow_edist_div_lt_top
-    (hT : HasBoundedCoveringNumber U c d)
+    (hT : HasCoveringExponent U c d)
     (hX : IsKolmogorovProcess X P p q M)
     (hc : c ≠ ∞) (hd_pos : 0 < d) (hdq_lt : d < q)
     (hβ_pos : 0 < β) (hβ_lt : β < (q - d) / p)

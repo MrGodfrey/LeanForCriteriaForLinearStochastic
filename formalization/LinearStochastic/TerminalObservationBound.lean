@@ -3,7 +3,9 @@ module
 public import Mathlib.Analysis.Normed.Operator.Banach
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 
-@[expose] public section
+public section
+
+open _root_.Filter
 
 /-! The actual open-mapping step in exact controllability. The pairing is
 explicit so the application must establish the real SDE/adjoint identity;
@@ -11,7 +13,7 @@ no lower bound or bounded preimage oracle is assumed. -/
 noncomputable section
 namespace LinearStochastic.TerminalObservationBound
 open Filter
-open scoped Topology InnerProductSpace
+open scoped _root_.Topology _root_.InnerProductSpace
 variable {U Y : Type*}
   [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
   [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] [CompleteSpace Y]
@@ -52,3 +54,5 @@ theorem not_surjective_of_vanishing_observations (M : U →L[ℝ] Y)
   norm_num at hbad
 
 end LinearStochastic.TerminalObservationBound
+
+end

@@ -2,17 +2,20 @@ module
 
 public import LinearStochastic.VectorH2Extension
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Actual continuous horizon restriction and summation of isometrically
 zero-extended controls. Prefix recovery is an equality of genuine L² classes. -/
-set_option autoImplicit false
-set_option maxHeartbeats 1000000
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.VectorH2Series
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal ENNReal BigOperators
+open scoped _root_.NNReal _root_.ENNReal _root_.BigOperators
 open CommonItoCLM CommonItoMultichannel VectorHorizonRestriction
 variable {Ω E : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {𝓕 : Filtration ℝ≥0 mΩ} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -26,6 +29,7 @@ theorem restrict_norm {t T : ℝ≥0} (h : t ≤ T) (f : Lp E 2 (spacetimeMeasur
   exact eLpNorm_mono_measure _ (measure_le h)
 
 /-- The existing genuine vector restriction is a continuous linear contraction. -/
+@[expose]
 def restrictCLM {t T : ℝ≥0} (h : t ≤ T) :
     Lp E 2 (spacetimeMeasure 𝓕 μ T) →L[ℝ] Lp E 2 (spacetimeMeasure 𝓕 μ t) :=
   LinearMap.mkContinuous
@@ -57,22 +61,25 @@ variable [CompleteSpace E] {κ : Type*} [Fintype κ]
 
 omit [CompleteSpace E] in
 /-- Exact compatibility with every containing prefix. -/
-theorem restriction_extendShift (a δ s T : ℝ≥0) (hs : a+δ ≤ s) (hT : s ≤ T)
+theorem restriction_extendShift (a δ s T : ℝ≥0) (hs : a + δ ≤ s) (hT : s ≤ T)
     (g : Lp E 2 (spacetimeMeasure (CommonTimeShift.filtration 𝓕 a) μ δ)) :
     restrictCLM hT (VectorH2Extension.extendShift b hWm a δ T (hs.trans hT) g) =
       VectorH2Extension.extendShift b hWm a δ s hs g := by
   apply Lp.ext
-  apply (Lp.stronglyMeasurable _).ae_eq_trim_of_stronglyMeasurable 𝓕.predictable_le_prod (Lp.stronglyMeasurable _)
+  apply (Lp.stronglyMeasurable _).ae_eq_trim_of_stronglyMeasurable (predictable_le_prod 𝓕)
+      (Lp.stronglyMeasurable _)
   have hm : (timeMeasure_T s).prod μ ≤ (timeMeasure_T T).prod μ :=
     Measure.prod_mono (Measure.restrict_mono (Ioc_subset_Ioc_right hT) le_rfl) le_rfl
-  have hr : (restrictCLM hT (VectorH2Extension.extendShift b hWm a δ T (hs.trans hT) g) : ℝ≥0 × Ω → E)
+  have hr : (restrictCLM hT (VectorH2Extension.extendShift b hWm a δ T (hs.trans hT) g) : ℝ≥0 × Ω →
+    E)
       =ᵐ[(timeMeasure_T s).prod μ] (VectorH2Extension.extendShift b hWm a δ T (hs.trans hT) g) :=
-    ae_of_ae_trim 𝓕.predictable_le_prod (restrict_ae hT _)
-  exact hr.trans (((VectorH2Extension.extendShift_ae b hWm a δ T (hs.trans hT) g).filter_mono (ae_mono hm)).trans
+    ae_of_ae_trim (predictable_le_prod 𝓕) (restrict_ae hT _)
+  exact hr.trans (((VectorH2Extension.extendShift_ae b hWm a δ T (hs.trans hT) g).filter_mono
+      (ae_mono hm)).trans
     (VectorH2Extension.extendShift_ae b hWm a δ s hs g).symm)
 
 /-- Absolutely summable actual local controls give a genuine global H² control. -/
-theorem extensions_summable (T : ℝ≥0) (a δ : ℕ → ℝ≥0) (h : ∀ j, a j+δ j ≤ T)
+theorem extensions_summable (T : ℝ≥0) (a δ : ℕ → ℝ≥0) (h : ∀ j, a j + δ j ≤ T)
     (g : ∀ j, Lp E 2 (spacetimeMeasure (CommonTimeShift.filtration 𝓕 (a j)) μ (δ j)))
     (hg : Summable fun j ↦ ‖g j‖) :
     Summable fun j ↦ VectorH2Extension.extendShift b hWm (a j) (δ j) T (h j) (g j) := by
@@ -82,14 +89,18 @@ theorem extensions_summable (T : ℝ≥0) (a δ : ℕ → ℝ≥0) (h : ∀ j, a
 /-- Before all later windows, the global control sum has exactly the finite
 prefix of actual extended controls. This uses real continuous restriction. -/
 theorem restrict_tsum_prefix (T t : ℝ≥0) (ht : t ≤ T)
-    (a δ : ℕ → ℝ≥0) (h : ∀ j, a j+δ j ≤ T)
+    (a δ : ℕ → ℝ≥0) (h : ∀ j, a j + δ j ≤ T)
     (g : ∀ j, Lp E 2 (spacetimeMeasure (CommonTimeShift.filtration 𝓕 (a j)) μ (δ j)))
     (hg : Summable fun j ↦ ‖g j‖) (N : ℕ) (hfuture : ∀ j, N ≤ j → t ≤ a j) :
     restrictCLM ht (∑' j, VectorH2Extension.extendShift b hWm (a j) (δ j) T (h j) (g j)) =
-      ∑ j ∈ Finset.range N, restrictCLM ht (VectorH2Extension.extendShift b hWm (a j) (δ j) T (h j) (g j)) := by
+      ∑ j ∈ Finset.range N,
+        restrictCLM ht (VectorH2Extension.extendShift b hWm (a j) (δ j) T (h j) (g j)) := by
   rw [(restrictCLM (E:=E) (𝓕:=𝓕) (μ:=μ) ht).map_tsum (extensions_summable b hWm T a δ h g hg)]
   apply tsum_eq_sum
   intro j hj
   have hjN : N ≤ j := Nat.le_of_not_gt (by simpa only [Finset.mem_range] using hj)
-  exact VectorH2Extension.restriction_extendShift_zero b hWm (a j) (δ j) T t (h j) (hfuture j hjN) (g j)
+  exact VectorH2Extension.restriction_extendShift_zero b hWm (a j) (δ j) T t (h j) (hfuture j hjN)
+    (g j)
 end LinearStochastic.VectorH2Series
+
+end

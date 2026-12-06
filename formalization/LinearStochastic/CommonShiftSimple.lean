@@ -4,14 +4,17 @@ public import LinearStochastic.CommonShiftH2
 public import LinearStochastic.CommonItoLocality
 public import LinearStochastic.CommonItoProcessGeneral
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Genuine finite stochastic increment sums under deterministic restart. -/
-set_option autoImplicit false
 noncomputable section
 namespace LinearStochastic.CommonShiftSimple
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal ENNReal BigOperators
+open scoped _root_.NNReal _root_.ENNReal _root_.BigOperators
 open CommonItoL2 CommonItoCLM CommonItoLocality CommonItoProcess
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {𝓕 : Filtration ℝ≥0 mΩ} {W : ℝ≥0 → Ω → ℝ}
@@ -28,12 +31,14 @@ instance shiftedForward (a : ℝ≥0) :
 
 /-- Subtract the restart time from every actual interval endpoint. Degenerate
 intervals automatically contribute zero, including intervals entirely in the past. -/
-def simpleShift (a δ : ℝ≥0) (V : TBoundedSP (𝓕:=𝓕) (a+δ) hWm) :
+@[expose]
+def simpleShift (a δ : ℝ≥0) (V : TBoundedSP (𝓕 := 𝓕) (a + δ) hWm) :
     TBoundedSP (𝓕:=CommonTimeShift.filtration 𝓕 a) δ (shiftedMeas hWm a) :=
   ∑ p ∈ V.val.value.support.attach,
     stepSP (shiftedMeas hWm a)
       (tsub_le_tsub_right (V.val.le_of_mem_support_value p.val p.property) a)
-      (by simpa only [add_tsub_cancel_left] using tsub_le_tsub_right (V.property p.val p.property) a)
+      (by
+        simpa only [add_tsub_cancel_left] using tsub_le_tsub_right (V.property p.val p.property) a)
       ((V.val.measurable_value p.val).mono (𝓕.mono le_add_tsub) le_rfl)
       (M:=V.val.valueBound)
       (fun ω ↦ by rw [←Real.norm_eq_abs]; exact V.val.value_le_valueBound p.val ω)
@@ -67,7 +72,7 @@ theorem interval_translate (a s u t : ℝ≥0) (ht : 0 < t) :
       exact (add_le_add_iff_left a).mp hh
 
 /-- The finite shifted simple process is the actual translated original process. -/
-theorem simpleShift_coe (a δ : ℝ≥0) (V : TBoundedSP (𝓕:=𝓕) (a+δ) hWm)
+theorem simpleShift_coe (a δ : ℝ≥0) (V : TBoundedSP (𝓕 := 𝓕) (a + δ) hWm)
     {t : ℝ≥0} (ht : 0 < t) (ω : Ω) :
     (simpleShift hWm a δ V).val t ω = V.val (a+t) ω := by
   have hbot : a+t ∉ ({(⊥:ℝ≥0)} : Set ℝ≥0) := by
@@ -77,7 +82,8 @@ theorem simpleShift_coe (a δ : ℝ≥0) (V : TBoundedSP (𝓕:=𝓕) (a+δ) hWm
       (Ioc p.1 p.2).indicator (fun _ ↦ V.val.value p ω) (a+t) := by
     rw [SimpleProcess.apply_eq,Set.indicator_of_notMem hbot,zero_add,Finsupp.sum]
   rw [simpleShift,AddSubmonoidClass.coe_finsetSum,coe_simpleProcess_sum,hV,
-    ←Finset.sum_attach V.val.value.support (fun p ↦ (Ioc p.1 p.2).indicator (fun _ ↦ V.val.value p ω) (a+t))]
+    ←Finset.sum_attach V.val.value.support (fun p ↦ (Ioc p.1 p.2).indicator (fun _ ↦
+        V.val.value p ω) (a+t))]
   apply Finset.sum_congr rfl
   intro p _
   rw [coe_stepSP]
@@ -97,13 +103,15 @@ theorem increment_split (a s u : ℝ≥0) (hsu : s ≤ u) (ω : Ω) :
   · rw [max_eq_left hau,max_eq_left (hsu.trans hau),min_eq_left hau,min_eq_left (hsu.trans hau)]
     ring
   · by_cases has : s ≤ a
-    · rw [max_eq_right (le_of_not_ge hau),max_eq_left has,min_eq_right (le_of_not_ge hau),min_eq_left has]
+    · rw [max_eq_right (le_of_not_ge hau),max_eq_left has,min_eq_right (le_of_not_ge hau),
+        min_eq_left has]
       ring
-    · rw [max_eq_right (le_of_not_ge hau),max_eq_right (le_of_not_ge has),min_eq_right (le_of_not_ge hau),min_eq_right (le_of_not_ge has)]
+    · rw [max_eq_right (le_of_not_ge hau),max_eq_right (le_of_not_ge has),min_eq_right
+        (le_of_not_ge hau),min_eq_right (le_of_not_ge has)]
       ring
 
 /-- Actual finite stochastic sums satisfy the restart difference formula. -/
-theorem itoSimple_shift (a δ : ℝ≥0) (V : TBoundedSP (𝓕:=𝓕) (a+δ) hWm) (ω : Ω) :
+theorem itoSimple_shift (a δ : ℝ≥0) (V : TBoundedSP (𝓕 := 𝓕) (a + δ) hWm) (ω : Ω) :
     itoSimple (shiftedMeas hWm a) (simpleShift hWm a δ V).val ω =
       itoSimple hWm V.val ω - itoSimpleProcess hWm V.val a ω := by
   rw [simpleShift,AddSubmonoidClass.coe_finsetSum,itoSimple_sum]
@@ -113,6 +121,9 @@ theorem itoSimple_shift (a δ : ℝ≥0) (V : TBoundedSP (𝓕:=𝓕) (a+δ) hWm
       (fun p ↦ V.val.value p ω*(W p.2 ω-W p.1 ω)-V.val.value p ω*(W (min p.2 a) ω-W (min p.1 a) ω))]
   apply Finset.sum_congr rfl
   intro p _
-  rw [itoSimple_stepSP,increment_split a p.val.1 p.val.2 (V.val.le_of_mem_support_value p.val p.property)]
+  rw [itoSimple_stepSP,increment_split a p.val.1 p.val.2
+      (V.val.le_of_mem_support_value p.val p.property)]
   ring
 end LinearStochastic.CommonShiftSimple
+
+end

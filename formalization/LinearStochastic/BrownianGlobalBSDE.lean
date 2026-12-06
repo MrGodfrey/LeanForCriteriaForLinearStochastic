@@ -3,23 +3,24 @@ module
 public import LinearStochastic.UsualGlobalBSDE
 public import LinearStochastic.JointUsualBrownianGlobal
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! Backward solution transport to the original Brownian paths and their
 original usual filtration. No everywhere-continuous-path premise remains. -/
-set_option autoImplicit false
-set_option maxHeartbeats 1200000
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.BrownianGlobalBSDE
 open MeasureTheory ProbabilityTheory
-open scoped NNReal BigOperators
+open scoped _root_.NNReal _root_.BigOperators
 open CommonVectorPicard BSDEMatrixPicard BSDEPathData CommonBrownianRepair
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {𝓕 : Filtration ℝ≥0 mΩ} {ι κ : Type*} [Fintype ι] [Fintype κ]
 
 /-- Actual backward data transports along indistinguishable drivers because
 the constructed process-time Itô operators have already been proved equal. -/
+@[expose]
 def change_driver {W V : ι → ℝ≥0 → Ω → ℝ}
     [∀ i, CommonItoIsometry.ForwardIndependent (W i) 𝓕 μ]
     [∀ i, CommonItoIsometry.ForwardIndependent (V i) 𝓕 μ]
@@ -98,3 +99,5 @@ theorem exists_global (i₀ : ι) (T : ℝ≥0) (hT : 0 < T)
     (fun i ↦ (hW i).mk_ae_forall_eq) T A C η q⟩
 
 end LinearStochastic.BrownianGlobalBSDE
+
+end

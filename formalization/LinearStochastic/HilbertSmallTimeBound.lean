@@ -3,16 +3,17 @@ module
 public import LinearStochastic.CommonSmallTimeBound
 public import LinearStochastic.HilbertEndpointBound
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! Actual additive-noise vector SDE state estimates on shrinking horizons.
 All constants are computed from the original orthonormal matrix coefficients. -/
 noncomputable section
-set_option maxHeartbeats 800000
-set_option backward.isDefEq.respectTransparency false
 namespace LinearStochastic.HilbertSmallTimeBound
 open MeasureTheory ProbabilityTheory
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel SectionLinearDuality HilbertLocalSolution HilbertBrownianRealization
 open LpOrthonormalCoordinates VectorItoProduct
 variable {Ω E U κ τ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -32,8 +33,8 @@ theorem additive_bound (i₀ : ι) (T : ℝ≥0)
     (u : Lp U 2 (spacetimeMeasure 𝓕 μ T))
     (Y : Lp E 2 (spacetimeMeasure 𝓕 μ T)) (η : Ω → E)
     (hY : SectionIntegralSolution b (fun i ↦ (hW i).toIsPreBrownianReal) hWm T 0
-      (A.compLp Y+B.compLp u) (fun i ↦ (D i).compLp u) Y η)
-    (hT : (T:ℝ)*CommonPicardHorizon.matrixSize (coefficientMatrix b b A) < 1) :
+      (A.compLp Y + B.compLp u) (fun i ↦ (D i).compLp u) Y η)
+    (hT : (T:ℝ) * CommonPicardHorizon.matrixSize (coefficientMatrix b b A) < 1) :
     ‖Y‖ ≤ (Fintype.card κ : ℝ)*CommonSmallTimeBound.additiveFactor T
       (coefficientMatrix b b A) (coefficientMatrix b c B)
       (fun i ↦ coefficientMatrix b c (D i))*‖u‖ := by
@@ -41,7 +42,8 @@ theorem additive_bound (i₀ : ι) (T : ℝ≥0)
       (A.compLp Y+B.compLp u) (fun i ↦ (0 : E →L[ℝ] E).compLp Y+(D i).compLp u) Y η := by
     have hz : (0 : E →L[ℝ] E).compLp Y = 0 := by
       apply Lp.ext
-      filter_upwards [(0 : E →L[ℝ] E).coeFn_compLp Y,Lp.coeFn_zero E 2 (spacetimeMeasure 𝓕 μ T)] with z h1 h2
+      filter_upwards [(0 : E →L[ℝ] E).coeFn_compLp Y,Lp.coeFn_zero E 2 (spacetimeMeasure 𝓕 μ T)]
+          with z h1 h2
       simpa only [zero_apply,Pi.zero_apply] using h1.trans h2.symm
     simpa only [hz,zero_add] using hY
   let q := coordinateSolution b c hW hWm i₀ T A B (fun _ ↦ 0) D
@@ -53,7 +55,8 @@ theorem additive_bound (i₀ : ι) (T : ℝ≥0)
     funext j ω
     simp only [Pi.zero_apply,inner_zero_right]
   let q₀ := CommonSolutionFixedPoint.withInitial (fun i ↦ (hW i).toIsPreBrownianReal) hWm T
-    (coefficientMatrix b b A) (coefficientMatrix b c B) (fun i : ι ↦ coefficientMatrix b b (0 : E →L[ℝ] E))
+    (coefficientMatrix b b A) (coefficientMatrix b c B)
+      (fun i : ι ↦ coefficientMatrix b b (0 : E →L[ℝ] E))
     (fun i ↦ coefficientMatrix b c (D i)) (fun j ω ↦ inner ℝ (b j) ((0 : Ω → E) ω)) 0
     (fun j ↦ coordinate c j u) q (fun j ↦ Filter.Eventually.of_forall (fun ω ↦ by simp))
   have hbound : CommonUniformHorizon.bound T (coefficientMatrix b b A)
@@ -69,7 +72,8 @@ theorem additive_bound (i₀ : ι) (T : ℝ≥0)
   rw [hstate,hbound] at hh
   have hh0 : ‖fun j ↦ coordinate b j Y‖ ≤ CommonSmallTimeBound.additiveFactor T
       (coefficientMatrix b b A) (coefficientMatrix b c B) (fun i ↦ coefficientMatrix b c (D i)) *
-      ‖fun j ↦ coordinate c j u‖ := by simpa only [CommonSmallTimeBound.additiveFactor,div_mul_eq_mul_div] using hh
+      ‖fun j ↦ coordinate c j u‖ := by
+        simpa only [CommonSmallTimeBound.additiveFactor,div_mul_eq_mul_div] using hh
   have hfactor : 0 ≤ CommonSmallTimeBound.additiveFactor T (coefficientMatrix b b A)
       (coefficientMatrix b c B) (fun i ↦ coefficientMatrix b c (D i)) := by
     apply div_nonneg
@@ -78,5 +82,8 @@ theorem additive_bound (i₀ : ι) (T : ℝ≥0)
   have hh' := hh0.trans (mul_le_mul_of_nonneg_left
     (HilbertEndpointBound.coordinates_norm_le (mΛ:=𝓕.predictable) c u) hfactor)
   exact (HilbertEndpointBound.norm_le_card_coordinates (mΛ:=𝓕.predictable) b Y).trans
-    (by simpa only [mul_assoc] using mul_le_mul_of_nonneg_left hh' (Nat.cast_nonneg (Fintype.card κ)))
+    (by simpa only [mul_assoc] using mul_le_mul_of_nonneg_left hh' (Nat.cast_nonneg
+        (Fintype.card κ)))
 end LinearStochastic.HilbertSmallTimeBound
+
+end

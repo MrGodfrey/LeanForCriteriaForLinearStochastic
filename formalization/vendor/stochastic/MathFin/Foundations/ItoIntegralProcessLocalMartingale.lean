@@ -9,7 +9,7 @@ module
 2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
 
 public import MathFin.Foundations.ItoIntegralProcessMartingale
-public import BrownianMotion.StochasticIntegral.LocalMartingale
+public import BrownianMotion.StochasticIntegral.LocalMartingaleCore
 
 /-!
 # The elementary Itô integral as a continuous local martingale (Summit B / B3)

@@ -2,12 +2,15 @@ module
 
 public import LinearStochastic.BSDEIntegralRange
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 noncomputable section
 namespace LinearStochastic.CommonConditionalContinuity
 open MeasureTheory ProbabilityTheory CommonItoMultichannel
-open scoped NNReal BigOperators
+open scoped _root_.NNReal _root_.BigOperators
 variable {Ω ι : Type*} [mΩ : MeasurableSpace Ω] [Fintype ι]
   {μ : Measure Ω} [IsProbabilityMeasure μ] {𝓕 : Filtration ℝ≥0 mΩ}
   {W : ι → ℝ≥0 → Ω → ℝ}
@@ -17,6 +20,7 @@ variable {Ω ι : Type*} [mΩ : MeasurableSpace Ω] [Fintype ι]
   (hchannels : ∀ i j, i ≠ j → IndepFun (fun ω t => W i t ω) (fun ω t => W j t ω) μ)
 
 /-- Conditional L² projection, retaining the original ambient L² space. -/
+@[expose]
 def conditional (F : Lp ℝ 2 μ) (t : ℝ≥0) : Lp ℝ 2 μ :=
   condExpL2 ℝ ℝ (𝓕.le t) F
 
@@ -44,7 +48,8 @@ theorem continuous_conditional_of_represented (T : ℝ≥0) (F : Lp ℝ 2 μ)
     congr 1
     apply Finset.sum_congr rfl
     intro i _
-    exact (CommonItoProcessGeneral.itoProcessCLM_eq_condExpL2 (𝓕 := 𝓕) (hW i) T t (hWm i) (f i)).symm
+    exact (CommonItoProcessGeneral.itoProcessCLM_eq_condExpL2 (𝓕 :=
+      𝓕) (hW i) T t (hWm i) (f i)).symm
   have heq : conditional (𝓕 := 𝓕) F = fun t => ξ +
       ∑ i, CommonItoProcessGeneral.itoProcessCLM (hW i) T t (hWm i) (f i) := funext hc
   rw [heq]
@@ -53,3 +58,5 @@ theorem continuous_conditional_of_represented (T : ℝ≥0) (F : Lp ℝ 2 μ)
     CommonItoProcessGeneral.itoIntegralProcessGen_l2_continuous (𝓕 := 𝓕) (hW i) T (hWm i) (f i))
 
 end LinearStochastic.CommonConditionalContinuity
+
+end

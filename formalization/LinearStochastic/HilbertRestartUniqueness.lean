@@ -4,17 +4,20 @@ public import LinearStochastic.HilbertBrownianRealization
 public import LinearStochastic.VectorH2Extension
 public import LinearStochastic.CommonSolutionRestriction
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Deterministic restart of genuine Hilbert section solutions. The proof uses
 actual coordinate integrals and the proved original-Brownian path uniqueness. -/
-set_option autoImplicit false
-set_option maxHeartbeats 2000000
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.HilbertRestartUniqueness
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel CommonVectorPicard CommonLocalSolution LpOrthonormalCoordinates
 open VectorItoProduct LinearDuality SectionLinearDuality HilbertLocalSolution
 open HilbertSectionCoordinates HilbertBrownianRealization
@@ -30,14 +33,15 @@ variable {Ω E U κ τ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} 
   (C : ι → E →L[ℝ] E) (D : ι → U →L[ℝ] E)
   (ξ : Ω → E) (hξ : StronglyMeasurable[𝓕 0] ξ) (hξ2 : MemLp ξ 2 μ)
   (u : Lp U 2 (spacetimeMeasure 𝓕 μ T)) (X : Lp E 2 (spacetimeMeasure 𝓕 μ T)) (XT : Ω → E)
-  (hX : SectionIntegralSolution b (fun i => (hW i).toIsPreBrownianReal) hWm T ξ (A.compLp X+B.compLp u)
-    (fun i => (C i).compLp X+(D i).compLp u) X XT)
+  (hX : SectionIntegralSolution b (fun i => (hW i).toIsPreBrownianReal) hWm T ξ
+      (A.compLp X + B.compLp u)
+    (fun i => (C i).compLp X + (D i).compLp u) X XT)
 
 /-- Every fixed-time value of any supplied actual vector integral path has the
 same coordinates as the genuine scalar solution constructed from its sections. -/
 theorem coordinateSolution_time (R : ℝ≥0 → Ω → E)
     (hR : ∀ t, t ≤ T → R t =ᵐ[μ] integralState b (fun i => (hW i).toIsPreBrownianReal) hWm T ξ
-      (A.compLp X+B.compLp u) (fun i => (C i).compLp X+(D i).compLp u) (t:ℝ))
+      (A.compLp X + B.compLp u) (fun i => (C i).compLp X + (D i).compLp u) (t:ℝ))
     (j : κ) (t : ℝ≥0) (ht : t ≤ T) :
     (fun ω => inner ℝ (b j) (R t ω)) =ᵐ[μ]
       (coordinateSolution b c hW hWm i₀ T A B C D ξ hξ hξ2 u X XT hX).path j t := by
@@ -59,7 +63,7 @@ theorem coordinateSolution_time (R : ℝ≥0 → Ω → E)
 
 omit hW hWm i₀ hξ hξ2 hX [𝓕.IsComplete μ] [CompleteSpace E] [Fintype ι] in
 /-- Translation commutes with the actual orthonormal L² coordinates. -/
-theorem coordinate_shift (a δ : ℝ≥0) (h : a+δ ≤ T) (j : κ) :
+theorem coordinate_shift (a δ : ℝ≥0) (h : a + δ ≤ T) (j : κ) :
     coordinate b j (VectorH2Extension.shift b a δ T h X) =
       CommonShiftH2.shiftCLM a δ T h (coordinate b j X) :=
   coordinate_assemble (mΛ:=(CommonTimeShift.filtration 𝓕 a).predictable) b _ j
@@ -73,7 +77,7 @@ omit b c hξ hξ2 hX [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteS
 include i₀ in
 /-- Restarted actual scalar solutions are identified by the previously proved
 global pathwise uniqueness theorem, with the original shifted Brownian motions. -/
-theorem scalar_shift_unique (a δ : ℝ≥0) (h : a+δ ≤ T)
+theorem scalar_shift_unique (a δ : ℝ≥0) (h : a + δ ≤ T)
     (M : Matrix κ κ ℝ) (N : Matrix κ τ ℝ) (J : ι → Matrix κ κ ℝ) (K : ι → Matrix κ τ ℝ)
     (ξ₀ ζ : κ → Ω → ℝ)
     (hζ : ∀ j, StronglyMeasurable[(CommonTimeShift.filtration 𝓕 a) 0] (ζ j))
@@ -102,7 +106,7 @@ include i₀ hξ hξ2 hX in
 /-- Actual Hilbert state and control translation identifies the local state
 class and every fixed-time path value. No independent SDE or uniqueness
 hypothesis is introduced: both paths satisfy the constructed integral equation. -/
-theorem restart (a δ : ℝ≥0) (h : a+δ ≤ T)
+theorem restart (a δ : ℝ≥0) (h : a + δ ≤ T)
     (η : Ω → E) (hη : StronglyMeasurable[(CommonTimeShift.filtration 𝓕 a) 0] η)
     (hη2 : MemLp η 2 μ)
     (v : Lp U 2 (spacetimeMeasure (CommonTimeShift.filtration 𝓕 a) μ δ))
@@ -110,14 +114,14 @@ theorem restart (a δ : ℝ≥0) (h : a+δ ≤ T)
     (hY : SectionIntegralSolution (𝓕:=CommonTimeShift.filtration 𝓕 a) b
       (fun i => ((hW i).shift a).toIsPreBrownianReal)
       (fun i => CommonShiftSimple.shiftedMeas (hWm i) a) δ η
-      (A.compLp Y+B.compLp v) (fun i => (C i).compLp Y+(D i).compLp v) Y YT)
+      (A.compLp Y + B.compLp v) (fun i => (C i).compLp Y + (D i).compLp v) Y YT)
     (R S : ℝ≥0 → Ω → E)
     (hR : ∀ t, t ≤ T → R t =ᵐ[μ] integralState b (fun i => (hW i).toIsPreBrownianReal) hWm T ξ
-      (A.compLp X+B.compLp u) (fun i => (C i).compLp X+(D i).compLp u) (t:ℝ))
+      (A.compLp X + B.compLp u) (fun i => (C i).compLp X + (D i).compLp u) (t:ℝ))
     (hS : ∀ t, t ≤ δ → S t =ᵐ[μ] integralState (𝓕:=CommonTimeShift.filtration 𝓕 a) b
       (fun i => ((hW i).shift a).toIsPreBrownianReal)
       (fun i => CommonShiftSimple.shiftedMeas (hWm i) a) δ η
-      (A.compLp Y+B.compLp v) (fun i => (C i).compLp Y+(D i).compLp v) (t:ℝ))
+      (A.compLp Y + B.compLp v) (fun i => (C i).compLp Y + (D i).compLp v) (t:ℝ))
     (hstart : R a =ᵐ[μ] η) (hu : VectorH2Extension.shift c a δ T h u = v) :
     VectorH2Extension.shift b a δ T h X = Y ∧
       ∀ s, s ≤ δ → R (a+s) =ᵐ[μ] S s := by
@@ -149,7 +153,7 @@ theorem restart (a δ : ℝ≥0) (h : a+δ ≤ T)
         (r.progressive j) (fun s hs => hqr.mono (fun ω hω => hω j s hs))
       apply Lp.ext
       apply (Lp.stronglyMeasurable _).ae_eq_trim_of_stronglyMeasurable
-        (CommonTimeShift.filtration 𝓕 a).predictable_le_prod (Lp.stronglyMeasurable _)
+        (predictable_le_prod (CommonTimeShift.filtration 𝓕 a)) (Lp.stronglyMeasurable _)
       exact (q₀.representative j).trans (hm.trans (r.representative j).symm)
     exact (assemble_coordinates (mΛ:=(CommonTimeShift.filtration 𝓕 a).predictable) b _).symm.trans
       ((congrArg (assemble (mΛ:=(CommonTimeShift.filtration 𝓕 a).predictable) b) heq).trans
@@ -162,11 +166,15 @@ theorem restart (a δ : ℝ≥0) (h : a+δ ≤ T)
     have hs' : ∀ᵐ ω ∂μ, ∀ j, inner ℝ (b j) (S s ω) = r.path j s ω := by
       rw [ae_all_iff]
       exact fun j => coordinateSolution_time b c (fun i => (hW i).shift a)
-        (fun i => CommonShiftSimple.shiftedMeas (hWm i) a) i₀ δ A B C D η hη hη2 v Y YT hY S hS j s hs
+        (fun i => CommonShiftSimple.shiftedMeas (hWm i) a) i₀ δ A B C D η hη hη2 v Y YT hY S hS j s
+            hs
     filter_upwards [hr,hs',hqr] with ω hr hs' hqr
     calc
       R (a+s) ω = ∑ j, inner ℝ (b j) (R (a+s) ω) • b j := (b.sum_repr' _).symm
-      _ = ∑ j, inner ℝ (b j) (S s ω) • b j := Finset.sum_congr rfl (fun j _ => by rw [hr j,hs' j,hqr j s hs])
+      _ = ∑ j, inner ℝ (b j) (S s ω) • b j :=
+        Finset.sum_congr rfl (fun j _ => by rw [hr j,hs' j,hqr j s hs])
       _ = S s ω := b.sum_repr' _
 
 end LinearStochastic.HilbertRestartUniqueness
+
+end

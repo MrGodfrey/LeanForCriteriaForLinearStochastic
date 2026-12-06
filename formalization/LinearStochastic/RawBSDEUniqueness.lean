@@ -2,15 +2,18 @@ module
 
 public import LinearStochastic.RawBSDECoordinates
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Actual Hilbert-valued backward existence and uniqueness, with arbitrary
 raw solutions and original usual Brownian drivers. -/
 noncomputable section
-set_option backward.isDefEq.respectTransparency false
 namespace LinearStochastic.RawBSDEUniqueness
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel VectorItoProduct LpOrthonormalCoordinates
 open HilbertLocalSolution RawBSDECoordinates
 variable {Ω E κ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -56,7 +59,8 @@ variable [μ.IsComplete] (hInd : iIndepFun (fun i ω t=>W i t ω) μ)
 independence or all-samples-continuity assumption. -/
 theorem usual_global_unique (i₀ : ι) (T : ℝ≥0)
     (A : E →L[ℝ] E) (C : ι → E →L[ℝ] E) (η : Lp E 2 μ) :
-    letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+    letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
+      (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
       JointUsualBrownianGlobal.coordinateForward hW hWm hInd
     ∀ q r : RawSolution (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm)
       b (fun i=>(hW i).toIsPreBrownianReal) hWm T A C η,
@@ -72,7 +76,8 @@ and this solution is unique among all such actual vector raw solutions. -/
 theorem exists_and_unique (i₀ : ι) (T : ℝ≥0) (hT : 0<T)
     (A : E →L[ℝ] E) (C : ι → E →L[ℝ] E) (η : Lp E 2 μ)
     (hη : AEStronglyMeasurable[JointUsualNatural.usual (μ:=μ) W hWm T] η μ) :
-    letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+    letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
+      (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
       JointUsualBrownianGlobal.coordinateForward hW hWm hInd
     ∃ q : RawSolution (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm)
       b (fun i=>(hW i).toIsPreBrownianReal) hWm T A C η,
@@ -81,10 +86,13 @@ theorem exists_and_unique (i₀ : ι) (T : ℝ≥0) (hT : 0<T)
         q.Y=r.Y ∧ q.Z=r.Z ∧ ∀ᵐ ω ∂μ, ∀ t, t≤T → q.path t ω=r.path t ω := by
   letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     JointUsualBrownianGlobal.coordinateForward hW hWm hInd
-  have he (a : κ) : AEStronglyMeasurable[JointUsualNatural.usual (μ:=μ) W hWm T] (coordinate b a η) μ :=
+  have he (a : κ) : AEStronglyMeasurable[JointUsualNatural.usual (μ:=μ) W hWm T]
+    (coordinate b a η) μ :=
     ((innerSL ℝ (b a)).continuous.comp_aestronglyMeasurable hη).congr (coordinate_ae b a η).symm
   obtain ⟨q⟩ := BrownianGlobalBSDE.exists_global hW hWm hInd i₀ T hT
     (coefficientMatrix b b A) (fun i=>coefficientMatrix b b (C i)) (fun a=>coordinate b a η) he
   let R := fromCoordinates b (fun i=>(hW i).toIsPreBrownianReal) hWm T A C η q
   exact ⟨R,fun r=>usual_global_unique b hW hWm hInd i₀ T A C η R r⟩
 end LinearStochastic.RawBSDEUniqueness
+
+end

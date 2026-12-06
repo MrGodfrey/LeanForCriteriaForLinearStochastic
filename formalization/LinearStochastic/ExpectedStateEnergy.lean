@@ -3,7 +3,11 @@ module
 public import LinearStochastic.ProcessQuadraticInner
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Actual state and feedback H² norms expressed as expected path integrals.
 The exponential integral bound is a deterministic consequence of a supplied
@@ -11,7 +15,7 @@ pointwise moment estimate; the SDE application proves that estimate separately. 
 noncomputable section
 namespace LinearStochastic.ExpectedStateEnergy
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace
+open scoped _root_.NNReal _root_.InnerProductSpace
 open CommonItoMultichannel
 variable {Ω E U : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -31,6 +35,7 @@ theorem norm_sq_eq_integral (T : ℝ≥0) (X : Lp E 2 (spacetimeMeasure 𝓕 μ 
     (ContinuousLinearMap.id ℝ E) (ContinuousLinearMap.id ℝ E)
   simpa only [id_compLp,ContinuousLinearMap.id_apply,real_inner_self_eq_norm_sq] using h
 
+omit [IsProbabilityMeasure μ] in
 theorem moment_integrable (T : ℝ≥0) (R : ℝ≥0 → Ω → E)
     (hm : ∀ t, AEStronglyMeasurable (R t) μ)
     (hc : ∀ᵐ ω ∂μ, ContinuousOn (fun t => R t ω) (Iic T))
@@ -62,7 +67,7 @@ theorem state_energy_le (T : ℝ≥0) (X : Lp E 2 (spacetimeMeasure 𝓕 μ T))
     (hc : ∀ᵐ ω ∂μ, ContinuousOn (fun t => R t ω) (Iic T))
     (h2 : MemLp (ContinuousDoobL2.pathSup R T) 2 μ)
     (M ρ : ℝ) (hM : 0 ≤ M) (hρ : 0 < ρ)
-    (hd : ∀ t, t ≤ T → (∫ ω, ‖R t ω‖^2 ∂μ) ≤ M * Real.exp (-ρ*(t:ℝ))) :
+    (hd : ∀ t, t ≤ T → (∫ ω, ‖R t ω‖ ^ 2 ∂μ) ≤ M * Real.exp (-ρ * (t : ℝ))) :
     ‖X‖^2 ≤ M/ρ := by
   have he : IntegrableOn (fun s : ℝ => M*Real.exp (-ρ*s)) (Ioc 0 (T:ℝ)) :=
     ((continuous_const.mul (Real.continuous_exp.comp (continuous_const.mul continuous_id))) :
@@ -77,10 +82,12 @@ theorem state_energy_le (T : ℝ≥0) (X : Lp E 2 (spacetimeMeasure 𝓕 μ T))
 
 omit [IsProbabilityMeasure μ] in
 theorem feedback_energy_le (T : ℝ≥0) (X : Lp E 2 (spacetimeMeasure 𝓕 μ T))
-    (K : E →L[ℝ] U) (M ρ : ℝ) (h : ‖X‖^2 ≤ M/ρ) :
+    (K : E →L[ℝ] U) (M ρ : ℝ) (h : ‖X‖ ^ 2 ≤ M / ρ) :
     ‖K.compLp X‖^2 ≤ ‖K‖^2 * (M/ρ) := by
   have hn := pow_le_pow_left₀ (norm_nonneg (K.compLp X)) (K.norm_compLp_le X) 2
   rw [mul_pow] at hn
   exact hn.trans (mul_le_mul_of_nonneg_left h (sq_nonneg _))
 
 end LinearStochastic.ExpectedStateEnergy
+
+end

@@ -4,7 +4,10 @@ public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.Probability.Independence.Integration
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-!
 # Gaussian increment integration
@@ -22,7 +25,7 @@ this module does not define controllability or assume an SDE theorem.
 namespace LinearStochastic.StochasticFoundation
 
 open MeasureTheory ProbabilityTheory
-open scoped NNReal
+open scoped _root_.NNReal
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
   {increment coefficient : Ω → ℝ} {variance : ℝ≥0}
@@ -58,7 +61,8 @@ theorem elementary_integral_memLp
     (by fun_prop) (by fun_prop)
   have hprod := hsq.integrable_mul hcoeff.integrable_sq hinc.integrable_sq
   change Integrable (fun ω ↦ coefficient ω ^ 2 * increment ω ^ 2) P at hprod
-  refine (memLp_two_iff_integrable_sq (hcoeff.aestronglyMeasurable.mul hinc.aestronglyMeasurable)).mpr ?_
+  refine (memLp_two_iff_integrable_sq (hcoeff.aestronglyMeasurable.mul
+      hinc.aestronglyMeasurable)).mpr ?_
   simpa only [Pi.mul_apply, mul_pow] using hprod
 
 theorem elementary_integral_mean_zero
@@ -101,7 +105,7 @@ theorem adapted_increment_energy (past : MeasurableSpace Ω)
       (∫ ω, coefficient ω * increment ω ∂P) = 0 ∧
       (∫ ω, (coefficient ω * increment ω) ^ 2 ∂P) =
         (∫ ω, coefficient ω ^ 2 ∂P) * variance := by
-  letI : MeasurableSpace Ω := mΩ
+  let : MeasurableSpace Ω := mΩ
   have hindep := adapted_independent_increment past hfuture hadapted
   exact ⟨elementary_integral_memLp hlaw hindep hcoeff,
     elementary_integral_mean_zero hlaw hindep hcoeff,

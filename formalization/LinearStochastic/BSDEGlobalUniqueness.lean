@@ -4,18 +4,19 @@ public import LinearStochastic.BSDEPathFixedPoint
 public import LinearStochastic.BSDEPathRestriction
 public import LinearStochastic.BSDEGlobalExistence
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Global uniqueness of genuine backward solutions is obtained by actual
 reverse interval restriction, local Picard uniqueness and exact H² pasting.
 Martingale representation and the desired uniqueness are not premises. -/
-set_option autoImplicit false
-set_option maxHeartbeats 1600000
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.BSDEGlobalUniqueness
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal BigOperators
+open scoped _root_.NNReal _root_.BigOperators
 open CommonVectorPicard BSDEMatrixPicard BSDEPathData BSDEPathFixedPoint BSDEPathRestriction
 open CommonHorizonRestriction CommonShiftH2 CommonShiftSimple
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -42,8 +43,10 @@ theorem unique_grid (i₀ : ι) (δ : ℝ≥0)
   | zero =>
     intro η q r
     have hz : BSDEMatrixPicard.rate ((0:ℝ≥0)*δ) A C < 1 := by simp [BSDEMatrixPicard.rate]
-    exact ⟨local_classes_unique hW hWm hWc hpair hchannels i₀ _ A C η q r (by simpa only [Nat.cast_zero] using hz),
-      local_paths_unique hW hWm hWc hpair hchannels i₀ _ A C η q r (by simpa only [Nat.cast_zero] using hz)⟩
+    exact ⟨local_classes_unique hW hWm hWc hpair hchannels i₀ _ A C η q r (by
+      simpa only [Nat.cast_zero] using hz),
+      local_paths_unique hW hWm hWc hpair hchannels i₀ _ A C η q r (by
+        simpa only [Nat.cast_zero] using hz)⟩
   | succ n ih =>
     have htime : ((n+1:ℕ):ℝ≥0)*δ = (n:ℝ≥0)*δ+δ := by push_cast; ring
     rw [htime]
@@ -55,12 +58,14 @@ theorem unique_grid (i₀ : ι) (δ : ℝ≥0)
     have hfutureClass := local_classes_unique (𝓕:=CommonTimeShift.filtration 𝓕 a)
       (fun i ↦ CommonTimeShift.preBrownian (hW i) a) (fun i ↦ shiftedMeas (hWm i) a)
       (fun i ↦ CommonTimeShift.continuous_driver (hWc i) a)
-      (CommonShiftRepresentation.pair_shift hpair a) (CommonShiftRepresentation.channels_shift hchannels a)
+      (CommonShiftRepresentation.pair_shift hpair a)
+        (CommonShiftRepresentation.channels_shift hchannels a)
       i₀ δ A C η qs rs hc
     have hfuture := local_paths_unique (𝓕:=CommonTimeShift.filtration 𝓕 a)
       (fun i ↦ CommonTimeShift.preBrownian (hW i) a) (fun i ↦ shiftedMeas (hWm i) a)
       (fun i ↦ CommonTimeShift.continuous_driver (hWc i) a)
-      (CommonShiftRepresentation.pair_shift hpair a) (CommonShiftRepresentation.channels_shift hchannels a)
+      (CommonShiftRepresentation.pair_shift hpair a)
+        (CommonShiftRepresentation.channels_shift hchannels a)
       i₀ δ A C η qs rs hc
     change ∀ᵐ ω ∂μ, ∀ b s, s ≤ δ → q.path b (a+s) ω = r.path b (a+s) ω at hfuture
     have hjoin (b : κ) : q.path b a =ᵐ[μ] r.path b a := by
@@ -112,3 +117,5 @@ theorem global_unique (i₀ : ι) (T : ℝ≥0)
   exact hh η q r
 
 end LinearStochastic.BSDEGlobalUniqueness
+
+end

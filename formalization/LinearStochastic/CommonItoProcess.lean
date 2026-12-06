@@ -12,14 +12,17 @@ objects refer to the specified common filtration, not scalar natural history.
 -/
 public import LinearStochastic.CommonItoL2
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 noncomputable section
 namespace LinearStochastic
 namespace CommonItoProcess
 
 open MeasureTheory ProbabilityTheory
-open scoped NNReal ENNReal
+open scoped _root_.NNReal _root_.ENNReal
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   {B : ℝ≥0 → Ω → ℝ} {𝓕 : Filtration ℝ≥0 mΩ}
@@ -32,7 +35,7 @@ multiplication, evaluated at the deterministic stopping time `t`.
 Since the 2026-07-27 pin his integral is indexed by `ι` itself rather than
 `WithTop ι`, so the time argument is `t : ℝ≥0` with no coercion; the semantics
 are unchanged (the definition still truncates each increment at `t`). -/
-noncomputable def itoSimpleProcess (hBmeas : ∀ t, Measurable (B t))
+@[expose] noncomputable def itoSimpleProcess (_hBmeas : ∀ t, Measurable (B t))
     (V : SimpleProcess ℝ (𝓕))
     (t : ℝ≥0) : Ω → ℝ :=
   SimpleProcess.integral (ContinuousLinearMap.mul ℝ ℝ) V B t
@@ -109,12 +112,14 @@ variable (hB : IsPreBrownianReal B μ)
 
 include hB
 
+omit hFwd in
 /-- A simple process's value `V(p)` is in `L²(μ)`: it is `𝓕_{p.1}`-measurable and
 bounded by `V.valueBound`, hence `L²` on the probability space. -/
-theorem memLp_value (hBmeas : ∀ t, Measurable (B t))
+theorem memLp_value
+    [CommonItoIsometry.ForwardIndependent B 𝓕 μ] (_hBmeas : ∀ t, Measurable (B t))
     (V : SimpleProcess ℝ (𝓕))
     (p : ℝ≥0 × ℝ≥0) : MemLp (V.value p) 2 μ := by
-  haveI : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
+  have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
   exact MemLp.of_bound
     ((V.measurable_value p).mono ((𝓕).le p.1)
       le_rfl).aestronglyMeasurable
@@ -127,7 +132,7 @@ theorem memLp_truncated_term (hBmeas : ∀ t, Measurable (B t))
     (V : SimpleProcess ℝ (𝓕))
     (t : ℝ≥0) {p : ℝ≥0 × ℝ≥0} (hp : p ∈ V.value.support) :
     MemLp (fun ω ↦ V.value p ω * (B (min p.2 t) ω - B (min p.1 t) ω)) 2 μ := by
-  haveI : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
+  have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
   by_cases ht : p.1 ≤ t
   · -- active interval: adapted coefficient × increment over `[p.1, p.2 ∧ t]`
     rw [min_eq_left ht]
@@ -156,10 +161,12 @@ theorem memLp_itoSimpleProcess (hBmeas : ∀ t, Measurable (B t))
   exact memLp_finsetSum _ fun p hp ↦ memLp_truncated_term hB hBmeas V t hp
 
 /-- The process Itô integral at time `t` as an element of `Lp ℝ 2 μ`. -/
-noncomputable def itoSimpleProcessLp (hBmeas : ∀ t, Measurable (B t))
+@[expose] noncomputable def itoSimpleProcessLp (hBmeas : ∀ t, Measurable (B t))
     (V : SimpleProcess ℝ (𝓕))
     (t : ℝ≥0) : Lp ℝ 2 μ :=
   (memLp_itoSimpleProcess hB hBmeas V t).toLp _
 
 end CommonItoProcess
 end LinearStochastic
+
+end

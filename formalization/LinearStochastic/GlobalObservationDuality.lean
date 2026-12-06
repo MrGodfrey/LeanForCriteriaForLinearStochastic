@@ -3,14 +3,17 @@ module
 public import LinearStochastic.HilbertGlobalSolution
 public import LinearStochastic.ActualObservationDuality
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! Actual terminal-annihilator duality on every finite horizon, using the
 proved global forward solution for the observation test control. -/
 noncomputable section
 namespace LinearStochastic.GlobalObservationDuality
 open MeasureTheory ProbabilityTheory
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel SectionLinearDuality ActualObservationDuality
 
 variable {Ω E U κ τ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -63,3 +66,5 @@ theorem annihilator_terminal_zero [FiniteDimensional ℝ E] (i₀ : ι) (T : ℝ
   exact (annihilator_iff b c hW hWm hWc hpair hchannels i₀ T A B C D η YT hη hη0 Y Z hY).mp hAnn
 
 end LinearStochastic.GlobalObservationDuality
+
+end

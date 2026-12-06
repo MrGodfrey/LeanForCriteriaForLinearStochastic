@@ -3,16 +3,18 @@ module
 public import LinearStochastic.SwitchingFeedbackAll
 public import LinearStochastic.JointUsualBrownianGlobal
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! One deterministic locally bounded piecewise matrix gain at every positive
 horizon, with actual ordinary-progressive finite-energy feedback and terminal
 zero for every initial random variable known at the original time zero. -/
-set_option maxHeartbeats 1500000
 noncomputable section
 namespace LinearStochastic.NullFeedbackTheorem
 open MeasureTheory ProbabilityTheory
-open scoped NNReal InnerProductSpace
+open scoped _root_.NNReal _root_.InnerProductSpace
 open CommonItoMultichannel
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {n r m : ℕ} [Nonempty (Fin n)]
@@ -28,6 +30,7 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
 /-- A single gain schedule, independent of the initial state, realizes a
 raw finite-energy null solution; the same schedule has the uniform polynomial
 cost whenever the horizon is at most one. -/
+@[expose]
 def Achievement (c₀ : ℝ) (N : ℕ) (T : ℝ≥0) : Prop :=
   ∃ (a δ : ℝ≥0) (K : ℕ → Matrix (Fin r) (Fin n) ℝ), a + δ = T ∧ 0 < δ ∧
     (∀ s : ℝ≥0, s < T → ∃ M : ℝ, 0 ≤ M ∧ ∀ t, t ≤ s →
@@ -39,8 +42,10 @@ def Achievement (c₀ : ℝ) (N : ℕ) (T : ℝ≥0) : Prop :=
       ProgressiveControlSection.RawSolution (EuclideanSpace.basisFun (Fin n) ℝ)
         (fun i => (hW i).toIsPreBrownianReal) hWm T ξ
         A.toEuclideanLin.toContinuousLinearMap B.toEuclideanLin.toContinuousLinearMap
-        (fun i => (C i).toEuclideanLin.toContinuousLinearMap) (fun i => (D i).toEuclideanLin.toContinuousLinearMap)
-        (ShiftedFeedbackIdentity.feedback a δ (fun j => (K j).toEuclideanLin.toContinuousLinearMap) R)
+        (fun i => (C i).toEuclideanLin.toContinuousLinearMap)
+          (fun i => (D i).toEuclideanLin.toContinuousLinearMap)
+        (ShiftedFeedbackIdentity.feedback a δ (fun j =>
+            (K j).toEuclideanLin.toContinuousLinearMap) R)
         R u X ∧ R T =ᵐ[μ] 0 ∧
       (T ≤ 1 → (∫ s in Set.Ioc 0 (T:ℝ), ∫ ω,
         ‖ShiftedFeedbackIdentity.feedback a δ (fun j => (K j).toEuclideanLin.toContinuousLinearMap)
@@ -53,7 +58,8 @@ theorem all_horizons (hm : 0 < m)
     (hflag : (AdjointCoefficients.fromMatrices A B C D).flag n = ⊥) :
     ∃ (c₀ : ℝ) (N : ℕ), 0 < c₀ ∧ 1 ≤ N ∧ ∀ T : ℝ≥0, 0 < T →
       Achievement (𝓕:=𝓕) hW hWm A B C D c₀ N T := by
-  obtain ⟨c₀,N,hc,hN,hh⟩ := SwitchingFeedbackSmall.uniform_gain hW hWm i₀ hpair hchannels A B C D hm hflag
+  obtain ⟨c₀,N,hc,hN,hh⟩ :=
+    SwitchingFeedbackSmall.uniform_gain hW hWm i₀ hpair hchannels A B C D hm hflag
   refine ⟨c₀,N,hc,hN,?_⟩
   intro T hT
   by_cases hT1 : T ≤ 1
@@ -63,11 +69,13 @@ theorem all_horizons (hm : 0 < m)
       exact ShiftedSwitchingGain.prefix_bound 0 T _ s (by simpa only [zero_add] using hs)
     · intro ξ hξ hξ2
       obtain ⟨u,X,R,hR,hend,he⟩ := hh ξ hξ hξ2
-      have hz : ShiftedFeedbackIdentity.feedback 0 T (fun j => (K j).toEuclideanLin.toContinuousLinearMap) R =
-          SwitchingFeedbackIdentity.feedback T (fun j => (K j).toEuclideanLin.toContinuousLinearMap) R := by
+      have hz : ShiftedFeedbackIdentity.feedback 0 T (fun j =>
+          (K j).toEuclideanLin.toContinuousLinearMap) R =
+          SwitchingFeedbackIdentity.feedback T (fun j =>
+              (K j).toEuclideanLin.toContinuousLinearMap) R := by
         funext t ω
         simp only [ShiftedFeedbackIdentity.feedback,SwitchingFeedbackIdentity.feedback,
-          ShiftedSwitchingGain.gain,zero_le,if_true,tsub_zero]
+          ShiftedSwitchingGain.gain,zero_le,ite_true,tsub_zero]
       refine ⟨u,X,R,?_,hend,?_⟩
       · simpa only [hz] using hR
       · intro _
@@ -83,7 +91,7 @@ end LinearStochastic.NullFeedbackTheorem
 
 namespace LinearStochastic.UsualNullFeedbackTheorem
 open MeasureTheory ProbabilityTheory
-open scoped NNReal
+open scoped _root_.NNReal
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
   [IsProbabilityMeasure μ] [μ.IsComplete] {n r m : ℕ}
   {W : Fin m → ℝ≥0 → Ω → ℝ} (hW : ∀ i, IsBrownianReal (W i) μ)
@@ -95,10 +103,12 @@ theorem paper_theorem (hn : 0 < n) (hm : 0 < m)
     (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin r) ℝ)
     (C : Fin m → Matrix (Fin n) (Fin n) ℝ) (D : Fin m → Matrix (Fin n) (Fin r) ℝ)
     (hflag : (AdjointCoefficients.fromMatrices A B C D).flag n = ⊥) :
-    letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+    letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
+      (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
       JointUsualBrownianGlobal.coordinateForward hW hWm hInd
     ∃ (c₀ : ℝ) (N : ℕ), 0 < c₀ ∧ 1 ≤ N ∧ ∀ T : ℝ≥0, 0 < T →
-      NullFeedbackTheorem.Achievement (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm) hW hWm A B C D c₀ N T := by
+      NullFeedbackTheorem.Achievement (𝓕:=JointUsualNatural.usual
+          (μ:=μ) W hWm) hW hWm A B C D c₀ N T := by
   letI : Nonempty (Fin n) := ⟨⟨0,hn⟩⟩
   letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
       JointUsualBrownianGlobal.coordinateForward hW hWm hInd
@@ -107,3 +117,5 @@ theorem paper_theorem (hn : 0 < n) (hm : 0 < m)
     (fun i j hij => hInd.indepFun hij) A B C D hm hflag
 
 end LinearStochastic.UsualNullFeedbackTheorem
+
+end

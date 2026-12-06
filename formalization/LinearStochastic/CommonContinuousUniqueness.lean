@@ -3,12 +3,15 @@ module
 public import LinearStochastic.RealTimeBridge
 public import Mathlib.MeasureTheory.Measure.OpenPos
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.Set
 
 noncomputable section
 namespace LinearStochastic.CommonContinuousUniqueness
-open MeasureTheory MeasureTheory.Measure Set
-open scoped NNReal
+open _root_.MeasureTheory _root_.MeasureTheory.Measure Set
+open scoped _root_.NNReal
 variable {Ω E : Type*} [MeasurableSpace Ω] [TopologicalSpace E] [T2Space E]
 
 /-- Actual Lebesgue-a.e. equality of continuous nonnegative-time paths extends
@@ -48,5 +51,6 @@ theorem indistinguishable_of_spacetime_ae
   filter_upwards [hX,hY,hs] with ω hX hY he
   exact path_eq_of_time_ae T hT (fun t => X t ω) (fun t => Y t ω) hX hY he
 
-#print axioms indistinguishable_of_spacetime_ae
 end LinearStochastic.CommonContinuousUniqueness
+
+end

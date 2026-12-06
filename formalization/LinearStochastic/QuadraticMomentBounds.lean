@@ -2,20 +2,22 @@ module
 
 public import LinearStochastic.LpLyapunovEstimate
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
 
 /-! Passing from expected quadratic energy to the actual second moment,
 with the precise ratio of lower and upper pointwise constants. -/
 noncomputable section
 namespace LinearStochastic.QuadraticMomentBounds
 open MeasureTheory
-open scoped InnerProductSpace
+open scoped _root_.InnerProductSpace
 variable {Ω E : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
   [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 theorem integrated_bounds (H : E →L[ℝ] E) (a b : ℝ)
-    (hl : ∀ x, a*‖x‖^2 ≤ inner ℝ x (H x))
-    (hu : ∀ x, inner ℝ x (H x) ≤ b*‖x‖^2)
+    (hl : ∀ x, a * ‖x‖ ^ 2 ≤ inner ℝ x (H x))
+    (hu : ∀ x, inner ℝ x (H x) ≤ b * ‖x‖ ^ 2)
     (X : Ω → E) (hX : MemLp X 2 μ) :
     a * (∫ ω, ‖X ω‖^2 ∂μ) ≤ (∫ ω, inner ℝ (X ω) (H (X ω)) ∂μ) ∧
       (∫ ω, inner ℝ (X ω) (H (X ω)) ∂μ) ≤ b * (∫ ω, ‖X ω‖^2 ∂μ) := by
@@ -27,8 +29,8 @@ theorem integrated_bounds (H : E →L[ℝ] E) (a b : ℝ)
   exact ⟨hlo,hhi⟩
 
 theorem moment_le_of_energy_le (H : E →L[ℝ] E) (a b d : ℝ) (ha : 0 < a) (hd : 0 ≤ d)
-    (hl : ∀ x, a*‖x‖^2 ≤ inner ℝ x (H x))
-    (hu : ∀ x, inner ℝ x (H x) ≤ b*‖x‖^2)
+    (hl : ∀ x, a * ‖x‖ ^ 2 ≤ inner ℝ x (H x))
+    (hu : ∀ x, inner ℝ x (H x) ≤ b * ‖x‖ ^ 2)
     (X ξ : Ω → E) (hX : MemLp X 2 μ) (hξ : MemLp ξ 2 μ)
     (he : (∫ ω, inner ℝ (X ω) (H (X ω)) ∂μ) ≤ d * ∫ ω, inner ℝ (ξ ω) (H (ξ ω)) ∂μ) :
     (∫ ω, ‖X ω‖^2 ∂μ) ≤ (b/a)*d*(∫ ω, ‖ξ ω‖^2 ∂μ) := by
@@ -42,3 +44,5 @@ theorem moment_le_of_energy_le (H : E →L[ℝ] E) (a b d : ℝ) (ha : 0 < a) (h
     _ ≤ d*(b*(∫ ω, ‖ξ ω‖^2 ∂μ)) := mul_le_mul_of_nonneg_left hhi hd
 
 end LinearStochastic.QuadraticMomentBounds
+
+end

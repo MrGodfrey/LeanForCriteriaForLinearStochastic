@@ -4,13 +4,14 @@ public import LinearStochastic.MatrixFeedback
 public import LinearStochastic.MatrixGrowthBounds
 public import Mathlib.Analysis.Matrix.PosDef
 
-@[expose] public section
+public section
+
 
 /-! Exact spectral bounds for the ordinary inverse P⁻¹.  The constants are
 the manuscript's actual smallest and largest eigenvalues of P. -/
 noncomputable section
 namespace LinearStochastic.MatrixInverseEnergyBounds
-open scoped BigOperators InnerProductSpace
+open scoped _root_.BigOperators _root_.InnerProductSpace
 open MatrixGrowthBounds
 variable {n : ℕ} [Nonempty (Fin n)]
 
@@ -36,8 +37,10 @@ omit [Nonempty (Fin n)] in
 theorem inverse_quadratic_expansion (P : Matrix (Fin n) (Fin n) ℝ) (hP : P.PosDef)
     (x : EuclideanSpace ℝ (Fin n)) :
     inner ℝ x (P⁻¹.toEuclideanLin x) =
-      ∑ i, (hP.isHermitian.eigenvalues i)⁻¹ * (inner ℝ (hP.isHermitian.eigenvectorBasis i) x)^2 := by
-  have hs : P⁻¹.toEuclideanLin.IsSymmetric := Matrix.isSymmetric_toEuclideanLin_iff.mpr hP.inv.isHermitian
+      ∑ i, (hP.isHermitian.eigenvalues i)⁻¹ * (inner ℝ (hP.isHermitian.eigenvectorBasis i) x)^2 :=
+          by
+  have hs : P⁻¹.toEuclideanLin.IsSymmetric :=
+    Matrix.isSymmetric_toEuclideanLin_iff.mpr hP.inv.isHermitian
   rw [← hP.isHermitian.eigenvectorBasis.sum_inner_mul_inner x (P⁻¹.toEuclideanLin x)]
   apply Finset.sum_congr rfl
   intro i _
@@ -61,3 +64,5 @@ theorem inverse_quadratic_bounds (P : Matrix (Fin n) (Fin n) ℝ) (hP : P.PosDef
     exact inv_anti₀ (min_eigen_pos P hP) (Finset.inf'_le _ (Finset.mem_univ i))
 
 end LinearStochastic.MatrixInverseEnergyBounds
+
+end

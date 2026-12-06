@@ -2,7 +2,10 @@ module
 
 public import LinearStochastic.ActualControlProperties
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! Exact terminal controllability permits a target-dependent deterministic
 initial state. Its combination with exact null controllability is proved for
@@ -10,7 +13,7 @@ actual stochastic integral solutions, retaining both endpoint equations. -/
 noncomputable section
 namespace LinearStochastic.ExactTerminalProperties
 open MeasureTheory ProbabilityTheory
-open scoped NNReal
+open scoped _root_.NNReal
 open CommonItoMultichannel LinearDuality SectionLinearDuality SectionSolutionLinearity
 
 variable {Ω E U κ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -41,6 +44,7 @@ variable (T : ℝ≥0) (A : E →L[ℝ] E) (B : U →L[ℝ] E)
 
 /-- Every actual F_T-measurable L² target is reached from some deterministic
 initial point, selected together with the finite-energy control. -/
+@[expose]
 def ExactTerminal : Prop :=
   ∀ η : Lp E 2 μ, AEStronglyMeasurable[𝓕 T] η μ →
     ∃ v u X, ActualControlProperties.ControlledTerminal (𝓕:=𝓕) b hW hWm T A B C D v u X η
@@ -81,3 +85,5 @@ theorem exact_iff_terminal_and_null :
     simp only [Pi.add_apply,hω,Pi.zero_apply,add_zero]
 
 end LinearStochastic.ExactTerminalProperties
+
+end

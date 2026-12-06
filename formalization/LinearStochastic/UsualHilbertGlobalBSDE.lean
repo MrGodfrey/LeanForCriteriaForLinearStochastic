@@ -3,7 +3,10 @@ module
 public import LinearStochastic.BSDEHilbertGlobal
 public import LinearStochastic.UsualGlobalBSDE
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! Actual arbitrary-horizon Hilbert adjoint existence on the original usual
 Brownian filtration. All scalar martingale representation and backward SDE
@@ -11,7 +14,7 @@ existence are proved upstream, not assumed by this theorem. -/
 noncomputable section
 namespace LinearStochastic.UsualHilbertGlobalBSDE
 open MeasureTheory ProbabilityTheory
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel HilbertLocalSolution SectionLinearDuality
 open JointCylinderGeneration
 
@@ -30,7 +33,8 @@ theorem exists_section_backward (i₀ : ι) (T : ℝ≥0) (hT : 0 < T)
     (η : Lp E 2 μ) (hη : AEStronglyMeasurable[JointUsualNatural.usual (μ:=μ) W hWm T] η μ) :
     letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (natural W hWm) μ :=
       fun i => JointNaturalForward.coordinateForward W hW hWm hInd i
-    letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+    letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
+      (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
       fun i => JointUsualIndependence.coordinateForward W hW hWm hInd hWc i
     ∃ (ξ : Ω → E), StronglyMeasurable[JointUsualNatural.usual (μ:=μ) W hWm 0] ξ ∧ MemLp ξ 2 μ ∧
       ∃ (Y : Lp E 2 (spacetimeMeasure (JointUsualNatural.usual (μ:=μ) W hWm) μ T))
@@ -52,3 +56,5 @@ theorem exists_section_backward (i₀ : ι) (T : ℝ≥0) (hT : 0 < T)
   exact BSDEHilbertGlobal.section_backward b hW hWm T A C η q
 
 end LinearStochastic.UsualHilbertGlobalBSDE
+
+end

@@ -10,14 +10,20 @@ finite real random coordinates with explicit, genuine L² exponential moments.
 The same sample space and measure are retained; no Brownian natural-filtration
 surjectivity is assumed here.
 -/
-public import MathFin.Foundations.WienerExponentialTotality
+public import MathFin.Foundations.BrownianCylinderGeneration
+public import MathFin.Foundations.DoleansStepRepresentation
 
-@[expose] public section
+public section
+
+open _root_.Filter
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Topology
 
 noncomputable section
 namespace LinearStochastic.FiniteExponentialTotality
 open MeasureTheory ProbabilityTheory Filter Topology
-open scoped NNReal ENNReal
+open scoped _root_.NNReal _root_.ENNReal
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
 
 theorem memLp_exp_linear {ι : Type*} (X : ι → Ω → ℝ)
@@ -85,7 +91,7 @@ theorem setIntegral_eq_zero_of_iSup_comap {ι : Type*} [Fintype ι]
   have hfaeneg : AEMeasurable (fun ω ↦ -f ω) μ := hfae.neg
   have hfint : Integrable f μ := memLp_one_iff_integrable.mp (hfL2.mono_exponent one_le_two)
   have hXmeas : Measurable fun (ω : Ω) (i : ι) ↦ X i ω :=
-    measurable_pi_lambda fun i ↦ hXm i
+    Measurable.of_eval fun i ↦ hXm i
   obtain ⟨G, hGmeas, hGA⟩ :
       ∃ G : Set (ι → ℝ), MeasurableSet G ∧ (fun (ω : Ω) (i : ι) ↦ X i ω) ⁻¹' G = A := by
     rw [← MeasurableSpace.comap_process_pi fun i ↦ X i] at hA
@@ -107,8 +113,8 @@ theorem setIntegral_eq_zero_of_iSup_comap {ι : Type*} [Fintype ι]
         · rw [max_eq_right h, norm_zero]; exact norm_nonneg _)
   set nuPos : Measure Ω := μ.withDensity (fun ω ↦ ENNReal.ofReal (f ω)) with hnuPos
   set nuNeg : Measure Ω := μ.withDensity (fun ω ↦ ENNReal.ofReal (-f ω)) with hnuNeg
-  haveI : IsFiniteMeasure nuPos := isFiniteMeasure_withDensity_ofReal hfint.2
-  haveI : IsFiniteMeasure nuNeg := isFiniteMeasure_withDensity_ofReal hfint.neg.2
+  have : IsFiniteMeasure nuPos := isFiniteMeasure_withDensity_ofReal hfint.2
+  have : IsFiniteMeasure nuNeg := isFiniteMeasure_withDensity_ofReal hfint.neg.2
   -- The total masses agree, because `f` is centered.
   have huniv : nuPos Set.univ = nuNeg Set.univ := by
     have hp : nuPos Set.univ = ∫⁻ ω, ENNReal.ofReal (f ω) ∂μ := by
@@ -126,9 +132,9 @@ theorem setIntegral_eq_zero_of_iSup_comap {ι : Type*} [Fintype ι]
   -- Equality of the two laws of the coordinate vector.
   have hmap : nuPos.map (fun (ω : Ω) (i : ι) ↦ X i ω)
       = nuNeg.map (fun (ω : Ω) (i : ι) ↦ X i ω) := by
-    haveI : IsFiniteMeasure (nuPos.map fun (ω : Ω) (i : ι) ↦ X i ω) :=
+    have : IsFiniteMeasure (nuPos.map fun (ω : Ω) (i : ι) ↦ X i ω) :=
       Measure.isFiniteMeasure_map _ _
-    haveI : IsFiniteMeasure (nuNeg.map fun (ω : Ω) (i : ι) ↦ X i ω) :=
+    have : IsFiniteMeasure (nuNeg.map fun (ω : Ω) (i : ι) ↦ X i ω) :=
       Measure.isFiniteMeasure_map _ _
     refine Measure.ext_of_charFunDual (funext fun L ↦ ?_)
     set lam : ι → ℝ := fun i ↦ L (fun j ↦ if i = j then (1 : ℝ) else 0) with hlam
@@ -169,7 +175,7 @@ theorem setIntegral_eq_zero_of_iSup_comap {ι : Type*} [Fintype ι]
       exact hz
     have hIES : integrableExpSet (fun ω ↦ ∑ i, lam i * X i ω) nuPos = Set.univ := by
       refine Set.eq_univ_of_forall fun r ↦ ?_
-      show Integrable (fun ω ↦ Real.exp (r * ∑ i, lam i * X i ω)) nuPos
+      change Integrable (fun ω ↦ Real.exp (r * ∑ i, lam i * X i ω)) nuPos
       rw [hnuPos, integrable_withDensity_ofReal_iff hfae]
       exact hposL2.integrable_mul (hexpL2 r)
     have hnull : nuPos = 0 ↔ nuNeg = 0 := by
@@ -202,3 +208,5 @@ theorem setIntegral_eq_zero_of_iSup_comap {ι : Type*} [Fintype ι]
 
 
 end LinearStochastic.FiniteExponentialTotality
+
+end

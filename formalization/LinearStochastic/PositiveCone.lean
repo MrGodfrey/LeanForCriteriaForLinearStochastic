@@ -3,7 +3,8 @@ module
 public import Mathlib
 public import LinearStochastic.OpenConeAlternative
 
-@[expose] public section
+public section
+
 
 /-!
 # The open cone of uniformly positive symmetric operators
@@ -15,34 +16,43 @@ and contains the identity, so it can be used in the proved separation theorem.
 noncomputable section
 namespace LinearStochastic.PositiveCone
 
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [instCompleteSpaceE : CompleteSpace E]
 
 /-- Positive definiteness with a uniform quadratic-form margin. -/
+@[expose]
 def UniformPositive (T : E →L[ℝ] E) : Prop :=
   ∃ ε : ℝ, 0 < ε ∧ ∀ x, ε * ‖x‖ ^ 2 ≤ inner ℝ (T x) x
 
-theorem uniformPositive_strict (T : E →L[ℝ] E) (h : UniformPositive T)
+omit instCompleteSpaceE in
+theorem uniformPositive_strict
+    [CompleteSpace E] (T : E →L[ℝ] E) (h : UniformPositive T)
     (x : E) (hx : x ≠ 0) : 0 < inner ℝ (T x) x := by
   obtain ⟨ε, hε, hbound⟩ := h
   exact lt_of_lt_of_le (mul_pos hε (sq_pos_of_pos (norm_pos_iff.mpr hx))) (hbound x)
 
-theorem uniformPositive_id : UniformPositive (ContinuousLinearMap.id ℝ E) := by
+omit instCompleteSpaceE in
+theorem uniformPositive_id
+    [CompleteSpace E] : UniformPositive (ContinuousLinearMap.id ℝ E) := by
   refine ⟨1, zero_lt_one, ?_⟩
   intro x
-  simp [real_inner_self_eq_norm_sq]
+  simp
 
+omit instCompleteSpaceE in
 /-- Positivity persists inside a norm ball of radius equal to its margin. -/
-theorem uniformPositive_of_norm_sub_lt (T S : E →L[ℝ] E) (ε : ℝ)
-    (hε : 0 < ε) (hT : ∀ x, ε * ‖x‖ ^ 2 ≤ inner ℝ (T x) x)
+theorem uniformPositive_of_norm_sub_lt
+    [CompleteSpace E] (T S : E →L[ℝ] E) (ε : ℝ)
+    (_hε : 0 < ε) (hT : ∀ x, ε * ‖x‖ ^ 2 ≤ inner ℝ (T x) x)
     (hclose : ‖S - T‖ < ε) : UniformPositive S := by
   refine ⟨ε - ‖S - T‖, sub_pos.mpr hclose, ?_⟩
   intro x
   have hinner := neg_le_of_abs_le (abs_real_inner_le_norm ((S - T) x) x)
   have hop := mul_le_mul_of_nonneg_right ((S - T).le_opNorm x) (norm_nonneg x)
-  simp only [ContinuousLinearMap.sub_apply, inner_sub_left] at hinner hop
+  simp only [sub_apply, inner_sub_left] at hinner hop
   nlinarith [hT x]
 
 /-- The actual cone lives in the real vector space of symmetric operators. -/
+@[expose]
 def cone : Set (selfAdjoint (E →L[ℝ] E)) := {T | UniformPositive T.val}
 
 theorem cone_nonempty : (cone (E := E)).Nonempty :=
@@ -74,7 +84,7 @@ theorem cone_convex : Convex ℝ (cone (E := E)) := by
   refine ⟨a * ε + b * δ, hpos, ?_⟩
   intro x
   change (a * ε + b * δ) * ‖x‖ ^ 2 ≤ inner ℝ ((a • T.val + b • S.val) x) x
-  simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
+  simp only [add_apply, smul_apply,
     inner_add_left, real_inner_smul_left]
   have ht := mul_le_mul_of_nonneg_left (hT x) ha
   have hs := mul_le_mul_of_nonneg_left (hS x) hb
@@ -91,3 +101,5 @@ theorem strict_positive_or_certificate (L : Submodule ℝ (selfAdjoint (E →L[�
     (cone_convex (E := E)) (cone_isOpen (E := E)) (cone_nonempty (E := E))
 
 end LinearStochastic.PositiveCone
+
+end

@@ -3,7 +3,10 @@ module
 public import LinearStochastic.HilbertLocalSolution
 public import LinearStochastic.ZeroObservationFlag
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! Actual terminal annihilation and actual adjoint observation. In the local
 theorem the required forward state is genuinely constructed, rather than
@@ -11,7 +14,7 @@ supplied as an abstract terminal-map/duality oracle. -/
 noncomputable section
 namespace LinearStochastic.ActualObservationDuality
 open MeasureTheory ProbabilityTheory
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel LinearDuality SectionLinearDuality HilbertLocalSolution
 
 variable {Ω E U κ τ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -24,6 +27,7 @@ variable {Ω E U κ τ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} 
 
 /-- Orthogonality to terminals of the actual forward SDE from zero initial
 state. The quantifier ranges over the original coefficient equations. -/
+@[expose]
 def AnnihilatesForwardTerminals (T : ℝ≥0) (A : E →L[ℝ] E) (B : U →L[ℝ] E)
     (C : ι → E →L[ℝ] E) (D : ι → U →L[ℝ] E) (YT : Ω → E) : Prop :=
   ∀ (u : Lp U 2 (spacetimeMeasure 𝓕 μ T)) (X : Lp E 2 (spacetimeMeasure 𝓕 μ T)) (XT : Ω → E),
@@ -123,5 +127,6 @@ theorem local_annihilator_terminal_zero [FiniteDimensional ℝ E]
   exact (local_annihilator_iff b hW hWm c hWc i₀ hpair hchannels T A B C D hc
     η YT hη hη0 Y Z hY).mp hAnn
 
-#print axioms local_annihilator_terminal_zero
 end LinearStochastic.ActualObservationDuality
+
+end

@@ -4,14 +4,17 @@ public import LinearStochastic.HilbertLocalSolution
 public import LinearStochastic.InvariantSolutionLift
 public import LinearStochastic.ZeroObservationSeparation
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! A genuinely constructed nonzero invariant obstruction on a positive
 short horizon. Global extension to every prescribed horizon is separate. -/
 noncomputable section
 namespace LinearStochastic.LocalInvariantObstruction
 open MeasureTheory ProbabilityTheory
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel SectionLinearDuality InvariantAdjointDynamics
 open ZeroObservationFlag HilbertLocalSolution
 
@@ -55,7 +58,8 @@ theorem exists_local_zero_observation (i₀ : ι)
   have hback := InvariantSolutionLift.backward_solution A B C D V d bV b hW hWm T
     (fun _ => v₀) QT Q hQ
   refine ⟨T,hT,v,hv0,(fun ω => (QT ω : E)),V.subtypeL.comp_memLp' hQT,
-    V.subtypeL.compLp Q,InvariantSolutionLift.liftedNoise (mΛ := 𝓕.predictable) A B C D V d Q,hback,?_⟩
+    V.subtypeL.compLp Q,InvariantSolutionLift.liftedNoise (mΛ :=
+      𝓕.predictable) A B C D V d Q,hback,?_⟩
   exact InvariantSolutionLift.observation_zero (mΛ := 𝓕.predictable) A B C D V d Q
 
 include hWc in
@@ -78,5 +82,6 @@ theorem exists_positive_horizon_separation (i₀ : ι)
     hpair hchannels T A B C D v hv YT hYT Y Z hY hobs
   exact ⟨T,hT,v,hv,ε,hε,hsep⟩
 
-#print axioms exists_positive_horizon_separation
 end LinearStochastic.LocalInvariantObstruction
+
+end

@@ -5,27 +5,34 @@ public import LinearStochastic.ContinuousDoobL2
 public import LinearStochastic.ProgressivePredictable
 public import LinearStochastic.CommonContinuousUniqueness
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.Filter
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
+open _root_.Topology
 
 /-! Actual Lebesgue drift path estimates for arbitrary predictable H² inputs.
 This uses pathwise Cauchy–Schwarz and Fubini; the drift is not treated as a
 martingale. -/
-set_option autoImplicit false
 noncomputable section
 namespace LinearStochastic.CommonDriftS2
 open MeasureTheory ProbabilityTheory Set Filter Topology
-open scoped NNReal ENNReal
+open scoped _root_.NNReal _root_.ENNReal
 open CommonItoL2 CommonItoCLM CommonVectorPicard ContinuousDoobL2
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {𝓕 : Filtration ℝ≥0 mΩ}
 
-def rawDrift (T : ℝ≥0) (g : H2 𝓕 μ T) (t : ℝ≥0) (ω : Ω) : ℝ :=
+@[expose] def rawDrift (T : ℝ≥0) (g : H2 𝓕 μ T) (t : ℝ≥0) (ω : Ω) : ℝ :=
   ∫ s in Ioc (0 : ℝ≥0) (min t T), g (s,ω) ∂timeMeasure
 
 omit [IsProbabilityMeasure μ] in
 theorem integrand_product_memLp (T : ℝ≥0) (g : H2 𝓕 μ T) :
     MemLp (g : ℝ≥0 × Ω → ℝ) 2 ((timeMeasure_T T).prod μ) :=
-  memLp_of_memLp_trim 𝓕.predictable_le_prod (Lp.memLp g)
+  memLp_of_memLp_trim (predictable_le_prod 𝓕) (Lp.memLp g)
 
 theorem integrand_slice_memLp (T : ℝ≥0) (g : H2 𝓕 μ T) :
     ∀ᵐ ω ∂μ, MemLp (fun s ↦ g (s,ω)) 2 (timeMeasure_T T) := by
@@ -54,7 +61,8 @@ theorem rawDrift_continuous (T : ℝ≥0) (g : H2 𝓕 μ T) :
   have hint : IntervalIntegrable (fun s : ℝ ↦ g (s.toNNReal,ω)) volume 0 T := by
     rw [intervalIntegrable_iff_integrableOn_Ioc_of_le T.coe_nonneg]
     exact hm.integrable one_le_two
-  have hc := intervalIntegral.continuousOn_primitive_interval' hint (show (0:ℝ) ∈ uIcc (0:ℝ) (T:ℝ) from left_mem_uIcc)
+  have hc := intervalIntegral.continuousOn_primitive_interval' hint (show (0:ℝ) ∈ uIcc (0:ℝ)
+      (T:ℝ) from left_mem_uIcc)
   have hmap : MapsTo (fun t : ℝ≥0 ↦ (min t T : ℝ≥0).toReal) univ (uIcc (0:ℝ) T) := by
     intro t _
     rw [uIcc_of_le T.coe_nonneg]
@@ -74,7 +82,7 @@ when paths are only almost surely continuous. -/
 theorem pathSup_aestronglyMeasurable_ae {E : Type*} [NormedAddCommGroup E] {X : ℝ≥0 → Ω → E}
     (hX : StronglyAdapted 𝓕 X) (hc : ∀ᵐ ω ∂μ, Continuous (fun t ↦ X t ω)) (T : ℝ≥0) :
     AEStronglyMeasurable (pathSup X T) μ := by
-  letI : Nonempty (Set.Iic T) := ⟨⟨T, show T ≤ T from le_rfl⟩⟩
+  let : Nonempty (Set.Iic T) := ⟨⟨T, show T ≤ T from le_rfl⟩⟩
   let q := TopologicalSpace.denseSeq (Set.Iic T)
   let f : ℕ → Ω → ℝ := fun n ω ↦ (sampleSet T q n).sup' (sampleSet_nonempty T q n) (fun t ↦ ‖X t ω‖)
   apply aestronglyMeasurable_of_tendsto_ae (f:=f) atTop
@@ -96,7 +104,7 @@ theorem rawDrift_sq_bound (T : ℝ≥0) (g : H2 𝓕 μ T) :
   intro t
   let a := min t T
   have hle : a ≤ T := min_le_right _ _
-  haveI : IsFiniteMeasure (timeMeasure.restrict (Ioc (0 : ℝ≥0) a)) :=
+  have : IsFiniteMeasure (timeMeasure.restrict (Ioc (0 : ℝ≥0) a)) :=
     ⟨by rw [Measure.restrict_apply_univ,timeMeasure_Ioc]; exact ENNReal.ofReal_lt_top⟩
   have hsmall : MemLp (fun s ↦ g (s,ω)) 2 (timeMeasure.restrict (Ioc (0 : ℝ≥0) a)) :=
     hω.mono_measure (Measure.restrict_mono (Ioc_subset_Ioc_right hle) le_rfl)
@@ -110,14 +118,14 @@ theorem rawDrift_sq_bound (T : ℝ≥0) (g : H2 𝓕 μ T) :
       apply mul_le_mul (show (a : ℝ) ≤ T by exact_mod_cast hle) _
         (integral_nonneg fun s ↦ sq_nonneg _) T.coe_nonneg
       exact setIntegral_mono_set hω.integrable_sq (ae_of_all _ fun s ↦ sq_nonneg _)
-        (Ioc_subset_Ioc_right hle).eventuallyLE
+        (ae_of_all _ fun _ hs ↦ Ioc_subset_Ioc_right hle hs)
 
 /-- The full uncountable-time squared supremum is bounded by the actual
 integrand energy, with no martingale estimate for the drift. -/
 theorem pathSup_sq_bound (T : ℝ≥0) (g : H2 𝓕 μ T) :
     ∀ᵐ ω ∂μ, pathSup (rawDrift T g) T ω ^ 2 ≤
       (T : ℝ) * ∫ s in Ioc (0 : ℝ≥0) T, g (s,ω)^2 ∂timeMeasure := by
-  letI : Nonempty (Iic T) := ⟨⟨T,show T ≤ T from le_rfl⟩⟩
+  let : Nonempty (Iic T) := ⟨⟨T,show T ≤ T from le_rfl⟩⟩
   filter_upwards [rawDrift_sq_bound T g] with ω hω
   let R := (T : ℝ) * ∫ s in Ioc (0 : ℝ≥0) T, g (s,ω)^2 ∂timeMeasure
   have hR : 0 ≤ R := mul_nonneg T.coe_nonneg (integral_nonneg fun s ↦ sq_nonneg _)
@@ -133,7 +141,8 @@ theorem pathSup_sq_bound (T : ℝ≥0) (g : H2 𝓕 μ T) :
 /-- Actual square integrability of the full drift path supremum. -/
 theorem integrable_pathSup_sq (T : ℝ≥0) (g : H2 𝓕 μ T) :
     Integrable (fun ω ↦ pathSup (rawDrift T g) T ω ^ 2) μ := by
-  have hm := pathSup_aestronglyMeasurable_ae (rawDrift_stronglyAdapted T g) (rawDrift_continuous T g) T
+  have hm := pathSup_aestronglyMeasurable_ae (rawDrift_stronglyAdapted T g)
+    (rawDrift_continuous T g) T
   have henergy := (integrand_product_memLp T g).integrable_sq.integral_prod_right
   apply (henergy.const_mul (T : ℝ)).mono' (hm.pow 2)
   filter_upwards [pathSup_sq_bound T g] with ω hω
@@ -144,7 +153,8 @@ theorem integrable_pathSup_sq (T : ℝ≥0) (g : H2 𝓕 μ T) :
 theorem rawDrift_S2 (T : ℝ≥0) (g : H2 𝓕 μ T) :
     MemLp (pathSup (rawDrift T g) T) 2 μ :=
   (memLp_two_iff_integrable_sq
-    (pathSup_aestronglyMeasurable_ae (rawDrift_stronglyAdapted T g) (rawDrift_continuous T g) T)).mpr
+    (pathSup_aestronglyMeasurable_ae (rawDrift_stronglyAdapted T g)
+      (rawDrift_continuous T g) T)).mpr
     (integrable_pathSup_sq T g)
 
 omit [IsProbabilityMeasure μ] in
@@ -185,7 +195,8 @@ theorem driftContinuousMod_indistinguishable {B : ℝ≥0 → Ω → ℝ}
   have hc := CommonDriftPathwise.driftContinuousMod_continuousOn T hBm g
   have hset : Icc (0 : ℝ≥0) T = Iic T := by ext t; simp
   rw [hset] at hc
-  have he : ∀ᵐ ω ∂μ, ∀ t, t ≤ T → CommonDriftPredictable.driftContinuousMod T hBm g t ω = rawDrift T g t ω := by
+  have he : ∀ᵐ ω ∂μ, ∀ t, t ≤ T →
+    CommonDriftPredictable.driftContinuousMod T hBm g t ω = rawDrift T g t ω := by
     apply indistinguishable_on_Iic T _ (rawDrift T g) hc
       ((rawDrift_continuous T g).mono fun _ h ↦ h.continuousOn)
     intro t ht
@@ -202,10 +213,13 @@ theorem driftContinuousMod_S2 {B : ℝ≥0 → Ω → ℝ}
     [CommonItoIsometry.ForwardIndependent B 𝓕 μ]
     (T : ℝ≥0) (hBm : ∀ t, Measurable (B t)) (g : H2 𝓕 μ T) :
     MemLp (pathSup (CommonDriftPredictable.driftContinuousMod T hBm g) T) 2 μ := by
-  have he : ∀ᵐ ω ∂μ, ∀ t, t ≤ T → CommonDriftPredictable.driftContinuousMod T hBm g t ω = rawDrift T g t ω := by
+  have he : ∀ᵐ ω ∂μ, ∀ t, t ≤ T →
+    CommonDriftPredictable.driftContinuousMod T hBm g t ω = rawDrift T g t ω := by
     filter_upwards [driftContinuousMod_indistinguishable T hBm g] with ω hω
     intro t ht
     simpa only [rawDrift,min_eq_left ht] using hω t ht
   exact (memLp_congr_ae (pathSup_congr T he)).mpr (rawDrift_S2 T g)
 
 end LinearStochastic.CommonDriftS2
+
+end

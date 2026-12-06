@@ -1,7 +1,6 @@
 module
 
-/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
+/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 
 public import Mathlib.Probability.Distributions.Gaussian.Real
 
@@ -16,8 +15,6 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 section HasLaw
 
 variable {𝓧} {m𝓧 : MeasurableSpace 𝓧} {X : Ω → 𝓧} {μ : Measure 𝓧} {P : Measure Ω}
-
--- `hasLaw_map` is provided by Mathlib in Lean 4.35.
 
 section dirac
 

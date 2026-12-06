@@ -2,16 +2,20 @@ module
 
 public import LinearStochastic.CommonProgressiveComparison
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Actual continuous integral solution data implies the real H² Picard
 equation. Fixed-time identities are converted using proven joint measurability. -/
-set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.CommonSolutionFixedPoint
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal ENNReal BigOperators
+open scoped _root_.NNReal _root_.ENNReal _root_.BigOperators
 open CommonItoL2 CommonItoCLM CommonVectorPicard CommonLocalSolution
 open CommonSolutionData CommonInitialPredictable CommonPicardRealization
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -32,7 +36,8 @@ theorem solution_fixedPoint (i₀ : ι) (T : ℝ≥0)
   funext b
   have he : ∀ t, t ≤ T → q.path b t =ᵐ[μ] stateProcess hWm i₀ T A B C D ξ u q.X b t := by
     intro t ht
-    exact (q.equation b t ht).trans (realization_integral_identity hW hWm hWc i₀ T (ξ b) _ _ ht).symm
+    exact (q.equation b t ht).trans (realization_integral_identity hW hWm hWc i₀ T
+        (ξ b) _ _ ht).symm
   have hprod := CommonProgressiveComparison.product_ae_of_modification T (q.progressive b)
     ((realization_predictable hW hWm hWc i₀ T (hξ b) _ _).isStronglyProgressive.isProgressive) he
   have hclass : picardMap hW hWm hWc i₀ T A B C D
@@ -41,14 +46,17 @@ theorem solution_fixedPoint (i₀ : ι) (T : ℝ≥0)
     rw [picardMap_coordinate]
     exact assembled_ae_realization hW hWm hWc i₀ T (hξ b) (hξ2 b) _ _
   apply Lp.ext
-  apply (Lp.stronglyMeasurable _).ae_eq_trim_of_stronglyMeasurable 𝓕.predictable_le_prod (Lp.stronglyMeasurable _)
+  apply (Lp.stronglyMeasurable _).ae_eq_trim_of_stronglyMeasurable (predictable_le_prod 𝓕)
+      (Lp.stronglyMeasurable _)
   have ha : (picardMap hW hWm hWc i₀ T A B C D
       (fun b ↦ initialH2 (hξ b) (hξ2 b) T) u q.X b : ℝ≥0 × Ω → ℝ) =ᵐ[(timeMeasure_T T).prod μ]
-      Function.uncurry (stateProcess hWm i₀ T A B C D ξ u q.X b) := ae_of_ae_trim 𝓕.predictable_le_prod hclass
+      Function.uncurry (stateProcess hWm i₀ T A B C D ξ u q.X b) :=
+        ae_of_ae_trim (predictable_le_prod 𝓕) hclass
   exact ha.trans (hprod.symm.trans (q.representative b).symm)
 
 /-- Changing an initial representative on a probability-zero set changes no
 actual path, class or integral identity. This is a genuine constructor. -/
+@[expose]
 def withInitial (T : ℝ≥0) (A : Matrix κ κ ℝ) (B : Matrix κ ν ℝ)
     (C : ι → Matrix κ κ ℝ) (D : ι → Matrix κ ν ℝ)
     (ξ ζ : κ → Ω → ℝ) (u : ν → H2 𝓕 μ T)
@@ -96,3 +104,5 @@ theorem local_unique (i₀ : ι) (T : ℝ≥0)
     rw [ht0]
     exact hq.trans hr.symm
 end LinearStochastic.CommonSolutionFixedPoint
+
+end

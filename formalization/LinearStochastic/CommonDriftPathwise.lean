@@ -11,11 +11,16 @@ using the independently proved deterministic drift maximal estimate instead.
 -/
 public import LinearStochastic.CommonDriftModification
 
-@[expose] public section
+public section
+
+open _root_.Filter
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Topology
 noncomputable section
 namespace LinearStochastic.CommonDriftPathwise
 open MeasureTheory ProbabilityTheory Filter Topology
-open scoped NNReal ENNReal
+open scoped _root_.NNReal _root_.ENNReal
 open CommonItoL2 CommonItoCLM CommonItoContinuous CommonDriftPredictable CommonDriftModification
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} {𝓕 : Filtration ℝ≥0 mΩ}
@@ -33,9 +38,11 @@ lemma drift_consecutive_norm_le (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
       = (V a).val - (V (a + 1)).val := rfl
   rw [show driftSimpleProcess hBmeas (V a).val t ω - driftSimpleProcess hBmeas (V (a + 1)).val t ω
         = driftSimpleProcess hBmeas (V a - V (a + 1)).val t ω from by
-      rw [hcoe]; exact (congrFun (driftSimpleProcess_sub hBmeas (V a).val (V (a + 1)).val t) ω).symm]
+      rw [hcoe]; exact (congrFun (driftSimpleProcess_sub hBmeas (V a).val (V (a +
+        1)).val t) ω).symm]
   simpa only [Real.norm_eq_abs] using drift_norm_le_iSup_Iic hBmeas (V a - V (a + 1)).val ω ht
 
+omit [CommonItoIsometry.ForwardIndependent B 𝓕 μ] in
 /-- **Pathwise continuity (the rest of Task 6).** For almost every `ω`, the
 pathwise limit `t ↦ driftContinuousMod φ t ω` is continuous on `[0,T]`. The
 approximating continuous paths `(Vₙ ● B)_· ω` (B3) converge to it *uniformly* on
@@ -68,7 +75,8 @@ theorem driftContinuousMod_continuousOn (T : ℝ≥0) (hBmeas : ∀ t, Measurabl
     have htendsto : Tendsto (fun k ↦ driftSimpleProcess hBmeas (V (k + n)).val t ω) atTop
         (𝓝 (driftContinuousMod T hBmeas φ t ω)) := (htends t ht).comp (tendsto_add_atTop_nat n)
     have hstep : ∀ k, dist (driftSimpleProcess hBmeas (V (k + n)).val t ω)
-        (driftSimpleProcess hBmeas (V (k + 1 + n)).val t ω) ≤ (3 / 4 : ℝ) ^ n * (3 / 4 : ℝ) ^ k := by
+        (driftSimpleProcess hBmeas (V (k + 1 + n)).val t ω) ≤
+          (3 / 4 : ℝ) ^ n * (3 / 4 : ℝ) ^ k := by
       intro k
       rw [show k + 1 + n = (k + n) + 1 from by ring, dist_eq_norm]
       refine (drift_consecutive_norm_le T hBmeas V ω ht (k + n)).trans ?_
@@ -87,3 +95,5 @@ theorem driftContinuousMod_continuousOn (T : ℝ≥0) (hBmeas : ∀ t, Measurabl
 
 
 end LinearStochastic.CommonDriftPathwise
+
+end

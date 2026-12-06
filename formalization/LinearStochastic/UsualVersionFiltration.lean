@@ -3,7 +3,10 @@ module
 public import LinearStochastic.JointUsualNatural
 public import LinearStochastic.CommonBrownianRepair
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! The usual filtration is unchanged by actual process versions, on the same
 complete probability space. This closes the filtration-identification part of
@@ -11,7 +14,7 @@ repairing Brownian paths; no informal replacement of the model is used. -/
 noncomputable section
 namespace LinearStochastic.UsualVersionFiltration
 open MeasureTheory ProbabilityTheory CommonNullAugmentation
-open scoped NNReal
+open scoped _root_.NNReal
 variable {Ω ι : Type*} [mΩ : MeasurableSpace Ω] [Fintype ι]
   {μ : Measure Ω} [IsProbabilityMeasure μ] [μ.IsComplete]
   {W V : ι → ℝ≥0 → Ω → ℝ}
@@ -109,3 +112,5 @@ theorem repaired_usual_eq (hW : ∀ i, IsBrownianReal (W i) μ) :
   exact (hω t).symm
 
 end LinearStochastic.UsualVersionFiltration
+
+end

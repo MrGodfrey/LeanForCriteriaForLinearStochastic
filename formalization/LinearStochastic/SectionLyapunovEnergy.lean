@@ -3,14 +3,17 @@ module
 public import LinearStochastic.SectionQuadraticEnergy
 public import LinearStochastic.LpLyapunovEstimate
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! The actual closed-loop energy inequality, obtained by composing the
 proved quadratic Itô identity and the deterministic Lyapunov inequality. -/
 noncomputable section
 namespace LinearStochastic.SectionLyapunovEnergy
 open MeasureTheory ProbabilityTheory
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel SectionLinearDuality
 variable {Ω E κ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
@@ -40,3 +43,5 @@ theorem energy_le
   linarith
 
 end LinearStochastic.SectionLyapunovEnergy
+
+end

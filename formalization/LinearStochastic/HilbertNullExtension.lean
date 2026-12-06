@@ -5,17 +5,18 @@ public import LinearStochastic.HilbertRestartUniqueness
 public import LinearStochastic.HilbertBrownianPath
 public import LinearStochastic.SectionSolutionLinearity
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! A real null control on a terminal time window extends by zero to a real
 null control on the original full horizon. The restart initial value is the
 actual uncontrolled state, measurable with respect to the full original past. -/
-set_option maxHeartbeats 2000000
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.HilbertNullExtension
 open MeasureTheory ProbabilityTheory
-open scoped NNReal InnerProductSpace
+open scoped _root_.NNReal _root_.InnerProductSpace
 open CommonItoMultichannel SectionLinearDuality LinearDuality VectorHorizonRestriction
 variable {Ω E U κ τ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
@@ -31,7 +32,7 @@ local instance shiftedForwardFamily (a : ℝ≥0) :
       (CommonTimeShift.filtration 𝓕 a) μ := fun _ => CommonTimeShift.forwardIndependent a
 
 include c in
-theorem exists_null (i₀ : ι) (a δ T : ℝ≥0) (h : a+δ = T)
+theorem exists_null (i₀ : ι) (a δ T : ℝ≥0) (h : a + δ = T)
     (A : E →L[ℝ] E) (B : U →L[ℝ] E) (C : ι → E →L[ℝ] E) (D : ι → U →L[ℝ] E)
     (ξ : Ω → E) (hξ : StronglyMeasurable[𝓕 0] ξ) (hξ2 : MemLp ξ 2 μ)
     (hnull : ∀ η : Ω → E, StronglyMeasurable[(CommonTimeShift.filtration 𝓕 a) 0] η → MemLp η 2 μ →
@@ -40,7 +41,7 @@ theorem exists_null (i₀ : ι) (a δ T : ℝ≥0) (h : a+δ = T)
         SectionIntegralSolution (𝓕:=CommonTimeShift.filtration 𝓕 a) b
           (fun i => ((hW i).shift a).toIsPreBrownianReal)
           (fun i => CommonShiftSimple.shiftedMeas (hWm i) a) δ η
-          (A.compLp Y+B.compLp v) (fun i => (C i).compLp Y+(D i).compLp v) Y (0 : Ω → E)) :
+          (A.compLp Y + B.compLp v) (fun i => (C i).compLp Y + (D i).compLp v) Y (0 : Ω → E)) :
     ∃ (u : Lp U 2 (spacetimeMeasure 𝓕 μ T)) (X : Lp E 2 (spacetimeMeasure 𝓕 μ T)),
       SectionIntegralSolution b (fun i => (hW i).toIsPreBrownianReal) hWm T ξ
         (A.compLp X+B.compLp u) (fun i => (C i).compLp X+(D i).compLp u) X (0 : Ω → E) := by
@@ -77,3 +78,5 @@ theorem exists_null (i₀ : ι) (a δ T : ℝ≥0) (h : a+δ = T)
     (fun i => (hW i).toIsPreBrownianReal) hWm T ξ (R T) 0 _ X _ hs hend.symm⟩
 
 end LinearStochastic.HilbertNullExtension
+
+end

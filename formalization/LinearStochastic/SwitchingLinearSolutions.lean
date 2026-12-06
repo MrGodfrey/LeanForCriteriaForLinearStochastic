@@ -3,18 +3,22 @@ module
 public import LinearStochastic.HilbertSwitchingUniqueness
 public import LinearStochastic.SectionSolutionLinearity
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! Actual singular feedback solution classes are closed under addition and
 scaling; their control is unique. These facts justify linearity of the selected
 null control instead of assuming that a choice of witnesses is linear. -/
-set_option maxHeartbeats 2000000
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.SwitchingLinearSolutions
 open MeasureTheory ProbabilityTheory
-open scoped NNReal InnerProductSpace
-open CommonItoMultichannel SectionLinearDuality SectionSolutionLinearity SwitchingTimeMesh SwitchingFeedbackIdentity
+open scoped _root_.NNReal _root_.InnerProductSpace
+open CommonItoMultichannel SectionLinearDuality SectionSolutionLinearity SwitchingTimeMesh
+    SwitchingFeedbackIdentity
 variable {Ω E U κ τ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
   [NormedAddCommGroup U] [InnerProductSpace ℝ U]
@@ -76,7 +80,8 @@ theorem control_unique (i₀ : ι) (hT : 0 < T) {x : E}
     {u v : Lp U 2 (spacetimeMeasure 𝓕 μ T)} {X Y : Lp E 2 (spacetimeMeasure 𝓕 μ T)}
     (q : Good b c hW hWm T A B C D K x u X) (r : Good b c hW hWm T A B C D K x v Y) : u=v := by
   have hXY := HilbertSwitchingUniqueness.state_unique b c hW hWm i₀ T A B C D
-    (fun _ => x) stronglyMeasurable_const (memLp_const x) u v X Y 0 0 q.solution r.solution K q.window r.window
+    (fun _ => x) stronglyMeasurable_const (memLp_const x) u v X Y 0 0 q.solution r.solution K
+        q.window r.window
   obtain ⟨R,hp,hc,h2,hr,hi,hend,he⟩ := HilbertBrownianRealization.exists_realization b c hW hWm
     i₀ T A B C D (fun _ => x) stronglyMeasurable_const (memLp_const x) u X 0 q.solution
   have hu := SwitchingFeedbackIdentity.feedback_ae b c T hT K u X R hr q.window
@@ -84,7 +89,9 @@ theorem control_unique (i₀ : ι) (hT : 0 < T) {x : E}
     rwa [←hXY]
   have hv := SwitchingFeedbackIdentity.feedback_ae b c T hT K v Y R hrY r.window
   apply Lp.ext
-  exact (Lp.stronglyMeasurable u).ae_eq_trim_of_stronglyMeasurable 𝓕.predictable_le_prod
+  exact (Lp.stronglyMeasurable u).ae_eq_trim_of_stronglyMeasurable (predictable_le_prod 𝓕)
     (Lp.stronglyMeasurable v) (hu.trans hv.symm)
 
 end LinearStochastic.SwitchingLinearSolutions
+
+end

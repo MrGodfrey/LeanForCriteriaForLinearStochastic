@@ -14,13 +14,16 @@ hypothesis, to be instantiated from the constructed joint Brownian model.
 public import MathFin.Foundations.WienerIntegralL2
 public import Mathlib
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 namespace LinearStochastic
 namespace CommonItoIsometry
 
 open MeasureTheory ProbabilityTheory MathFin
-open scoped NNReal ENNReal
+open scoped _root_.NNReal _root_.ENNReal
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)
@@ -35,6 +38,7 @@ class ForwardIndependent (B : ℝ≥0 → Ω → ℝ) (𝓕 : Filtration ℝ≥0
 
 variable {𝓕 : Filtration ℝ≥0 mΩ} [hF : ForwardIndependent B 𝓕 μ]
 
+@[expose]
 def AdaptedAt (𝓕 : Filtration ℝ≥0 mΩ) (t : ℝ≥0) (φ : Ω → ℝ) : Prop :=
   Measurable[𝓕 t] φ
 
@@ -64,10 +68,11 @@ theorem AdaptedAt.sub {t₀ : ℝ≥0} {φ ψ : Ω → ℝ}
 
 include hB
 
+omit hB hF in
 /-- An adapted integrand is independent of the forward increment. The deep
 content: `B_{t₁} - B_{t₀}` is independent of `𝓕_{t₀}` (weak Markov,
 `IsPreBrownianReal.indepFun_shift`), and `φ` is `𝓕_{t₀}`-measurable. -/
-theorem adapted_indepFun_increment
+theorem adapted_indepFun_increment (_hB : IsPreBrownianReal B μ) [hF : ForwardIndependent B 𝓕 μ]
     (_hBmeas : ∀ t, Measurable (B t)) {t₀ t₁ : ℝ≥0} (ht : t₀ ≤ t₁)
     {φ : Ω → ℝ} (hφ : AdaptedAt 𝓕 t₀ φ) :
     IndepFun φ (fun ω ↦ B t₁ ω - B t₀ ω) μ := by
@@ -101,7 +106,7 @@ diagonal instance of the Wiener-layer increment covariance
 theorem integral_increment_sq
     {t₀ t₁ : ℝ≥0} (ht : t₀ ≤ t₁) :
     ∫ ω, (B t₁ ω - B t₀ ω) ^ 2 ∂μ = (t₁ : ℝ) - t₀ := by
-  haveI : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
+  have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
   have h := WienerIntegralL2.covariance_increment_aux hB t₀ t₁ t₀ t₁ ht ht
   simp only [min_self, max_self] at h
   rw [max_eq_right (sub_nonneg.mpr (NNReal.coe_le_coe.mpr ht))] at h
@@ -176,7 +181,8 @@ theorem integral_cross_increment_bilinear_eq_zero
   have hΦ : AdaptedAt 𝓕 (t k)
       (fun ω ↦ φ j ω * (B (t (j + 1)) ω - B (t j) ω) * ψ k ω) :=
     (((hφ j).mono (hmono hjk.le)).mul
-      ((adaptedAt_eval (μ := μ) (hmono hjk)).sub (adaptedAt_eval (μ := μ) (hmono hjk.le)))).mul (hψ k)
+      ((adaptedAt_eval (μ := μ) (hmono hjk)).sub (adaptedAt_eval (μ :=
+        μ) (hmono hjk.le)))).mul (hψ k)
   have hstep : t k ≤ t (k + 1) := hmono (Nat.le_succ k)
   have h0 := integral_adapted_mul_increment hB hBmeas hstep hΦ
   rw [show (fun ω ↦ (φ j ω * (B (t (j + 1)) ω - B (t j) ω)) *
@@ -202,7 +208,7 @@ theorem ito_isometry_discrete_bilinear
     ∫ ω, (∑ k ∈ Finset.range N, φ k ω * (B (t (k + 1)) ω - B (t k) ω)) *
           (∑ k ∈ Finset.range N, ψ k ω * (B (t (k + 1)) ω - B (t k) ω)) ∂μ =
       ∑ k ∈ Finset.range N, (∫ ω, φ k ω * ψ k ω ∂μ) * ((t (k + 1) : ℝ) - t k) := by
-  haveI : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
+  have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
   set a : ℕ → Ω → ℝ := fun k ω ↦ φ k ω * (B (t (k + 1)) ω - B (t k) ω) with ha_def
   set b : ℕ → Ω → ℝ := fun k ω ↦ ψ k ω * (B (t (k + 1)) ω - B (t k) ω) with hb_def
   have ha_L2 : ∀ k, MemLp (a k) 2 μ := fun k ↦
@@ -232,7 +238,7 @@ theorem ito_isometry_discrete_bilinear
   calc ∫ ω, (∑ k ∈ Finset.range N, a k ω) * (∑ k ∈ Finset.range N, b k ω) ∂μ
       = ∫ ω, ∑ j ∈ Finset.range N, ∑ k ∈ Finset.range N, a j ω * b k ω ∂μ := by
         refine integral_congr_ae (Filter.Eventually.of_forall fun ω ↦ ?_)
-        show (∑ k ∈ Finset.range N, a k ω) * (∑ k ∈ Finset.range N, b k ω)
+        change (∑ k ∈ Finset.range N, a k ω) * (∑ k ∈ Finset.range N, b k ω)
           = ∑ j ∈ Finset.range N, ∑ k ∈ Finset.range N, a j ω * b k ω
         rw [Finset.sum_mul_sum]
     _ = ∑ j ∈ Finset.range N, ∑ k ∈ Finset.range N, ∫ ω, a j ω * b k ω ∂μ := by
@@ -281,11 +287,12 @@ and the post-overlap part has both increments *forward* of the later start, so t
 adapted coefficient factors out (weak Markov), leaving the deterministic overlap
 covariance `integral_two_increment`. -/
 
+omit hB hF in
 /-- An adapted integrand is independent of *any* measurable functional of the
 forward increment process `u ↦ B_{t₀+u} − B_{t₀}` (weak Markov,
 `IsPreBrownianReal.indepFun_shift`). Generalises `adapted_indepFun_increment` from a
 single forward evaluation to functionals of several future increments. -/
-theorem adapted_indepFun_forward
+theorem adapted_indepFun_forward (_hB : IsPreBrownianReal B μ) [hF : ForwardIndependent B 𝓕 μ]
     (_hBmeas : ∀ t, Measurable (B t)) {t₀ : ℝ≥0}
     {φ : Ω → ℝ} (hφ : AdaptedAt 𝓕 t₀ φ)
     {H : (ℝ≥0 → ℝ) → ℝ} (hH : Measurable H) :
@@ -302,7 +309,7 @@ overlap `min t t' − a` is nonnegative); the stochastic content lives in
 theorem integral_two_increment
     {a t t' : ℝ≥0} (hat : a ≤ t) (hat' : a ≤ t') :
     ∫ ω, (B t ω - B a ω) * (B t' ω - B a ω) ∂μ = ((min t t' : ℝ≥0) : ℝ) - a := by
-  haveI : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
+  have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
   have h := WienerIntegralL2.covariance_increment_aux hB a t a t' hat hat'
   simp only [max_self] at h
   rw [h, NNReal.coe_min, max_eq_right]
@@ -340,7 +347,8 @@ lemma rect_increment_pairing_aux
   by_cases htle : t ≤ s'
   · -- Disjoint intervals: the whole pairing is a forward increment with mean zero.
     have hχ : AdaptedAt 𝓕 s' (fun ω ↦ f ω * (B t ω - B s ω) * g ω) :=
-      ((hf.mono hss').mul ((adaptedAt_eval (μ := μ) htle).sub (adaptedAt_eval (μ := μ) hss'))).mul hg
+      ((hf.mono hss').mul ((adaptedAt_eval (μ := μ) htle).sub (adaptedAt_eval (μ :=
+        μ) hss'))).mul hg
     have h0 := integral_adapted_mul_increment hB hBmeas hst' hχ
     have hzero : max (0 : ℝ) ((min (t : ℝ) t') - s') = 0 := by
       refine max_eq_left ?_

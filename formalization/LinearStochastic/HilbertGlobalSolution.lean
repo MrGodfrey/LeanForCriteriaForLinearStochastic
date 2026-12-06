@@ -4,14 +4,17 @@ public import LinearStochastic.CoordinatePathSolution
 public import LinearStochastic.CommonGlobalExistence
 public import LinearStochastic.SectionTerminalSpace
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! Arbitrary finite-horizon existence for the original Hilbert coefficient
 maps, obtained from actual globally pasted coordinate SDE solutions. -/
 noncomputable section
 namespace LinearStochastic.HilbertGlobalSolution
 open MeasureTheory ProbabilityTheory
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel CommonVectorPicard CommonLocalSolution LpOrthonormalCoordinates
 open HilbertLocalSolution CoordinatePathSolution LinearDuality SectionLinearDuality
 
@@ -69,7 +72,8 @@ theorem exists_full_solution (i₀ : ι) (T : ℝ≥0)
   rw [hηeq] at hr
   refine ⟨assemble (mΛ:=𝓕.predictable) b q.X,reconstruct b q.path,
     reconstruct_progressive b q.path (fun j => (q.progressive j).isStronglyProgressive),
-    reconstruct_S2 b T q.path (fun j => (q.progressive j).isStronglyProgressive) q.continuous q.squareSup,
+    reconstruct_S2 b T q.path (fun j => (q.progressive j).isStronglyProgressive) q.continuous
+        q.squareSup,
     hs,⟨hr⟩,?_⟩
   intro t ht
   have he := integral_ae b hW hWm T t ht η f φ q.path q.equation
@@ -92,3 +96,5 @@ theorem exists_section_solution (i₀ : ι) (T : ℝ≥0)
     _ X _ hs hξ2,hr⟩
 
 end LinearStochastic.HilbertGlobalSolution
+
+end

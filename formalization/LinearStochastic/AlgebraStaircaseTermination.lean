@@ -2,12 +2,13 @@ module
 
 public import LinearStochastic.AlgebraStaircase
 
-@[expose] public section
+public section
+
 
 noncomputable section
 namespace LinearStochastic.Staircase
 open Module
-open scoped BigOperators
+open scoped _root_.BigOperators
 variable {E U ι : Type}
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [NormedAddCommGroup U] [InnerProductSpace ℝ U] [FiniteDimensional ℝ U] [Fintype ι]
@@ -37,5 +38,6 @@ theorem stops_within_dimension :
     rw [iterate_range]
     exact Submodule.finrank_eq_zero.mp hz
 
-#print axioms stops_within_dimension
 end LinearStochastic.Staircase
+
+end

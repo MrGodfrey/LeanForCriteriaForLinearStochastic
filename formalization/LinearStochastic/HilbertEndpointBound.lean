@@ -4,15 +4,17 @@ public import LinearStochastic.CommonForwardGlobalBound
 public import LinearStochastic.HilbertBrownianUniqueness
 public import LinearStochastic.SectionSolutionLinearity
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! A quantitative bound on the actual vector-valued SDE endpoint, obtained
 from the genuine coordinate SDE bound and orthonormal reconstruction. -/
 noncomputable section
-set_option maxHeartbeats 800000
 namespace LinearStochastic.HilbertEndpointBound
 open MeasureTheory ProbabilityTheory
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open LpFiniteTensor LpOrthonormalCoordinates VectorItoProduct
 open CommonItoMultichannel SectionLinearDuality HilbertLocalSolution HilbertBrownianRealization
 
@@ -42,11 +44,13 @@ theorem norm_le_card_coordinates (b : OrthonormalBasis κ ℝ E) (f : Lp E 2 ν)
           (ContinuousLinearMap.toSpanSingleton ℝ (b a)).compLp (coordinate b a f) := by
         apply Lp.ext
         filter_upwards [injection_ae ν (b a) (coordinate b a f),
-          (ContinuousLinearMap.toSpanSingleton ℝ (b a)).coeFn_compLp (coordinate b a f)] with z h1 h2
+          (ContinuousLinearMap.toSpanSingleton ℝ (b a)).coeFn_compLp (coordinate b a f)]
+              with z h1 h2
         exact h1.trans h2.symm
       have h' : ‖injection ν (b a) (coordinate b a f)‖ ≤ ‖coordinate b a f‖ := by
         rw [he]
-        simpa only [ContinuousLinearMap.norm_toSpanSingleton,b.orthonormal.norm_eq_one,one_mul] using h
+        simpa only [ContinuousLinearMap.norm_toSpanSingleton,b.orthonormal.norm_eq_one,one_mul]
+            using h
       exact h'.trans (norm_le_pi_norm (fun a ↦ coordinate b a f) a)
     _ = _ := by simp
 end Norms
@@ -78,12 +82,15 @@ theorem terminal_bound (i₀ : ι) (T : ℝ≥0)
   refine ⟨(Fintype.card κ : ℝ)*K,mul_nonneg (Nat.cast_nonneg _) hK,?_⟩
   intro u X XT hX
   have hz : SectionIntegralSolution (𝓕:=𝓕) b (fun i ↦ (hW i).toIsPreBrownianReal) hWm T
-      (0 : Ω → E) (A.compLp (0 : Lp E 2 (spacetimeMeasure 𝓕 μ T))+B.compLp (0 : Lp U 2 (spacetimeMeasure 𝓕 μ T)))
-      (fun i ↦ (C i).compLp (0 : Lp E 2 (spacetimeMeasure 𝓕 μ T))+(D i).compLp (0 : Lp U 2 (spacetimeMeasure 𝓕 μ T))) 0 (0 : Lp E 2 μ) := by
+      (0 : Ω → E) (A.compLp (0 : Lp E 2 (spacetimeMeasure 𝓕 μ T))+B.compLp (0 : Lp U 2
+          (spacetimeMeasure 𝓕 μ T)))
+      (fun i ↦ (C i).compLp (0 : Lp E 2 (spacetimeMeasure 𝓕 μ T))+(D i).compLp (0 : Lp U 2
+          (spacetimeMeasure 𝓕 μ T))) 0 (0 : Lp E 2 μ) := by
     have hh := SectionSolutionLinearity.zero_solution (𝓕:=𝓕) b
       (fun i ↦ (hW i).toIsPreBrownianReal) hWm T
     have hh' := SectionSolutionLinearity.SectionIntegralSolution.terminal_congr b
-      (fun i ↦ (hW i).toIsPreBrownianReal) hWm T 0 0 (0 : Lp E 2 μ) 0 0 (fun _ ↦ 0) hh (Lp.coeFn_zero E 2 μ)
+      (fun i ↦ (hW i).toIsPreBrownianReal) hWm T 0 0 (0 : Lp E 2 μ) 0 0 (fun _ ↦ 0) hh
+          (Lp.coeFn_zero E 2 μ)
     simpa only [←ContinuousLinearMap.compLpₗ_apply,map_zero,add_zero] using hh'
   let q := coordinateSolution b c hW hWm i₀ T A B C D (0 : Ω → E)
     stronglyMeasurable_zero (MemLp.zero) u X XT hX
@@ -113,15 +120,21 @@ theorem terminal_bound (i₀ : ι) (T : ℝ≥0)
     exact he.trans (ht.symm.trans (by rw [hz,inner_zero_right,hz']))
   let ξ : κ → Ω → ℝ := fun j ω ↦ inner ℝ (b j) ((0 : Ω → E) ω)
   have hξ (j : κ) : StronglyMeasurable[𝓕 0] (ξ j) := by
-    simpa only [ξ,Pi.zero_apply,inner_zero_right] using (stronglyMeasurable_const : StronglyMeasurable[𝓕 0] (fun _ : Ω ↦ (0 : ℝ)))
+    simpa only [ξ,Pi.zero_apply,inner_zero_right] using
+        (stronglyMeasurable_const : StronglyMeasurable[𝓕 0] (fun _ : Ω ↦ (0 : ℝ)))
   have hξ2 (j : κ) : MemLp (ξ j) 2 μ := by
-    simpa only [ξ,Pi.zero_apply,inner_zero_right] using (memLp_const (0:ℝ) : MemLp (fun _ : Ω ↦ (0 : ℝ)) 2 μ)
+    simpa only [ξ,Pi.zero_apply,inner_zero_right] using (memLp_const (0:ℝ) : MemLp (fun _ : Ω ↦
+        (0 : ℝ)) 2 μ)
   have hb := hbound ξ ξ hξ hξ hξ2 hξ2 _ _ q r
   rw [heq,heq0] at hb
-  simp only [sub_zero,sub_self,norm_zero,zero_add,coordinate,←ContinuousLinearMap.compLpₗ_apply,map_zero,
+  simp only [sub_zero,sub_self,norm_zero,zero_add,coordinate,←ContinuousLinearMap.compLpₗ_apply,
+      map_zero,
     ←Pi.zero_def,sub_zero] at hb
   have hc : ‖fun j ↦ coordinate b j XT‖ ≤ K*‖u‖ :=
     hb.trans (mul_le_mul_of_nonneg_left (coordinates_norm_le (mΛ:=𝓕.predictable) c u) hK)
   exact (norm_le_card_coordinates b XT).trans
-    (by simpa only [mul_assoc] using mul_le_mul_of_nonneg_left hc (Nat.cast_nonneg (Fintype.card κ)))
+    (by simpa only [mul_assoc] using mul_le_mul_of_nonneg_left hc (Nat.cast_nonneg
+        (Fintype.card κ)))
 end LinearStochastic.HilbertEndpointBound
+
+end

@@ -4,14 +4,18 @@ public import LinearStochastic.CoordinateIntegralReconstruction
 public import LinearStochastic.ContinuousRealization
 public import LinearStochastic.CommonSolutionData
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Any actual coordinate integral solution, including deterministic-time
 pasted global solutions, reconstructs into the exact Hilbert integral equation. -/
 noncomputable section
 namespace LinearStochastic.CoordinatePathSolution
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel CommonVectorPicard LpOrthonormalCoordinates
 open CoordinateIntegralReconstruction LinearDuality SectionLinearDuality VectorItoProduct
 
@@ -23,7 +27,7 @@ variable {Ω E κ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsPr
   (hW : ∀ i, IsPreBrownianReal (W i) μ) (hWm : ∀ i t, Measurable (W i t))
 
 /-- Literal finite orthonormal reconstruction of actual coordinate paths. -/
-def reconstruct (R : κ → ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) : E := ∑ a, R a t ω • b a
+@[expose] def reconstruct (R : κ → ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) : E := ∑ a, R a t ω • b a
 
 omit hW hWm [CompleteSpace E] in
 theorem space_ae (T : ℝ≥0) (X : κ → H2 𝓕 μ T) (R : κ → ℝ≥0 → Ω → ℝ)
@@ -34,7 +38,8 @@ theorem space_ae (T : ℝ≥0) (X : κ → H2 𝓕 μ T) (R : κ → ℝ≥0 →
   have hall : ∀ᵐ z ∂(CommonItoCLM.timeMeasure_T T).prod μ, ∀ a, X a z = R a z.1 z.2 := by
     rw [ae_all_iff]
     exact hX
-  have hr := ((RealTimeBridge.toNNReal_measurePreserving T).prod (MeasurePreserving.id μ)).quasiMeasurePreserving.ae hall
+  have hr := ((RealTimeBridge.toNNReal_measurePreserving T).prod
+      (MeasurePreserving.id μ)).quasiMeasurePreserving.ae hall
   filter_upwards [assemble_real_ae b T X,hr] with z ha hr
   rw [ha]
   exact Finset.sum_congr rfl (fun a _ => congrArg (fun q : ℝ => q • b a) (hr a))
@@ -53,7 +58,8 @@ theorem integral_ae (T t : ℝ≥0) (ht : t ≤ T) (ξ : κ → Ω → ℝ)
     filter_upwards [hR a t ht] with ω hω
     rw [RealTimeBridge.integral_real_extension t (fun s => f a (s,ω))]
     exact hω
-  have hi : ∀ᵐ ω ∂μ, ∀ a i, CommonItoMartingaleVersion.integralProcess (hW i) T (hWm i) (φ i a) t ω =
+  have hi : ∀ᵐ ω ∂μ, ∀ a i,
+    CommonItoMartingaleVersion.integralProcess (hW i) T (hWm i) (φ i a) t ω =
       CommonItoProcessGeneral.itoProcessCLM (hW i) T t (hWm i) (φ i a) ω := by
     simp only [ae_all_iff]
     exact fun a i => CommonItoMartingaleVersion.integralProcess_ae_eq (hW i) T t (hWm i) (φ i a)
@@ -71,7 +77,8 @@ theorem section_solution (T : ℝ≥0) (ξ : κ → Ω → ℝ)
       (assemble (mΛ:=𝓕.predictable) b f) (fun i => assemble (mΛ:=𝓕.predictable) b (φ i))
       (assemble (mΛ:=𝓕.predictable) b X) (reconstruct b R T) := by
   constructor
-  · filter_upwards [Measure.ae_ae_of_ae_prod (space_ae b T X R hX),ae_restrict_mem measurableSet_Ioc]
+  · filter_upwards [Measure.ae_ae_of_ae_prod (space_ae b T X R hX),
+      ae_restrict_mem measurableSet_Ioc]
       with s hs hsm
     have he := integral_ae b hW hWm T s.toNNReal (Real.toNNReal_le_iff_le_coe.mpr hsm.2) ξ f φ R hR
     rw [Real.coe_toNNReal s hsm.1.le] at he
@@ -122,3 +129,5 @@ theorem reconstruct_S2 (T : ℝ≥0) (R : κ → ℝ≥0 → Ω → ℝ)
   CommonStateS2.vector_reconstruct_S2 b T R (fun a => (hR a).stronglyAdapted) hc h2
 
 end LinearStochastic.CoordinatePathSolution
+
+end

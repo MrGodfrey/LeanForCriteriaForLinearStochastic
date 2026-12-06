@@ -2,31 +2,35 @@ module
 
 public import LinearStochastic.CommonStateS2
 
-@[expose] public section
+public section
+
+open _root_.Filter
+open _root_.MeasureTheory
+open _root_.Set
 
 /-! Quantitative real-valued S² norms of actual paths, including triangle,
 finite-sum and interval-pasting bounds for the true uncountable supremum. -/
 noncomputable section
 namespace LinearStochastic.PathSupNorm
 open MeasureTheory Set Filter
-open scoped NNReal ENNReal BigOperators
+open scoped _root_.NNReal _root_.ENNReal _root_.BigOperators
 open ContinuousDoobL2
 variable {Ω E : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
   [NormedAddCommGroup E]
 
-def norm (X : ℝ≥0 → Ω → E) (T : ℝ≥0) : ℝ :=
+@[expose] def norm (X : ℝ≥0 → Ω → E) (T : ℝ≥0) : ℝ :=
   (eLpNorm (pathSup X T) 2 μ).toReal
 
 theorem nonneg (X : ℝ≥0 → Ω → E) (T : ℝ≥0) : 0 ≤ norm (μ:=μ) X T := ENNReal.toReal_nonneg
 
 theorem congr (T : ℝ≥0) {X Y : ℝ≥0 → Ω → E}
-    (h : ∀ᵐ ω ∂μ, ∀ t, t≤T → X t ω=Y t ω) : norm (μ:=μ) X T=norm (μ:=μ) Y T := by
+    (h : ∀ᵐ ω ∂μ, ∀ t, t ≤ T → X t ω = Y t ω) : norm (μ:=μ) X T=norm (μ:=μ) Y T := by
   unfold norm
   rw [eLpNorm_congr_ae (CommonDriftS2.pathSup_congr T h)]
 
 theorem constant (T : ℝ≥0) (ξ : Ω → E) (hξ : MemLp ξ 2 μ) :
     norm (μ:=μ) (fun _=>ξ) T=‖hξ.toLp ξ‖ := by
-  letI : Nonempty (Iic T) := ⟨⟨T,show T≤T from le_rfl⟩⟩
+  let : Nonempty (Iic T) := ⟨⟨T,show T≤T from le_rfl⟩⟩
   rw [Lp.norm_toLp]
   change (eLpNorm (fun ω => ⨆ _ : Iic T, ‖ξ ω‖) 2 μ).toReal = _
   simp only [ciSup_const,eLpNorm_norm ξ hξ.aestronglyMeasurable]
@@ -44,7 +48,7 @@ omit mΩ in
 /-- Pointwise triangle for the actual supremum; continuity supplies the
 boundedness needed for real conditional suprema. -/
 theorem sup_add (T : ℝ≥0) (X Y : ℝ≥0 → Ω → E) (ω : Ω)
-    (hX : ContinuousOn (fun t=>X t ω) (Iic T)) (hY : ContinuousOn (fun t=>Y t ω) (Iic T)) :
+    (hX : ContinuousOn (fun t => X t ω) (Iic T)) (hY : ContinuousOn (fun t => Y t ω) (Iic T)) :
     pathSup (fun t ω=>X t ω+Y t ω) T ω ≤ pathSup X T ω+pathSup Y T ω := by
   have hc : IsCompact (Iic T) := by rw [←Icc_bot]; exact isCompact_Icc
   have hbX : BddAbove (range (fun t : Iic T=>‖X t.val ω‖)) := by
@@ -57,8 +61,8 @@ theorem sup_add (T : ℝ≥0) (X Y : ℝ≥0 → Ω → E) (ω : Ω)
 
 /-- Minkowski for actual continuous S² paths. -/
 theorem add_le (T : ℝ≥0) (X Y : ℝ≥0 → Ω → E)
-    (hX : ∀ᵐ ω ∂μ, ContinuousOn (fun t=>X t ω) (Iic T))
-    (hY : ∀ᵐ ω ∂μ, ContinuousOn (fun t=>Y t ω) (Iic T))
+    (hX : ∀ᵐ ω ∂μ, ContinuousOn (fun t => X t ω) (Iic T))
+    (hY : ∀ᵐ ω ∂μ, ContinuousOn (fun t => Y t ω) (Iic T))
     (hX2 : MemLp (pathSup X T) 2 μ) (hY2 : MemLp (pathSup Y T) 2 μ) :
     norm (μ:=μ) (fun t ω=>X t ω+Y t ω) T ≤ norm (μ:=μ) X T+norm (μ:=μ) Y T := by
   by_cases hm : AEStronglyMeasurable (pathSup (fun t ω=>X t ω+Y t ω) T) μ
@@ -73,7 +77,8 @@ theorem add_le (T : ℝ≥0) (X Y : ℝ≥0 → Ω → E)
     have hn : 0≤pathSup (fun t ω=>X t ω+Y t ω) T ω := Real.iSup_nonneg (fun _=>norm_nonneg _)
     rw [Real.norm_eq_abs,abs_of_nonneg hn]
     exact sup_add T X Y ω hx hy
-  have hh := ENNReal.toReal_mono (ENNReal.add_ne_top.mpr ⟨hX2.eLpNorm_lt_top.ne,hY2.eLpNorm_lt_top.ne⟩) he
+  have hh := ENNReal.toReal_mono (ENNReal.add_ne_top.mpr ⟨hX2.eLpNorm_lt_top.ne,
+      hY2.eLpNorm_lt_top.ne⟩) he
   simpa only [norm,ENNReal.toReal_add hX2.eLpNorm_lt_top.ne hY2.eLpNorm_lt_top.ne] using hh
 
 /-- Finite sums of actual adapted continuous paths obey the corresponding
@@ -81,9 +86,9 @@ sum of S² norms. -/
 theorem sum_le {𝓕 : Filtration ℝ≥0 mΩ}
     {ι : Type*} (s : Finset ι) (T : ℝ≥0)
     (X : ι → ℝ≥0 → Ω → E)
-    (ha : ∀ i∈s, StronglyAdapted 𝓕 (X i))
-    (hc : ∀ i∈s, ∀ᵐ ω ∂μ, ContinuousOn (fun t=>X i t ω) (Iic T))
-    (h2 : ∀ i∈s, MemLp (pathSup (X i) T) 2 μ) :
+    (ha : ∀ i ∈ s, StronglyAdapted 𝓕 (X i))
+    (hc : ∀ i ∈ s, ∀ᵐ ω ∂μ, ContinuousOn (fun t => X i t ω) (Iic T))
+    (h2 : ∀ i ∈ s, MemLp (pathSup (X i) T) 2 μ) :
     norm (μ:=μ) (fun t ω=>∑ i∈s, X i t ω) T ≤ ∑ i∈s, norm (μ:=μ) (X i) T := by
   classical
   induction s using Finset.induction_on with
@@ -108,8 +113,8 @@ theorem sum_le {𝓕 : Filtration ℝ≥0 mΩ}
       (add_le_add le_rfl (ih hsa hsc hs2))
 
 /-- Evaluation at an actual time is bounded by the full-path S² norm. -/
-theorem eval_le (T t : ℝ≥0) (ht : t≤T) (X : ℝ≥0 → Ω → E)
-    (hc : ∀ᵐ ω ∂μ, ContinuousOn (fun t=>X t ω) (Iic T))
+theorem eval_le (T t : ℝ≥0) (ht : t ≤ T) (X : ℝ≥0 → Ω → E)
+    (hc : ∀ᵐ ω ∂μ, ContinuousOn (fun t => X t ω) (Iic T))
     (h2 : MemLp (pathSup X T) 2 μ) :
     (eLpNorm (X t) 2 μ).toReal ≤ norm (μ:=μ) X T := by
   by_cases hm : AEStronglyMeasurable (X t) μ
@@ -127,10 +132,10 @@ theorem eval_le (T t : ℝ≥0) (ht : t≤T) (X : ℝ≥0 → Ω → E)
 /-- The full-interval supremum is bounded by the two actual adjacent pieces.
 This compares the same path, with a literal time translation on the second piece. -/
 theorem split_le (a δ : ℝ≥0) (X : ℝ≥0 → Ω → E)
-    (hpre : ∀ᵐ ω ∂μ, ContinuousOn (fun t=>X t ω) (Iic a))
-    (hpost : ∀ᵐ ω ∂μ, ContinuousOn (fun t=>X (a+t) ω) (Iic δ))
+    (hpre : ∀ᵐ ω ∂μ, ContinuousOn (fun t => X t ω) (Iic a))
+    (hpost : ∀ᵐ ω ∂μ, ContinuousOn (fun t => X (a + t) ω) (Iic δ))
     (hpre2 : MemLp (pathSup X a) 2 μ)
-    (hpost2 : MemLp (pathSup (fun t ω=>X (a+t) ω) δ) 2 μ) :
+    (hpost2 : MemLp (pathSup (fun t ω => X (a + t) ω) δ) 2 μ) :
     norm (μ:=μ) X (a+δ) ≤ norm (μ:=μ) X a+norm (μ:=μ) (fun t ω=>X (a+t) ω) δ := by
   by_cases hm : AEStronglyMeasurable (pathSup X (a+δ)) μ
   swap
@@ -138,7 +143,8 @@ theorem split_le (a δ : ℝ≥0) (X : ℝ≥0 → Ω → E)
       (add_nonneg (nonneg (μ:=μ) X a) (nonneg (μ:=μ) (fun t ω=>X (a+t) ω) δ))
   have he : eLpNorm (pathSup X (a+δ)) 2 μ ≤
       eLpNorm (pathSup X a) 2 μ+eLpNorm (pathSup (fun t ω=>X (a+t) ω) δ) 2 μ := by
-    apply (eLpNorm_mono_ae_real (g:=fun ω=>pathSup X a ω+pathSup (fun t ω=>X (a+t) ω) δ ω) hm ?_).trans
+    apply (eLpNorm_mono_ae_real (g:=fun ω=>pathSup X a ω+pathSup (fun t ω=>X
+        (a+t) ω) δ ω) hm ?_).trans
       (eLpNorm_add_le (by norm_num : (1:ℝ≥0∞)≤2))
     filter_upwards [hpre,hpost] with ω hp hq
     have hcomp (t : ℝ≥0) : IsCompact (Iic t) := by rw [←Icc_bot]; exact isCompact_Icc
@@ -154,18 +160,20 @@ theorem split_le (a δ : ℝ≥0) (X : ℝ≥0 → Ω → E)
     · exact (le_ciSup hbpre ⟨t.val,ht⟩).trans
         (le_add_of_nonneg_right (Real.iSup_nonneg (fun _=>norm_nonneg _)))
     · have ha : a≤t.val := le_of_not_ge ht
-      have hd : t.val-a≤δ := tsub_le_iff_right.mpr (by simpa only [add_comm] using (show t.val≤a+δ from t.property))
+      have hd : t.val-a≤δ :=
+        tsub_le_iff_right.mpr (by simpa only [add_comm] using (show t.val≤a+δ from t.property))
       have hv := le_ciSup hbpost ⟨t.val-a,hd⟩
       rw [add_tsub_cancel_of_le ha] at hv
       exact hv.trans (le_add_of_nonneg_left (Real.iSup_nonneg (fun _=>norm_nonneg _)))
-  have hh := ENNReal.toReal_mono (ENNReal.add_ne_top.mpr ⟨hpre2.eLpNorm_lt_top.ne,hpost2.eLpNorm_lt_top.ne⟩) he
+  have hh := ENNReal.toReal_mono (ENNReal.add_ne_top.mpr ⟨hpre2.eLpNorm_lt_top.ne,
+      hpost2.eLpNorm_lt_top.ne⟩) he
   simpa only [norm,ENNReal.toReal_add hpre2.eLpNorm_lt_top.ne hpost2.eLpNorm_lt_top.ne] using hh
 
 omit mΩ in
 /-- The square of the actual path supremum equals the supremum of squared
 norms. Compactness of the closed time interval supplies an attained maximum. -/
 theorem square_sup (T : ℝ≥0) (X : ℝ≥0 → Ω → E) (ω : Ω)
-    (hc : ContinuousOn (fun t=>X t ω) (Iic T)) :
+    (hc : ContinuousOn (fun t => X t ω) (Iic T)) :
     (⨆ t : Iic T, ‖X t.val ω‖^2)=pathSup X T ω^2 := by
   have hcomp : IsCompact (Iic T) := by rw [←Icc_bot]; exact isCompact_Icc
   obtain ⟨t,ht,hmax⟩ := hcomp.exists_isMaxOn ⟨T,by simp⟩ hc.norm
@@ -180,3 +188,5 @@ theorem square_sup (T : ℝ≥0) (X : ℝ≥0 → Ω → E) (ω : Ω)
     (hmax s.property))) (le_ciSup hb2 ⟨t,ht⟩)
 
 end LinearStochastic.PathSupNorm
+
+end

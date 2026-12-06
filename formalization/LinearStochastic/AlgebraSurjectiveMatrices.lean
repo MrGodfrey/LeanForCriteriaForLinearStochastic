@@ -3,7 +3,8 @@ module
 public import LinearStochastic.AlgebraSurjective
 public import LinearStochastic.AlgebraWordTransport
 
-@[expose] public section
+public section
+
 
 /-!
 # Original matrix coefficients and the reduced word-rank obstruction
@@ -15,11 +16,11 @@ literal matrices, and their rank is the usual Mathlib matrix rank.
 noncomputable section
 namespace LinearStochastic.SurjectiveMatrices
 open Module
-open scoped BigOperators
+open scoped _root_.BigOperators
 variable {n r m : ℕ}
 
 /-- The vertically stacked diffusion-control matrix of the paper. -/
-def stack (D : Fin m → Matrix (Fin n) (Fin r) ℝ) :
+@[expose] def stack (D : Fin m → Matrix (Fin n) (Fin r) ℝ) :
     Matrix (Fin m × Fin n) (Fin r) ℝ := fun p j => D p.1 p.2 j
 
 theorem stack_mulVec (D : Fin m → Matrix (Fin n) (Fin r) ℝ)
@@ -57,14 +58,16 @@ theorem stack_full_rank_iff (D : Fin m → Matrix (Fin n) (Fin r) ℝ) :
 variable (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin r) ℝ)
     (C : Fin m → Matrix (Fin n) (Fin n) ℝ)
     (D : Fin m → Matrix (Fin n) (Fin r) ℝ)
-    (hD : (stack D).rank = m*n)
+    (hD : (stack D).rank = m * n)
 
 /-- H=B(I−JD), in the original standard orthonormal bases. -/
+@[expose]
 def reducedH : Matrix (Fin n) (Fin r) ℝ :=
   Matrix.toEuclideanLin.symm (SurjectiveReduction.forwardH B.toEuclideanLin
     (fun i => (D i).toEuclideanLin) ((stack_full_rank_iff D).mp hD))
 
 /-- Exact ordered family E₁,...,Eₘ,F, in the original standard orthonormal basis. -/
+@[expose]
 def reducedGenerators : Fin (m+1) → Matrix (Fin n) (Fin n) ℝ := fun i =>
   Matrix.toEuclideanLin.symm (SurjectiveReduction.forwardGenerators A.toEuclideanLin
     B.toEuclideanLin (fun j => (C j).toEuclideanLin) (fun j => (D j).toEuclideanLin)
@@ -98,5 +101,6 @@ theorem flag_bot_iff_word_matrix_full_rank :
   simp only [reducedGenerators, reducedH, LinearEquiv.apply_symm_apply]
   rw [Words.wordSpan_reindex finSuccEquivLast]
 
-#print axioms flag_bot_iff_word_matrix_full_rank
 end LinearStochastic.SurjectiveMatrices
+
+end

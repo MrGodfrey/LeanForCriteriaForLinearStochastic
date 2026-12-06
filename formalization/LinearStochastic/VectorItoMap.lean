@@ -2,14 +2,17 @@ module
 
 public import LinearStochastic.VectorItoNaturality
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! The actual vector Itô integral is natural also between different finite
 state spaces and independently chosen orthonormal bases. -/
 noncomputable section
 namespace LinearStochastic.VectorItoMap
 open MeasureTheory ProbabilityTheory
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel VectorItoProduct LpFiniteTensor VectorItoNaturality
 
 section Tensor
@@ -66,5 +69,6 @@ theorem vectorProcess_map_ae (T t : ℝ≥0) (L : E →L[ℝ] F)
   rw [hl,hL,hr]
 end Ito
 
-#print axioms vectorProcess_map_ae
 end LinearStochastic.VectorItoMap
+
+end

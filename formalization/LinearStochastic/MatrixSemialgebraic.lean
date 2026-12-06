@@ -3,22 +3,26 @@ module
 public import LinearStochastic.RealQEFiniteProjection
 public import LinearStochastic.LMIPolynomial
 
-@[expose] public section
+public section
+
 
 noncomputable section
 namespace LinearStochastic.MatrixSemialgebraic
-open scoped BigOperators
+open scoped _root_.BigOperators
 open MvPolynomial SemialgebraicCoordinates LMIPolynomial RealQEFiniteProjection
 variable {σ ι : Type*} [Fintype ι]
 
+omit [Fintype ι] in
 /-- Positive semidefiniteness of a polynomial matrix is semialgebraic by actual
 finite real quantifier elimination of its quadratic form. -/
-theorem isSemialgebraic_posSemidef (M : Matrix ι ι (MvPolynomial σ ℝ)) :
+theorem isSemialgebraic_posSemidef [Finite ι] (M : Matrix ι ι (MvPolynomial σ ℝ)) :
     IsSemialgebraic {v | (M.map (MvPolynomial.eval v)).PosSemidef} := by
+  let := Fintype.ofFinite ι
   let M' : Matrix ι ι (MvPolynomial (σ ⊕ ι) ℝ) := fun i j => MvPolynomial.rename Sum.inl (M i j)
   let q : MvPolynomial (σ ⊕ ι) ℝ := quadratic M' (fun i => MvPolynomial.X (Sum.inr i))
   have he (v : σ → ℝ) (u : ι → ℝ) :
-      MvPolynomial.eval (Sum.elim v u) q = dotProduct u ((M.map (MvPolynomial.eval v)).mulVec u) := by
+      MvPolynomial.eval (Sum.elim v u) q =
+        dotProduct u ((M.map (MvPolynomial.eval v)).mulVec u) := by
     simp [q,quadratic,M',Matrix.mulVec,dotProduct,Matrix.map_apply,MvPolynomial.eval_rename,
       Function.comp_def]
   have h := forall_finite {w | 0 ≤ MvPolynomial.eval w q} (isSemialgebraic_nonneg q)
@@ -30,6 +34,7 @@ theorem isSemialgebraic_posSemidef (M : Matrix ι ι (MvPolynomial σ ℝ)) :
 
 variable {n r m : ℕ}
 
+@[expose]
 def normalizedEntries
     (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin r) ℝ)
     (C₀ : Fin m → Matrix (Fin n) (Fin n) ℝ) (D : Fin m → Matrix (Fin n) (Fin r) ℝ)
@@ -65,3 +70,5 @@ theorem isSemialgebraic_feasible
   simpa only [MatrixNormalization.Feasible,Set.ofPred_and,eval_normalizedEntries] using h
 
 end LinearStochastic.MatrixSemialgebraic
+
+end

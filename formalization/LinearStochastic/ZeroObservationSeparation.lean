@@ -2,7 +2,10 @@ module
 
 public import LinearStochastic.SectionLinearDuality
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! A genuine zero-observation backward solution with nonzero deterministic
 initial value separates every actual forward terminal state from zero by a
@@ -10,7 +13,7 @@ strict positive L² distance. This is derived from actual stochastic duality. -/
 noncomputable section
 namespace LinearStochastic.ZeroObservationSeparation
 open MeasureTheory ProbabilityTheory
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel LinearDuality SectionLinearDuality
 
 section L2
@@ -85,5 +88,6 @@ theorem positive_terminal_distance
   nlinarith [norm_nonneg (hXT.toLp XT)]
 end Solutions
 
-#print axioms positive_terminal_distance
 end LinearStochastic.ZeroObservationSeparation
+
+end

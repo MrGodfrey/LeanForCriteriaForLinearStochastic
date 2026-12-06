@@ -4,17 +4,19 @@ public import LinearStochastic.InitialExpectedProduct
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! The actual finite-channel Itô terminal map as an isometric embedding.
 Its adjoint extracts representation coefficients; representation existence is
 not asserted here. All independence assumptions concern the Brownian drivers. -/
-set_option maxRecDepth 2048
-set_option synthInstance.maxHeartbeats 200000
 noncomputable section
 namespace LinearStochastic.BSDEIntegralRange
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel ItoExpectedProduct
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {ι : Type*} [Fintype ι] {W : ι → ℝ≥0 → Ω → ℝ} {𝓕 : Filtration ℝ≥0 mΩ}
@@ -31,6 +33,7 @@ instance channelComplete (T : ℝ≥0) : CompleteSpace (ChannelH2 (ι:=ι) (𝓕
     (fun _ ↦ inferInstance) (fun _ ↦ inferInstance)
 
 /-- Actual constructed Itô integral, with the correct channel Hilbert norm. -/
+@[expose]
 def integral (T : ℝ≥0) : ChannelH2 (ι:=ι) (𝓕:=𝓕) (μ:=μ) T →ₗᵢ[ℝ] Lp ℝ 2 μ where
   toFun f := sumIntegral hW hWm T (fun i ↦ f i)
   map_add' f g := by
@@ -43,7 +46,7 @@ def integral (T : ℝ≥0) : ChannelH2 (ι:=ι) (𝓕:=𝓕) (μ:=μ) T →ₗ�
     rw [← PiLp.norm_sq_eq_of_L2] at h
     nlinarith [norm_nonneg f,norm_nonneg (sumIntegral hW hWm T (fun i ↦ f i))]
 
-theorem integral_apply (T : ℝ≥0) (f : ChannelH2 (ι:=ι) (𝓕:=𝓕) (μ:=μ) T) :
+theorem integral_apply (T : ℝ≥0) (f : ChannelH2 (ι := ι) (𝓕 := 𝓕) (μ := μ) T) :
     integral hW hWm hpair hchannels T f = sumIntegral hW hWm T (fun i ↦ f i) := rfl
 
 /-- Completeness of genuine predictable L² yields closed actual integral range. -/
@@ -52,7 +55,7 @@ theorem integral_range_isClosed (T : ℝ≥0) :
   (integral hW hWm hpair hchannels T).isometry.isClosedEmbedding.isClosed_range
 
 /-- Every constructed terminal integral belongs to the original terminal sigma algebra. -/
-theorem integral_terminal_measurable (T : ℝ≥0) (f : ChannelH2 (ι:=ι) (𝓕:=𝓕) (μ:=μ) T) :
+theorem integral_terminal_measurable (T : ℝ≥0) (f : ChannelH2 (ι := ι) (𝓕 := 𝓕) (μ := μ) T) :
     AEStronglyMeasurable[𝓕 T] (integral hW hWm hpair hchannels T f) μ :=
   ((sumProcess_martingale hW hWm T (fun i ↦ f i)).1 T).aestronglyMeasurable.congr
     (sumProcess_terminal_ae hW hWm T (fun i ↦ f i))
@@ -60,7 +63,7 @@ theorem integral_terminal_measurable (T : ℝ≥0) (f : ChannelH2 (ι:=ι) (𝓕
 /-- Initial random variables are orthogonal to the actual Itô terminal range. -/
 theorem initial_integral_orthogonal (T : ℝ≥0) (ξ : Lp ℝ 2 μ)
     (hξ : AEStronglyMeasurable[𝓕 0] ξ μ)
-    (f : ChannelH2 (ι:=ι) (𝓕:=𝓕) (μ:=μ) T) :
+    (f : ChannelH2 (ι := ι) (𝓕 := 𝓕) (μ := μ) T) :
     inner ℝ ξ (integral hW hWm hpair hchannels T f) = 0 := by
   have hz := InitialExpectedProduct.initial_martingale_pairing_zero (ξ : Ω → ℝ)
     (Lp.memLp ξ) hξ (sumProcess hW hWm T (fun i ↦ f i))
@@ -76,7 +79,7 @@ theorem initial_integral_orthogonal (T : ℝ≥0) (ξ : Lp ℝ 2 μ)
 /-- Exact energy of an initial variable plus actual terminal Itô integral. -/
 theorem decomposition_energy (T : ℝ≥0) (ξ : Lp ℝ 2 μ)
     (hξ : AEStronglyMeasurable[𝓕 0] ξ μ)
-    (f : ChannelH2 (ι:=ι) (𝓕:=𝓕) (μ:=μ) T) :
+    (f : ChannelH2 (ι := ι) (𝓕 := 𝓕) (μ := μ) T) :
     ‖ξ + integral hW hWm hpair hchannels T f‖^2 = ‖ξ‖^2 + ‖f‖^2 := by
   rw [norm_add_sq_real,initial_integral_orthogonal hW hWm hpair hchannels T ξ hξ f,
     (integral hW hWm hpair hchannels T).norm_map]
@@ -85,15 +88,19 @@ theorem decomposition_energy (T : ℝ≥0) (ξ : Lp ℝ 2 μ)
 /-- True representation coefficients are unique, including their initial term. -/
 theorem decomposition_unique (T : ℝ≥0) (ξ η : Lp ℝ 2 μ)
     (hξ : AEStronglyMeasurable[𝓕 0] ξ μ) (hη : AEStronglyMeasurable[𝓕 0] η μ)
-    (f g : ChannelH2 (ι:=ι) (𝓕:=𝓕) (μ:=μ) T)
+    (f g : ChannelH2 (ι := ι) (𝓕 := 𝓕) (μ := μ) T)
     (he : ξ + integral hW hWm hpair hchannels T f = η + integral hW hWm hpair hchannels T g) :
     ξ = η ∧ f = g := by
   have hzero : ξ - η + integral hW hWm hpair hchannels T (f-g) = 0 := by
     rw [map_sub]
     calc
-      _ = (ξ + integral hW hWm hpair hchannels T f) - (η + integral hW hWm hpair hchannels T g) := by abel
+      _ = (ξ + integral hW hWm hpair hchannels T f) - (η + integral hW hWm hpair hchannels T g) :=
+          by
+        abel
       _ = 0 := sub_eq_zero.mpr he
-  have henergy := decomposition_energy hW hWm hpair hchannels T (ξ-η) ((hξ.sub hη).congr (Lp.coeFn_sub ξ η).symm) (f-g)
+  have henergy :=
+    decomposition_energy hW hWm hpair hchannels T (ξ-η) ((hξ.sub hη).congr (Lp.coeFn_sub ξ η).symm)
+      (f-g)
   rw [hzero,norm_zero,zero_pow (by decide : 2 ≠ 0)] at henergy
   have hx : ‖ξ-η‖ = 0 := by nlinarith [sq_nonneg ‖f-g‖,norm_nonneg (ξ-η)]
   have hf : ‖f-g‖ = 0 := by nlinarith [sq_nonneg ‖ξ-η‖,norm_nonneg (f-g)]
@@ -101,11 +108,12 @@ theorem decomposition_unique (T : ℝ≥0) (ξ η : Lp ℝ 2 μ)
 
 /-- The adjoint of the actual isometric Itô embedding is a bounded coefficient
 extractor. No representation-existence theorem is presumed by this definition. -/
+@[expose]
 def coefficients (T : ℝ≥0) : Lp ℝ 2 μ →L[ℝ] ChannelH2 (ι:=ι) (𝓕:=𝓕) (μ:=μ) T :=
   (integral hW hWm hpair hchannels T).toContinuousLinearMap.adjoint
 
 /-- The extractor recovers every actual integrand from its terminal integral. -/
-theorem coefficients_integral (T : ℝ≥0) (f : ChannelH2 (ι:=ι) (𝓕:=𝓕) (μ:=μ) T) :
+theorem coefficients_integral (T : ℝ≥0) (f : ChannelH2 (ι := ι) (𝓕 := 𝓕) (μ := μ) T) :
     coefficients hW hWm hpair hchannels T (integral hW hWm hpair hchannels T f) = f := by
   apply ext_inner_right ℝ
   intro g
@@ -137,13 +145,14 @@ theorem coefficients_norm (T : ℝ≥0) (χ : Lp ℝ 2 μ) :
 extractor. This implication asserts neither existence nor density. -/
 theorem coefficients_of_decomposition (T : ℝ≥0) (χ ξ : Lp ℝ 2 μ)
     (hξ : AEStronglyMeasurable[𝓕 0] ξ μ)
-    (f : ChannelH2 (ι:=ι) (𝓕:=𝓕) (μ:=μ) T)
+    (f : ChannelH2 (ι := ι) (𝓕 := 𝓕) (μ := μ) T)
     (he : χ = ξ + integral hW hWm hpair hchannels T f) :
     coefficients hW hWm hpair hchannels T χ = f := by
   rw [he,map_add,coefficients_initial hW hWm hpair hchannels T ξ hξ,
     coefficients_integral,zero_add]
 
 /-- Actual conditional expectation at the initial sigma algebra. -/
+@[expose]
 def initialProjection (χ : Lp ℝ 2 μ) : Lp ℝ 2 μ :=
   condExpL2 ℝ ℝ (𝓕.le 0) χ
 
@@ -158,7 +167,7 @@ theorem initialProjection_of_measurable (ξ : Lp ℝ 2 μ)
 
 /-- An actual constructed Itô terminal integral has conditional expectation
 zero given F₀; this is derived from its genuine martingale, not assumed. -/
-theorem initialProjection_integral (T : ℝ≥0) (f : ChannelH2 (ι:=ι) (𝓕:=𝓕) (μ:=μ) T) :
+theorem initialProjection_integral (T : ℝ≥0) (f : ChannelH2 (ι := ι) (𝓕 := 𝓕) (μ := μ) T) :
     initialProjection (𝓕:=𝓕) (integral hW hWm hpair hchannels T f) = 0 := by
   apply (inner_self_eq_zero (𝕜:=ℝ)).mp
   let I := integral hW hWm hpair hchannels T f
@@ -173,7 +182,7 @@ theorem initialProjection_integral (T : ℝ≥0) (f : ChannelH2 (ι:=ι) (𝓕:=
 expectation, with no trivial-F₀ assumption. -/
 theorem initial_of_decomposition (T : ℝ≥0) (χ ξ : Lp ℝ 2 μ)
     (hξ : AEStronglyMeasurable[𝓕 0] ξ μ)
-    (f : ChannelH2 (ι:=ι) (𝓕:=𝓕) (μ:=μ) T)
+    (f : ChannelH2 (ι := ι) (𝓕 := 𝓕) (μ := μ) T)
     (he : χ = ξ + integral hW hWm hpair hchannels T f) :
     initialProjection (𝓕:=𝓕) χ = ξ := by
   rw [he]
@@ -186,12 +195,13 @@ theorem initial_of_decomposition (T : ℝ≥0) (χ ξ : Lp ℝ 2 μ)
 channel norm; no coordinate maximum replaces the sum-of-squares norm. -/
 theorem decomposition_bound (T : ℝ≥0) (χ ξ : Lp ℝ 2 μ)
     (hξ : AEStronglyMeasurable[𝓕 0] ξ μ)
-    (f : ChannelH2 (ι:=ι) (𝓕:=𝓕) (μ:=μ) T)
+    (f : ChannelH2 (ι := ι) (𝓕 := 𝓕) (μ := μ) T)
     (he : χ = ξ + integral hW hWm hpair hchannels T f) : ‖f‖ ≤ ‖χ‖ := by
   rw [← coefficients_of_decomposition hW hWm hpair hchannels T χ ξ hξ f he]
   exact coefficients_norm hW hWm hpair hchannels T χ
 
 /-- Terminal variables admitting an actual initial-plus-Itô decomposition. -/
+@[expose]
 def Represented (T : ℝ≥0) (χ : Lp ℝ 2 μ) : Prop :=
   ∃ ξ : Lp ℝ 2 μ, AEStronglyMeasurable[𝓕 0] ξ μ ∧
     ∃ f : ChannelH2 (ι:=ι) (𝓕:=𝓕) (μ:=μ) T,
@@ -228,3 +238,5 @@ theorem represented_isClosed (T : ℝ≥0) :
       (coefficients hW hWm hpair hchannels T).continuous)
 
 end LinearStochastic.BSDEIntegralRange
+
+end

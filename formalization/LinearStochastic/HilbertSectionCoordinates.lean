@@ -3,16 +3,19 @@ module
 public import LinearStochastic.HilbertLocalSolution
 public import LinearStochastic.SectionSolutionMap
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Exact scalar coordinate consequences of any actual Hilbert section
 solution. In particular, no joint measurability of the raw Itô version is
 assumed when extracting real-clock almost-everywhere scalar equations. -/
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.HilbertSectionCoordinates
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel CommonVectorPicard CommonLocalSolution LpOrthonormalCoordinates
 open VectorItoProduct LinearDuality SectionLinearDuality HilbertLocalSolution
 
@@ -31,10 +34,12 @@ theorem integral_coordinate_ae (T : ℝ≥0) (s : ℝ) (hs : s ≤ T) (ξ : Ω �
     (f : Lp E 2 (spacetimeMeasure 𝓕 μ T)) (φ : ι → Lp E 2 (spacetimeMeasure 𝓕 μ T)) (a : κ) :
     (fun ω => inner ℝ (b a) (integralState b hW hWm T ξ f φ s ω)) =ᵐ[μ]
       fun ω => inner ℝ (b a) (ξ ω) + (∫ t in Ioc 0 s, coordinate b a f (t.toNNReal,ω)) +
-        ∑ i, CommonItoProcessGeneral.itoProcessCLM (hW i) T s.toNNReal (hWm i) (coordinate b a (φ i)) ω := by
+        ∑ i, CommonItoProcessGeneral.itoProcessCLM (hW i) T s.toNNReal (hWm i)
+          (coordinate b a (φ i)) ω := by
   have hi : ∀ᵐ ω ∂μ, ∀ i, CommonItoMartingaleVersion.integralProcess (hW i) T (hWm i)
       (coordinate b a (φ i)) s.toNNReal ω =
-      CommonItoProcessGeneral.itoProcessCLM (hW i) T s.toNNReal (hWm i) (coordinate b a (φ i)) ω := by
+      CommonItoProcessGeneral.itoProcessCLM (hW i) T s.toNNReal (hWm i)
+        (coordinate b a (φ i)) ω := by
     rw [ae_all_iff]
     exact fun i => CommonItoMartingaleVersion.integralProcess_ae_eq (hW i) T s.toNNReal (hWm i) _
   filter_upwards [SectionSolutionMap.primitive_comp_ae T s hs (innerSL ℝ (b a)) f,hi] with ω hd hi
@@ -42,8 +47,13 @@ theorem integral_coordinate_ae (T : ℝ≥0) (s : ℝ) (hs : s ≤ T) (ξ : Ω �
     inner ℝ (b a) (∫ t in Ioc 0 s, f (t.toNNReal,ω)) at hd
   simp only [integralState,inner_add_right,←hd,vectorProcess,b.orthonormal.inner_right_fintype,
     ItoExpectedProduct.sumProcess]
-  simp only [hi]
-  abel
+  have hsum := Finset.sum_congr (s₁ := (Finset.univ : Finset ι)) rfl (fun i _ => hi i)
+  calc
+    _ = inner ℝ (b a) (ξ ω) + (∫ t in Ioc 0 s, coordinate b a f (t.toNNReal,ω)) +
+        ∑ i, CommonItoMartingaleVersion.integralProcess (hW i) T (hWm i)
+          (coordinate b a (φ i)) s.toNNReal ω := by abel
+    _ = _ := congrArg (fun z : ℝ => inner ℝ (b a) (ξ ω) +
+      (∫ t in Ioc 0 s, coordinate b a f (t.toNNReal,ω)) + z) hsum
 
 /-- The true sections of any vector integral solution give true sections of
 each scalar integral equation. -/
@@ -54,7 +64,8 @@ theorem sections_coordinates (T : ℝ≥0) (ξ XT : Ω → E)
     ∀ᵐ s ∂volume.restrict (Ioc 0 (T:ℝ)),
       (fun ω => coordinate b a X (s.toNNReal,ω)) =ᵐ[μ]
         fun ω => inner ℝ (b a) (ξ ω) + (∫ t in Ioc 0 s, coordinate b a f (t.toNNReal,ω)) +
-          ∑ i, CommonItoProcessGeneral.itoProcessCLM (hW i) T s.toNNReal (hWm i) (coordinate b a (φ i)) ω := by
+          ∑ i, CommonItoProcessGeneral.itoProcessCLM (hW i) T s.toNNReal (hWm i)
+            (coordinate b a (φ i)) ω := by
   filter_upwards [hX.sections,Measure.ae_ae_of_ae_prod
     (SectionSolutionMap.real_compLp_ae T (innerSL ℝ (b a)) X),ae_restrict_mem measurableSet_Ioc]
     with s hs hc hsm
@@ -97,3 +108,5 @@ theorem noise_coordinates (T : ℝ≥0) (C : ι → E →L[ℝ] E) (D : ι → U
   rw [←he,coordinate_assemble (mΛ:=𝓕.predictable)]
 
 end LinearStochastic.HilbertSectionCoordinates
+
+end

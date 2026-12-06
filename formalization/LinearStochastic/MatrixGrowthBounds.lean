@@ -3,11 +3,12 @@ module
 public import LinearStochastic.LMIPolynomial
 public import Mathlib.Analysis.Matrix.Spectrum
 
-@[expose] public section
+public section
+
 
 noncomputable section
 namespace LinearStochastic.MatrixGrowthBounds
-open scoped BigOperators Matrix.Norms.Frobenius InnerProductSpace
+open scoped _root_.BigOperators Matrix.Norms.Frobenius _root_.InnerProductSpace
 open LMIPolynomial MatrixNormalization
 variable {n r m : ℕ}
 
@@ -39,7 +40,7 @@ theorem eigenvalue_le_frobenius (P : Matrix (Fin n) (Fin n) ℝ)
 
 /-- P ≥ I bounds every genuine eigenvalue from below by one. -/
 theorem eigenvalue_ge_one (P : Matrix (Fin n) (Fin n) ℝ) (hP : P.IsHermitian)
-    (h : (P-1).PosSemidef) (i : Fin n) : 1 ≤ hP.eigenvalues i := by
+    (h : (P - 1).PosSemidef) (i : Fin n) : 1 ≤ hP.eigenvalues i := by
   have hi := (Matrix.isPositive_toEuclideanLin_iff.mpr h).2 (hP.eigenvectorBasis i)
   change 0 ≤ inner ℝ ((P-1).toEuclideanLin (hP.eigenvectorBasis i)) (hP.eigenvectorBasis i) at hi
   rw [map_sub,Matrix.toLpLin_one,LinearMap.sub_apply,LinearMap.id_apply,
@@ -49,26 +50,30 @@ theorem eigenvalue_ge_one (P : Matrix (Fin n) (Fin n) ℝ) (hP : P.IsHermitian)
   linarith
 
 /-- The actual largest and smallest eigenvalues, with multiplicity harmless. -/
+@[expose]
 def maxEigenvalue [Nonempty (Fin n)] (P : Matrix (Fin n) (Fin n) ℝ) (hP : P.IsHermitian) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty hP.eigenvalues
 
+@[expose]
 def minEigenvalue [Nonempty (Fin n)] (P : Matrix (Fin n) (Fin n) ℝ) (hP : P.IsHermitian) : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty hP.eigenvalues
 
 /-- The manuscript's spectral condition number λmax(P)/λmin(P). -/
+@[expose]
 def conditionNumber [Nonempty (Fin n)] (P : Matrix (Fin n) (Fin n) ℝ) (hP : P.IsHermitian) : ℝ :=
   maxEigenvalue P hP / minEigenvalue P hP
 
 theorem conditionNumber_le_frobenius [Nonempty (Fin n)]
-    (P : Matrix (Fin n) (Fin n) ℝ) (hP : P.IsHermitian) (h : (P-1).PosSemidef) :
+    (P : Matrix (Fin n) (Fin n) ℝ) (hP : P.IsHermitian) (h : (P - 1).PosSemidef) :
     conditionNumber P hP ≤ ‖P‖ := by
   have hlo : 1 ≤ minEigenvalue P hP := Finset.le_inf' _ _ (fun i _ => eigenvalue_ge_one P hP h i)
-  have hhi : maxEigenvalue P hP ≤ ‖P‖ := Finset.sup'_le _ _ (fun i _ => eigenvalue_le_frobenius P hP i)
+  have hhi : maxEigenvalue P hP ≤ ‖P‖ :=
+    Finset.sup'_le _ _ (fun i _ => eigenvalue_le_frobenius P hP i)
   apply (div_le_iff₀ (lt_of_lt_of_le zero_lt_one hlo)).mpr
   exact hhi.trans (le_mul_of_one_le_right (norm_nonneg P) hlo)
 
 theorem objective_ge_one [Nonempty (Fin n)] (P : Matrix (Fin n) (Fin n) ℝ)
-    (K : Matrix (Fin r) (Fin n) ℝ) (hP : P.IsHermitian) (h : (P-1).PosSemidef) :
+    (K : Matrix (Fin r) (Fin n) ℝ) (hP : P.IsHermitian) (h : (P - 1).PosSemidef) :
     1 ≤ QuadraticMinimum.matrixObjective (P,K) := by
   let i : Fin n := Classical.arbitrary _
   have hl := eigenvalue_ge_one P hP h i
@@ -78,7 +83,7 @@ theorem objective_ge_one [Nonempty (Fin n)] (P : Matrix (Fin n) (Fin n) ℝ)
 
 theorem conditionNumber_le_objective [Nonempty (Fin n)]
     (P : Matrix (Fin n) (Fin n) ℝ) (K : Matrix (Fin r) (Fin n) ℝ)
-    (hP : P.IsHermitian) (h : (P-1).PosSemidef) :
+    (hP : P.IsHermitian) (h : (P - 1).PosSemidef) :
     conditionNumber P hP ≤ QuadraticMinimum.matrixObjective (P,K) := by
   have hc := conditionNumber_le_frobenius P hP h
   let i : Fin n := Classical.arbitrary _
@@ -105,3 +110,5 @@ theorem feasible_gain_bound
   nlinarith [norm_nonneg (K*P⁻¹).toEuclideanLin.toContinuousLinearMap,norm_nonneg K,sq_nonneg ‖P‖]
 
 end LinearStochastic.MatrixGrowthBounds
+
+end

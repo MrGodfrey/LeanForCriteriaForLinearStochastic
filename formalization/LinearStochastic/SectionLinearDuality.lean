@@ -2,7 +2,13 @@ module
 
 public import LinearStochastic.LinearDuality
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Actual integral solutions with time-a.e. probability-a.e. sections.
 This interface does not infer product-a.e. equality for the raw separately
@@ -11,7 +17,7 @@ only these sections and a separately specified terminal random variable. -/
 noncomputable section
 namespace LinearStochastic.SectionLinearDuality
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel VectorItoProduct LinearDuality
 section Processes
 variable {Ω E U κ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -136,7 +142,7 @@ theorem forward_backward_duality_real
     hξ hη hξ0 hη0 X Y u Z hX hY, predictable_inner_expectation]
   congr 1
   have hobs := observation_ae B D Y Z
-  have hamb := ae_of_ae_trim 𝓕.predictable_le_prod hobs
+  have hamb := ae_of_ae_trim (predictable_le_prod 𝓕) hobs
   have hreal := ((RealTimeBridge.toNNReal_measurePreserving T).prod
     (MeasurePreserving.id μ)).quasiMeasurePreserving.ae hamb
   have hswap := Measure.ae_ae_of_ae_prod
@@ -147,5 +153,6 @@ theorem forward_backward_duality_real
   filter_upwards [hω] with s hs
   exact congrArg (inner ℝ (u (s.toNNReal,ω))) hs
 end Processes
-#print axioms forward_backward_duality_real
 end LinearStochastic.SectionLinearDuality
+
+end

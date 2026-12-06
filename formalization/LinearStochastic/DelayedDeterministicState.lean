@@ -4,7 +4,10 @@ public import LinearStochastic.DeterministicVariation
 public import LinearStochastic.KnownTargetControl
 public import LinearStochastic.CommonStateS2
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.Set
 
 /-! An explicit continuous state for the delayed known-target control. Its
 response is zero before the target is revealed, and its actual original drift
@@ -12,13 +15,14 @@ integral equation is proved for every sample and every time in the horizon. -/
 noncomputable section
 namespace LinearStochastic.DelayedDeterministicState
 open MeasureTheory Set
-open scoped NNReal Topology
+open scoped _root_.NNReal _root_.Topology
 open DeterministicVariation
 variable {E U : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
   [NormedAddCommGroup U] [NormedSpace ℝ U]
   (A : E →L[ℝ] E) (B : U →L[ℝ] E) (K : ℝ → E →L[ℝ] U)
 
 /-- The response operator is an actual exponential and Bochner integral. -/
+@[expose]
 def responseOperator (t : ℝ) : E →L[ℝ] E :=
   (NormedSpace.exp (t • A)).comp
     (∫ s in 0..t, (NormedSpace.exp ((-s) • A)).comp (B.comp (K s)))
@@ -48,7 +52,7 @@ omit [CompleteSpace E] in
 
 /-- The response is held at zero until time a. The maximum preserves actual
 path continuity at the switching time. -/
-def response (a : ℝ≥0) (t : ℝ≥0) : E →L[ℝ] E :=
+@[expose] def response (a : ℝ≥0) (t : ℝ≥0) : E →L[ℝ] E :=
   responseOperator A B K (max ((t : ℝ)-a) 0)
 
 theorem response_continuous (hK : Continuous K) (a : ℝ≥0) : Continuous (response A B K a) :=
@@ -57,7 +61,8 @@ theorem response_continuous (hK : Continuous K) (a : ℝ≥0) : Continuous (resp
 
 omit [CompleteSpace E] in
 theorem response_prefix (a t : ℝ≥0) (ht : t ≤ a) : response A B K a t = 0 := by
-  simp only [response,max_eq_right (sub_nonpos.mpr (NNReal.coe_le_coe.mpr ht)),responseOperator_zero]
+  simp only [response,max_eq_right (sub_nonpos.mpr (NNReal.coe_le_coe.mpr ht)),
+      responseOperator_zero]
 
 /-- The real integral equation for the explicit delayed response. -/
 theorem response_integral (hK : Continuous K) (a T t : ℝ≥0) (ht : t ≤ T) (v : E) :
@@ -77,11 +82,12 @@ theorem response_integral (hK : Continuous K) (a T t : ℝ≥0) (ht : t ≤ T) (
       (hs.2.trans (NNReal.coe_le_coe.mpr ht))
     by_cases hsa : (a:ℝ)<s
     · have hmem : s.toNNReal ∈ Ioc a T := ⟨by exact_mod_cast (hcoe ▸ hsa),hsT⟩
-      simp only [Set.indicator,mem_Ioi,if_pos hsa,response,hcoe,max_eq_left (sub_nonneg.mpr hsa.le),
-        KnownTargetControl.control,if_pos hmem,responseOperator_apply A B K hK]
+      simp only [Set.indicator,mem_Ioi,ite_eq_left hsa,response,hcoe,
+        max_eq_left (sub_nonneg.mpr hsa.le),
+        KnownTargetControl.control,ite_eq_left hmem,responseOperator_apply A B K hK]
       rfl
     · have hsa' : s.toNNReal ≤ a := Real.toNNReal_le_iff_le_coe.mpr (le_of_not_gt hsa)
-      simp only [Set.indicator,mem_Ioi,if_neg hsa,response_prefix A B K a _ hsa',
+      simp only [Set.indicator,mem_Ioi,ite_eq_right hsa,response_prefix A B K a _ hsa',
         zero_apply,map_zero,KnownTargetControl.zero_prefix a T K _ _ hsa',add_zero]
   rw [integral_congr_ae he,integral_indicator measurableSet_Ioi,
     Measure.restrict_restrict measurableSet_Ioi]
@@ -106,7 +112,10 @@ theorem response_integral (hK : Continuous K) (a T t : ℝ≥0) (ht : t ≤ T) (
       simp only [mem_inter_iff,mem_Ioi,mem_Ioc,mem_empty_iff_false,iff_false,not_and]
       intro ha _ hs
       exact (not_le.mpr ha) (hs.trans (NNReal.coe_le_coe.mpr (le_of_not_ge hat)))
-    rw [hset,Measure.restrict_empty,integral_zero_measure,response_prefix A B K a t (le_of_not_ge hat)]
+    rw [hset,Measure.restrict_empty,integral_zero_measure,response_prefix A B K a t
+        (le_of_not_ge hat)]
     rfl
 
 end LinearStochastic.DelayedDeterministicState
+
+end

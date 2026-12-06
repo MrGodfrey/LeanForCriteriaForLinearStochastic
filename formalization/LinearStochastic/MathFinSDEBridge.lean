@@ -2,7 +2,10 @@ module
 
 public import MathFin.Foundations.SDEExistence
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-!
 # Local scalar SDEs from a constructed Itô integral
@@ -17,7 +20,7 @@ It does not assert the paper's vector, joint-filtration, global-time S² theorem
 namespace LinearStochastic.MathFinBridge
 
 open MeasureTheory ProbabilityTheory
-open scoped NNReal
+open scoped _root_.NNReal
 open MathFin.SDEExistence MathFin.ItoIntegralCLM
 open MathFin.ItoIntegralProcessContinuousModification
 
@@ -32,7 +35,7 @@ theorem affine_lipschitz (a b : ℝ) :
     LipschitzWith ‖a‖₊ (fun x : ℝ ↦ a * x + b) := by
   refine LipschitzWith.of_dist_le_mul fun x y ↦ ?_
   simp only [Real.dist_eq, add_sub_add_right_eq_sub, ← mul_sub, abs_mul,
-    coe_nnnorm, Real.norm_eq_abs, le_refl]
+    coe_nnNorm, Real.norm_eq_abs, le_refl]
 
 theorem linear_lipschitz (a : ℝ) :
     LipschitzWith ‖a‖₊ (fun x : ℝ ↦ a * x) := by

@@ -2,13 +2,14 @@ module
 
 public import LinearStochastic.AlgebraFlagTransport
 
-@[expose] public section
+public section
+
 
 /-! # The zero-diffusion obstruction flag and the classical Kalman matrix -/
 noncomputable section
 namespace LinearStochastic.Deterministic
 open Module
-open scoped BigOperators
+open scoped _root_.BigOperators
 
 section General
 variable {𝕜 E U ι : Type*} [Field 𝕜]
@@ -16,7 +17,7 @@ variable {𝕜 E U ι : Type*} [Field 𝕜]
   (A : E →ₗ[𝕜] E) (B : E →ₗ[𝕜] U)
 
 /-- Zero-diffusion coefficients, with A and B in adjoint orientation. -/
-def coefficients : AdjointCoefficients (𝕜 := 𝕜) (E := E) (U := U) (ι := ι) :=
+@[expose] def coefficients : AdjointCoefficients (𝕜 := 𝕜) (E := E) (U := U) (ι := ι) :=
   ⟨A, B, fun _ => 0, fun _ => 0⟩
 
 theorem mem_obstruction (S : Submodule 𝕜 E) (v : E) :
@@ -41,12 +42,12 @@ theorem mem_flag (k : ℕ) (v : E) :
       | zero => simpa using hB
       | succ j =>
         have h := hA j (by omega)
-        simpa only [pow_succ, Module.End.mul_apply] using h
+        simpa only [pow_succ, mul_apply_eq_comp] using h
     · intro h
       refine ⟨fun j hj => h j (by omega), ?_, ?_⟩
       · simpa using h 0 (by omega)
       · intro j hj
-        simpa only [pow_succ, Module.End.mul_apply] using h (j+1) (by omega)
+        simpa only [pow_succ, mul_apply_eq_comp] using h (j+1) (by omega)
 
 theorem flag_eq_kernel_intersection (k : ℕ) :
     (coefficients (ι := ι) A B).flag k = ⨅ j, ⨅ (_ : j < k), (B.comp (A^j)).ker := by
@@ -60,6 +61,7 @@ variable {n r m : ℕ}
   (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin r) ℝ)
 
 /-- The genuine horizontal Kalman matrix [B,AB,...,A^(k−1)B]. -/
+@[expose]
 def kalman (k : ℕ) : Matrix (Fin n) (Fin k × Fin r) ℝ :=
   Coordinates.joint (fun j : Fin k => A^j.val * B)
 
@@ -88,7 +90,8 @@ theorem kalman_transpose_ker (k : ℕ) :
     ext p
     rcases p with ⟨j,a⟩
     change ((A^j.val * B).transpose.mulVec v) a = 0
-    simpa only [Matrix.transpose_mul, Matrix.transpose_pow, Pi.zero_apply] using congrFun (hv j.val j.isLt) a
+    simpa only [Matrix.transpose_mul, Matrix.transpose_pow,
+      Pi.zero_apply] using congrFun (hv j.val j.isLt) a
 
 /-- Kalman rank is exactly the obstruction codimension at any truncation, including k=0. -/
 theorem kalman_rank_codimension (k : ℕ) :
@@ -108,8 +111,7 @@ theorem finitePair_rank_difference_eq_kalman (k : ℕ) :
   dsimp only
   rw [Coordinates.finitePair_rank_codimension, kalman_rank_codimension (m := m)]
 
-#print axioms flag_eq_kernel_intersection
-#print axioms kalman_transpose_ker
-#print axioms kalman_rank_codimension
 end Matrices
 end LinearStochastic.Deterministic
+
+end

@@ -3,19 +3,20 @@ module
 public import LinearStochastic.CommonSolutionPaste
 public import LinearStochastic.CommonUniformHorizon
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Genuine arbitrary finite-horizon existence for controlled linear matrix
 SDEs, constructed by a finite deterministic mesh on the original probability
 space. Every step uses actual restarted Brownian increments and the proved
 Lebesgue/Itô compatibility, with continuous S² paths throughout. -/
-set_option autoImplicit false
-set_option maxHeartbeats 800000
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.CommonGlobalExistence
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal ENNReal BigOperators
+open scoped _root_.NNReal _root_.ENNReal _root_.BigOperators
 open CommonItoL2 CommonItoCLM CommonVectorPicard CommonLocalSolution
 open CommonSolutionData CommonHorizonRestriction CommonShiftH2 CommonShiftSimple
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -90,6 +91,9 @@ theorem exists_global_progressive_control (i₀ : ι) (T : ℝ≥0)
     ∃ u : ν → H2 𝓕 μ T,
       (∀ b, (u b : ℝ≥0 × Ω → ℝ) =ᵐ[(timeMeasure_T T).prod μ] Function.uncurry (v b)) ∧
       Nonempty (Solution hW hWm T A B C D ξ u) := by
-  choose u hu using fun b ↦ ProgressivePredictable.exists_predictable_Lp_of_progressive μ (hv b) T 2 (hv2 b)
+  choose u hu using fun b ↦ ProgressivePredictable.exists_predictable_Lp_of_progressive μ (hv b) T 2
+      (hv2 b)
   exact ⟨u,hu,exists_global hW hWm hWc i₀ T A B C D ξ hξ hξ2 u⟩
 end LinearStochastic.CommonGlobalExistence
+
+end

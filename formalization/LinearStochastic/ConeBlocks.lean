@@ -2,22 +2,29 @@ module
 
 public import LinearStochastic.PositiveBlock
 
-@[expose] public section
+public section
+
 noncomputable section
 namespace LinearStochastic.ConeBlocks
-open scoped BigOperators
+open scoped _root_.BigOperators
 variable {E ι : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [FiniteDimensional ℝ E] [Fintype ι] [DecidableEq ι]
+  [instFiniteDimensionalℝE : FiniteDimensional ℝ E] [instFintypeι : Fintype ι]
+    [instDecidableEqι : DecidableEq ι]
 
 abbrev BlockSpace (E ι : Type*) [NormedAddCommGroup E] := PiLp 2 (fun _ : ι => E)
 
-def inject (i : ι) : E →ₗ[ℝ] BlockSpace E ι :=
+@[expose] def inject (i : ι) : E →ₗ[ℝ] BlockSpace E ι :=
   (WithLp.linearEquiv 2 ℝ (ι → E)).symm.toLinearMap.comp (LinearMap.single ℝ (fun _ : ι => E) i)
 
+@[expose]
 def project (i : ι) : BlockSpace E ι →ₗ[ℝ] E := PiLp.projₗ (𝕜 := ℝ) (β := fun _ : ι => E) 2 i
 
-@[simp] theorem inject_apply (i : ι) (x : E) : inject i x = PiLp.single 2 i x := rfl
-@[simp] theorem project_apply (i : ι) (x : BlockSpace E ι) : project i x = x i := rfl
+omit instFiniteDimensionalℝE instFintypeι in
+@[simp] theorem inject_apply
+    [FiniteDimensional ℝ E] (i : ι) (x : E) : inject i x = PiLp.single 2 i x := rfl
+omit instFiniteDimensionalℝE instFintypeι instDecidableEqι in
+@[simp] theorem project_apply
+    [FiniteDimensional ℝ E] (i : ι) (x : BlockSpace E ι) : project i x = x i := rfl
 
 theorem inject_adjoint (i : ι) : (inject (E := E) i).adjoint = project i := by
   apply LinearMap.ext
@@ -27,11 +34,13 @@ theorem inject_adjoint (i : ι) : (inject (E := E) i).adjoint = project i := by
   rw [LinearMap.adjoint_inner_left]
   simp [inject, project, PiLp.inner_apply, real_inner_comm, apply_ite]
 
-theorem sum_inject_project (x : BlockSpace E ι) : ∑ i, inject i (project i x) = x := by
+omit instFiniteDimensionalℝE in
+theorem sum_inject_project
+    [FiniteDimensional ℝ E] (x : BlockSpace E ι) : ∑ i, inject i (project i x) = x := by
   ext j
   simp [inject, project]
 
-def block (Z : BlockSpace E ι →ₗ[ℝ] BlockSpace E ι) (i j : ι) : E →ₗ[ℝ] E :=
+@[expose] def block (Z : BlockSpace E ι →ₗ[ℝ] BlockSpace E ι) (i j : ι) : E →ₗ[ℝ] E :=
   (project i).comp (Z.comp (inject j))
 
 theorem block_diagonal_positive (Z : BlockSpace E ι →ₗ[ℝ] BlockSpace E ι)
@@ -65,9 +74,9 @@ theorem positive_eq_zero_of_diagonal_blocks_zero
 end LinearStochastic.ConeBlocks
 
 namespace LinearStochastic.ConeBlocks
-open scoped BigOperators
+open scoped _root_.BigOperators
 variable {E ι : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [FiniteDimensional ℝ E] [Fintype ι] [DecidableEq ι]
+  [instFiniteDimensionalℝE : FiniteDimensional ℝ E] [Fintype ι] [instDecidableEqι : DecidableEq ι]
 
 theorem project_adjoint (i : ι) : (project (E := E) i).adjoint = inject i := by
   rw [← inject_adjoint, LinearMap.adjoint_adjoint]
@@ -103,12 +112,17 @@ theorem block_factorization (Z : BlockSpace E ι →ₗ[ℝ] BlockSpace E ι)
     (block_diagonal_positive Z hZ i) (block_diagonal_positive Z hZ j).isSymmetric
     (two_block_positive Z hZ i j)
 
-theorem positive_sum (R : ι → E →ₗ[ℝ] E) (hR : ∀ i, (R i).IsPositive) :
+omit instFiniteDimensionalℝE instDecidableEqι in
+theorem positive_sum
+    [FiniteDimensional ℝ E] (R : ι → E →ₗ[ℝ] E) (hR : ∀ i, (R i).IsPositive) :
     (∑ i, R i).IsPositive := by
-  exact Finset.sum_induction R LinearMap.IsPositive (fun _ _ ha hb => ha.add hb) LinearMap.isPositive_zero
+  exact Finset.sum_induction R LinearMap.IsPositive (fun _ _ ha hb
+      => ha.add hb) LinearMap.isPositive_zero
     (fun i _ => hR i)
 
-theorem positive_summands_zero (R : ι → E →ₗ[ℝ] E) (hR : ∀ i, (R i).IsPositive)
+omit instDecidableEqι in
+theorem positive_summands_zero
+    (R : ι → E →ₗ[ℝ] E) (hR : ∀ i, (R i).IsPositive)
     (hs : ∑ i, R i = 0) : ∀ i, R i = 0 := by
   intro i
   apply LinearMap.ext
@@ -122,7 +136,7 @@ theorem positive_summands_zero (R : ι → E →ₗ[ℝ] E) (hR : ∀ i, (R i).I
 end LinearStochastic.ConeBlocks
 
 namespace LinearStochastic.ConeBlocks
-open scoped BigOperators
+open scoped _root_.BigOperators
 variable {E U ι : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E] [AddCommGroup U] [Module ℝ U] [Fintype ι] [DecidableEq ι]
 
@@ -206,3 +220,5 @@ theorem zero_flag_excludes_block_certificate
       LinearMap.zero_apply, hg] using hh
 
 end LinearStochastic.ConeBlocks
+
+end

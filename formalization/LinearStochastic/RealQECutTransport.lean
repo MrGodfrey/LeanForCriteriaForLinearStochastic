@@ -6,7 +6,9 @@ public import Mathlib.Analysis.Calculus.LocalExtr.Rolle
 public import Mathlib.Analysis.Calculus.Deriv.Polynomial
 public import Mathlib.Order.Hom.Set
 
-@[expose] public section
+public section
+
+open _root_.Set
 
 /-!
 # Ordered finite-cut transport
@@ -20,6 +22,7 @@ namespace LinearStochastic.RealQECutTransport
 open Set Polynomial RealQEFiniteCells
 
 /-- Corresponding positions relative to an ordered pair of finite cut sets. -/
+@[expose]
 def Position {C D : Finset ℝ} (e : C ≃o D) (x y : ℝ) : Prop :=
   ∀ c : C, ((c : ℝ) < x ↔ (e c : ℝ) < y) ∧ (x < (c : ℝ) ↔ y < (e c : ℝ))
 
@@ -90,6 +93,7 @@ theorem Position.lt_of_separator {C D : Finset ℝ} {e : C ≃o D} {x x' y y' : 
 
 /-- A refinement is separated by old cuts when no old open cell receives more
 than one new point. Polynomial derivative cuts will establish this condition. -/
+@[expose]
 def SeparatedBy (C F : Finset ℝ) : Prop :=
   ∀ x ∈ F, ∀ x' ∈ F, x < x' → ∃ c ∈ C, x ≤ c ∧ c ≤ x'
 
@@ -108,6 +112,7 @@ theorem Position.unique_on_refinement {C D F : Finset ℝ} {e : C ≃o D} {x y y
 
 /-- Local existence in both directions, plus separation by old cuts, assembles
 into an actual order isomorphism of the refined finite cut sets. -/
+@[expose]
 def refineOrderIso {C D F G : Finset ℝ} (e : C ≃o D)
     (hF : SeparatedBy C F) (hG : SeparatedBy D G)
     (hforward : ∀ x ∈ F, ∃ y ∈ G, Position e x y)
@@ -135,6 +140,7 @@ theorem refineOrderIso_position {C D F G : Finset ℝ} (e : C ≃o D)
   exact (Classical.choose_spec (hforward x x.2)).2
 
 /-- Dropping auxiliary cut points gives an actual restricted order isomorphism. -/
+@[expose]
 def restrictOrderIso {C D F G : Finset ℝ} (e : C ≃o D)
     (hF : F ⊆ C) (hG : G ⊆ D)
     (hmem : ∀ c : C, ((c : ℝ) ∈ F ↔ (e c : ℝ) ∈ G)) : F ≃o G := by
@@ -259,7 +265,6 @@ def pruneSignTable (ps qs : List ℝ[X]) (C D : Finset ℝ) (e : C ≃o D)
     · simpa only [e'.apply_symm_apply] using hz.2.symm.trans hy.2
   exact forall₂_signs_trans (hsigns x z hxz) (same_position_signs qs hzy)
 
-#print axioms pruneSignTable
 /-- Distinct roots of the new polynomial are separated by actual derivative
 roots (Rolle). Thus adding its roots contributes at most one point per old gap. -/
 theorem polynomial_roots_separated (C : Finset ℝ) (P : ℝ[X])
@@ -273,17 +278,14 @@ theorem polynomial_roots_separated (C : Finset ℝ) (P : ℝ[X])
     · exact ⟨y,hy,hxy.le,le_rfl⟩
     · have hPx : P.eval x = 0 := (Polynomial.mem_roots'.mp (Multiset.mem_toFinset.mp hx)).2
       have hPy : P.eval y = 0 := (Polynomial.mem_roots'.mp (Multiset.mem_toFinset.mp hy)).2
-      obtain ⟨c,hc,hderivc⟩ := exists_deriv_eq_zero hxy P.continuous.continuousOn (hPx.trans hPy.symm)
+      obtain ⟨c,hc,hderivc⟩ :=
+        exists_deriv_eq_zero hxy P.continuous.continuousOn (hPx.trans hPy.symm)
       have hcroot : c ∈ P.derivative.roots.toFinset := by
         apply Multiset.mem_toFinset.mpr
         apply (Polynomial.mem_roots hderiv).mpr
         simpa only [Polynomial.deriv,Polynomial.IsRoot] using hderivc
       exact ⟨c,hcuts c hcroot,hc.1.le,hc.2.le⟩
 
-#print axioms same_position_signs
-#print axioms restrictOrderIso
-#print axioms polynomial_roots_separated
-#print axioms exists_position
-#print axioms refineOrderIso
-#print axioms refineOrderIso_position
 end LinearStochastic.RealQECutTransport
+
+end

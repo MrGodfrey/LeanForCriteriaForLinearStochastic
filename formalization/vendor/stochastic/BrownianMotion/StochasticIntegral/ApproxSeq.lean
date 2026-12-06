@@ -5,11 +5,10 @@ Authors: Kexing Ying
 -/
 module
 
-/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
+/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 
 public import BrownianMotion.StochasticIntegral.Cadlag
-public import BrownianMotion.StochasticIntegral.UniformIntegrable
+public import BrownianMotion.StochasticIntegral.UniformIntegrableCore
 
 /-! # Discrete approximation of a stopping time
 
@@ -364,7 +363,7 @@ lemma tendsto_eLpNorm_stoppedValue_of_discreteApproxSequence
     τn).memLp_of_tendstoInMeasure (tendstoInMeasure_of_tendsto_ae
       (fun m ↦ (integrable_stoppedValue_of_discreteApproxSequence h hτ_le τn m).1) <|
       tendsto_stoppedValue_discreteApproxSequence _ hRC))
-    (uniformIntegrable_stoppedValue_discreteApproxSequence h hτ_le τn).unifIntegrable
+    (uniformIntegrable_stoppedValue_discreteApproxSequence h hτ_le τn).1
     (tendstoInMeasure_of_tendsto_ae
       (fun m ↦ (integrable_stoppedValue_of_discreteApproxSequence h hτ_le τn m).1) <|
       tendsto_stoppedValue_discreteApproxSequence _ hRC)
@@ -389,7 +388,7 @@ lemma tendsto_eLpNorm_stoppedValue_of_discreteApproxSequence_of_le
     (fun m ↦ (((uniformIntegrable_stoppedValue_discreteApproxSequence_of_le
       h τn hτn_le).memLp m).integrable le_rfl).1) ?_
     (h.uniformIntegrable_stoppedValue_of_countable_range τn τn.isStoppingTime
-      hτn_le τn.countable).unifIntegrable
+      hτn_le τn.countable).1
     (tendstoInMeasure_of_tendsto_ae
       (fun m ↦ (((uniformIntegrable_stoppedValue_discreteApproxSequence_of_le
       h τn hτn_le).memLp m).integrable le_rfl).1) <|

@@ -1,13 +1,10 @@
 module
 
-/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
+/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 
 public import Mathlib.LinearAlgebra.Dimension.Finite
 
 @[expose] public section
-
--- `Set.indicator_apply_apply` is now provided by Mathlib.
 
 /-- A finite sum of monotone functions is monotone. -/
 lemma Monotone.finset_sum {ι κ M : Type*} [Preorder ι] [AddCommMonoid M] [Preorder M]

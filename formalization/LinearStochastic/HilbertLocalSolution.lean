@@ -3,14 +3,18 @@ module
 public import LinearStochastic.CoordinateSectionSolution
 public import LinearStochastic.BSDETerminal
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! The genuinely constructed coordinate Picard solution is transported to
 the original Hilbert-valued coefficient maps and the actual integral interface. -/
 noncomputable section
 namespace LinearStochastic.HilbertLocalSolution
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel CommonVectorPicard CommonInitialPredictable CommonLocalSolution
 open LpOrthonormalCoordinates CoordinateIntegralReconstruction CoordinateSectionSolution
 open LinearDuality SectionLinearDuality
@@ -20,7 +24,7 @@ variable {Λ E U κ τ : Type*} [mΛ : MeasurableSpace Λ] {ν : Measure Λ}
   [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [NormedAddCommGroup U] [InnerProductSpace ℝ U] [Fintype κ] [Fintype τ]
 
-def coefficientMatrix (b : OrthonormalBasis κ ℝ E) (c : OrthonormalBasis τ ℝ U)
+@[expose] def coefficientMatrix (b : OrthonormalBasis κ ℝ E) (c : OrthonormalBasis τ ℝ U)
     (L : U →L[ℝ] E) : Matrix κ τ ℝ := fun a j => inner ℝ (b a) (L (c j))
 
 theorem assemble_add (b : OrthonormalBasis κ ℝ E) (f g : κ → Lp ℝ 2 ν) :
@@ -59,7 +63,8 @@ omit [Fintype ι] [IsProbabilityMeasure μ] in
 theorem assemble_noiseInput (T : ℝ≥0) (C : ι → E →L[ℝ] E) (D : ι → U →L[ℝ] E)
     (u : τ → H2 𝓕 μ T) (X : κ → H2 𝓕 μ T) (i : ι) :
     assemble (mΛ := 𝓕.predictable) b
-      (noiseInput T (fun i => coefficientMatrix b b (C i)) (fun i => coefficientMatrix b c (D i)) u X i) =
+      (noiseInput T (fun i => coefficientMatrix b b (C i))
+        (fun i => coefficientMatrix b c (D i)) u X i) =
       (C i).compLp (assemble (mΛ := 𝓕.predictable) b X) +
         (D i).compLp (assemble (mΛ := 𝓕.predictable) c u) := by
   rw [noiseInput,assemble_add (mΛ := 𝓕.predictable),assemble_matrixAction,assemble_matrixAction]
@@ -141,5 +146,6 @@ theorem exists_section_solution (i₀ : ι) (T : ℝ≥0)
     state_terminal_memLp b hW hWm hWc i₀ T η hη2 f φ,⟨hr⟩⟩
 end Existence
 
-#print axioms exists_section_solution
 end LinearStochastic.HilbertLocalSolution
+
+end

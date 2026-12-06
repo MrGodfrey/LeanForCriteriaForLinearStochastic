@@ -7,7 +7,9 @@ public import Mathlib.Topology.Order.IntermediateValue
 public import Mathlib.Topology.Algebra.Polynomial
 public import Mathlib.Analysis.Normed.Group.Bounded
 
-@[expose] public section
+public section
+
+open _root_.Filter
 
 /-!
 # Polynomial tail bounds for quantifier-free real sign formulas
@@ -19,9 +21,10 @@ feasibility formula into this syntax is a separate, outstanding theorem.
 noncomputable section
 namespace LinearStochastic.SemialgebraicTail
 open Polynomial Filter Asymptotics
-open scoped BigOperators Topology
+open scoped _root_.BigOperators _root_.Topology
 
 /-- A concrete eventual polynomial upper bound, including a positive integer exponent. -/
+@[expose]
 def PolynomialBound (f : ℝ → ℝ) : Prop :=
   ∃ C : ℝ, 1 ≤ C ∧ ∃ p : ℕ, 1 ≤ p ∧ ∀ᶠ t in atTop, |f t| ≤ C * t^p
 
@@ -46,7 +49,9 @@ theorem polynomial_ratio_bound (P Q : ℝ[X]) (hQ : Q ≠ 0) :
     (pow_nonneg ht0 _) (le_trans hC.le (le_max_left _ _)))
 
 theorem PolynomialBound.zero : PolynomialBound (fun _ => 0) :=
-  ⟨1, le_rfl, 1, le_rfl, by filter_upwards [eventually_ge_atTop (1 : ℝ)] with t ht; simpa using (le_trans zero_le_one ht)⟩
+  ⟨1, le_rfl, 1, le_rfl,
+    by filter_upwards [eventually_ge_atTop (1 : ℝ)] with t ht; simpa using
+        (le_trans zero_le_one ht)⟩
 
 theorem PolynomialBound.abs {f : ℝ → ℝ} (h : PolynomialBound f) :
     PolynomialBound (fun t => |f t|) := by
@@ -92,14 +97,14 @@ theorem root_abs_lt_ratio_sum (P : ℝ[X]) (hP : P ≠ 0) (s : ℝ) (hs : P.eval
   change ‖s‖₊ < _ at hh
   have hh' := (NNReal.coe_lt_coe).mpr hh
   simpa only [NNReal.coe_add, NNReal.coe_div, NNReal.coe_sum, NNReal.coe_one,
-    coe_nnnorm, Real.norm_eq_abs, Finset.sum_div, abs_div, add_comm] using hh'
+    coe_nnNorm, Real.norm_eq_abs, Finset.sum_div, abs_div, add_comm] using hh'
 
 /-- A bivariate polynomial: the outer variable is the proposed size bound,
 and the inner variable is the decay-rate parameter. -/
 abbrev Bivariate := Polynomial (Polynomial ℝ)
 
-def specialize (q : Bivariate) (t : ℝ) : ℝ[X] := q.map (Polynomial.evalRingHom t)
-def evaluate (q : Bivariate) (t s : ℝ) : ℝ := (specialize q t).eval s
+@[expose] def specialize (q : Bivariate) (t : ℝ) : ℝ[X] := q.map (Polynomial.evalRingHom t)
+@[expose] def evaluate (q : Bivariate) (t s : ℝ) : ℝ := (specialize q t).eval s
 
 /-- Beyond a polynomial curve in the parameter, a nonzero bivariate polynomial has
 no roots in the second variable. Exceptional parameter values disappear eventually. -/
@@ -154,6 +159,7 @@ inductive Formula where
   | conj (φ ψ : Formula) : Formula
   | disj (φ ψ : Formula) : Formula
 
+@[expose]
 def Formula.Holds : Formula → ℝ → ℝ → Prop
   | .falsum, _, _ => False
   | .zero q, t, s => evaluate q t s = 0
@@ -163,6 +169,7 @@ def Formula.Holds : Formula → ℝ → ℝ → Prop
   | .disj φ ψ, t, s => φ.Holds t s ∨ ψ.Holds t s
 
 /-- Truth is constant in the second variable beyond a polynomial curve. -/
+@[expose]
 def TailStable (S : ℝ → ℝ → Prop) : Prop :=
   ∃ C : ℝ, 1 ≤ C ∧ ∃ p : ℕ, 1 ≤ p ∧ ∀ᶠ t in atTop,
     ∀ s u, C*t^p ≤ s → C*t^p ≤ u → (S t s ↔ S t u)
@@ -239,6 +246,7 @@ theorem upward_formula_polynomial_bound (φ : Formula)
     (hup t s (max s (C*t^p)) ht1 (le_max_left _ _) hs)
 
 /-- Reflection in the second coordinate, implemented by genuine polynomial substitution. -/
+@[expose]
 def Formula.reflect : Formula → Formula
   | .falsum => .falsum
   | .zero q => .zero (q.comp (-X))
@@ -272,6 +280,7 @@ theorem formula_graph_eventual_upper (φ : Formula) (f : ℝ → ℝ)
   linarith
 
 /-- Semialgebraicity of a graph on [1,∞), using the standard finite sign-formula definition. -/
+@[expose]
 def SemialgebraicGraph (f : ℝ → ℝ) : Prop :=
   ∃ φ : Formula, ∀ t, 1 ≤ t → ∀ s, φ.Holds t s ↔ s = f t
 
@@ -324,11 +333,6 @@ theorem continuous_semialgebraic_growth (f : ℝ → ℝ)
     ∃ C : ℝ, 1 ≤ C ∧ ∃ p : ℕ, 1 ≤ p ∧ ∀ t, 1 ≤ t → |f t| ≤ C*t^p :=
   continuous_polynomial_bound f hf (semialgebraic_graph_eventual_bound f hg)
 
-#print axioms continuous_semialgebraic_growth
-#print axioms Formula.tail_stable
-#print axioms upward_formula_polynomial_bound
-#print axioms bivariate_eventually_no_roots
-#print axioms positive_iff_on_ray
-#print axioms polynomial_ratio_bound
-#print axioms root_abs_lt_ratio_sum
 end LinearStochastic.SemialgebraicTail
+
+end

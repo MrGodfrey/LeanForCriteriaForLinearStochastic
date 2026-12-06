@@ -2,7 +2,8 @@ module
 
 public import LinearStochastic.AlgebraWordMatrices
 
-@[expose] public section
+public section
+
 
 noncomputable section
 namespace LinearStochastic.Words
@@ -69,5 +70,6 @@ theorem cumulativeMatrix_full_rank_iff_euclidean
   rw [cumulativeMatrix_full_rank_iff, ← wordSpan_euclidean_map,
     Submodule.map_eq_top_iff]
 
-#print axioms cumulativeMatrix_full_rank_iff_euclidean
 end LinearStochastic.WordMatrices
+
+end

@@ -2,15 +2,18 @@ module
 
 public import LinearStochastic.CommonSolutionData
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Fixed-time modification identities become space-time identities only after
 proving joint measurability from actual progressiveness. -/
-set_option autoImplicit false
 noncomputable section
 namespace LinearStochastic.CommonProgressiveComparison
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal ENNReal
+open scoped _root_.NNReal _root_.ENNReal
 open CommonItoL2 CommonItoCLM
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {𝓕 : Filtration ℝ≥0 mΩ}
@@ -47,3 +50,5 @@ theorem indistinguishable_of_modification (T : ℝ≥0) (hT : 0 < T)
   CommonContinuousUniqueness.indistinguishable_of_spacetime_ae μ T hT R S hcR hcS
     (product_ae_of_modification T hR hS he)
 end LinearStochastic.CommonProgressiveComparison
+
+end

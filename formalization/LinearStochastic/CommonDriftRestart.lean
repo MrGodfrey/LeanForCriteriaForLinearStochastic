@@ -3,15 +3,20 @@ module
 public import LinearStochastic.CommonRestartIntegral
 public import LinearStochastic.CommonLocalCoefficients
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Deterministic Lebesgue primitive compatibility on actual predictable H²
 classes. The same probability-one set works for every restarted time. -/
-set_option autoImplicit false
 noncomputable section
 namespace LinearStochastic.CommonDriftRestart
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal ENNReal
+open scoped _root_.NNReal _root_.ENNReal
 open CommonItoL2 CommonItoCLM CommonVectorPicard CommonShiftH2
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {𝓕 : Filtration ℝ≥0 mΩ} {W : ℝ≥0 → Ω → ℝ}
@@ -24,10 +29,10 @@ theorem primitive_restriction {a T : ℝ≥0} (h : a ≤ T) (g : H2 𝓕 μ T) :
       (∫ s in Ioc (0 : ℝ≥0) t, CommonHorizonRestriction.restriction hWm h g (s,ω) ∂timeMeasure) =
       ∫ s in Ioc (0 : ℝ≥0) t, g (s,ω) ∂timeMeasure := by
   exact CommonLocalCoefficients.primitive_congr_spacetime a
-    (ae_of_ae_trim 𝓕.predictable_le_prod (CommonHorizonRestriction.restriction_ae hWm h g))
+    (ae_of_ae_trim (predictable_le_prod 𝓕) (CommonHorizonRestriction.restriction_ae hWm h g))
 
 /-- The actual shifted H² representative has precisely the translated primitive. -/
-theorem primitive_shift (a δ T : ℝ≥0) (h : a+δ ≤ T) (g : H2 𝓕 μ T) :
+theorem primitive_shift (a δ T : ℝ≥0) (h : a + δ ≤ T) (g : H2 𝓕 μ T) :
     ∀ᵐ ω ∂μ, ∀ t, t ≤ δ →
       (∫ s in Ioc (0 : ℝ≥0) t, shiftCLM a δ T h g (s,ω) ∂timeMeasure) =
       ∫ s in Ioc a (a+t), g (s,ω) ∂timeMeasure := by
@@ -40,7 +45,7 @@ theorem primitive_shift (a δ T : ℝ≥0) (h : a+δ ≤ T) (g : H2 𝓕 μ T) :
 
 /-- The drift restart identity follows from actual slice integrability and the
 union of disjoint adjacent intervals; it is not imposed as a solution axiom. -/
-theorem primitive_restart (a δ T : ℝ≥0) (h : a+δ ≤ T) (g : H2 𝓕 μ T) :
+theorem primitive_restart (a δ T : ℝ≥0) (h : a + δ ≤ T) (g : H2 𝓕 μ T) :
     ∀ᵐ ω ∂μ, ∀ t, t ≤ δ →
       (∫ s in Ioc (0 : ℝ≥0) (a+t), g (s,ω) ∂timeMeasure) =
       (∫ s in Ioc (0 : ℝ≥0) a, g (s,ω) ∂timeMeasure) +
@@ -58,3 +63,5 @@ theorem primitive_restart (a δ T : ℝ≥0) (h : a+δ ≤ T) (g : H2 𝓕 μ T)
     (hi.mono_set (fun s hs ↦ ⟨hs.1,hs.2.trans ha⟩))
     (hi.mono_set (fun s hs ↦ ⟨lt_of_le_of_lt (show 0 ≤ a from zero_le) hs.1,hs.2.trans hat⟩))
 end LinearStochastic.CommonDriftRestart
+
+end

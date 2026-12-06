@@ -3,14 +3,18 @@ module
 public import LinearStochastic.CommonTimeShift
 public import LinearStochastic.RealTimeBridge
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.Set
 
 /-! Actual measure transport of deterministic restart intervals. -/
-set_option autoImplicit false
 noncomputable section
 namespace LinearStochastic.CommonShiftMeasure
 open MeasureTheory Set
-open scoped NNReal ENNReal
+open scoped _root_.NNReal _root_.ENNReal
 open CommonItoL2 CommonItoCLM
 
 /-- Inclusion identifies any nonnegative clock interval with real Lebesgue measure. -/
@@ -50,12 +54,14 @@ theorem add_interval (a T : ℝ≥0) :
       (timeMeasure.restrict (Ioc a (a+T))) := by
   refine ⟨measurable_const.add measurable_id,?_⟩
   apply measurableEmbedding_nnrealCoe.map_injective
-  rw [Measure.map_map NNReal.continuous_coe.measurable (show Measurable (fun t : ℝ≥0 ↦ a+t) from measurable_const.add measurable_id)]
+  rw [Measure.map_map NNReal.continuous_coe.measurable (show Measurable (fun t : ℝ≥0 ↦
+      a+t) from measurable_const.add measurable_id)]
   have hc := (real_add (a:ℝ) (T:ℝ)).comp (RealTimeBridge.coe_measurePreserving T)
-  simpa only [Function.comp_def,NNReal.coe_add] using hc.map_eq.trans (coe_interval a (a+T)).map_eq.symm
+  simpa only [Function.comp_def,NNReal.coe_add] using hc.map_eq.trans (coe_interval a
+      (a+T)).map_eq.symm
 
 /-- The actual translated interval remains inside the original finite horizon. -/
-theorem interval_le (a δ T : ℝ≥0) (h : a+δ ≤ T) :
+theorem interval_le (a δ T : ℝ≥0) (h : a + δ ≤ T) :
     timeMeasure.restrict (Ioc a (a+δ)) ≤ timeMeasure_T T := by
   apply Measure.restrict_mono _ le_rfl
   intro t ht
@@ -65,7 +71,7 @@ theorem interval_le (a δ T : ℝ≥0) (h : a+δ ≤ T) :
 integrability. The estimate follows from restricted measure monotonicity and
 an exact product measure preserving map. -/
 theorem shifted_memLp {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
-    (μ : Measure Ω) [SFinite μ] (a δ T : ℝ≥0) (h : a+δ ≤ T)
+    (μ : Measure Ω) [SFinite μ] (a δ T : ℝ≥0) (h : a + δ ≤ T)
     (R : ℝ≥0 → Ω → E)
     (hR : MemLp (Function.uncurry R) 2 ((timeMeasure_T T).prod μ)) :
     MemLp (fun z : ℝ≥0 × Ω ↦ R (a+z.1) z.2) 2 ((timeMeasure_T δ).prod μ) := by
@@ -85,12 +91,15 @@ theorem integral_shift {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 L² representative for the restarted filtration on the original sample space. -/
 theorem exists_shifted_predictable {Ω : Type*} [mΩ : MeasurableSpace Ω]
     (μ : Measure Ω) [SFinite μ] (𝓕 : Filtration ℝ≥0 mΩ)
-    (a δ T : ℝ≥0) (h : a+δ ≤ T) (R : ℝ≥0 → Ω → ℝ)
+    (a δ T : ℝ≥0) (h : a + δ ≤ T) (R : ℝ≥0 → Ω → ℝ)
     (hprog : IsProgressive 𝓕 R)
     (hR : MemLp (Function.uncurry R) 2 ((timeMeasure_T T).prod μ)) :
-    ∃ u : Lp ℝ 2 (((timeMeasure_T δ).prod μ).trim (CommonTimeShift.filtration 𝓕 a).predictable_le_prod),
+    ∃ u : Lp ℝ 2 (((timeMeasure_T δ).prod μ).trim (predictable_le_prod (CommonTimeShift.filtration 𝓕
+        a))),
       (u : ℝ≥0 × Ω → ℝ) =ᵐ[(timeMeasure_T δ).prod μ] (fun z ↦ R (a+z.1) z.2) :=
   ProgressivePredictable.exists_predictable_Lp_of_progressive μ
     (CommonTimeShift.progressive hprog a) δ 2 (shifted_memLp μ a δ T h R hR)
 
 end LinearStochastic.CommonShiftMeasure
+
+end

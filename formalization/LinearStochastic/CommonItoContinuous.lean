@@ -12,13 +12,18 @@ Borel--Cantelli and uniform Cauchy limit construction are retained, now for
 arbitrary sample spaces and the specified common filtration.
 -/
 public import LinearStochastic.CommonItoProcessGeneral
-public import BrownianMotion.StochasticIntegral.DoobLp
+public import BrownianMotion.StochasticIntegral.DoobLpCore
 
-@[expose] public section
+public section
+
+open _root_.Filter
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Topology
 
 noncomputable section
 open MeasureTheory ProbabilityTheory Filter Topology
-open scoped NNReal ENNReal
+open scoped _root_.NNReal _root_.ENNReal
 
 namespace LinearStochastic
 namespace CommonItoContinuous
@@ -84,10 +89,12 @@ theorem itoSimpleProcess_maximal_prob (hBmeas : ∀ t, Measurable (B t))
   have hL2 : ∫ ω, ‖f ω‖ ∂μ ≤ ‖itoSimpleProcessLp hB hBmeas V.val T‖ := by
     rw [itoSimpleProcessLp, Lp.norm_toLp,
       ← ENNReal.toReal_ofReal (integral_nonneg fun ω ↦ norm_nonneg _),
-      ofReal_integral_norm_eq_lintegral_enorm hfi, ← eLpNorm_one_eq_lintegral_enorm hf.aestronglyMeasurable]
+      ofReal_integral_norm_eq_lintegral_eNorm hfi,
+        ← eLpNorm_one_eq_lintegral_eNorm hf.aestronglyMeasurable]
     exact ENNReal.toReal_mono hf.eLpNorm_lt_top.ne (eLpNorm_le_eLpNorm_of_exponent_le (by norm_num))
   -- terminal Itô isometry on the simple embedding
-  have hterm : ‖itoSimpleProcessLp hB hBmeas V.val T‖ = ‖simpleAssembly_T (𝓕 := 𝓕) (μ := μ) T hBmeas V‖ := by
+  have hterm : ‖itoSimpleProcessLp hB hBmeas V.val T‖ = ‖simpleAssembly_T (𝓕 := 𝓕) (μ :=
+    μ) T hBmeas V‖ := by
     rw [← itoProcessCLM_simpleAssembly_T hB T T hBmeas V, itoProcessCLM_norm_terminal hB T hBmeas]
   -- assemble: ε * μ.real S ≤ ‖simpleAssembly_T (𝓕 := 𝓕) V‖, then divide by ε > 0
   rw [smul_eq_mul] at hweak
@@ -101,6 +108,7 @@ theorem itoSimpleProcess_maximal_prob (hBmeas : ∀ t, Measurable (B t))
 /-! ## Phase 2 — approximating subsequence, Borel–Cantelli, continuous limit -/
 
 omit hB in
+omit [CommonItoIsometry.ForwardIndependent B 𝓕 μ] in
 /-- **Fast approximating subsequence.** By density of the simple-process
 embedding (`simpleAssembly_T_denseRange (𝓕 := 𝓕)`), every predictable integrand `φ` is
 approximated by `T`-bounded simple processes `Vₙ` with
@@ -143,9 +151,12 @@ theorem summable_maximal_tail (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
   -- per-term: μ.real {…} ≤ 2 * (2/3)ⁿ
   refine (itoSimpleProcess_maximal_prob hB hBmeas hBcont T (V n - V (n + 1))
     (ε := (3 / 4 : ℝ) ^ n) (by positivity)).trans ?_
-  have hnorm : ‖simpleAssembly_T (𝓕 := 𝓕) (μ := μ) T hBmeas (V n - V (n + 1))‖ ≤ 2 * (2⁻¹ : ℝ) ^ n := by
+  have hnorm : ‖simpleAssembly_T (𝓕 := 𝓕) (μ :=
+    μ) T hBmeas (V n - V (n + 1))‖ ≤ 2 * (2⁻¹ : ℝ) ^ n := by
     rw [map_sub]
-    calc ‖simpleAssembly_T (𝓕 := 𝓕) (μ := μ) T hBmeas (V n) - simpleAssembly_T (𝓕 := 𝓕) (μ := μ) T hBmeas (V (n + 1))‖
+    calc
+      ‖simpleAssembly_T (𝓕 := 𝓕) (μ := μ) T hBmeas (V n) -
+        simpleAssembly_T (𝓕 := 𝓕) (μ := μ) T hBmeas (V (n + 1))‖
         ≤ ‖simpleAssembly_T (𝓕 := 𝓕) (μ := μ) T hBmeas (V n) - φ‖
             + ‖φ - simpleAssembly_T (𝓕 := 𝓕) (μ := μ) T hBmeas (V (n + 1))‖ := by
           have h := norm_add_le (simpleAssembly_T (𝓕 := 𝓕) (μ := μ) T hBmeas (V n) - φ)
@@ -205,14 +216,14 @@ lemma norm_le_iSup_Iic (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
       continuous_subtype_val
   have hIic : (Set.Iic T : Set ℝ≥0) = Set.Icc 0 T := by
     ext x; simp only [Set.mem_Iic, Set.mem_Icc, zero_le, true_and]
-  haveI : CompactSpace (Set.Iic T) := isCompact_iff_compactSpace.mp (hIic ▸ isCompact_Icc)
+  have : CompactSpace (Set.Iic T) := isCompact_iff_compactSpace.mp (hIic ▸ isCompact_Icc)
   exact le_ciSup (isCompact_range hcont).bddAbove ⟨i, hi⟩
 
 omit hB in
 /-- The pathwise limit process: for each `t, ω` the limit (if it exists) of the
 approximating simple integrals `(Vₙ ● B)_t ω`, junk off the convergence set. The
 subsequence `Vₙ` is `approxSeq`'s choice for `φ`. -/
-noncomputable def itoContinuousMod (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
+@[expose] noncomputable def itoContinuousMod (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (φ : Lp ℝ 2 (trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBmeas)) (t : ℝ≥0) (ω : Ω) : ℝ :=
   limUnder atTop fun n ↦ itoSimpleProcess hBmeas ((approxSeq T hBmeas φ).choose n).val t ω
 
@@ -284,7 +295,8 @@ theorem itoContinuousMod_modification (T : ℝ≥0) (hBmeas : ∀ t, Measurable 
       funext fun n ↦ (itoProcessCLM_simpleAssembly_T hB T t hBmeas (V n)).symm
     rw [hrw]
     exact ((itoProcessCLM hB T t hBmeas).continuous.tendsto φ).comp hsa
-  have heLp : Tendsto (fun n ↦ eLpNorm (F n - ⇑(itoProcessCLM hB T t hBmeas φ)) 2 μ) atTop (𝓝 0) := by
+  have heLp : Tendsto (fun n ↦ eLpNorm (F n -
+    ⇑(itoProcessCLM hB T t hBmeas φ)) 2 μ) atTop (𝓝 0) := by
     refine (Lp.tendsto_Lp_iff_tendsto_eLpNorm'' F
       (fun n ↦ memLp_itoSimpleProcess hB hBmeas (V n).val t)
       (⇑(itoProcessCLM hB T t hBmeas φ)) (Lp.memLp _)).mp ?_
@@ -380,3 +392,5 @@ theorem exists_continuous_modification_itoProcess (T : ℝ≥0) (hBmeas : ∀ t,
 
 end CommonItoContinuous
 end LinearStochastic
+
+end

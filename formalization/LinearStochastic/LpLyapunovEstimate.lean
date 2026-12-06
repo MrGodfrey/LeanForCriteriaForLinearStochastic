@@ -2,14 +2,16 @@ module
 
 public import LinearStochastic.LinearDuality
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
 
 /-! Pointwise deterministic Lyapunov inequalities integrated on actual L²
 state classes. All quadratic integrability is proved from the L² data. -/
 noncomputable section
 namespace LinearStochastic.LpLyapunovEstimate
 open MeasureTheory
-open scoped InnerProductSpace BigOperators
+open scoped _root_.InnerProductSpace _root_.BigOperators
 variable {Λ E ι : Type*} {mΛ : MeasurableSpace Λ} {ν : Measure Λ}
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Fintype ι]
 
@@ -60,3 +62,5 @@ theorem integrated (H A : E →L[ℝ] E) (C : ι → E →L[ℝ] E) (ρ : ℝ)
   exact hi
 
 end LinearStochastic.LpLyapunovEstimate
+
+end

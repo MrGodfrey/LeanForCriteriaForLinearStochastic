@@ -2,7 +2,8 @@ module
 
 public import LinearStochastic.SwitchingFeedbackFamily
 
-@[expose] public section
+public section
+
 
 /-! One coefficient-dependent parameter choice works for every short horizon,
 so the quantitative null-control cost has genuinely uniform constants. -/
@@ -33,13 +34,15 @@ theorem exists_parameters (hm : 0 < m)
     (C : Fin m → Matrix (Fin n) (Fin n) ℝ) (D : Fin m → Matrix (Fin n) (Fin r) ℝ)
     (hflag : (AdjointCoefficients.fromMatrices A B C D).flag n = ⊥) :
     Nonempty (Parameters A B C D) := by
-  obtain ⟨M,hM,p,hp,hpoly⟩ := PolynomialFeedbackGrowth.zero_flag_polynomial_feedback A B C D hm hflag
+  obtain ⟨M,hM,p,hp,hpoly⟩ :=
+    PolynomialFeedbackGrowth.zero_flag_polynomial_feedback A B C D hm hflag
   obtain ⟨L,hL,hLp,hsmall⟩ := Switching.exists_switching_constant M p
   exact ⟨⟨M,hM,p,hp,L,hL,hLp,hsmall,hpoly⟩⟩
 
 variable (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin r) ℝ)
   (C : Fin m → Matrix (Fin n) (Fin n) ℝ) (D : Fin m → Matrix (Fin n) (Fin r) ℝ)
 
+@[expose]
 def family (q : Parameters A B C D) (T : ℝ) (hT : 0 < T) (hT1 : T ≤ 1) : Family T A B C D := by
   have hfamily (j : ℕ) := q.feedback (rate q.L T j) (rate_ge_one q.L T q.L_ge_one hT hT1 j)
   choose P U hP hneg hcond hgain using hfamily
@@ -55,3 +58,5 @@ theorem family_L (q : Parameters A B C D) (T : ℝ) (hT : 0 < T) (hT1 : T ≤ 1)
     (family A B C D q T hT hT1).L = q.L := rfl
 
 end LinearStochastic.UniformSwitchingFamily
+
+end

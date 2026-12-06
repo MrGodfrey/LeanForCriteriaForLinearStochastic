@@ -10,12 +10,15 @@ actual independent Brownian coordinates with their joint natural filtration.
 -/
 public import LinearStochastic.JointDoleansMoments
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 noncomputable section
 namespace LinearStochastic.JointStepRepresentation
 open MeasureTheory ProbabilityTheory CommonItoMultichannel JointDoleansMoments JointDoleansBand
-open scoped NNReal BigOperators
+open scoped _root_.NNReal _root_.BigOperators
 variable {Ω ι : Type*} [mΩ : MeasurableSpace Ω] [Fintype ι]
   {μ : Measure Ω} [IsProbabilityMeasure μ]
   (W : ι → ℝ≥0 → Ω → ℝ) (hW : ∀ i, IsPreBrownianReal (W i) μ)
@@ -63,7 +66,7 @@ theorem step_mem_range (hWc : ∀ i ω, Continuous fun t => W i t ω)
       (fun ω => stepExp W s v n ω - 1) =ᵐ[μ]
         sumIntegral (𝓕 := JointCylinderGeneration.natural W hWm) hW hWm T φ := by
   classical
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
       (JointCylinderGeneration.natural W hWm) μ :=
     fun i => JointNaturalForward.coordinateForward W hW hWm hInd i
   intro n
@@ -72,7 +75,8 @@ theorem step_mem_range (hWc : ∀ i ω, Continuous fun t => W i t ω)
     intro _
     refine ⟨fun _ => 0,fun _ => ?_,?_⟩
     · exact (Lp.coeFn_zero ℝ 2 _).mono (fun p hp _ => hp)
-    · have hz : sumIntegral (𝓕 := JointCylinderGeneration.natural W hWm) hW hWm T (fun _ => 0) = 0 := by
+    · have hz : sumIntegral (𝓕 :=
+      JointCylinderGeneration.natural W hWm) hW hWm T (fun _ => 0) = 0 := by
         apply Finset.sum_eq_zero
         intro i _
         exact (channelIntegral hW hWm i T).map_zero
@@ -88,7 +92,8 @@ theorem step_mem_range (hWc : ∀ i ω, Continuous fun t => W i t ω)
     have hZm : Measurable[JointCylinderGeneration.natural W hWm (s n)] Z := by
       exact (measurable_stepExp W hWm hs v n).mul
         ((Finset.measurable_sum _ fun i _ =>
-          (JointCylinderGeneration.measurable_natural W hWm i le_rfl).const_mul (v n i)).neg.add_const _).exp
+          (JointCylinderGeneration.measurable_natural W hWm i le_rfl).const_mul
+              (v n i)).neg.add_const _).exp
     have hZ : MemLp (fun ω => Z ω *
         (exponential W (v n) (s (n+1)) ω - exponential W (v n) (s n) ω)) 2 μ := by
       have he : (fun ω => Z ω *
@@ -120,3 +125,5 @@ theorem step_mem_range (hWc : ∀ i ω, Continuous fun t => W i t ω)
       ring
 
 end LinearStochastic.JointStepRepresentation
+
+end

@@ -4,34 +4,42 @@ public import LinearStochastic.BSDEEnergy
 public import LinearStochastic.ProgressivePredictable
 public import LinearStochastic.CommonItoMultichannel
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 noncomputable section
 namespace LinearStochastic.BSDETerminal
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal
+open scoped _root_.NNReal
 open CommonItoMultichannel
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   (𝓕 : Filtration ℝ≥0 mΩ) (T : ℝ≥0)
 
 /-- Actual inclusion of the predictable trimmed L² space into spacetime L². -/
+@[expose]
 def untrim : Lp ℝ 2 (spacetimeMeasure 𝓕 μ T) →L[ℝ]
     Lp ℝ 2 ((CommonItoCLM.timeMeasure_T T).prod μ) :=
   (lpMeas ℝ ℝ 𝓕.predictable 2 ((CommonItoCLM.timeMeasure_T T).prod μ)).subtypeL.comp
     (lpMeasToLpTrimLie ℝ ℝ 2 ((CommonItoCLM.timeMeasure_T T).prod μ)
-      𝓕.predictable_le_prod).symm.toLinearIsometry.toContinuousLinearMap
+      (predictable_le_prod 𝓕)).symm.toLinearIsometry.toContinuousLinearMap
 
 omit [IsProbabilityMeasure μ] in
 theorem untrim_norm (f : Lp ℝ 2 (spacetimeMeasure 𝓕 μ T)) : ‖untrim 𝓕 T f‖ = ‖f‖ := by
   exact (lpMeasToLpTrimLie ℝ ℝ 2 ((CommonItoCLM.timeMeasure_T T).prod μ)
-    𝓕.predictable_le_prod).symm.norm_map f
+    (predictable_le_prod 𝓕)).symm.norm_map f
 
 omit [IsProbabilityMeasure μ] in
 theorem untrim_ae (f : Lp ℝ 2 (spacetimeMeasure 𝓕 μ T)) :
     untrim 𝓕 T f =ᵐ[(CommonItoCLM.timeMeasure_T T).prod μ] f :=
-  lpTrimToLpMeas_ae_eq (𝕜 := ℝ) 𝓕.predictable_le_prod f
+  lpTrimToLpMeas_ae_eq (𝕜 := ℝ) (predictable_le_prod 𝓕) f
 
 /-- Terminal Lebesgue integral of a genuine predictable H² drift. -/
+@[expose]
 def terminal : Lp ℝ 2 (spacetimeMeasure 𝓕 μ T) →L[ℝ] Lp ℝ 2 μ :=
   (BSDEEnergy.terminalDriftCLM (CommonItoCLM.timeMeasure_T T) μ).comp (untrim 𝓕 T)
 
@@ -80,3 +88,5 @@ theorem terminal_ae_real (f : Lp ℝ 2 (spacetimeMeasure 𝓕 μ T)) :
 theorem terminal_operator_norm : ‖terminal (μ := μ) 𝓕 T‖ ≤ Real.sqrt (T : ℝ) :=
   ContinuousLinearMap.opNorm_le_bound _ (Real.sqrt_nonneg _) (terminal_norm 𝓕 T)
 end LinearStochastic.BSDETerminal
+
+end

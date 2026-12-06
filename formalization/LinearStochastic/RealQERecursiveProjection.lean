@@ -4,7 +4,8 @@ public import LinearStochastic.RealQEProjection
 public import Mathlib.Data.Multiset.DershowitzManna
 public import Mathlib.Data.Finset.Max
 
-@[expose] public section
+public section
+
 
 /-!
 # Terminating symbolic projection recursion
@@ -21,10 +22,12 @@ variable {R : Type*} [CommRing R]
 
 /-- Additional polynomials after removing the chosen maximal-degree dividend.
 The other original polynomials are retained separately, without duplication. -/
+@[expose]
 def additions (P : R[X]) (qs : List R[X]) : List R[X] :=
   branchClosure P P.derivative ++ branchClosure P P.eraseLead ++
     qs.flatMap (fun Q => (branchClosure P Q).tail)
 
+@[expose]
 def lowerFamily (P : R[X]) (qs : List R[X]) : List R[X] := qs ++ additions P qs
 
 theorem additions_natDegree_lt (P : R[X]) (qs : List R[X])
@@ -46,6 +49,7 @@ theorem additions_natDegree_lt (P : R[X]) (qs : List R[X])
     · exact (Polynomial.natDegree_lt_natDegree hS hd).trans_le (hmax Q hQ)
 
 /-- The actual multiset measure, counting repeated polynomial occurrences. -/
+@[expose]
 def degreeMeasure (qs : List R[X]) : Multiset ℕ := (qs.map Polynomial.natDegree : List ℕ)
 
 /-- Removing one maximal polynomial and introducing arbitrarily many strictly
@@ -60,7 +64,8 @@ theorem lowerFamily_degree_descent (P : R[X]) (qs : List R[X])
   · change P.natDegree ::ₘ degreeMeasure qs = degreeMeasure qs + {P.natDegree}
     simp [Multiset.add_comm]
   · intro d hd
-    obtain ⟨S,hS,rfl⟩ := List.mem_map.mp (show d ∈ (additions P qs).map Polynomial.natDegree from hd)
+    obtain ⟨S,hS,rfl⟩ :=
+      List.mem_map.mp (show d ∈ (additions P qs).map Polynomial.natDegree from hd)
     exact ⟨P.natDegree,by simp,additions_natDegree_lt P qs hp hmax S hS⟩
 
 /-- Every removed polynomial has its original derivative in the recursive input. -/
@@ -83,7 +88,7 @@ theorem branchClosure_mem_lowerFamily (P : R[X]) (qs : List R[X])
   · have ht : S ∈ (branchClosure P Q).tail := by
       rw [branchClosure] at hS ⊢
       by_cases hq : Q.natDegree = 0
-      · simp [hq] at hS
+      · simp only [hq, ↓reduceDIte, List.mem_cons, List.not_mem_nil, or_false] at hS
         exact False.elim (hSQ hS)
       · simpa [hq, hSQ] using hS
     exact List.mem_append_right _ (List.mem_append_right _
@@ -137,6 +142,7 @@ theorem lowerFamily_branchClosure (P Q : R[X]) (qs : List R[X])
     (fun S hs hd => lowerFamily_closed P qs S hs hd) hQ
 
 /-- Select a maximal-degree polynomial only when a positive-degree one exists. -/
+@[expose]
 def HasPositiveDegree (qs : List R[X]) : Prop := ∃ P ∈ qs, P.natDegree ≠ 0
 
 theorem exists_max_polynomial (qs : List R[X]) (hq : HasPositiveDegree qs) :
@@ -149,6 +155,7 @@ theorem exists_max_polynomial (qs : List R[X]) (hq : HasPositiveDegree qs) :
   have hm := hmax Q (List.mem_toFinset.mpr hQ)
   omega
 
+@[expose]
 def maxPolynomial (qs : List R[X]) (hq : HasPositiveDegree qs) : R[X] :=
   Classical.choose (exists_max_polynomial qs hq)
 
@@ -157,6 +164,7 @@ theorem maxPolynomial_spec (qs : List R[X]) (hq : HasPositiveDegree qs) :
       ∀ Q ∈ qs, Q.natDegree ≤ (maxPolynomial qs hq).natDegree :=
   Classical.choose_spec (exists_max_polynomial qs hq)
 
+@[expose]
 def reducedFamily (qs : List R[X]) (hq : HasPositiveDegree qs) : List R[X] := by
   classical
   exact lowerFamily (maxPolynomial qs hq) (qs.erase (maxPolynomial qs hq))
@@ -175,7 +183,7 @@ theorem reducedFamily_descent (qs : List R[X]) (hq : HasPositiveDegree qs) :
 
 /-- A concrete finite coefficient family. Termination uses the well-founded
 multiset order; one removed degree may be replaced by any finite number of smaller ones. -/
-def projectionCoefficients (qs : List R[X]) : List R := by
+@[expose] def projectionCoefficients (qs : List R[X]) : List R := by
   classical
   exact if hq : HasPositiveDegree qs then
     (maxPolynomial qs hq).leadingCoeff :: projectionCoefficients (reducedFamily qs hq)
@@ -244,10 +252,7 @@ theorem coeff_mem_projectionCoefficients (qs : List R[X]) :
     · apply List.mem_cons_of_mem
       exact ih P (List.mem_append_left _ ((List.mem_erase_of_ne he).mpr hP)) k hk
 
-#print axioms coeff_mem_projectionCoefficients
-#print axioms projectionCoefficients
-#print axioms projectionCoefficients_induction
 
-#print axioms lowerFamily_degree_descent
-#print axioms lowerFamily_closed
 end LinearStochastic.RealQERecursiveProjection
+
+end

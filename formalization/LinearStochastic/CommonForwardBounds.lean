@@ -4,24 +4,26 @@ public import LinearStochastic.CommonSolutionFixedPoint
 public import LinearStochastic.CommonUniformHorizon
 public import LinearStochastic.BSDEProcessLift
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! Genuine quantitative dependence of the controlled forward Picard solution
 on its initial random variable and control. All constants use literal matrix
 entries and are independent of the filtration and restart location. -/
-set_option autoImplicit false
-set_option maxHeartbeats 1000000
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.CommonForwardBounds
 open MeasureTheory ProbabilityTheory
-open scoped NNReal BigOperators
+open scoped _root_.NNReal _root_.BigOperators
 open CommonVectorPicard CommonPicardHorizon CommonInitialPredictable CommonSolutionData
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {𝓕 : Filtration ℝ≥0 mΩ} {ι κ ν : Type*} [Fintype ι] [Fintype κ] [Fintype ν]
 
 /-- An explicit matrix-entry bound for the control contribution. -/
-def inputBound (T : ℝ≥0) (B : Matrix κ ν ℝ) (D : ι → Matrix κ ν ℝ) : ℝ :=
+@[expose] def inputBound (T : ℝ≥0) (B : Matrix κ ν ℝ) (D : ι → Matrix κ ν ℝ) : ℝ :=
   (T:ℝ)*matrixSize B + Real.sqrt (T:ℝ)*∑ i, matrixSize (D i)
 
 theorem inputBound_nonneg (T : ℝ≥0) (B : Matrix κ ν ℝ) (D : ι → Matrix κ ν ℝ) :
@@ -40,11 +42,11 @@ theorem initial_eq_lift (T : ℝ≥0) {ξ : Ω → ℝ}
     rw [condExp_of_stronglyMeasurable (𝓕.le 0) hξ (hξ2.integrable one_le_two)] at hh
     exact hh
   have hi : (initialH2 hξ hξ2 T : ℝ≥0 × Ω → ℝ) =ᵐ[(CommonItoCLM.timeMeasure_T T).prod μ]
-      (fun z ↦ ξ z.2) := ae_of_ae_trim 𝓕.predictable_le_prod (initialH2_ae hξ hξ2 T)
+      (fun z ↦ ξ z.2) := ae_of_ae_trim (predictable_le_prod 𝓕) (initialH2_ae hξ hξ2 T)
   have hl : (BSDEProcessLift.initialLift (𝓕:=𝓕) T (hξ2.toLp ξ) : ℝ≥0 × Ω → ℝ) =ᵐ[
       (CommonItoCLM.timeMeasure_T T).prod μ]
       Function.uncurry (BSDEProcessLift.initialRaw (𝓕:=𝓕) (hξ2.toLp ξ)) :=
-    ae_of_ae_trim 𝓕.predictable_le_prod (BSDEProcessLift.initialLift_ae T (hξ2.toLp ξ))
+    ae_of_ae_trim (predictable_le_prod 𝓕) (BSDEProcessLift.initialLift_ae T (hξ2.toLp ξ))
   filter_upwards [hi,hl,Measure.quasiMeasurePreserving_snd.ae hce] with z hi hl hc
   exact hi.trans (hc.symm.trans hl.symm)
 
@@ -94,7 +96,8 @@ theorem picard_data_difference (i₀ : ι) (T : ℝ≥0)
             (mul_le_mul_of_nonneg_right (matrixAction_norm_le T B) (norm_nonneg _))) T.coe_nonneg
       · exact Finset.sum_le_sum fun i _ ↦ mul_le_mul_of_nonneg_left
           (((matrixAction T (D i)).le_opNorm _).trans
-            (mul_le_mul_of_nonneg_right (matrixAction_norm_le T (D i)) (norm_nonneg _))) (Real.sqrt_nonneg _)
+            (mul_le_mul_of_nonneg_right (matrixAction_norm_le T (D i)) (norm_nonneg _)))
+              (Real.sqrt_nonneg _)
     _ = _ := by simp only [inputBound,←Finset.mul_sum,←Finset.sum_mul]; ring
 
 /-- Explicit actual fixed-point dependence, uniform over restarts. -/
@@ -153,3 +156,5 @@ theorem solution_difference (i₀ : ι) (T : ℝ≥0)
     (div_le_div_of_nonneg_right (add_le_add_left hi _) (sub_pos.mpr hc).le)
 
 end LinearStochastic.CommonForwardBounds
+
+end

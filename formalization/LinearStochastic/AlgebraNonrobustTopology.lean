@@ -4,7 +4,8 @@ public import LinearStochastic.AlgebraExamples
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.Topology.ClusterPt
 
-@[expose] public section
+public section
+
 
 /-!
 # Continuous full-rank tests cannot characterize the manuscript's vanishing flag
@@ -38,7 +39,8 @@ theorem isOpen_maximal_rank (a b : ℕ) :
   · have hc : Continuous (fun M : Matrix (Fin a) (Fin b) ℝ => M.transpose) :=
       continuous_pi fun i => continuous_pi fun j => (continuous_apply i).comp (continuous_apply j)
     have ho := (isOpen_full_row_rank b a).preimage hc
-    simpa only [Set.preimage_ofPred_eq, Matrix.rank_transpose, min_eq_right (le_of_not_ge h)] using ho
+    simpa only [Set.preimage_ofPred_eq, Matrix.rank_transpose,
+      min_eq_right (le_of_not_ge h)] using ho
 
 /-- Along the actual manuscript family, a vanishing stable flag occurs exactly at zero. -/
 theorem actual_flag_bot_iff (m : ℕ) (ε : ℝ) :
@@ -76,6 +78,7 @@ abbrev CoefficientSpace (n r m : ℕ) :=
     (Fin m → Matrix (Fin n) (Fin n) ℝ) × (Fin m → Matrix (Fin n) (Fin r) ℝ)
 
 /-- The manuscript's complete coefficient tuple, including its zero diffusion-control part. -/
+@[expose]
 def coefficientFamily (m : ℕ) (ε : ℝ) : CoefficientSpace 2 1 (m+1) :=
   (Examples.Nonrobustness.A, Examples.Nonrobustness.B, Examples.Nonrobustness.C m ε,
     fun _ => 0)
@@ -86,9 +89,9 @@ theorem coefficientFamily_continuous (m : ℕ) : Continuous (coefficientFamily m
     apply continuous_pi
     intro j
     by_cases hj : j = 0
-    · simp only [Examples.Nonrobustness.C, hj, if_true]
+    · simp only [Examples.Nonrobustness.C, hj, ite_true]
       exact continuous_id.smul continuous_const
-    · simp only [Examples.Nonrobustness.C, hj, if_false]
+    · simp only [Examples.Nonrobustness.C, hj, ite_false]
       exact continuous_const
   exact continuous_const.prodMk (continuous_const.prodMk (hc.prodMk continuous_const))
 
@@ -102,7 +105,7 @@ theorem actual_coefficient_flag_not_open (m : ℕ) :
 /-- No single continuous map from the actual coefficient matrices to any fixed-size
 matrix can detect vanishing stable flag by maximal rank on all systems of these dimensions. -/
 theorem no_continuous_coefficient_rank_test (m a b : ℕ)
-    (M : CoefficientSpace 2 1 (m+1) → Matrix (Fin a) (Fin b) ℝ) (hM : Continuous M) :
+    (M : CoefficientSpace 2 1 (m + 1) → Matrix (Fin a) (Fin b) ℝ) (hM : Continuous M) :
     ¬ (∀ s, (M s).rank = min a b ↔
       (AdjointCoefficients.fromMatrices s.1 s.2.1 s.2.2.1 s.2.2.2).flag 2 = ⊥) := by
   intro h
@@ -112,6 +115,7 @@ theorem no_continuous_coefficient_rank_test (m a b : ℕ)
   exact h (coefficientFamily m ε)
 
 /-- The actual prescribed finite matrix pair at step two, followed by its rank difference. -/
+@[expose]
 def actualRankDifference (m : ℕ) (ε : ℝ) : ℕ :=
   let p := Coordinates.finitePair Examples.Nonrobustness.A Examples.Nonrobustness.B
     (Examples.Nonrobustness.C m ε)
@@ -142,10 +146,6 @@ theorem actual_coefficient_rank_difference_not_open (m : ℕ) :
   intro h
   exact actual_rank_difference_not_open m (h.preimage (coefficientFamily_continuous m))
 
-#print axioms actual_coefficient_flag_not_open
-#print axioms actual_coefficient_rank_difference_not_open
-#print axioms no_continuous_coefficient_rank_test
-#print axioms actual_rank_difference_not_open
-#print axioms isOpen_maximal_rank
-#print axioms no_continuous_maximal_rank_test
 end LinearStochastic.NonrobustTopology
+
+end

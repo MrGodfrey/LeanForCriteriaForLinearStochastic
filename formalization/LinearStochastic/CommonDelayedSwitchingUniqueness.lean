@@ -2,17 +2,20 @@ module
 
 public import LinearStochastic.CommonSwitchingUniqueness
 
-@[expose] public section
+public section
+
+open _root_.Filter
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
+open _root_.Topology
 
 /-! Actual closed-loop uniqueness after an arbitrary deterministic waiting
 interval. Prefix controls need only agree; later controls may differ. -/
-set_option autoImplicit false
-set_option maxHeartbeats 2000000
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.CommonDelayedSwitchingUniqueness
 open MeasureTheory ProbabilityTheory Set Filter Topology
-open scoped NNReal BigOperators
+open scoped _root_.NNReal _root_.BigOperators
 open CommonVectorPicard CommonLocalSolution CommonSolutionData SwitchingTimeMesh
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {𝓕 : Filtration ℝ≥0 mΩ} [𝓕.IsComplete μ]
@@ -34,17 +37,21 @@ theorem same_control (huv : u = v) :
   exact CommonBrownianGlobal.global_unique hW hWm i₀ T A B C D ξ hξ hξ2 u q r
 
 omit hW hWm i₀ hξ hξ2 q r [𝓕.IsComplete μ] in
-theorem inside (a δ : ℝ≥0) (h : a+δ = T) (j : ℕ) :
+theorem inside (a δ : ℝ≥0) (h : a + δ = T) (j : ℕ) :
     (a+time δ j)+duration δ j ≤ T := by
   rw [add_assoc,next_time,←h]
   exact add_le_add le_rfl (time_le δ _)
 
-variable (a δ : ℝ≥0) (h : a+δ = T)
+variable (a δ : ℝ≥0) (h : a + δ = T)
   (G : ℕ → Matrix ν κ ℝ)
-  (hu : ∀ j, (fun b => CommonShiftH2.shiftCLM (a+time δ j) (duration δ j) T (inside T a δ h j) (u b)) =
-    matrixAction (duration δ j) (G j) (fun b => CommonShiftH2.shiftCLM (a+time δ j) (duration δ j) T (inside T a δ h j) (q.X b)))
-  (hv : ∀ j, (fun b => CommonShiftH2.shiftCLM (a+time δ j) (duration δ j) T (inside T a δ h j) (v b)) =
-    matrixAction (duration δ j) (G j) (fun b => CommonShiftH2.shiftCLM (a+time δ j) (duration δ j) T (inside T a δ h j) (r.X b)))
+  (hu : ∀ j, (fun b => CommonShiftH2.shiftCLM (a + time δ j) (duration δ j) T (inside T a δ h j)
+    (u b)) =
+    matrixAction (duration δ j) (G j)
+      (fun b => CommonShiftH2.shiftCLM (a + time δ j) (duration δ j) T (inside T a δ h j) (q.X b)))
+  (hv : ∀ j, (fun b => CommonShiftH2.shiftCLM (a + time δ j) (duration δ j) T (inside T a δ h j)
+    (v b)) =
+    matrixAction (duration δ j) (G j)
+      (fun b => CommonShiftH2.shiftCLM (a + time δ j) (duration δ j) T (inside T a δ h j) (r.X b)))
 
 include i₀ hu hv in
 theorem at_mesh (hi : ∀ b, q.path b a =ᵐ[μ] r.path b a) :
@@ -70,8 +77,10 @@ theorem unique
       (show a ≤ T from h ▸ le_add_right le_rfl) (v b)) :
     ∀ᵐ ω ∂μ, ∀ b t, t ≤ T → q.path b t ω = r.path b t ω := by
   have ha : a ≤ T := h ▸ le_add_right le_rfl
-  let qp := CommonSolutionRestriction.prefixSolution (fun i => (hW i).toIsPreBrownianReal) hWm i₀ a T ha A B C D ξ u q
-  let rp := CommonSolutionRestriction.prefixSolution (fun i => (hW i).toIsPreBrownianReal) hWm i₀ a T ha A B C D ξ v r
+  let qp := CommonSolutionRestriction.prefixSolution (fun i =>
+      (hW i).toIsPreBrownianReal) hWm i₀ a T ha A B C D ξ u q
+  let rp := CommonSolutionRestriction.prefixSolution (fun i =>
+      (hW i).toIsPreBrownianReal) hWm i₀ a T ha A B C D ξ v r
   have hprefix := same_control hW hWm i₀ a A B C D ξ hξ hξ2 _ _ qp rp hp
   have hi b : q.path b a =ᵐ[μ] r.path b a := hprefix.mono (fun ω hω => hω b a le_rfl)
   have hall : ∀ᵐ ω ∂μ, ∀ j b s, s ≤ duration δ j →
@@ -112,6 +121,9 @@ theorem unique
     have hrT := (hrc b T (by change T ≤ T; exact le_rfl)).tendsto.comp hm
     apply tendsto_nhds_unique hqT
     apply hrT.congr'
-    exact Eventually.of_forall (fun j => by simpa only [Function.comp_apply,add_zero] using (hh j b 0 zero_le).symm)
+    exact Eventually.of_forall (fun j => by simpa only [Function.comp_apply,add_zero] using
+        (hh j b 0 zero_le).symm)
 
 end LinearStochastic.CommonDelayedSwitchingUniqueness
+
+end

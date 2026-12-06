@@ -2,11 +2,12 @@ module
 
 public import LinearStochastic.LMICoefficients
 
-@[expose] public section
+public section
+
 
 noncomputable section
 namespace LinearStochastic.LMIFeedback
-open scoped BigOperators
+open scoped _root_.BigOperators
 open ConeBlocks LMICoefficients
 variable {E U ι : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E] [NormedAddCommGroup U] [InnerProductSpace ℝ U]
@@ -25,6 +26,7 @@ theorem positive_injective (P : E →ₗ[ℝ] E)
   simp [hz] at hp
 
 /-- The actual inverse, obtained from proved injectivity in finite dimension. -/
+@[expose]
 def inverse (P : E →ₗ[ℝ] E) (hP : PositiveCone.UniformPositive P.toContinuousLinearMap) :
     E →ₗ[ℝ] E := (LinearEquiv.ofInjectiveEndo P (positive_injective P hP)).symm.toLinearMap
 
@@ -94,14 +96,23 @@ theorem head_quadratic (A : E →ₗ[ℝ] E) (B : U →ₗ[ℝ] E)
   ring
 
 /-- A genuine vector in the state/noise Hilbert direct sum. -/
+@[expose]
 def testVector (x : E) (y : ι → E) : BlockSpace E (Option ι) :=
   WithLp.toLp 2 (fun i => match i with | none => x | some j => y j)
 
-@[simp] theorem project_test_none (x : E) (y : ι → E) :
-    project none (testVector x y) = x := rfl
+omit [FiniteDimensional ℝ E] [Fintype ι] [DecidableEq ι] in
+omit [Fintype ι] in
+@[simp] theorem project_test_none [Finite ι] (x : E) (y : ι → E) :
+    project none (testVector x y) = x := by
+  let := Fintype.ofFinite ι
+  exact rfl
 
-@[simp] theorem project_test_some (x : E) (y : ι → E) (i : ι) :
-    project (some i) (testVector x y) = y i := rfl
+omit [FiniteDimensional ℝ E] [Fintype ι] [DecidableEq ι] in
+omit [Fintype ι] in
+@[simp] theorem project_test_some [Finite ι] (x : E) (y : ι → E) (i : ι) :
+    project (some i) (testVector x y) = y i := by
+  let := Fintype.ofFinite ι
+  exact rfl
 
 /-- The Schur test is evaluated exactly, with the genuine inverse of P. -/
 theorem feedback_test_quadratic
@@ -186,6 +197,7 @@ theorem inverse_uniformPositive (P : E →ₗ[ℝ] E)
     _ = ε * ‖inverse P hP x‖^2 := by field_simp
     _ ≤ _ := hh
 
+omit [DecidableEq ι] in
 /-- Arbitrary-rate feedback and its genuine positive Lyapunov operator follow
 from the original obstruction flag, with no stochastic or LQ premise. -/
 theorem arbitrary_rate_feedback [Nonempty ι]
@@ -198,6 +210,7 @@ theorem arbitrary_rate_feedback [Nonempty ι]
       ∀ x, x ≠ 0 →
         2 * inner ℝ ((A + B.comp G) x) (H x) + ρ * inner ℝ x (H x) +
         ∑ i, inner ℝ ((C i + (D i).comp G) x) (H ((C i + (D i).comp G) x)) < 0 := by
+  classical
   obtain ⟨P, K, hs, hneg⟩ := arbitrary_rate_feasible A B C D hflag ρ
   have hP := positive_lyapunov_of_negative_lmi A B C D ρ P K hneg
   refine ⟨inverse P hP, K.comp (inverse P hP), inverse_symmetric P hs hP,
@@ -205,11 +218,10 @@ theorem arbitrary_rate_feedback [Nonempty ι]
   intro x hx
   exact closed_loop_lyapunov A B C D ρ P hs hP K hneg x hx
 
-#print axioms arbitrary_rate_feedback
-#print axioms inverse_uniformPositive
-#print axioms closed_loop_lyapunov
 end LinearStochastic.LMIFeedback
 
 
 
 
+
+end

@@ -3,30 +3,34 @@ module
 public import LinearStochastic.CommonLocalS2Bound
 public import LinearStochastic.CommonForwardGlobalBound
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Coefficient-only full-path S² estimates on every finite horizon, by
 literal prefix/restart of the same actual solution on a genuine finite mesh. -/
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 2000000
 noncomputable section
 namespace LinearStochastic.CommonGlobalS2Bound
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal BigOperators
+open scoped _root_.NNReal _root_.BigOperators
 open CommonVectorPicard CommonLocalSolution CommonSolutionData CommonLocalS2Bound
 open CommonHorizonRestriction CommonSolutionRestriction CommonShiftH2 CommonShiftSimple
 
+@[expose]
 def meshBound (K : ℝ) : ℕ → ℝ
   | 0=>1
   | n+1=>meshBound K n+K*(meshBound K n+1)
 
-theorem meshBound_nonneg {K : ℝ} (hK : 0≤K) (N : ℕ) : 0 ≤ meshBound K N := by
+theorem meshBound_nonneg {K : ℝ} (hK : 0 ≤ K) (N : ℕ) : 0 ≤ meshBound K N := by
   induction N with
   | zero=>exact zero_le_one
   | succ N ih=>exact add_nonneg ih (mul_nonneg hK (add_nonneg ih zero_le_one))
 
 /-- An explicit constant depending only on the horizon and deterministic
 coefficient matrices. Its definition has no probability space or driver input. -/
+@[expose]
 def boundConstant {ι κ ν : Type*} [Fintype ι] [Fintype κ] [Fintype ν]
     (T : ℝ≥0) (A : Matrix κ κ ℝ) (B : Matrix κ ν ℝ)
     (C : ι → Matrix κ κ ℝ) (D : ι → Matrix κ ν ℝ) : ℝ :=
@@ -70,7 +74,8 @@ theorem grid_bound (i₀ : ι) (δ : ℝ≥0)
       have ht0 : t=0 := by simpa only [Nat.cast_zero,zero_mul,le_zero_iff] using ht
       simpa only [ht0] using hω
     rw [PathSupNorm.congr _ he,PathSupNorm.constant _ (ξ b) (hξ2 b),meshBound,one_mul]
-    exact (norm_le_pi_norm (fun b=>(hξ2 b).toLp (ξ b)) b).trans (le_add_of_nonneg_right (norm_nonneg _))
+    exact (norm_le_pi_norm (fun b=>(hξ2 b).toLp (ξ b)) b).trans (le_add_of_nonneg_right
+        (norm_nonneg _))
   | succ N ih=>
     have htime : ((N+1:ℕ):ℝ≥0)*δ=(N:ℝ≥0)*δ+δ := by push_cast; ring
     rw [htime]
@@ -101,10 +106,12 @@ theorem grid_bound (i₀ : ι) (δ : ℝ≥0)
     have hstart2 (c : κ) : MemLp (q.path c a) 2 μ := (endpoint_memLp hW hWm a A B C D ξ up qp c).2
     have hinit : ‖fun c=>(hstart2 c).toLp (q.path c a)‖ ≤
         meshBound (localBound δ A B C D) N*(‖fun b=>(hξ2 b).toLp (ξ b)‖+‖u‖) := by
-      apply (pi_norm_le_iff_of_nonneg (mul_nonneg hM (add_nonneg (norm_nonneg _) (norm_nonneg _)))).mpr
+      apply (pi_norm_le_iff_of_nonneg (mul_nonneg hM (add_nonneg (norm_nonneg _)
+          (norm_nonneg _)))).mpr
       intro c
       rw [Lp.norm_toLp]
-      exact (PathSupNorm.eval_le a a le_rfl (q.path c) (qp.continuous c) (qp.squareSup c)).trans (hpre c)
+      exact (PathSupNorm.eval_le a a le_rfl (q.path c) (qp.continuous c)
+        (qp.squareSup c)).trans (hpre c)
     have hshift : ‖fun c=>shiftCLM a δ (a+δ) le_rfl (u c)‖≤‖u‖ := by
       have hh := CommonForwardGlobalBound.pi_contraction
         (shiftCLM (𝓕:=𝓕) (μ:=μ) a δ (a+δ) le_rfl) (shift_norm a δ (a+δ) le_rfl) u 0
@@ -203,3 +210,5 @@ theorem brownian_full_bound (hB : ∀ i, IsBrownianReal (W i) μ) (i₀ : ι) (T
   exact hbound ξ hξ hξ2 u q'
 
 end LinearStochastic.CommonGlobalS2Bound
+
+end

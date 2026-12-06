@@ -2,18 +2,20 @@ module
 
 public import LinearStochastic.SpectralNullspace
 
-@[expose] public section
+public section
+
 
 /-! A genuine paired square SVD, constructed from the spectral theorem and orthonormal extension. -/
 noncomputable section
 namespace LinearStochastic.SquareSVD
 open Module
-open scoped BigOperators InnerProductSpace
+open scoped _root_.BigOperators _root_.InnerProductSpace
 variable {E F : Type*}
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
 open SpectralNullspace
 
+@[expose]
 def normalizedImage (T : E →ₗ[ℝ] F) (i : Fin (finrank ℝ E)) : F :=
   (T.singularValues i)⁻¹ • T (rightBasis T i)
 
@@ -45,7 +47,9 @@ theorem normalized_orthonormal (T : E →ₗ[ℝ] F) :
   · have hval : i.val ≠ j.val := fun he => hij (Subtype.ext he)
     simp [hij, hval]
 
-/-- The left singular basis is actually extended from normalized images of positive right vectors. -/
+/-- The left singular basis is actually extended from normalized images of positive right vectors.
+-/
+@[expose]
 def leftBasis (T : E →ₗ[ℝ] F) (hd : finrank ℝ F = finrank ℝ E) :
     OrthonormalBasis (Fin (finrank ℝ E)) ℝ F :=
   ((normalized_orthonormal T).exists_orthonormalBasis_extension_of_card_eq
@@ -115,3 +119,5 @@ theorem left_ker_eq_zero_span (T : E →ₗ[ℝ] F) (hd : finrank ℝ F = finran
     by_contra hn
     exact Nat.not_le_of_gt hi (h i hn)
 end LinearStochastic.SquareSVD
+
+end

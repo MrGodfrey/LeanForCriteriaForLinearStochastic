@@ -3,19 +3,22 @@ module
 public import LinearStochastic.InvariantAdjointDynamics
 public import LinearStochastic.AlgebraFlagTransport
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! Exact real-matrix specialization of the genuine zero-observation flag
 argument, using the same ordinary-coordinate flag as the rank criterion. -/
 noncomputable section
 namespace LinearStochastic.ZeroObservationMatrices
 open MeasureTheory ProbabilityTheory
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel SectionLinearDuality
 
 variable {n r m : ℕ}
 
-def matrixMap {a b : ℕ} (M : Matrix (Fin a) (Fin b) ℝ) :
+@[expose] def matrixMap {a b : ℕ} (M : Matrix (Fin a) (Fin b) ℝ) :
     EuclideanSpace ℝ (Fin b) →L[ℝ] EuclideanSpace ℝ (Fin a) :=
   M.toEuclideanLin.toContinuousLinearMap
 
@@ -59,5 +62,6 @@ theorem terminal_zero
   simpa only [finrank_euclideanSpace_fin] using (matrix_flag_bot_iff A B C D n).mp hflag
 end Stochastic
 
-#print axioms terminal_zero
 end LinearStochastic.ZeroObservationMatrices
+
+end

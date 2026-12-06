@@ -3,7 +3,10 @@ module
 public import LinearStochastic.BSDEAnnihilator
 public import LinearStochastic.JointMartingaleRepresentation
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! The local Hilbert backward solution and zero terminal-annihilator result
 on the actual joint Brownian natural filtration. Martingale representation and
@@ -11,7 +14,7 @@ forward independence are discharged by their proved joint Brownian theorems. -/
 noncomputable section
 namespace LinearStochastic.JointHilbertBSDE
 open MeasureTheory ProbabilityTheory
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open JointCylinderGeneration CommonItoMultichannel HilbertLocalSolution SectionLinearDuality
 
 variable {Ω E U κ τ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -71,3 +74,5 @@ theorem terminal_annihilator_eq_zero [FiniteDimensional ℝ E]
     hflag η hη hAnn
 
 end LinearStochastic.JointHilbertBSDE
+
+end

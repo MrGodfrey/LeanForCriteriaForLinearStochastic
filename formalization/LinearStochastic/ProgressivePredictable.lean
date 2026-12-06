@@ -5,19 +5,27 @@ public import BrownianMotion.StochasticIntegral.Predictable
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
 public import Mathlib.MeasureTheory.Constructions.Polish.StronglyMeasurable
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.Filter
+open _root_.MeasureTheory
+open _root_.Set
+open _root_.Topology
 
 /-! Constructive progressive-to-predictable approximation via actual past
 Lebesgue integrals. This file develops the required measurable/continuous
 averages rather than postulating equivalence of the two control spaces. -/
 noncomputable section
 namespace LinearStochastic.ProgressivePredictable
-open MeasureTheory MeasureTheory.Measure Set Filter Topology
-open scoped NNReal ENNReal
+open MeasureTheory _root_.MeasureTheory.Measure Set Filter Topology
+open scoped _root_.NNReal _root_.ENNReal
 variable {Ω E : Type*} [mΩ : MeasurableSpace Ω]
   [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
   {𝓕 : Filtration ℝ≥0 mΩ} {f : ℝ≥0 → Ω → E}
 
+@[expose]
 def primitive (f : ℝ≥0 → Ω → E) (t : ℝ≥0) (ω : Ω) : E :=
   ∫ s in Ioc 0 (t : ℝ), f s.toNNReal ω
 
@@ -27,9 +35,10 @@ to F_t; separate adaptedness would not suffice for this integral step. -/
 theorem progressive_clamp_measurable (hf : IsStronglyProgressive 𝓕 f) (t : ℝ≥0) :
     StronglyMeasurable[(inferInstance : MeasurableSpace ℝ≥0).prod (𝓕 t)]
       (fun z : ℝ≥0 × Ω => f (min z.1 t) z.2) := by
-  letI : MeasurableSpace Ω := 𝓕 t
+  let : MeasurableSpace Ω := 𝓕 t
   exact (hf t).comp_measurable
-    (((measurable_fst.min measurable_const).subtype_mk (h := fun z => min_le_right z.1 t)).prodMk measurable_snd)
+    (((measurable_fst.min measurable_const).subtype_mk (h :=
+      fun z => min_le_right z.1 t)).prodMk measurable_snd)
 
 /-- The actual past Lebesgue primitive is strongly adapted, even before any
 path-continuity repair or augmentation of the filtration. -/
@@ -48,7 +57,7 @@ theorem primitive_stronglyAdapted (hf : IsStronglyProgressive 𝓕 f) :
     rw [min_eq_left hs]
   rw [he]
   have hm := progressive_clamp_measurable hf t
-  letI : MeasurableSpace Ω := 𝓕 t
+  let : MeasurableSpace Ω := 𝓕 t
   exact hm.integral_prod_left'
 
 omit [NormedSpace ℝ E] [CompleteSpace E] in
@@ -58,7 +67,7 @@ theorem progressive_clamp (hf : IsStronglyProgressive 𝓕 f) (T : ℝ≥0) :
     IsStronglyProgressive 𝓕 (fun t ω => f (min t T) ω) := by
   apply hf.comp
   · intro t
-    letI : MeasurableSpace Ω := 𝓕 t
+    let : MeasurableSpace Ω := 𝓕 t
     exact ((measurable_subtype_coe.comp measurable_fst).min measurable_const).stronglyMeasurable
   · exact fun t _ => min_le_left t T
 
@@ -79,6 +88,7 @@ theorem primitive_continuous
   exact hc
 
 /-- The averaging window always lies in the observed past. -/
+@[expose]
 def pastAverage (δ : ℝ≥0) (f : ℝ≥0 → Ω → E) (t : ℝ≥0) (ω : Ω) : E :=
   (δ : ℝ)⁻¹ • (primitive f t ω - primitive f (t - δ) ω)
 
@@ -100,7 +110,8 @@ theorem pastAverage_continuous
 theorem pastAverage_predictable (hf : IsStronglyProgressive 𝓕 f)
     (hi : ∀ ω, LocallyIntegrable (fun s : ℝ => f s.toNNReal ω) volume) (δ : ℝ≥0) :
     IsStronglyPredictable 𝓕 (pastAverage δ f) :=
-  (pastAverage_stronglyAdapted hf δ).isStronglyPredictable_of_leftContinuous
+  MeasureTheory.StronglyAdapted.isStronglyPredictable_of_leftContinuous
+    (pastAverage_stronglyAdapted hf δ)
     (fun ω _t => (pastAverage_continuous hi δ ω).continuousAt.continuousWithinAt)
 
 omit [NormedSpace ℝ E] [CompleteSpace E] in
@@ -150,6 +161,7 @@ theorem pastAverage_tendsto_of_hasDerivAt
   simp only [Function.comp_apply, slope, vsub_eq_sub, sub_sub_cancel_left, inv_neg,
     neg_smul, ← smul_neg, neg_sub]
 
+@[expose]
 def averagingScale (n : ℕ) : ℝ≥0 := 1 / (n + 1 : ℝ≥0)
 
 theorem averagingScale_pos (n : ℕ) : 0 < averagingScale n := by
@@ -159,13 +171,14 @@ theorem averagingScale_pos (n : ℕ) : 0 < averagingScale n := by
 theorem averagingScale_tendsto : Tendsto averagingScale atTop (𝓝 0) :=
   tendsto_one_div_add_atTop_nhds_zero_nat
 
+@[expose]
 def predictableRepresentative (f : ℝ≥0 → Ω → E) (t : ℝ≥0) (ω : Ω) : E :=
   limUnder atTop (fun n => pastAverage (averagingScale n) f t ω)
 
 theorem representative_predictable (hf : IsStronglyProgressive 𝓕 f)
     (hi : ∀ ω, LocallyIntegrable (fun s : ℝ => f s.toNNReal ω) volume) :
     IsStronglyPredictable 𝓕 (predictableRepresentative f) := by
-  letI : MeasurableSpace (ℝ≥0 × Ω) := 𝓕.predictable
+  let : MeasurableSpace (ℝ≥0 × Ω) := 𝓕.predictable
   change StronglyMeasurable (fun z : ℝ≥0 × Ω =>
     limUnder atTop (fun n => pastAverage (averagingScale n) f z.1 z.2))
   apply StronglyMeasurable.limUnder
@@ -198,9 +211,9 @@ theorem representative_ae_product (μ : Measure Ω) [SFinite μ]
     (T : ℝ≥0) :
     Function.uncurry (predictableRepresentative f) =ᵐ[(CommonItoCLM.timeMeasure_T T).prod μ]
       Function.uncurry f := by
-  have hg := (representative_predictable hf hi).mono 𝓕.predictable_le_prod
+  have hg := (representative_predictable hf hi).mono (predictable_le_prod 𝓕)
   have he := hg.measurableSet_eq_fun hm
-  apply (ae_prod_iff_ae_ae he).mpr
+  apply (_root_.MeasureTheory.Measure.ae_prod_iff_ae_ae he).mpr
   apply (ae_ae_comm he).mpr
   exact Filter.Eventually.of_forall (representative_ae_time hi T)
 
@@ -222,12 +235,13 @@ theorem exists_predictable_bounded (μ : Measure Ω) [SFinite μ]
   apply (representative_ae_product μ hp hm hi T).trans
   have ht : ∀ᵐ t ∂(CommonItoCLM.timeMeasure_T T), t ≤ T :=
     (ae_restrict_mem measurableSet_Ioc).mono (fun _ h => h.2)
-  filter_upwards [quasiMeasurePreserving_fst.ae ht] with z hz
+  filter_upwards [_root_.MeasureTheory.Measure.quasiMeasurePreserving_fst.ae ht] with z hz
   change f (min z.1 T) z.2 = f z.1 z.2
   rw [min_eq_left hz]
 
 /-- Continuous bounded approximations; the norm bound grows while the
 approximation tends pointwise to the identity. -/
+@[expose]
 def boundedApprox (n : ℕ) (x : E) : E :=
   ((n + 1 : ℝ) / ((n + 1 : ℝ) + ‖x‖)) • x
 
@@ -253,7 +267,8 @@ theorem boundedApprox_tendsto (x : E) : Tendsto (fun n => boundedApprox n x) atT
   have hcoef : Tendsto (fun n : ℕ => ((1 : ℝ) + (n + 1 : ℝ)⁻¹ * ‖x‖)⁻¹)
       atTop (𝓝 1) := by
     simpa only [zero_mul, add_zero, inv_one] using
-      (tendsto_const_nhds.add (hinv.mul tendsto_const_nhds)).inv₀ (by norm_num : (1 : ℝ) + 0 * ‖x‖ ≠ 0)
+      (tendsto_const_nhds.add (hinv.mul tendsto_const_nhds)).inv₀ (by norm_num : (1 : ℝ) + 0 * ‖x‖ ≠
+        0)
   have he (n : ℕ) : ((1 : ℝ) + (n + 1 : ℝ)⁻¹ * ‖x‖)⁻¹ =
       (n + 1 : ℝ) / ((n + 1 : ℝ) + ‖x‖) := by
     have ha : (n + 1 : ℝ) ≠ 0 := by positivity
@@ -277,7 +292,7 @@ theorem exists_predictable (μ : Measure Ω) [SFinite μ]
     (fun t ω => boundedApprox_bound n (f t ω)) T
   let G : ℝ≥0 → Ω → E := fun t ω => limUnder atTop (fun n => g n t ω)
   refine ⟨G, ?_, ?_⟩
-  · letI : MeasurableSpace (ℝ≥0 × Ω) := 𝓕.predictable
+  · let : MeasurableSpace (ℝ≥0 × Ω) := 𝓕.predictable
     exact StronglyMeasurable.limUnder hp
   · filter_upwards [ae_all_iff.mpr hg] with z hz
     change limUnder atTop (fun n => g n z.1 z.2) = f z.1 z.2
@@ -291,15 +306,15 @@ by the Itô operator, preserving the original process almost everywhere. -/
 theorem exists_predictable_Lp (μ : Measure Ω) [SFinite μ]
     (hf : IsStronglyProgressive 𝓕 f) (T : ℝ≥0) (p : ℝ≥0∞)
     (hLp : MemLp (Function.uncurry f) p ((CommonItoCLM.timeMeasure_T T).prod μ)) :
-    ∃ g : Lp E p (((CommonItoCLM.timeMeasure_T T).prod μ).trim 𝓕.predictable_le_prod),
+    ∃ g : Lp E p (((CommonItoCLM.timeMeasure_T T).prod μ).trim (predictable_le_prod 𝓕)),
       (g : ℝ≥0 × Ω → E) =ᵐ[(CommonItoCLM.timeMeasure_T T).prod μ] Function.uncurry f := by
   obtain ⟨g,hg,hge⟩ := exists_predictable μ hf T
   have hgm : MemLp (Function.uncurry g) p ((CommonItoCLM.timeMeasure_T T).prod μ) :=
     (memLp_congr_ae hge).mpr hLp
   have hgt : MemLp (Function.uncurry g) p
-      (((CommonItoCLM.timeMeasure_T T).prod μ).trim 𝓕.predictable_le_prod) := by
+      (((CommonItoCLM.timeMeasure_T T).prod μ).trim (predictable_le_prod 𝓕)) := by
     unfold MemLp
-    rw [eLpNorm_trim 𝓕.predictable_le_prod hg]
+    rw [eLpNorm_trim (predictable_le_prod 𝓕) hg]
     exact hgm.eLpNorm_lt_top
   refine ⟨hgt.toLp (Function.uncurry g), ?_⟩
   exact (ae_eq_of_ae_eq_trim (MemLp.coeFn_toLp hgt)).trans hge
@@ -310,10 +325,10 @@ theorem exists_predictable_Lp_of_progressive [MeasurableSpace E]
     [SecondCountableTopology E] [OpensMeasurableSpace E]
     (μ : Measure Ω) [SFinite μ] (hf : IsProgressive 𝓕 f) (T : ℝ≥0) (p : ℝ≥0∞)
     (hLp : MemLp (Function.uncurry f) p ((CommonItoCLM.timeMeasure_T T).prod μ)) :
-    ∃ g : Lp E p (((CommonItoCLM.timeMeasure_T T).prod μ).trim 𝓕.predictable_le_prod),
+    ∃ g : Lp E p (((CommonItoCLM.timeMeasure_T T).prod μ).trim (predictable_le_prod 𝓕)),
       (g : ℝ≥0 × Ω → E) =ᵐ[(CommonItoCLM.timeMeasure_T T).prod μ] Function.uncurry f :=
   exists_predictable_Lp μ hf.isStronglyProgressive T p hLp
 
-#print axioms exists_predictable
-#print axioms exists_predictable_Lp_of_progressive
 end LinearStochastic.ProgressivePredictable
+
+end

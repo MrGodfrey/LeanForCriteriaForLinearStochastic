@@ -2,7 +2,10 @@ module
 
 public import LinearStochastic.SectionSolutionNaturality
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! Actual quadratic energy of a genuine integral solution.  This is the
 stochastic product identity applied to the true linear image by H; no energy
@@ -10,7 +13,7 @@ formula or decay estimate is supplied as a premise. -/
 noncomputable section
 namespace LinearStochastic.SectionQuadraticEnergy
 open MeasureTheory ProbabilityTheory
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel SectionLinearDuality SectionSolutionNaturality
 
 variable {Ω E κ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -54,3 +57,5 @@ theorem energy_identity
   linarith
 
 end LinearStochastic.SectionQuadraticEnergy
+
+end

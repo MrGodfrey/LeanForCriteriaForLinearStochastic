@@ -4,18 +4,20 @@ public import LinearStochastic.HilbertNullExtension
 public import LinearStochastic.ShiftedFeedbackIdentity
 public import LinearStochastic.RawPathOfRepresentative
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! Extending an actual short-horizon feedback construction by an uncontrolled
 prefix yields the literal translated deterministic feedback on the whole
 original probability space and original time interval. -/
-set_option maxHeartbeats 2000000
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.HilbertFeedbackExtension
 open MeasureTheory ProbabilityTheory
-open scoped NNReal InnerProductSpace
-open CommonItoMultichannel SectionLinearDuality LinearDuality VectorHorizonRestriction ProgressiveControlSection
+open scoped _root_.NNReal _root_.InnerProductSpace
+open CommonItoMultichannel SectionLinearDuality LinearDuality VectorHorizonRestriction
+    ProgressiveControlSection
 variable {Ω E U κ τ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
   [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
@@ -30,7 +32,7 @@ local instance shiftedForwardFamily (a : ℝ≥0) :
       (CommonTimeShift.filtration 𝓕 a) μ := fun _ => CommonTimeShift.forwardIndependent a
 
 include c in
-theorem exists_feedback (i₀ : ι) (a δ T : ℝ≥0) (h : a+δ = T)
+theorem exists_feedback (i₀ : ι) (a δ T : ℝ≥0) (h : a + δ = T)
     (A : E →L[ℝ] E) (B : U →L[ℝ] E) (C : ι → E →L[ℝ] E) (D : ι → U →L[ℝ] E)
     (K : ℕ → E →L[ℝ] U)
     (ξ : Ω → E) (hξ : StronglyMeasurable[𝓕 0] ξ) (hξ2 : MemLp ξ 2 μ)
@@ -51,7 +53,8 @@ theorem exists_feedback (i₀ : ι) (a δ T : ℝ≥0) (h : a+δ = T)
   have hη : StronglyMeasurable[(CommonTimeShift.filtration 𝓕 a) 0] (R₀ a) := by
     convert hp₀.stronglyAdapted a using 1
     simp [CommonTimeShift.filtration]
-  have hη2 : MemLp (R₀ a) 2 μ := CommonProcessSpace.eval_memLp_of_s2 hp₀.stronglyAdapted T hc₀ h2₀ ha
+  have hη2 : MemLp (R₀ a) 2 μ :=
+    CommonProcessSpace.eval_memLp_of_s2 hp₀.stronglyAdapted T hc₀ h2₀ ha
   obtain ⟨v,Y,S,q,hST⟩ := hnull (R₀ a) hη hη2
   have hY := RawSolution.to_section b (fun i => ((hW i).shift a).toIsPreBrownianReal)
     (fun i => CommonShiftSimple.shiftedMeas (hWm i) a) δ (R₀ a) A B C D _ S v Y q
@@ -84,3 +87,5 @@ theorem exists_feedback (i₀ : ι) (a δ T : ℝ≥0) (h : a+δ = T)
     A B C D _ R u X (ShiftedFeedbackIdentity.progressive b c a δ K R hp) hrep hp hc h2 hr he,hend⟩
 
 end LinearStochastic.HilbertFeedbackExtension
+
+end

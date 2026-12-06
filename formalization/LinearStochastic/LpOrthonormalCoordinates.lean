@@ -2,14 +2,16 @@ module
 
 public import LinearStochastic.VectorItoMap
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
 
 /-! Honest reconstruction of finite scalar L² coordinates into a Hilbert
 state, and exact comparison with pointwise coefficient maps. -/
 noncomputable section
 namespace LinearStochastic.LpOrthonormalCoordinates
 open MeasureTheory
-open scoped InnerProductSpace BigOperators
+open scoped _root_.InnerProductSpace _root_.BigOperators
 open LpFiniteTensor VectorItoProduct
 
 variable {Λ E F κ τ : Type*} [mΛ : MeasurableSpace Λ] {ν : Measure Λ}
@@ -17,7 +19,7 @@ variable {Λ E F κ τ : Type*} [mΛ : MeasurableSpace Λ] {ν : Measure Λ}
   [NormedAddCommGroup F] [InnerProductSpace ℝ F]
   [Fintype κ] [Fintype τ]
 
-def assemble (b : OrthonormalBasis κ ℝ E) (f : κ → Lp ℝ 2 ν) : Lp E 2 ν :=
+@[expose] def assemble (b : OrthonormalBasis κ ℝ E) (f : κ → Lp ℝ 2 ν) : Lp E 2 ν :=
   ∑ a, injection ν (b a) (f a)
 
 theorem assemble_ae (b : OrthonormalBasis κ ℝ E) (f : κ → Lp ℝ 2 ν) :
@@ -57,5 +59,6 @@ theorem assemble_matrix (b : OrthonormalBasis κ ℝ E) (c : OrthonormalBasis τ
         simp only [map_sum,map_smul,LinearMap.flip_apply]
     _ = injection ν (L (b j)) (f j) := by rw [c.sum_repr']; rfl
 
-#print axioms assemble_matrix
 end LinearStochastic.LpOrthonormalCoordinates
+
+end

@@ -3,12 +3,15 @@ module
 public import LinearStochastic.CommonShiftIntegral
 public import LinearStochastic.BSDEIntegralRange
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 noncomputable section
 namespace LinearStochastic.CommonShiftRepresentation
 open MeasureTheory ProbabilityTheory CommonItoMultichannel CommonItoProcessGeneral CommonTimeShift
-open scoped NNReal BigOperators
+open scoped _root_.NNReal _root_.BigOperators
 variable {Ω ι : Type*} [mΩ : MeasurableSpace Ω] [Fintype ι]
   {μ : Measure Ω} [IsProbabilityMeasure μ] {𝓕 : Filtration ℝ≥0 mΩ}
   {W : ι → ℝ≥0 → Ω → ℝ}
@@ -47,7 +50,7 @@ theorem channels_shift (a : ℝ≥0) (i j : ι) (hij : i ≠ j) :
 `a`, retaining the full original `𝓕_a` initial information. The integrand is the
 actual predictable translation and the integral identity is proved by restart. -/
 theorem represented_shift (a δ : ℝ≥0) (F : Lp ℝ 2 μ)
-    (hF : BSDEIntegralRange.Represented hW hWm hpair hchannels (a+δ) F) :
+    (hF : BSDEIntegralRange.Represented hW hWm hpair hchannels (a + δ) F) :
     BSDEIntegralRange.Represented (𝓕 := filtration 𝓕 a)
       (fun i => preBrownian (hW i) a) (fun i => CommonShiftSimple.shiftedMeas (hWm i) a)
       (pair_shift hpair a) (channels_shift hchannels a) δ F := by
@@ -84,3 +87,5 @@ theorem represented_shift (a δ : ℝ≥0) (F : Lp ℝ 2 μ)
   abel
 
 end LinearStochastic.CommonShiftRepresentation
+
+end

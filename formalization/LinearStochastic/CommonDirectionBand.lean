@@ -4,12 +4,15 @@ public import LinearStochastic.CommonDoleansBand
 public import LinearStochastic.CommonDirectionIntegral
 public import LinearStochastic.CommonItoLocality
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 noncomputable section
 namespace LinearStochastic.CommonDirectionBand
 open MeasureTheory ProbabilityTheory CommonItoCLM CommonItoMultichannel
-open scoped NNReal BigOperators
+open scoped _root_.NNReal _root_.BigOperators
 variable {Ω ι : Type*} [mΩ : MeasurableSpace Ω] [Fintype ι]
   {μ : Measure Ω} [IsProbabilityMeasure μ] {𝓕 : Filtration ℝ≥0 mΩ}
   {W : ι → ℝ≥0 → Ω → ℝ} {B : ℝ≥0 → Ω → ℝ}
@@ -97,3 +100,5 @@ theorem factored_band_mem_range (hBc : ∀ ω, Continuous fun t => B t ω)
     exact Filter.EventuallyEq.trans (he.mono (fun ω hω => congrArg (fun x => Z ω * x) hω)) hI.symm
 
 end LinearStochastic.CommonDirectionBand
+
+end

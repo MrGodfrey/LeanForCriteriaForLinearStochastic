@@ -2,16 +2,21 @@ module
 
 public import LinearStochastic.HilbertFullS2Bound
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! The full-path bound in the manuscript's literal expected-energy form:
 E sup_{0≤t≤T} ‖Y_t‖² ≤ C_T (E ‖ξ‖² + E ∫₀ᵀ ‖v_t‖² dt).
 Both sides use the actual raw ordinary-progressive path and control. -/
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.HilbertS2Energy
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel ProgressiveControlSection
 
 variable {Ω E : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
@@ -39,7 +44,7 @@ theorem control_energy [IsProbabilityMeasure μ] {𝓕 : Filtration ℝ≥0 mΩ}
     ‖u‖^2=∫ z,‖u z‖^2 ∂(spacetimeMeasure 𝓕 μ T) := lp_energy (mΩ:=𝓕.predictable) u
     _=∫ z,‖u z‖^2 ∂(CommonItoCLM.timeMeasure_T T).prod μ :=
       by simpa only [Pi.pow_apply,spacetimeMeasure] using
-        (integral_trim (μ:=(CommonItoCLM.timeMeasure_T T).prod μ) 𝓕.predictable_le_prod
+        (integral_trim (μ:=(CommonItoCLM.timeMeasure_T T).prod μ) (predictable_le_prod 𝓕)
           ((Lp.stronglyMeasurable u).norm.pow 2)).symm
     _=∫ z,‖v z.1 z.2‖^2 ∂(CommonItoCLM.timeMeasure_T T).prod μ :=
       integral_congr_ae (hu.fun_comp (fun x=>‖x‖^2))
@@ -80,6 +85,9 @@ theorem full_energy_bound (i₀ : ι) (T : ℝ≥0)
   rw [←initial_energy ξ hξ2,←control_energy T v u hR.control_memLp hR.control_rep]
   have he : (‖hξ2.toLp ξ‖+‖u‖)^2 ≤ 2*(‖hξ2.toLp ξ‖^2+‖u‖^2) := by
     nlinarith [sq_nonneg (‖hξ2.toLp ξ‖-‖u‖)]
-  exact hs.trans (by nlinarith [mul_le_mul_of_nonneg_left he (sq_nonneg K),sq_nonneg ‖hξ2.toLp ξ‖,sq_nonneg ‖u‖])
+  exact hs.trans (by nlinarith [mul_le_mul_of_nonneg_left he (sq_nonneg K),sq_nonneg ‖hξ2.toLp ξ‖,
+      sq_nonneg ‖u‖])
 
 end LinearStochastic.HilbertS2Energy
+
+end

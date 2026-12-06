@@ -1,7 +1,6 @@
 module
 
-/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
+/- Vendored from BrownianMotion 5c2a915460b5 for Lean 4.36. See provenance.json. -/
 
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.MeasureTheory.Function.LpSeminorm.LpNorm
@@ -47,7 +46,7 @@ lemma convexOn_rpow_norm {E : Type*} [SeminormedAddCommGroup E]
 lemma lpNorm_congr {α ε : Type*} {m0 : MeasurableSpace α} {p : ℝ≥0∞} {μ : Measure α}
     [NormedAddCommGroup ε] {f g : α → ε} (hfg : f =ᵐ[μ] g) :
     lpNorm f p μ = lpNorm g p μ := by
-  simp only [lpNorm, eLpNorm_congr_ae hfg]
+  rw [lpNorm, lpNorm, eLpNorm_congr_ae hfg]
 
 lemma lpNorm_rpow_nnreal_eq_integral {α ε : Type*} {m0 : MeasurableSpace α} {μ : Measure α}
     [NormedAddCommGroup ε] {f : α → ε} {p : ℝ≥0} (hp : p ≠ 0)

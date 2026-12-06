@@ -3,21 +3,23 @@ module
 public import LinearStochastic.AlgebraStaircase
 public import Mathlib.Analysis.InnerProductSpace.SingularValues
 
-@[expose] public section
+public section
+
 
 /-! Actual full right/left singular bases and their zero singular subspaces. -/
 noncomputable section
 namespace LinearStochastic.SpectralNullspace
 open Module
-open scoped BigOperators InnerProductSpace
+open scoped _root_.BigOperators _root_.InnerProductSpace
 variable {E F X : Type*}
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
   [NormedAddCommGroup X] [InnerProductSpace ℝ X] [FiniteDimensional ℝ X]
 
-def rightBasis (T : E →ₗ[ℝ] F) : OrthonormalBasis (Fin (finrank ℝ E)) ℝ E :=
+@[expose] def rightBasis (T : E →ₗ[ℝ] F) : OrthonormalBasis (Fin (finrank ℝ E)) ℝ E :=
   T.isSymmetric_adjoint_comp_self.eigenvectorBasis rfl
 
+@[expose]
 def leftBasis (T : E →ₗ[ℝ] F) : OrthonormalBasis (Fin (finrank ℝ F)) ℝ F :=
   rightBasis T.adjoint
 
@@ -72,6 +74,7 @@ theorem left_ker_eq_zero_singular_span (T : E →ₗ[ℝ] F) :
   simpa only [leftBasis, LinearMap.finrank_range_adjoint] using ker_eq_zero_singular_span T.adjoint
 
 /-- A concrete orthonormal frame of the full spectral zero space, with no factorization premise. -/
+@[expose]
 def rightZeroFrame (T : E →ₗ[ℝ] F) :=
   Staircase.frame (Submodule.span ℝ ((rightBasis T) ''
     {i : Fin (finrank ℝ E) | finrank ℝ T.range ≤ i.val}))
@@ -80,6 +83,7 @@ theorem rightZeroFrame_range (T : E →ₗ[ℝ] F) :
     (rightZeroFrame T).range = T.ker := by
   rw [rightZeroFrame, Staircase.frame_range, ← ker_eq_zero_singular_span]
 
+@[expose]
 def leftZeroFrame (T : E →ₗ[ℝ] F) := rightZeroFrame T.adjoint
 
 theorem leftZeroFrame_range (T : E →ₗ[ℝ] F) :
@@ -104,3 +108,5 @@ theorem wide_tail_not_in_thin_span (T : E →ₗ[ℝ] F) (i : Fin (finrank ℝ E
   rw [← OrthonormalBasis.coe_toBasis, Basis.self_mem_span_image]
   exact Nat.not_lt_of_ge hi
 end LinearStochastic.SpectralNullspace
+
+end

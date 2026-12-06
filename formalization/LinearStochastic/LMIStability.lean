@@ -2,13 +2,12 @@ module
 
 public import LinearStochastic.MatrixMinimum
 
-@[expose] public section
+public section
 
-set_option maxHeartbeats 800000
-set_option synthInstance.maxHeartbeats 200000
+
 noncomputable section
 namespace LinearStochastic.LMIStability
-open scoped BigOperators InnerProductSpace
+open scoped _root_.BigOperators _root_.InnerProductSpace
 open ConeBlocks LMICoefficients
 variable {E U ι : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E] [NormedAddCommGroup U] [InnerProductSpace ℝ U]
@@ -84,18 +83,16 @@ theorem scaled_feasible_near
 end LinearStochastic.LMIStability
 
 namespace LinearStochastic.MatrixStability
-open scoped InnerProductSpace
+open scoped _root_.InnerProductSpace
 open LMIMatrixCoordinates MatrixNormalization
 variable {n r m : ℕ}
 
 local instance blockNormedSpace {ι : Type*} [Fintype ι] :
     NormedSpace ℝ (ConeBlocks.BlockSpace (EuclideanSpace ℝ (Fin n)) ι) :=
   PiLp.normedSpace 2 ℝ (fun _ : ι => EuclideanSpace ℝ (Fin n))
-set_option synthInstance.maxHeartbeats 1000000 in
 local instance blockContinuousSMul :
     ContinuousSMul ℝ (ConeBlocks.BlockSpace (EuclideanSpace ℝ (Fin n)) (Option (Fin m))) := by
-  change ContinuousSMul ℝ (PiLp 2 (fun _ : Option (Fin m) => EuclideanSpace ℝ (Fin n)))
-  infer_instance
+  exact IsBoundedSMul.continuousSMul
 
 /-- Reverse direction of the normalized operator/matrix correspondence. -/
 theorem operator_of_feasible
@@ -117,10 +114,13 @@ theorem operator_of_feasible
   rw [← he] at hp
   have hz := (Matrix.isPositive_toEuclideanLin_iff.mpr hp).2 (flatten z)
   change 0 ≤ inner ℝ ((blockMatrix (-L-LinearMap.id)).toEuclideanLin (flatten z)) (flatten z) at hz
-  rw [blockMatrix_action,LinearIsometryEquiv.symm_apply_apply,LinearIsometryEquiv.inner_map_map] at hz
+  rw [blockMatrix_action,LinearIsometryEquiv.symm_apply_apply,LinearIsometryEquiv.inner_map_map]
+      at hz
   simpa only [LinearMap.sub_apply,LinearMap.neg_apply,LinearMap.id_apply,
     inner_sub_left,real_inner_self_eq_norm_sq,sub_nonneg] using hz
 
+/-- The same scaled pair remains normalized feasible at every sufficiently
+nearby rate, by actual operator-norm continuity and the positive margin. -/
 theorem scaled_feasible_near
     (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin r) ℝ)
     (C : Fin m → Matrix (Fin n) (Fin n) ℝ) (D : Fin m → Matrix (Fin n) (Fin r) ℝ)
@@ -133,5 +133,6 @@ theorem scaled_feasible_near
   filter_upwards [hf] with σ hσ
   exact feasible_of_operator A B C D σ (c•P) (c•K) (by simpa using hσ)
 
-#print axioms scaled_feasible_near
 end LinearStochastic.MatrixStability
+
+end

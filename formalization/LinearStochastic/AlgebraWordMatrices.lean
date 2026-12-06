@@ -3,7 +3,8 @@ module
 public import LinearStochastic.AlgebraCoordinates
 public import LinearStochastic.AlgebraWords
 
-@[expose] public section
+public section
+
 
 /-!
 # The exact finite word matrices H₀,...,Hₙ₋₁
@@ -15,9 +16,10 @@ stages in order. Taking q=m+1 and M=(E₁,...,Eₘ,F) gives (eq:word-blocks).
 noncomputable section
 namespace LinearStochastic.WordMatrices
 open Module
-open scoped BigOperators
+open scoped _root_.BigOperators
 
 /-- Columns of Hₖ, with the newest left factor first. -/
+@[expose]
 def WordIndex (r q : ℕ) : ℕ → Type
   | 0 => Fin r
   | k + 1 => Fin q × WordIndex r q k
@@ -28,6 +30,7 @@ instance wordIndexFintype (r q : ℕ) : (k : ℕ) → Fintype (WordIndex r q k)
              inferInstanceAs (Fintype (Fin q × WordIndex r q k))
 
 /-- Columns of [H₀ ... Hₖ]. -/
+@[expose]
 def CumulativeIndex (r q : ℕ) : ℕ → Type
   | 0 => Fin r
   | k + 1 => CumulativeIndex r q k ⊕ WordIndex r q (k + 1)
@@ -40,12 +43,14 @@ instance cumulativeIndexFintype (r q : ℕ) : (k : ℕ) → Fintype (CumulativeI
 variable {n r q : ℕ}
 
 /-- H₀=H, Hₖ₊₁=[M₁Hₖ ... M_qHₖ], as literal matrices. -/
+@[expose]
 def wordMatrix (M : Fin q → Matrix (Fin n) (Fin n) ℝ) (H : Matrix (Fin n) (Fin r) ℝ) :
     (k : ℕ) → Matrix (Fin n) (WordIndex r q k) ℝ
   | 0 => H
   | k + 1 => Coordinates.joint (fun i => M i * wordMatrix M H k)
 
 /-- Literal horizontal concatenation of H₀,...,Hₖ. -/
+@[expose]
 def cumulativeMatrix (M : Fin q → Matrix (Fin n) (Fin n) ℝ) (H : Matrix (Fin n) (Fin r) ℝ) :
     (k : ℕ) → Matrix (Fin n) (CumulativeIndex r q k) ℝ
   | 0 => H
@@ -160,6 +165,6 @@ theorem cumulativeMatrix_finite_envelope (M : Fin q → Matrix (Fin n) (Fin n) �
   rw [cumulativeMatrix_range]
   simpa using Words.finite_word_envelope (fun i => (M i).mulVecLin) H.mulVecLin.range
 
-#print axioms cumulativeMatrix_range
-#print axioms cumulativeMatrix_finite_envelope
 end LinearStochastic.WordMatrices
+
+end

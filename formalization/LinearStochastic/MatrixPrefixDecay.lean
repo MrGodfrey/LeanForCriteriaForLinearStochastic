@@ -3,14 +3,18 @@ module
 public import LinearStochastic.MatrixSectionDecay
 public import LinearStochastic.ProcessHorizonS2
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! The manuscript's actual mean-square decay formula with its exact spectral
 condition number, for the genuine closed-loop SDE and ordinary matrix gain UP⁻¹. -/
 noncomputable section
 namespace LinearStochastic.MatrixPrefixDecay
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel LinearDuality SectionLinearDuality MatrixGrowthBounds
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {n r m : ℕ} [Nonempty (Fin n)]
@@ -30,13 +34,13 @@ theorem mean_square_decay_at
     (X : Lp (EuclideanSpace ℝ (Fin n)) 2 (spacetimeMeasure 𝓕 μ T))
     (R : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin n))
     (hX : SectionIntegralSolution (EuclideanSpace.basisFun (Fin n) ℝ) hW hWm T ξ
-      ((A+B*(U*P⁻¹)).toEuclideanLin.toContinuousLinearMap.compLp X)
-      (fun i => (C i+D i*(U*P⁻¹)).toEuclideanLin.toContinuousLinearMap.compLp X) X (R T))
+      ((A + B * (U * P⁻¹)).toEuclideanLin.toContinuousLinearMap.compLp X)
+      (fun i => (C i + D i * (U * P⁻¹)).toEuclideanLin.toContinuousLinearMap.compLp X) X (R T))
     (hr : X =ᵐ[(CommonItoCLM.timeMeasure_T T).prod μ] Function.uncurry R)
     (hi : R 0 =ᵐ[μ] ξ)
     (he : ∀ t, t ≤ T → R t =ᵐ[μ] integralState (EuclideanSpace.basisFun (Fin n) ℝ) hW hWm T ξ
-      ((A+B*(U*P⁻¹)).toEuclideanLin.toContinuousLinearMap.compLp X)
-      (fun i => (C i+D i*(U*P⁻¹)).toEuclideanLin.toContinuousLinearMap.compLp X) (t:ℝ))
+      ((A + B * (U * P⁻¹)).toEuclideanLin.toContinuousLinearMap.compLp X)
+      (fun i => (C i + D i * (U * P⁻¹)).toEuclideanLin.toContinuousLinearMap.compLp X) (t : ℝ))
     (ha : StronglyAdapted 𝓕 R)
     (hc : ∀ᵐ ω ∂μ, ContinuousOn (fun t => R t ω) (Iic T))
     (h2 : MemLp (ContinuousDoobL2.pathSup R T) 2 μ) (t : ℝ≥0) (ht : t ≤ T) :
@@ -51,7 +55,8 @@ theorem mean_square_decay_at
   have hf : VectorHorizonRestriction.restrict ht (F.compLp X) = F.compLp Xt :=
     VectorHorizonRestriction.restrict_comp ht F X
   have hz : (fun i => VectorHorizonRestriction.restrict ht ((N i).compLp X)) =
-      (fun i => (N i).compLp Xt) := funext (fun i => VectorHorizonRestriction.restrict_comp ht (N i) X)
+      (fun i => (N i).compLp Xt) :=
+        funext (fun i => VectorHorizonRestriction.restrict_comp ht (N i) X)
   rw [hf,hz] at hs
   have het (s : ℝ≥0) (hs' : s ≤ t) : R s =ᵐ[μ] integralState b hW hWm t ξ
       (F.compLp Xt) (fun i => (N i).compLp Xt) (s:ℝ) := by
@@ -66,3 +71,5 @@ theorem mean_square_decay_at
     (ProcessHorizonS2.prefix_memLp ht R ha hc h2)
 
 end LinearStochastic.MatrixPrefixDecay
+
+end

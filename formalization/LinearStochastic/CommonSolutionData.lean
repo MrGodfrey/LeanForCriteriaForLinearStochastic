@@ -2,17 +2,21 @@ module
 
 public import LinearStochastic.CommonPastedClasses
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Concrete coordinate solution data, with actual continuous S² paths and
 actual Lebesgue/Itô integral equations. Local existence is constructed from
 the proved Picard contraction, not included among the input fields. -/
-set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.CommonSolutionData
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal ENNReal BigOperators
+open scoped _root_.NNReal _root_.ENNReal _root_.BigOperators
 open CommonItoL2 CommonItoCLM CommonVectorPicard CommonLocalSolution
 open CommonPicardRealization CommonInitialPredictable CommonIntegralPaste
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -53,12 +57,15 @@ theorem exists_local [𝓕.IsComplete μ] (i₀ : ι) (T : ℝ≥0)
   · intro b
     exact (realization_predictable hW hWm hWc i₀ T (hξ b) _ _).isStronglyProgressive.isProgressive
   · intro b
-    simpa only [stateProcess,←NNReal.bot_eq_zero,Icc_bot] using realization_continuousOn hW hWm hWc i₀ T (ξ b)
+    simpa only [stateProcess,←NNReal.bot_eq_zero,Icc_bot]
+        using realization_continuousOn hW hWm hWc i₀ T (ξ b)
       (driftInput T A B u X b) (fun i ↦ noiseInput T C D u X i b)
   · intro b
     exact CommonStateS2.realization_S2 hW hWm hWc i₀ T (hξ b) (hξ2 b) _ _
   · intro b
-    exact ae_of_ae_trim 𝓕.predictable_le_prod (fixedPoint_state_ae hW hWm hWc i₀ T A B C D ξ hξ hξ2 u X hX b)
+    exact ae_of_ae_trim (predictable_le_prod 𝓕)
+      (fixedPoint_state_ae hW hWm hWc i₀ T A B C D ξ hξ hξ2
+        u X hX b)
   · intro b
     exact realization_initial hW hWm hWc i₀ T (ξ b) _ _
   · intro b t ht
@@ -74,3 +81,5 @@ theorem endpoint_memLp (T : ℝ≥0) (A : Matrix κ κ ℝ) (B : Matrix κ ν �
     CommonProcessSpace.eval_memLp_of_s2 (q.progressive b).isStronglyProgressive.stronglyAdapted T
       (q.continuous b) (q.squareSup b) le_rfl⟩
 end LinearStochastic.CommonSolutionData
+
+end

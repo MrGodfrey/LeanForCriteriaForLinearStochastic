@@ -3,14 +3,17 @@ module
 public import LinearStochastic.BrownianControlClassification
 public import LinearStochastic.ZeroObservationMatrices
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! The actual original Brownian control system with literal real matrices:
 AC and ANC are exactly the manuscript flag and block-matrix rank tests. -/
 noncomputable section
 namespace LinearStochastic.MatrixApproximateClassification
 open MeasureTheory ProbabilityTheory
-open scoped NNReal
+open scoped _root_.NNReal
 open ZeroObservationMatrices ActualControlProperties
 
 /-- The actual recursively built K_n,N_n matrix test is precisely V_n=0. -/
@@ -36,7 +39,8 @@ classification, with no representation, local-rate or continuity premise. -/
 theorem classification (hm : 0 < m) (T : ℝ≥0) (hT : 0 < T)
     (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin r) ℝ)
     (C : Fin m → Matrix (Fin n) (Fin n) ℝ) (D : Fin m → Matrix (Fin n) (Fin r) ℝ) :
-    letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+    letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
+      (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
       JointUsualBrownianGlobal.coordinateForward hW hWm hInd
     (Approximate (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm) (EuclideanSpace.basisFun (Fin n) ℝ)
       (fun i => (hW i).toIsPreBrownianReal) hWm T (matrixMap A) (matrixMap B)
@@ -59,7 +63,8 @@ theorem classification (hm : 0 < m) (T : ℝ≥0) (hT : 0 < T)
 theorem approximate_iff_rank (hn : 0 < n) (hm : 0 < m) (T : ℝ≥0) (hT : 0 < T)
     (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin r) ℝ)
     (C : Fin m → Matrix (Fin n) (Fin n) ℝ) (D : Fin m → Matrix (Fin n) (Fin r) ℝ) :
-    letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+    letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
+      (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
       JointUsualBrownianGlobal.coordinateForward hW hWm hInd
     Approximate (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm) (EuclideanSpace.basisFun (Fin n) ℝ)
       (fun i => (hW i).toIsPreBrownianReal) hWm T (matrixMap A) (matrixMap B)
@@ -72,3 +77,5 @@ theorem approximate_iff_rank (hn : 0 < n) (hm : 0 < m) (T : ℝ≥0) (hT : 0 < T
   exact (classification hW hWm hInd hm T hT A B C D).1.trans (flag_iff_rank hn A B C D)
 
 end LinearStochastic.MatrixApproximateClassification
+
+end

@@ -2,16 +2,18 @@ module
 
 public import LinearStochastic.CommonIntegralPaste
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Prefix and restart of genuine integral equations, proved from the actual
 Lebesgue and Itô operators on the same probability space. -/
-set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.CommonIntegralRestriction
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal ENNReal BigOperators
+open scoped _root_.NNReal _root_.ENNReal _root_.BigOperators
 open CommonItoL2 CommonItoCLM CommonVectorPicard CommonItoProcessGeneral
 open CommonHorizonRestriction CommonShiftH2 CommonShiftSimple CommonIntegralPaste
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -36,7 +38,7 @@ theorem restrict_equation (i₀ : ι) (a T : ℝ≥0) (ha : a ≤ T) (ξ : Ω �
 
 /-- The actual process after restart solves the actual shifted equation with
 its true value at time a as initial datum. -/
-theorem shift_equation (a δ T : ℝ≥0) (h : a+δ ≤ T) (ξ : Ω → ℝ)
+theorem shift_equation (a δ T : ℝ≥0) (h : a + δ ≤ T) (ξ : Ω → ℝ)
     (g : H2 𝓕 μ T) (σ : ι → H2 𝓕 μ T) (R : ℝ≥0 → Ω → ℝ)
     (hR : IntegralEquation hW hWm T ξ g σ R) :
     IntegralEquation (𝓕:=CommonTimeShift.filtration 𝓕 a)
@@ -62,3 +64,5 @@ theorem shift_equation (a δ T : ℝ≥0) (h : a+δ ≤ T) (ξ : Ω → ℝ)
   simp_rw [hi,Finset.sum_sub_distrib]
   ring
 end LinearStochastic.CommonIntegralRestriction
+
+end

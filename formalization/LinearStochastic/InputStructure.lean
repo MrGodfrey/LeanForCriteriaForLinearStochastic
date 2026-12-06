@@ -2,7 +2,8 @@ module
 
 public import LinearStochastic.AlgebraRank
 
-@[expose] public section
+public section
+
 
 /-!
 # Drift inputs in the joint diffusion kernel
@@ -15,12 +16,12 @@ of all diffusion channels. No controllability assertion is assumed here.
 noncomputable section
 namespace LinearStochastic.InputStructure
 open Module
-open scoped BigOperators
+open scoped _root_.BigOperators
 
 variable {E U W : Type*}
-  [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-  [NormedAddCommGroup U] [InnerProductSpace ℝ U] [FiniteDimensional ℝ U]
-  [NormedAddCommGroup W] [InnerProductSpace ℝ W] [FiniteDimensional ℝ W]
+  [NormedAddCommGroup E] [InnerProductSpace ℝ E] [instFiniteDimensionalℝE : FiniteDimensional ℝ E]
+  [NormedAddCommGroup U] [InnerProductSpace ℝ U] [instFiniteDimensionalℝU : FiniteDimensional ℝ U]
+  [NormedAddCommGroup W] [InnerProductSpace ℝ W] [instFiniteDimensionalℝW : FiniteDimensional ℝ W]
 
 /-- The first feasibility space is exactly the annihilator of drift inputs
 whose joint diffusion vanishes. -/
@@ -44,9 +45,11 @@ theorem feasible_adjoint_eq_top_iff (B : U →ₗ[ℝ] E) (D : U →ₗ[ℝ] W) 
     feasibleSpace B.adjoint D.adjoint = ⊤ ↔ D.ker.map B = ⊥ := by
   rw [feasible_adjoint_eq_orthogonal, Submodule.orthogonal_eq_top_iff]
 
+omit instFiniteDimensionalℝE instFiniteDimensionalℝW in
 /-- A surjective diffusion map plus a nonzero drift input in its kernel
 requires at least one more input dimension than diffusion dimensions. -/
-theorem input_dimension_lower_bound (B : U →ₗ[ℝ] E) (D : U →ₗ[ℝ] W)
+theorem input_dimension_lower_bound
+    [FiniteDimensional ℝ E] [FiniteDimensional ℝ W] (B : U →ₗ[ℝ] E) (D : U →ₗ[ℝ] W)
     (hD : Function.Surjective D) (hB : D.ker.map B ≠ ⊥) :
     finrank ℝ W + 1 ≤ finrank ℝ U := by
   have hk : D.ker ≠ ⊥ := by
@@ -59,9 +62,11 @@ theorem input_dimension_lower_bound (B : U →ₗ[ℝ] E) (D : U →ₗ[ℝ] W)
   rw [LinearMap.range_eq_top.mpr hD, finrank_top] at hdim
   omega
 
+omit instFiniteDimensionalℝU instFiniteDimensionalℝW in
 /-- Every right inverse yields the algebraic projection onto the diffusion
 kernel used in the reduced exact-controllability matrices. -/
-theorem range_id_sub_rightInverse_comp (D : U →ₗ[ℝ] W) (J : W →ₗ[ℝ] U)
+theorem range_id_sub_rightInverse_comp
+    [FiniteDimensional ℝ U] [FiniteDimensional ℝ W] (D : U →ₗ[ℝ] W) (J : W →ₗ[ℝ] U)
     (hJ : D.comp J = LinearMap.id) :
     (LinearMap.id - J.comp D).range = D.ker := by
   ext u
@@ -77,15 +82,19 @@ theorem range_id_sub_rightInverse_comp (D : U →ₗ[ℝ] W) (J : W →ₗ[ℝ] 
     change D u = 0 at hu
     simp [hu]
 
+omit instFiniteDimensionalℝE in
 /-- The corresponding effective drift has exactly the image `B (ker D)`. -/
-theorem effective_drift_range (B : U →ₗ[ℝ] E) (D : U →ₗ[ℝ] W)
+theorem effective_drift_range
+    [FiniteDimensional ℝ E] (B : U →ₗ[ℝ] E) (D : U →ₗ[ℝ] W)
     (J : W →ₗ[ℝ] U) (hJ : D.comp J = LinearMap.id) :
     (B.comp (LinearMap.id - J.comp D)).range = D.ker.map B := by
   rw [LinearMap.range_comp, range_id_sub_rightInverse_comp D J hJ]
 
+omit instFiniteDimensionalℝU instFiniteDimensionalℝW in
 /-- The same projection is idempotent; this does not by itself assert
 orthogonality for an arbitrary right inverse. -/
-theorem id_sub_rightInverse_comp_idempotent (D : U →ₗ[ℝ] W)
+theorem id_sub_rightInverse_comp_idempotent
+    [FiniteDimensional ℝ U] [FiniteDimensional ℝ W] (D : U →ₗ[ℝ] W)
     (J : W →ₗ[ℝ] U) (hJ : D.comp J = LinearMap.id) :
     (LinearMap.id - J.comp D).comp (LinearMap.id - J.comp D) =
       LinearMap.id - J.comp D := by
@@ -96,6 +105,7 @@ theorem id_sub_rightInverse_comp_idempotent (D : U →ₗ[ℝ] W)
   simp [h]
 
 /-- The joint diffusion Gram operator is invertible when the diffusion is onto. -/
+@[expose]
 def diffusionGramEquiv (D : U →ₗ[ℝ] W) (hD : Function.Surjective D) : W ≃ₗ[ℝ] W :=
   LinearEquiv.ofBijective (D.comp D.adjoint) (by
     constructor
@@ -106,6 +116,7 @@ def diffusionGramEquiv (D : U →ₗ[ℝ] W) (hD : Function.Surjective D) : W �
         LinearMap.range_eq_top.mpr hD])
 
 /-- `J=D†(DD†)⁻¹`, with the inverse constructed from proved bijectivity. -/
+@[expose]
 def canonicalRightInverse (D : U →ₗ[ℝ] W) (hD : Function.Surjective D) : W →ₗ[ℝ] U :=
   D.adjoint.comp (diffusionGramEquiv D hD).symm.toLinearMap
 
@@ -160,6 +171,7 @@ section Channels
 variable {ι : Type*} [Fintype ι]
 
 /-- The actual joint forward diffusion map, with all channels retained. -/
+@[expose]
 def jointDiffusion (D : ι → U →ₗ[ℝ] E) : U →ₗ[ℝ] PiLp 2 (fun _ : ι => E) :=
   (WithLp.linearEquiv 2 ℝ (ι → E)).symm.toLinearMap.comp (LinearMap.pi D)
 
@@ -176,7 +188,7 @@ theorem jointDiffusion_adjoint_apply (D : ι → U →ₗ[ℝ] E)
   rfl
 
 /-- Forward state/input coefficients converted to the paper's adjoint flag. -/
-def fromForward (A : E →ₗ[ℝ] E) (B : U →ₗ[ℝ] E)
+@[expose] def fromForward (A : E →ₗ[ℝ] E) (B : U →ₗ[ℝ] E)
     (C : ι → E →ₗ[ℝ] E) (D : ι → U →ₗ[ℝ] E) :
     AdjointCoefficients (𝕜 := ℝ) (E := E) (U := U) (ι := ι) where
   A := A.adjoint
@@ -229,3 +241,5 @@ theorem drift_kernel_ne_zero_of_flag_bot [Nontrivial E]
 end Channels
 
 end LinearStochastic.InputStructure
+
+end

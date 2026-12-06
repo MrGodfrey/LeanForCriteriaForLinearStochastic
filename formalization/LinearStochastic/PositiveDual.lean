@@ -3,13 +3,16 @@ module
 public import LinearStochastic.PositiveCone
 public import LinearStochastic.ConeCertificate
 
-@[expose] public section
+public section
+
+open _root_.InnerProductSpace
 noncomputable section
 namespace LinearStochastic.PositiveDual
 open InnerProductSpace
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E]
 
+@[expose]
 def tracePair : (E →ₗ[ℝ] E) →ₗ[ℝ] Module.Dual ℝ (E →ₗ[ℝ] E) where
   toFun Q :=
     { toFun := fun T => LinearMap.trace ℝ E (Q.comp T)
@@ -50,6 +53,7 @@ open InnerProductSpace
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E]
 
+@[expose]
 def symmetricExtension (f : selfAdjoint (E →L[ℝ] E) →L[ℝ] ℝ) :
     Module.Dual ℝ (E →ₗ[ℝ] E) :=
   f.toLinearMap.comp ((selfAdjointPart ℝ).comp
@@ -93,11 +97,13 @@ open InnerProductSpace
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E]
 
+@[expose]
 def rankOneSelf (v : E) : selfAdjoint (E →L[ℝ] E) :=
   ⟨rankOne ℝ v v, by
     change IsSelfAdjoint (rankOne ℝ v v)
     rw [ContinuousLinearMap.isSelfAdjoint_iff']; simp⟩
 
+@[expose]
 def identitySelf : selfAdjoint (E →L[ℝ] E) := ⟨1, IsSelfAdjoint.one _⟩
 
 theorem rankOne_add_positive_identity (v : E) (ε : ℝ) (hε : 0 < ε) :
@@ -105,8 +111,8 @@ theorem rankOne_add_positive_identity (v : E) (ε : ℝ) (hε : 0 < ε) :
   refine ⟨ε, hε, ?_⟩
   intro x
   change ε * ‖x‖ ^ 2 ≤ inner ℝ ((rankOne ℝ v v + ε • (1 : E →L[ℝ] E)) x) x
-  simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
-    ContinuousLinearMap.one_apply, rankOne_apply, inner_add_left,
+  simp only [add_apply, smul_apply,
+    one_apply_eq_self, rankOne_apply, inner_add_left,
     real_inner_smul_left, real_inner_self_eq_norm_sq]
   nlinarith [sq_nonneg (inner ℝ v x)]
 
@@ -176,7 +182,8 @@ theorem positive_trace_zero_iff (Q : E →ₗ[ℝ] E) (hQ : Q.IsPositive) :
     have hzero (i : Fin (Module.finrank ℝ E)) : Q (b i) = 0 := by
       apply (ConeCertificate.positive_quadratic_zero_iff Q hQ (b i)).mp
       have hsum : ∑ j, inner ℝ (b j) (Q (b j)) = 0 := htrace.symm.trans ht
-      have hz := (Finset.sum_eq_zero_iff_of_nonneg (fun j _ => hnonneg j)).mp hsum i (Finset.mem_univ i)
+      have hz := (Finset.sum_eq_zero_iff_of_nonneg (fun j _ => hnonneg j)).mp hsum i
+          (Finset.mem_univ i)
       simpa only [real_inner_comm] using hz
     apply b.toBasis.ext
     intro i
@@ -184,3 +191,5 @@ theorem positive_trace_zero_iff (Q : E →ₗ[ℝ] E) (hQ : Q.IsPositive) :
   · rintro rfl
     exact map_zero _
 end LinearStochastic.PositiveDual
+
+end

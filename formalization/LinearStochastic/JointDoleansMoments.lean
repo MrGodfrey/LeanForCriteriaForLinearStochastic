@@ -3,12 +3,15 @@ module
 public import LinearStochastic.JointDoleansBand
 public import LinearStochastic.FiniteExponentialTotality
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 noncomputable section
 namespace LinearStochastic.JointDoleansMoments
 open MeasureTheory ProbabilityTheory CommonItoMultichannel
-open scoped NNReal BigOperators
+open scoped _root_.NNReal _root_.BigOperators
 variable {Ω ι : Type*} [mΩ : MeasurableSpace Ω] [Fintype ι]
   {μ : Measure Ω} [IsProbabilityMeasure μ]
   (W : ι → ℝ≥0 → Ω → ℝ) (hW : ∀ i, IsPreBrownianReal (W i) μ)
@@ -16,7 +19,7 @@ variable {Ω ι : Type*} [mΩ : MeasurableSpace Ω] [Fintype ι]
 
 /-- The actual finite-coordinate stochastic exponential for a deterministic
 step integrand on the given probability space. -/
-def stepExp (s : ℕ → ℝ≥0) (v : ℕ → ι → ℝ) (N : ℕ) (ω : Ω) : ℝ :=
+@[expose] def stepExp (s : ℕ → ℝ≥0) (v : ℕ → ι → ℝ) (N : ℕ) (ω : Ω) : ℝ :=
   ∏ k ∈ Finset.range N, Real.exp ((∑ i, v k i * (W i (s (k+1)) ω - W i (s k) ω)) -
     (∑ i, v k i ^ 2) * ((s (k+1) : ℝ) - (s k : ℝ)) / 2)
 
@@ -55,7 +58,8 @@ theorem memLp_exp_stepSum (s : ℕ → ℝ≥0) (v : ℕ → ι → ℝ) :
       congr 1
       ring
     rw [he]
-    exact (ih (2*c)).integrable_mul (memLp_exp_vector_increment W hW hWm (s n) (s (n+1)) (v n) (2*c))
+    exact (ih (2*c)).integrable_mul (memLp_exp_vector_increment W hW hWm (s n) (s (n+1)) (v n)
+        (2*c))
 
 include hW hWm in
 theorem memLp_stepExp (s : ℕ → ℝ≥0) (v : ℕ → ι → ℝ) (n : ℕ) :
@@ -79,6 +83,9 @@ theorem measurable_stepExp {s : ℕ → ℝ≥0} (hs : Monotone s) (v : ℕ → 
   apply Measurable.sub _ measurable_const
   exact Finset.measurable_sum _ fun i _ =>
     ((JointCylinderGeneration.measurable_natural W hWm i (hs hk1)).sub
-      (JointCylinderGeneration.measurable_natural W hWm i (hs (Nat.le_of_succ_le hk1)))).const_mul (v k i)
+      (JointCylinderGeneration.measurable_natural W hWm i (hs (Nat.le_of_succ_le hk1)))).const_mul
+          (v k i)
 
 end LinearStochastic.JointDoleansMoments
+
+end

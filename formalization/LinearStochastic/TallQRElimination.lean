@@ -4,41 +4,49 @@ public import LinearStochastic.SpectralNullspace
 public import Mathlib.Analysis.InnerProductSpace.GramSchmidtOrtho
 public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 
-@[expose] public section
+public section
+
+open _root_.InnerProductSpace
 
 /-! Constructed tall QR, finite Householder realization, and exact residual elimination. -/
 noncomputable section
-set_option maxHeartbeats 1000000
 namespace LinearStochastic.TallQRElimination
 open Module InnerProductSpace
-open scoped BigOperators
+open scoped _root_.BigOperators
 abbrev Space (n : ℕ) := EuclideanSpace ℝ (Fin n)
 variable {p h : ℕ}
 
+@[expose]
 def coord (j : Fin p) : Space p →ₗ[ℝ] ℝ where
   toFun x := x j
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
+@[expose]
 def top (hp : h ≤ p) : Space p →ₗ[ℝ] Space h where
   toFun x := WithLp.toLp 2 (fun i => x ⟨i.val, lt_of_lt_of_le i.isLt hp⟩)
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
+@[expose]
 def bottom : Space p →ₗ[ℝ] EuclideanSpace ℝ {j : Fin p // h ≤ j.val} where
   toFun x := WithLp.toLp 2 (fun j => x j.val)
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
+@[expose]
 def paddedColumns (M : Space h →ₗ[ℝ] Space p) (j : Fin p) : Space p :=
   if hj : j.val < h then M (EuclideanSpace.basisFun (Fin h) ℝ ⟨j.val, hj⟩) else 0
 
+@[expose]
 def qBasis (M : Space h →ₗ[ℝ] Space p) : OrthonormalBasis (Fin p) ℝ (Space p) :=
   gramSchmidtOrthonormalBasis (by simp [Space]) (paddedColumns M)
 
+@[expose]
 def transformed (M : Space h →ₗ[ℝ] Space p) : Space h →ₗ[ℝ] Space p :=
   (qBasis M).repr.toLinearEquiv.toLinearMap.comp M
 
+@[expose]
 def triangular (M : Space h →ₗ[ℝ] Space p) (hp : h ≤ p) : Space h →ₗ[ℝ] Space h :=
   (top hp).comp (transformed M)
 
@@ -49,7 +57,7 @@ theorem transformed_column_zero (M : Space h →ₗ[ℝ] Space p) (hp : h ≤ p)
     (𝕜 := ℝ) (E := Space p) (by simp [Space]) (paddedColumns M)
     (i := ⟨i.val, lt_of_lt_of_le i.isLt hp⟩) (j := j) hij
   change (qBasis M).repr (M (EuclideanSpace.basisFun (Fin h) ℝ i)) j = 0
-  simpa only [qBasis, paddedColumns, dif_pos i.isLt] using hh
+  simpa only [qBasis, paddedColumns, dite_eq_left i.isLt] using hh
 
 theorem transformed_bottom_zero (M : Space h →ₗ[ℝ] Space p) (hp : h ≤ p)
     (x : Space h) (j : Fin p) (hj : h ≤ j.val) : transformed M x j = 0 := by
@@ -102,14 +110,17 @@ theorem triangular_rank (M : Space h →ₗ[ℝ] Space p) (hp : h ≤ p) :
   omega
 
 variable {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X] [FiniteDimensional ℝ X]
+@[expose]
 def topL (L : X →ₗ[ℝ] Space p) (M : Space h →ₗ[ℝ] Space p) (hp : h ≤ p) :
     X →ₗ[ℝ] Space h := (top hp).comp ((qBasis M).repr.toLinearEquiv.toLinearMap.comp L)
+@[expose]
 def bottomL (L : X →ₗ[ℝ] Space p) (M : Space h →ₗ[ℝ] Space p) :
     X →ₗ[ℝ] EuclideanSpace ℝ {j : Fin p // h ≤ j.val} :=
   bottom.comp ((qBasis M).repr.toLinearEquiv.toLinearMap.comp L)
 
 omit [FiniteDimensional ℝ X] in
-/-- Square-top elimination plus the untouched bottom rows is exactly full left-kernel elimination. -/
+/-- Square-top elimination plus the untouched bottom rows is exactly full left-kernel elimination.
+-/
 theorem feasible_top_bottom (L : X →ₗ[ℝ] Space p) (M : Space h →ₗ[ℝ] Space p)
     (hp : h ≤ p) :
     feasibleSpace L M = feasibleSpace (topL L M hp) (triangular M hp) ⊓ (bottomL L M).ker := by
@@ -161,3 +172,5 @@ theorem reorthogonalize_ordered (b : OrthonormalBasis (Fin p) ℝ (Space p)) :
   · exact b.orthonormal.2
   · exact b.toBasis.ne_zero i
 end LinearStochastic.TallQRElimination
+
+end

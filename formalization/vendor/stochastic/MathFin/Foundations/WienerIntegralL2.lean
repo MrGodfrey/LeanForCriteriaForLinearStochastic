@@ -248,7 +248,7 @@ private lemma inner_wienerIncrementLp_eq (hB : IsPreBrownianReal B μ)
         with ω hωI hωJ
       rw [show (wienerIncrementLp B hB i : Ω → ℝ) ω = B i.1.2 ω - B i.1.1 ω from hωI,
           show (wienerIncrementLp B hB j : Ω → ℝ) ω = B j.1.2 ω - B j.1.1 ω from hωJ]
-      show (B j.1.2 ω - B j.1.1 ω) * (B i.1.2 ω - B i.1.1 ω) = _
+      change (B j.1.2 ω - B j.1.1 ω) * (B i.1.2 ω - B i.1.1 ω) = _
       ring
     rw [integral_congr_ae h_eq]
     exact covariance_increment_aux hB i.1.1 i.1.2 j.1.1 j.1.2 i.2.1 j.2.1
@@ -331,11 +331,11 @@ private lemma setIntegral_Ioc_eq_zero_of_orthogonal {T : ℝ≥0}
         exact MeasureTheory.L2.inner_indicatorConstLp_one (𝕜 := ℝ)
           i.measurableSet_interval i.restrict_interval_ne_top g
       rw [h_indicator_inner]
-      show ∫ x, _ ∂((volume.restrict _).restrict i.interval) = _
+      change ∫ x, _ ∂((volume.restrict _).restrict i.interval) = _
       rw [Measure.restrict_restrict i.measurableSet_interval]
-      show ∫ x in i.interval ∩ Set.Ioc (0 : ℝ) (T : ℝ), g x ∂volume = _
+      change ∫ x in i.interval ∩ Set.Ioc (0 : ℝ) (T : ℝ), g x ∂volume = _
       rw [show i.interval ∩ Set.Ioc (0 : ℝ) (T : ℝ) = Set.Ioc (max a 0) (min b (T : ℝ)) by
-            show Set.Ioc (max a 0) (min b (T : ℝ)) ∩ Set.Ioc (0 : ℝ) (T : ℝ) = _
+            change Set.Ioc (max a 0) (min b (T : ℝ)) ∩ Set.Ioc (0 : ℝ) (T : ℝ) = _
             rw [Set.Ioc_inter_Ioc, max_eq_left ha'_nn, min_eq_left hb'_T]]
     rw [← h_inner_to_int]
     exact h_orth i
@@ -352,7 +352,7 @@ private lemma setIntegral_eq_zero_of_orthogonal {T : ℝ≥0}
     (s : Set ℝ) (hs : MeasurableSet s) :
     ∫ x in s, g x ∂(volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))) = 0 := by
   -- ν is a finite measure (volume of (0, T] = T < ∞).
-  haveI : IsFiniteMeasure (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))) := by
+  have : IsFiniteMeasure (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))) := by
     refine ⟨?_⟩
     rw [Measure.restrict_apply MeasurableSet.univ, Set.univ_inter, Real.volume_Ioc]
     exact ENNReal.ofReal_lt_top
@@ -391,7 +391,7 @@ complement with `⊥` using `setIntegral_eq_zero_of_orthogonal` and
 `Lp.ae_eq_zero_of_forall_setIntegral_eq_zero`. -/
 theorem stepAssembly_denseRange (T : ℝ≥0) :
     DenseRange (stepAssembly T) := by
-  haveI : IsFiniteMeasure (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))) :=
+  have : IsFiniteMeasure (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))) :=
     ⟨by rw [Measure.restrict_apply MeasurableSet.univ, Set.univ_inter, Real.volume_Ioc];
         exact ENNReal.ofReal_lt_top⟩
   -- Suffices: `(LinearMap.range (stepAssembly T))ᗮ = ⊥` (every `g` orthogonal to range is 0).
@@ -435,7 +435,7 @@ lemma Lp_real_two_norm_sq {α : Type*} {mα : MeasurableSpace α} (ν : Measure 
   rw [← h]
   refine integral_congr_ae ?_
   filter_upwards with ω
-  show (g ω) * (g ω) = (g ω) ^ 2
+  change (g ω) * (g ω) = (g ω) ^ 2
   ring
 
 /-- Itô isometry, integral form. For every `f ∈ L²([0, T])`,

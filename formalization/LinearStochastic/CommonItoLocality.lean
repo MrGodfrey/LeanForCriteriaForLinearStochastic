@@ -9,12 +9,16 @@ Adapted to a specified common filtration; original pinned MathFin source retaine
 public import LinearStochastic.CommonStepProcess
 public import MathFin.Foundations.ItoIntegralLocality
 
-@[expose] public section
+public section
+
+open _root_.Filter
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 noncomputable section
 namespace LinearStochastic.CommonItoLocality
 open MeasureTheory ProbabilityTheory Filter CommonItoCLM CommonItoL2
-open scoped NNReal ENNReal Topology
+open scoped _root_.NNReal _root_.ENNReal _root_.Topology
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ} {𝓕 : Filtration ℝ≥0 mΩ}
   (hB : IsPreBrownianReal B μ)
@@ -23,8 +27,10 @@ open MathFin (mulBddCLM coeFn_mulBddCLM)
 /-! ### The `𝓕_a`-measurable factor, switched on after `a` -/
 
 /-- A `𝓕_a`-measurable factor `Z`, switched on strictly after time `a`:
-`(t, ω) ↦ 𝟙_{a < t}·Z ω`. The switch is not cosmetic — `(t, ω) ↦ Z ω` need not be predictable; switching it on after `a` gives
+`(t, ω) ↦ 𝟙_{a < t}·Z ω`. The switch is not cosmetic — `(t, ω) ↦
+Z ω` need not be predictable; switching it on after `a` gives
 a predictable process. -/
+@[expose]
 noncomputable def afterFactor (a : ℝ≥0) (Z : Ω → ℝ) : ℝ≥0 × Ω → ℝ :=
   fun p ↦ if a < p.1 then Z p.2 else 0
 
@@ -72,6 +78,7 @@ lemma measurable_afterFactor {a : ℝ≥0} (_hBmeas : ∀ t, Measurable (B t)) {
 /-- **The scaling operator** `φ ↦ 𝟙_{a < t}·Z·φ` on the predictable `L²` space,
 as a CLM. Total (defined on every `φ`, not just those supported after `a`) and
 continuous — both properties are what the density argument consumes. -/
+@[expose]
 noncomputable def smulAdaptedCLM (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (Z : Ω → ℝ) (hZm : Measurable[𝓕 a] Z)
     (C : ℝ) (hZb : ∀ ω, |Z ω| ≤ C) :
@@ -96,6 +103,7 @@ the integrand is `afterFactor a Z · φ = 𝟙_{a < t}·Z ω·φ (t,ω)`, not `Z
 switch is invisible on the integrands this file is about — those supported on
 `(a, T]` — where the coefficient is exactly `Z ω·φ (t,ω)`: see
 `coeFn_smulAdapted`. Unconditionally, `coeFn_smulAdapted_afterFactor`. -/
+@[expose]
 noncomputable def smulAdapted (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (Z : Ω → ℝ) (hZm : Measurable[𝓕 a] Z)
     (C : ℝ) (hZb : ∀ ω, |Z ω| ≤ C)
@@ -132,6 +140,7 @@ theorem coeFn_smulAdapted (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
 
 /-- **Restriction to `(a, T]`** — the `Z = 1` instance of `smulAdaptedCLM`. On `L²`
 this is the orthogonal projection onto the integrands supported after `a`. -/
+@[expose]
 noncomputable def restrictAfterCLM (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) :
     Lp ℝ 2 (trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBmeas) →L[ℝ]
       Lp ℝ 2 (trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBmeas) :=
@@ -214,7 +223,7 @@ lemma coe_stepSP {T : ℝ≥0} (hBmeas : ∀ t, Measurable (B t)) {a' b : ℝ≥
         TBoundedSP (𝓕 := 𝓕) T hBmeas).val.valueBot ω) t = 0 := by
     simp [stepSP]
   rw [hbot, zero_add]
-  show (Finsupp.single (a', b) ψ).sum
+  change (Finsupp.single (a', b) ψ).sum
       (fun p v ↦ (Set.Ioc p.1 p.2).indicator (fun _ ↦ v ω) t) = _
   rw [Finsupp.sum_single_index (by simp)]
 
@@ -224,9 +233,11 @@ coefficient is multiplied by `Z`. The result is again a `T`-bounded simple proce
 the new coefficient `Z·V(p)` is `𝓕_{a ⊔ p.1}`-measurable because `Z` is
 `𝓕_a`-measurable and `V(p)` is `𝓕_{p.1}`-measurable — this is the one place where
 `a ≤ a ⊔ p.1` earns the support hypothesis its keep. -/
+@[expose]
 noncomputable def afterStepSP (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (Z : Ω → ℝ) (hZm : Measurable[𝓕 a] Z)
-    (C : ℝ) (hZb : ∀ ω, |Z ω| ≤ C) (V : TBoundedSP (𝓕 := 𝓕) T hBmeas) : TBoundedSP (𝓕 := 𝓕) T hBmeas :=
+    (C : ℝ) (hZb : ∀ ω, |Z ω| ≤ C) (V : TBoundedSP (𝓕 := 𝓕) T hBmeas) : TBoundedSP (𝓕 :=
+      𝓕) T hBmeas :=
   ∑ p ∈ V.val.value.support.attach,
     if h : a ⊔ p.val.1 ≤ p.val.2 then
       stepSP hBmeas h (V.property p.val p.property)
@@ -246,7 +257,8 @@ noncomputable def afterStepSP (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
 `𝟙_{a < t}·Z·V`. -/
 lemma coe_afterStepSP (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (Z : Ω → ℝ) (hZm : Measurable[𝓕 a] Z)
-    (C : ℝ) (hZb : ∀ ω, |Z ω| ≤ C) (V : TBoundedSP (𝓕 := 𝓕) T hBmeas) {t : ℝ≥0} (ht : t ≠ 0) (ω : Ω) :
+    (C : ℝ) (hZb : ∀ ω, |Z ω| ≤ C) (V : TBoundedSP (𝓕 :=
+      𝓕) T hBmeas) {t : ℝ≥0} (ht : t ≠ 0) (ω : Ω) :
     ⇑(afterStepSP T a hBmeas Z hZm C hZb V).val t ω
       = afterFactor a Z (t, ω) * ⇑V.val t ω := by
   have htbot : t ∉ ({(⊥ : ℝ≥0)} : Set ℝ≥0) := by
@@ -262,29 +274,33 @@ lemma coe_afterStepSP (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
         (fun _ ↦ V.val.value q ω) t)]
   refine Finset.sum_congr rfl fun p _ ↦ ?_
   by_cases hle : a ⊔ p.val.1 ≤ p.val.2
-  · rw [dif_pos hle, coe_stepSP]
+  · rw [dite_eq_left hle, coe_stepSP]
     simp only [afterFactor]
     by_cases hat : a < t
     · have hmem : t ∈ Set.Ioc (a ⊔ p.val.1) p.val.2 ↔ t ∈ Set.Ioc p.val.1 p.val.2 := by
         simp only [Set.mem_Ioc, sup_lt_iff]
         exact ⟨fun h ↦ ⟨h.1.2, h.2⟩, fun h ↦ ⟨⟨hat, h.1⟩, h.2⟩⟩
       by_cases hin : t ∈ Set.Ioc p.val.1 p.val.2
-      · rw [Set.indicator_of_mem (hmem.mpr hin), Set.indicator_of_mem hin, if_pos hat]
+      · rw [Set.indicator_of_mem (hmem.mpr hin), Set.indicator_of_mem hin, ite_eq_left hat]
       · rw [Set.indicator_of_notMem (fun hc ↦ hin (hmem.mp hc)), Set.indicator_of_notMem hin,
           mul_zero]
-    · rw [if_neg hat, zero_mul]
-      exact Set.indicator_of_notMem (fun hc ↦ hat (lt_of_le_of_lt le_sup_left hc.1)) _
-  · rw [dif_neg hle]
+    · rw [ite_eq_right hat, zero_mul]
+      have hn : t ∉ Set.Ioc (a ⊔ p.val.1) p.val.2 :=
+        fun hc ↦ hat (lt_of_le_of_lt le_sup_left hc.1)
+      exact Set.indicator_of_notMem hn _
+  · rw [dite_eq_right hle]
     have hzero : ⇑((0 : TBoundedSP (𝓕 := 𝓕) T hBmeas).val) t ω = 0 := by simp
     rw [hzero, eq_comm]
     simp only [afterFactor]
     by_cases hat : a < t
-    · rw [Set.indicator_of_notMem (fun hc ↦ hle (sup_le (hat.le.trans hc.2) (hc.1.le.trans hc.2))),
-        mul_zero]
-    · rw [if_neg hat, zero_mul]
+    · have hn : t ∉ Set.Ioc p.val.1 p.val.2 :=
+        fun hc ↦ hle (sup_le (hat.le.trans hc.2) (hc.1.le.trans hc.2))
+      rw [Set.indicator_of_notMem hn, mul_zero]
+    · rw [ite_eq_right hat, zero_mul]
 
 variable [CommonItoIsometry.ForwardIndependent B 𝓕 μ]
 
+omit [CommonItoIsometry.ForwardIndependent B 𝓕 μ] in
 /-- **The simple-process bridge.** Embedding the restarted process is the same as
 scaling the embedding. -/
 lemma simpleAssembly_T_afterStepSP (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
@@ -318,8 +334,8 @@ lemma itoSimple_afterStepSP_eq (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)
     Finset.sum_apply]
   refine Finset.sum_congr rfl fun p _ ↦ ?_
   by_cases hle : a ⊔ p.val.1 ≤ p.val.2
-  · rw [dif_pos hle, dif_pos hle, itoSimple_stepSP]
-  · rw [dif_neg hle, dif_neg hle]
+  · rw [dite_eq_left hle, dite_eq_left hle, itoSimple_stepSP]
+  · rw [dite_eq_right hle, dite_eq_right hle]
     simp [CommonItoL2.itoSimple]
 
 /-- **The scaling passes through the elementary integral**: `Z` factors out of the
@@ -334,8 +350,8 @@ lemma itoSimple_afterStepSP_smul (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B 
   rw [itoSimple_afterStepSP_eq, itoSimple_afterStepSP_eq, Finset.mul_sum]
   refine Finset.sum_congr rfl fun p _ ↦ ?_
   by_cases hle : a ⊔ p.val.1 ≤ p.val.2
-  · rw [dif_pos hle, dif_pos hle]; ring
-  · rw [dif_neg hle, dif_neg hle, mul_zero]
+  · rw [dite_eq_left hle, dite_eq_left hle]; ring
+  · rw [dite_eq_right hle, dite_eq_right hle, mul_zero]
 
 /-! ### `𝓕_a`-linearity -/
 
@@ -487,7 +503,8 @@ theorem itoIntegralCLM_T_smul_of_memLp (T a : ℝ≥0) (hBmeas : ∀ t, Measurab
     · rw [Set.indicator_of_mem hm]
     · rw [Set.indicator_of_notMem hm, abs_zero]; exact abs_nonneg _
   -- Fatou: the limit integrand `Z·φ` inherits the bound
-  have hZφ : MemLp (fun p : ℝ≥0 × Ω ↦ Z p.2 * φ p) 2 (trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBmeas) := by
+  have hZφ : MemLp (fun p : ℝ≥0 × Ω ↦ Z p.2 * φ p) 2 (trimMeasure_T (𝓕 := 𝓕) (μ :=
+    μ) T hBmeas) := by
     have hmeas : AEStronglyMeasurable[𝓕.predictable]
         (fun p : ℝ≥0 × Ω ↦ Z p.2 * φ p) (trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBmeas) := by
       refine AEStronglyMeasurable.congr
@@ -508,7 +525,7 @@ theorem itoIntegralCLM_T_smul_of_memLp (T a : ℝ≥0) (hBmeas : ∀ t, Measurab
       · have hz (M : ℕ) :
             (smulAdapted T a hBmeas _ (hZMm M) (M : ℝ) (hZMb M) φ : ℝ≥0 × Ω → ℝ) p = 0 := by
           rw [hall M]
-          simp only [afterFactor, if_neg (not_lt.mpr hle), zero_mul]
+          simp only [afterFactor, ite_eq_right (not_lt.mpr hle), zero_mul]
         simp only [hz, hp hle, mul_zero]
         exact tendsto_const_nhds
       · refine Tendsto.congr' ?_ tendsto_const_nhds
@@ -516,7 +533,7 @@ theorem itoIntegralCLM_T_smul_of_memLp (T a : ℝ≥0) (hBmeas : ∀ t, Measurab
         have hmem : p.2 ∈ {ω | |Z ω| ≤ (M : ℝ)} :=
           (Nat.le_ceil |Z p.2|).trans (Nat.cast_le.mpr hM)
         rw [hall M]
-        simp only [afterFactor, if_pos hlt, Set.indicator_of_mem hmem]
+        simp only [afterFactor, ite_eq_left hlt, Set.indicator_of_mem hmem]
     have hle : atTop.liminf (fun M : ℕ ↦ eLpNorm
         (⇑(smulAdapted T a hBmeas _ (hZMm M) (M : ℝ) (hZMb M) φ)) 2
           (trimMeasure_T (𝓕 := 𝓕) (μ := μ) T hBmeas))
@@ -536,3 +553,5 @@ theorem itoIntegralCLM_T_smul_of_memLp (T a : ℝ≥0) (hBmeas : ∀ t, Measurab
 
 
 end LinearStochastic.CommonItoLocality
+
+end

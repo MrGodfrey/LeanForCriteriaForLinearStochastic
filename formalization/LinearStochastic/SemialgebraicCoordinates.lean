@@ -3,7 +3,8 @@ module
 public import LinearStochastic.SemialgebraicTail
 public import Mathlib.Algebra.MvPolynomial.Basic
 
-@[expose] public section
+public section
+
 
 /-!
 # Standard multivariate-polynomial coordinates for semialgebraic graph growth
@@ -17,6 +18,7 @@ open SemialgebraicTail
 
 /-- Standard real multivariate polynomials in two coordinates, represented as nested
 univariate polynomials. This is an explicit ring homomorphism. -/
+@[expose]
 def toBivariate : MvPolynomial (Fin 2) ℝ →+* Bivariate :=
   MvPolynomial.eval₂Hom (Polynomial.C.comp Polynomial.C)
     (fun i => if i = 0 then Polynomial.C Polynomial.X else Polynomial.X)
@@ -41,7 +43,7 @@ inductive SignFormula (σ : Type*) where
   | conj (φ ψ : SignFormula σ) : SignFormula σ
   | disj (φ ψ : SignFormula σ) : SignFormula σ
 
-def SignFormula.Holds {σ : Type*} : SignFormula σ → (σ → ℝ) → Prop
+@[expose] def SignFormula.Holds {σ : Type*} : SignFormula σ → (σ → ℝ) → Prop
   | .falsum, _ => False
   | .zero p, v => MvPolynomial.eval v p = 0
   | .positive p, v => 0 < MvPolynomial.eval v p
@@ -49,6 +51,7 @@ def SignFormula.Holds {σ : Type*} : SignFormula σ → (σ → ℝ) → Prop
   | .conj φ ψ, v => φ.Holds v ∧ ψ.Holds v
   | .disj φ ψ, v => φ.Holds v ∨ ψ.Holds v
 
+@[expose]
 def SignFormula.toFormula : SignFormula (Fin 2) → Formula
   | .falsum => .falsum
   | .zero p => .zero (toBivariate p)
@@ -68,10 +71,12 @@ theorem SignFormula.toFormula_holds (φ : SignFormula (Fin 2)) (t s : ℝ) :
   | disj φ ψ ih jh => exact or_congr ih jh
 
 /-- The standard sign-formula definition of a semialgebraic set. -/
+@[expose]
 def IsSemialgebraic {σ : Type*} (S : Set (σ → ℝ)) : Prop :=
   ∃ φ : SignFormula σ, ∀ v, φ.Holds v ↔ v ∈ S
 
 /-- Standard coordinate graph on the closed ray [1,∞). -/
+@[expose]
 def rayGraph (f : ℝ → ℝ) : Set (Fin 2 → ℝ) :=
   {v | 1 ≤ v 0 ∧ v 1 = f (v 0)}
 
@@ -92,6 +97,6 @@ theorem continuous_semialgebraic_growth (f : ℝ → ℝ)
     ∃ C : ℝ, 1 ≤ C ∧ ∃ p : ℕ, 1 ≤ p ∧ ∀ t, 1 ≤ t → |f t| ≤ C*t^p :=
   SemialgebraicTail.continuous_semialgebraic_growth f hf (rayGraph_to_nested f hg)
 
-#print axioms evaluate_toBivariate
-#print axioms continuous_semialgebraic_growth
 end LinearStochastic.SemialgebraicCoordinates
+
+end

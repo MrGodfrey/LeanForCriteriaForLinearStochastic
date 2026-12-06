@@ -2,7 +2,13 @@ module
 
 public import LinearStochastic.VectorItoProduct
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Expected products with genuine nonzero F₀-measurable L² initial values.
 The zero-initial covariance cross terms are derived from actual martingale
@@ -11,7 +17,7 @@ integral and its genuine covariance theorem. -/
 noncomputable section
 namespace LinearStochastic.InitialExpectedProduct
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 
 variable {Ω E : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
@@ -73,7 +79,7 @@ theorem expected_product_initial (T : ℝ≥0) (ξ η : Ω → E)
     (M N : ℝ≥0 → Ω → E) (hM : Martingale M 𝓕 μ) (hN : Martingale N 𝓕 μ)
     (hMT : MemLp (M T) 2 μ) (hNT : MemLp (N T) 2 μ)
     (hM0 : M 0 =ᵐ[μ] 0) (hN0 : N 0 =ᵐ[μ] 0)
-    (f g : Lp E 2 (((CommonItoCLM.timeMeasure_T T).prod μ).trim 𝓕.predictable_le_prod)) :
+    (f g : Lp E 2 (((CommonItoCLM.timeMeasure_T T).prod μ).trim (predictable_le_prod 𝓕))) :
     (∫ ω, inner ℝ
       ((∫ s in Ioc 0 (T : ℝ), f (s.toNNReal,ω)) + (ξ ω + M T ω))
       ((∫ s in Ioc 0 (T : ℝ), g (s.toNNReal,ω)) + (η ω + N T ω)) ∂μ) =
@@ -107,7 +113,8 @@ omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E] [Fintype
 /-- The constructed sum of actual scalar integrals starts from zero a.s. -/
 theorem sumProcess_zero_ae (T : ℝ≥0) (φ : ι → Lp ℝ 2 (spacetimeMeasure 𝓕 μ T)) :
     sumProcess hW hWm T φ 0 =ᵐ[μ] 0 := by
-  have hz : ∀ᵐ ω ∂μ, ∀ i, CommonItoMartingaleVersion.integralProcess (hW i) T (hWm i) (φ i) 0 ω = 0 := by
+  have hz : ∀ᵐ ω ∂μ, ∀ i, CommonItoMartingaleVersion.integralProcess (hW i) T (hWm i) (φ i) 0 ω =
+    0 := by
     rw [ae_all_iff]
     exact fun i => CommonItoMartingaleVersion.integralProcess_zero_ae (hW i) T (hWm i) (φ i)
   filter_upwards [hz] with ω hω
@@ -154,5 +161,6 @@ theorem expected_vector_ito_product_initial
   exact h
 end Ito
 
-#print axioms expected_vector_ito_product_initial
 end LinearStochastic.InitialExpectedProduct
+
+end

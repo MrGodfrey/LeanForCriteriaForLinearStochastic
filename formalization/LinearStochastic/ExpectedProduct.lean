@@ -2,7 +2,10 @@ module
 
 public import LinearStochastic.DriftPairIntegrability
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.Set
 
 /-!
 # Expected product of H² drifts and genuine martingales
@@ -14,7 +17,7 @@ an Itô covariance theorem is needed to identify it for stochastic integrals.
 noncomputable section
 namespace LinearStochastic.ExpectedProduct
 open MeasureTheory Set
-open scoped InnerProductSpace
+open scoped _root_.InnerProductSpace
 open DriftPairIntegrability
 
 variable {Ω E : Type*} [mΩ : MeasurableSpace Ω]
@@ -106,6 +109,6 @@ theorem expected_product (ν : Measure ℝ) [IsFiniteMeasure ν] [NullSingletonC
       rw [hcomm]
       ring
 
-#print axioms drift_state_pairing
-#print axioms expected_product
 end LinearStochastic.ExpectedProduct
+
+end

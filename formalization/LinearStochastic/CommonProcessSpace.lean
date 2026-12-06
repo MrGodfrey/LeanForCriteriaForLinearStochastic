@@ -3,16 +3,20 @@ module
 public import LinearStochastic.CommonStateS2
 public import LinearStochastic.ProgressivePredictable
 
-@[expose] public section
+public section
+
+open _root_.Filter
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! A genuine progressive continuous S² process determines the predictable H²
 class used by Picard. Joint measurability comes from progressiveness of the
 stopped process; no separate-time measurability shortcut is used. -/
-set_option autoImplicit false
 noncomputable section
 namespace LinearStochastic.CommonProcessSpace
 open MeasureTheory ProbabilityTheory Set Filter
-open scoped NNReal ENNReal
+open scoped _root_.NNReal _root_.ENNReal
 open CommonVectorPicard CommonItoL2 CommonItoCLM ContinuousDoobL2
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {𝓕 : Filtration ℝ≥0 mΩ}
@@ -24,7 +28,8 @@ theorem progressive_spacetime_measurable [SFinite μ] {E : Type*} [NormedAddComm
     {R : ℝ≥0 → Ω → E} (hR : IsStronglyProgressive 𝓕 R) (T : ℝ≥0) :
     AEStronglyMeasurable (Function.uncurry R) ((timeMeasure_T T).prod μ) := by
   have hs : StronglyMeasurable (fun z : ℝ≥0 × Ω ↦ R (min z.1 T) z.2) :=
-    (ProgressivePredictable.progressive_clamp_measurable hR T).mono (sup_le_sup le_rfl (MeasurableSpace.comap_mono (𝓕.le T)))
+    (ProgressivePredictable.progressive_clamp_measurable hR T).mono (sup_le_sup le_rfl
+        (MeasurableSpace.comap_mono (𝓕.le T)))
   have ht : ∀ᵐ t ∂timeMeasure_T T, t ≤ T := by
     filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht using ht.2
   apply hs.aestronglyMeasurable.congr
@@ -70,3 +75,5 @@ theorem exists_predictable_H2 {R : ℝ≥0 → Ω → ℝ} (hR : IsProgressive �
   ProgressivePredictable.exists_predictable_Lp_of_progressive μ hR T 2
     (spacetime_memLp_of_s2 hR.isStronglyProgressive T hc h2)
 end LinearStochastic.CommonProcessSpace
+
+end

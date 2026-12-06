@@ -11,12 +11,15 @@ to the actual finite-channel Ito isometry on the original joint natural filtrati
 public import LinearStochastic.JointStepTotality
 public import LinearStochastic.BSDEIntegralRange
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 noncomputable section
 namespace LinearStochastic.JointMartingaleRepresentation
 open MeasureTheory ProbabilityTheory JointDoleansMoments
-open scoped NNReal BigOperators InnerProductSpace
+open scoped _root_.NNReal _root_.BigOperators _root_.InnerProductSpace
 theorem inner_eq_integral_mul {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     (f g : Lp ℝ 2 μ) : inner ℝ f g = ∫ ω, f ω * g ω ∂μ := by
   rw [L2.inner_def]
@@ -36,7 +39,8 @@ abbrev integral (T : ℝ≥0) := BSDEIntegralRange.integral (𝓕 := JointCylind
   (fun _ _ hij => hInd.indepFun hij) T
 
 theorem integral_mean_zero (T : ℝ≥0)
-    (f : BSDEIntegralRange.ChannelH2 (ι := ι) (𝓕 := JointCylinderGeneration.natural W hWm) (μ := μ) T) :
+    (f : BSDEIntegralRange.ChannelH2 (ι := ι) (𝓕 := JointCylinderGeneration.natural W hWm) (μ :=
+      μ) T) :
     ∫ ω, integral W hW hWm hInd T f ω ∂μ = 0 := by
   have hm : AEStronglyMeasurable[JointCylinderGeneration.natural W hWm 0]
       (Lp.const 2 μ (1 : ℝ) : Ω → ℝ) μ :=
@@ -58,7 +62,8 @@ theorem orthogonal_step (hWc : ∀ i ω, Continuous fun t => W i t ω)
     (s : ℕ → ℝ≥0) (hs : Monotone s) (v : ℕ → ι → ℝ) (N : ℕ) (hsN : s N = T) :
     ∫ ω, z ω * stepExp W s v N ω ∂μ = 0 := by
   obtain ⟨f,_,hf⟩ := JointStepRepresentation.step_mem_range W hW hWm hInd hWc T hs v N hsN.le
-  let f' : BSDEIntegralRange.ChannelH2 (ι := ι) (𝓕 := JointCylinderGeneration.natural W hWm) (μ := μ) T :=
+  let f' : BSDEIntegralRange.ChannelH2 (ι := ι) (𝓕 := JointCylinderGeneration.natural W hWm) (μ :=
+    μ) T :=
     WithLp.toLp 2 f
   have hf' : (fun ω => stepExp W s v N ω - 1) =ᵐ[μ] integral W hW hWm hInd T f' := hf
   have hmul : Integrable (fun ω => integral W hW hWm hInd T f' ω * z ω) μ :=
@@ -77,7 +82,7 @@ theorem centered_mem_range (hWc : ∀ i ω, Continuous fun t => W i t ω)
     (hFm : AEStronglyMeasurable[JointCylinderGeneration.natural W hWm T] F μ)
     (hF0 : ∫ ω, F ω ∂μ = 0) :
     F ∈ LinearMap.range (integral W hW hWm hInd T).toLinearMap := by
-  haveI : CompleteSpace ↥(LinearMap.range (integral W hW hWm hInd T).toLinearMap) :=
+  have : CompleteSpace ↥(LinearMap.range (integral W hW hWm hInd T).toLinearMap) :=
     ((integral W hW hWm hInd T).isometry.isClosedEmbedding.isClosed_range).completeSpace_coe
   obtain ⟨y,hy,z,hz,hFyz⟩ :=
     (LinearMap.range (integral W hW hWm hInd T).toLinearMap).exists_add_mem_mem_orthogonal F
@@ -125,7 +130,8 @@ theorem represented (hWc : ∀ i ω, Continuous fun t => W i t ω)
     filter_upwards [Lp.coeFn_sub F ξ,hξ] with ω hs hc
     rw [hs,Pi.sub_apply,hc]
   have hzero : ∫ ω, (F - ξ) ω ∂μ = 0 := by
-    rw [integral_congr_ae hsub,integral_sub ((Lp.memLp F).integrable one_le_two) (integrable_const c),
+    rw [integral_congr_ae hsub,integral_sub ((Lp.memLp F).integrable one_le_two)
+      (integrable_const c),
       integral_const,probReal_univ,one_smul]
     exact sub_self c
   have hmeas : F - ξ ∈ lpMeas ℝ ℝ (JointCylinderGeneration.natural W hWm T) 2 μ :=
@@ -139,3 +145,5 @@ theorem represented (hWc : ∀ i ω, Continuous fun t => W i t ω)
   abel
 
 end LinearStochastic.JointMartingaleRepresentation
+
+end

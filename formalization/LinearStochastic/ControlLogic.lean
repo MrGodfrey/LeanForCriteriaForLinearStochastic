@@ -2,7 +2,8 @@ module
 
 public import Mathlib
 
-@[expose] public section
+public section
+
 
 /-!
 Algebraic consequences of a linear terminal map.
@@ -22,21 +23,27 @@ variable {X U Y : Type*}
   [AddCommGroup U] [Module ℝ U]
   [NormedAddCommGroup Y] [NormedSpace ℝ Y]
 
+@[expose]
 def terminal (Φ : X →ₗ[ℝ] Y) (Ψ : U →ₗ[ℝ] Y) (x : X) (u : U) : Y :=
   Φ x + Ψ u
 
+@[expose]
 def Exact (Φ : X →ₗ[ℝ] Y) (Ψ : U →ₗ[ℝ] Y) : Prop :=
   ∀ x ξ, ∃ u, terminal Φ Ψ x u = ξ
 
+@[expose]
 def ExactNull (Φ : X →ₗ[ℝ] Y) (Ψ : U →ₗ[ℝ] Y) : Prop :=
   ∀ x, ∃ u, terminal Φ Ψ x u = 0
 
+@[expose]
 def ExactTerminal (Φ : X →ₗ[ℝ] Y) (Ψ : U →ₗ[ℝ] Y) : Prop :=
   ∀ ξ, ∃ x u, terminal Φ Ψ x u = ξ
 
+@[expose]
 def Approximate (Φ : X →ₗ[ℝ] Y) (Ψ : U →ₗ[ℝ] Y) : Prop :=
   ∀ x ξ ε, 0 < ε → ∃ u, ‖terminal Φ Ψ x u - ξ‖ ^ 2 < ε
 
+@[expose]
 def ApproximateNull (Φ : X →ₗ[ℝ] Y) (Ψ : U →ₗ[ℝ] Y) : Prop :=
   ∀ x ε, 0 < ε → ∃ u, ‖terminal Φ Ψ x u‖ ^ 2 < ε
 

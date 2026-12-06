@@ -5,7 +5,10 @@ public import LinearStochastic.GlobalObservationDuality
 public import LinearStochastic.UsualHilbertGlobalBSDE
 public import LinearStochastic.JointUsualRepresentation
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! Actual approximation on the Brownian usual filtration when the true flag
 vanishes. Both forward and backward solutions and scalar martingale representation
@@ -13,7 +16,7 @@ are actual arbitrary-horizon constructions. -/
 noncomputable section
 namespace LinearStochastic.UsualGlobalControllability
 open MeasureTheory ProbabilityTheory
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel HilbertLocalSolution ActualReachableDensity
 open JointCylinderGeneration
 
@@ -35,7 +38,8 @@ theorem reachable_dense (i₀ : ι) (T : ℝ≥0) (hT : 0 < T)
     (hflag : (ZeroObservationFlag.coefficients A B C D).flag (Module.finrank ℝ E) = ⊥) :
     letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (natural W hWm) μ :=
       fun i => JointNaturalForward.coordinateForward W hW hWm hInd i
-    letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+    letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
+      (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
       fun i => JointUsualIndependence.coordinateForward W hW hWm hInd hWc i
     Dense (relativeTerminals (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm) b hW hWm T A B C D :
       Set (lpMeas E ℝ (JointUsualNatural.usual (μ:=μ) W hWm T) 2 μ)) := by
@@ -60,12 +64,14 @@ whenever the true flag is zero, at every prescribed positive horizon. -/
 theorem approximation_from_initial (i₀ : ι) (T : ℝ≥0) (hT : 0 < T)
     (A : E →L[ℝ] E) (B : U →L[ℝ] E) (C : ι → E →L[ℝ] E) (D : ι → U →L[ℝ] E)
     (hflag : (ZeroObservationFlag.coefficients A B C D).flag (Module.finrank ℝ E) = ⊥)
-    (ξ : Ω → E) (hξ : StronglyMeasurable[JointUsualNatural.usual (μ:=μ) W hWm 0] ξ) (hξ2 : MemLp ξ 2 μ)
+    (ξ : Ω → E) (hξ : StronglyMeasurable[JointUsualNatural.usual (μ:=μ) W hWm 0] ξ)
+      (hξ2 : MemLp ξ 2 μ)
     (η : Lp E 2 μ) (hη : AEStronglyMeasurable[JointUsualNatural.usual (μ:=μ) W hWm T] η μ)
     (ε : ℝ) (hε : 0 < ε) :
     letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (natural W hWm) μ :=
       fun i => JointNaturalForward.coordinateForward W hW hWm hInd i
-    letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+    letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
+      (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
       fun i => JointUsualIndependence.coordinateForward W hW hWm hInd hWc i
     ∃ (u : Lp U 2 (spacetimeMeasure (JointUsualNatural.usual (μ:=μ) W hWm) μ T))
       (X : Lp E 2 (spacetimeMeasure (JointUsualNatural.usual (μ:=μ) W hWm) μ T)) (XT : Lp E 2 μ),
@@ -79,3 +85,5 @@ theorem approximation_from_initial (i₀ : ι) (T : ℝ≥0) (hT : 0 < T)
     (reachable_dense b c W hW hWm hInd hWc i₀ T hT A B C D hflag) ξ hξ hξ2 η hη ε hε
 
 end LinearStochastic.UsualGlobalControllability
+
+end

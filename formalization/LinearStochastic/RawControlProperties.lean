@@ -4,7 +4,10 @@ public import LinearStochastic.ProgressiveControlSection
 public import LinearStochastic.HilbertBrownianRealization
 public import LinearStochastic.ActualControlProperties
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! Equivalence of the section-based predicates and ordinary progressive
 finite-energy controls with genuine raw continuous S² solutions and the
@@ -12,7 +15,7 @@ paper's expected squared terminal error. -/
 noncomputable section
 namespace LinearStochastic.RawControlProperties
 open MeasureTheory ProbabilityTheory
-open scoped NNReal
+open scoped _root_.NNReal
 open CommonItoMultichannel ProgressiveControlSection SectionLinearDuality
 variable {Ω E U κ τ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
@@ -27,6 +30,7 @@ variable {Ω E U κ τ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} 
 /-- A raw solution attaining the expected squared terminal error bound. The
 ordinary progressive control need not itself be predictable; u is its proved
 representative and coefficient_ae identifies the actual raw integrands. -/
+@[expose]
 def Reach (v₀ : E) (η : Lp E 2 μ) (ε : ℝ) : Prop :=
   ∃ (v : ℝ≥0 → Ω → U) (R : ℝ≥0 → Ω → E)
     (u : Lp U 2 (spacetimeMeasure 𝓕 μ T)) (X : Lp E 2 (spacetimeMeasure 𝓕 μ T)),
@@ -34,11 +38,13 @@ def Reach (v₀ : E) (η : Lp E 2 μ) (ε : ℝ) : Prop :=
       (∫ ω, ‖R T ω-η ω‖^2 ∂μ) < ε
 
 /-- Ordinary-progressive, raw-solution approximate controllability. -/
+@[expose]
 def Approximate : Prop :=
   ∀ (v₀ : E) (η : Lp E 2 μ), AEStronglyMeasurable[𝓕 T] η μ →
     ∀ ε : ℝ, 0 < ε → Reach (𝓕:=𝓕) b hW hWm T A B C D v₀ η ε
 
 /-- Ordinary-progressive, raw-solution approximate null controllability. -/
+@[expose]
 def ApproximateNull : Prop :=
   ∀ (v₀ : E) (ε : ℝ), 0 < ε → Reach (𝓕:=𝓕) b hW hWm T A B C D v₀ 0 ε
 
@@ -54,7 +60,8 @@ theorem reach_iff (i₀ : ι) (v₀ : E) (η : Lp E 2 μ) (ε : ℝ) :
   · rintro ⟨v,R,u,X,q,herr⟩
     have hs := RawSolution.to_section b (fun i => (hW i).toIsPreBrownianReal) hWm T
       (fun _ => v₀) A B C D v R u X q
-    have h2 := CommonProcessSpace.eval_memLp_of_s2 q.progressive.stronglyAdapted T q.continuous q.squareSup le_rfl
+    have h2 := CommonProcessSpace.eval_memLp_of_s2 q.progressive.stronglyAdapted T q.continuous
+        q.squareSup le_rfl
     let XT := h2.toLp (R T)
     have ht : XT =ᵐ[μ] R T := h2.coeFn_toLp
     have he : ‖XT-η‖^2 = ∫ ω, ‖R T ω-η ω‖^2 ∂μ := by
@@ -80,7 +87,8 @@ omit [CompleteSpace U] in
 of AC coincide; neither direction restricts the allowable raw controls. -/
 theorem approximate_iff (i₀ : ι) :
     Approximate (𝓕:=𝓕) b hW hWm T A B C D ↔
-      ActualControlProperties.Approximate (𝓕:=𝓕) b (fun i => (hW i).toIsPreBrownianReal) hWm T A B C D := by
+      ActualControlProperties.Approximate (𝓕:=𝓕) b (fun i =>
+          (hW i).toIsPreBrownianReal) hWm T A B C D := by
   constructor
   · intro h v η hη ε hε
     exact (reach_iff b c hW hWm T A B C D i₀ v η ε).mp (h v η hη ε hε)
@@ -93,7 +101,8 @@ omit [CompleteSpace U] in
 ordinary progressive raw solution is admitted by the reverse implication. -/
 theorem approximateNull_iff (i₀ : ι) :
     ApproximateNull (𝓕:=𝓕) b hW hWm T A B C D ↔
-      ActualControlProperties.ApproximateNull (𝓕:=𝓕) b (fun i => (hW i).toIsPreBrownianReal) hWm T A B C D := by
+      ActualControlProperties.ApproximateNull (𝓕:=𝓕) b (fun i =>
+          (hW i).toIsPreBrownianReal) hWm T A B C D := by
   constructor
   · intro h v ε hε
     simpa only [sub_zero] using (reach_iff b c hW hWm T A B C D i₀ v 0 ε).mp (h v ε hε)
@@ -101,7 +110,8 @@ theorem approximateNull_iff (i₀ : ι) :
     apply (reach_iff b c hW hWm T A B C D i₀ v 0 ε).mpr
     simpa only [sub_zero] using h v ε hε
 
-omit hW hWm b c [Fintype κ] [Fintype τ] [Fintype ι] [CompleteSpace E] [CompleteSpace U] [𝓕.IsComplete μ] [IsProbabilityMeasure μ] [InnerProductSpace ℝ E] in
+omit hW hWm b c [Fintype κ] [Fintype τ] [Fintype ι] [CompleteSpace E] [CompleteSpace U]
+  [𝓕.IsComplete μ] [IsProbabilityMeasure μ] [InnerProductSpace ℝ E] in
 /-- The null-target error is precisely the paper's expected squared state norm. -/
 theorem null_error (R : ℝ≥0 → Ω → E) :
     (∫ ω, ‖R T ω-(0 : Lp E 2 μ) ω‖^2 ∂μ) = ∫ ω, ‖R T ω‖^2 ∂μ := by
@@ -110,3 +120,5 @@ theorem null_error (R : ℝ≥0 → Ω → E) :
   simp only [hω,Pi.zero_apply,sub_zero]
 
 end LinearStochastic.RawControlProperties
+
+end

@@ -6,17 +6,19 @@ public import LinearStochastic.UniformSwitchingFamily
 public import LinearStochastic.ActualControlProperties
 public import LinearStochastic.SectionSolutionLinearity
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Actual exact null control on every short horizon, with one genuinely
 coefficient-dependent polynomial cost and arbitrary original F0 L² initial
 variables. All control and state witnesses are constructed from the SDE. -/
-set_option maxHeartbeats 2000000
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.SwitchingNullLinear
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel LinearDuality SectionLinearDuality
 open FeedbackIntervalRestart SwitchingFeedbackFamily SwitchingTimeMesh SwitchingDynamics
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -43,7 +45,8 @@ theorem exists_good (T : ℝ≥0) (hT : 0 < T) (hT1 : T ≤ 1)
         (fun i => (D i).toEuclideanLin.toContinuousLinearMap)
         (fun j => (f.U j*(f.P j)⁻¹).toEuclideanLin.toContinuousLinearMap) x u X ∧
       ‖u‖^2 ≤ ((8/7:ℝ)*f.M^2*f.L^(2*f.p-1)/(T:ℝ)^(4*f.p-2))*‖x‖^2 := by
-  let η : Initial (μ:=μ) (𝓕:=𝓕) (n:=n) (time T 0) := ⟨fun _ => x,stronglyMeasurable_const,memLp_const x⟩
+  let η : Initial (μ:=μ) (𝓕:=𝓕) (n:=n) (time T 0) :=
+    ⟨fun _ => x,stronglyMeasurable_const,memLp_const x⟩
   obtain ⟨q⟩ := SwitchingDynamics.exists_run hW hWm T A B C D f η i₀ hpair hchannels hT hT1
   obtain ⟨g⟩ := SwitchingState.exists_state hW hWm T A B C D f η q i₀
   refine ⟨SwitchingControl.total hW hWm T A B C D f η q i₀,g.X,⟨?_,?_⟩,?_⟩
@@ -87,3 +90,5 @@ theorem continuous_linear_null_map (T : ℝ≥0) (hT : 0 < T) (hT1 : T ≤ 1)
   exact ⟨F.toContinuousLinearMap,fun x => ⟨⟨X x,hgood x⟩,hbound x⟩⟩
 
 end LinearStochastic.SwitchingNullLinear
+
+end

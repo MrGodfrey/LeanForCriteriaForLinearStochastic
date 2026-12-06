@@ -2,7 +2,10 @@ module
 
 public import LinearStochastic.LpFiniteTensor
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! Naturality of the actual constructed vector Itô integral. All process
 equalities below are explicitly fixed-time almost-everywhere equalities;
@@ -10,7 +13,7 @@ there is no assertion that raw chosen representatives are jointly measurable. -/
 noncomputable section
 namespace LinearStochastic.VectorItoNaturality
 open MeasureTheory ProbabilityTheory
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel ItoExpectedProduct VectorItoProduct LpFiniteTensor
 
 variable {Ω E κ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -22,7 +25,7 @@ variable {Ω E κ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsPr
 
 /-- The actual vector L² Itô integral: a finite tensor lift of each previously
 constructed scalar Itô continuous linear map, summed over noise channels. -/
-def vectorLp (T t : ℝ≥0) (φ : ι → Lp E 2 (spacetimeMeasure 𝓕 μ T)) : Lp E 2 μ :=
+@[expose] def vectorLp (T t : ℝ≥0) (φ : ι → Lp E 2 (spacetimeMeasure 𝓕 μ T)) : Lp E 2 μ :=
   ∑ i, lift (mΛ := 𝓕.predictable) (spacetimeMeasure 𝓕 μ T) μ b
     (CommonItoProcessGeneral.itoProcessCLM (hW i) T t (hWm i)).toLinearMap (φ i)
 
@@ -38,7 +41,9 @@ theorem vectorLp_comp (T t : ℝ≥0) (L : E →L[ℝ] E)
     (φ : ι → Lp E 2 (spacetimeMeasure 𝓕 μ T)) :
     vectorLp b hW hWm T t (fun i => L.compLp (φ i)) =
       L.compLp (vectorLp b hW hWm T t φ) := by
-  change (∑ i, lift (mΛ := 𝓕.predictable) _ _ b _ (L.compLpₗ 2 _ (φ i))) = L.compLpₗ 2 μ (∑ i, lift (mΛ := 𝓕.predictable) _ _ b _ (φ i))
+  change (∑ i, lift (mΛ :=
+    𝓕.predictable) _ _ b _ (L.compLpₗ 2 _ (φ i))) = L.compLpₗ 2 μ (∑ i, lift (mΛ :=
+      𝓕.predictable) _ _ b _ (φ i))
   rw [map_sum]
   apply Finset.sum_congr rfl
   intro i _
@@ -92,5 +97,6 @@ theorem vectorProcess_comp_ae (T t : ℝ≥0) (L : E →L[ℝ] E)
     vectorProcess_ae_vectorLp b hW hWm T t φ] with ω hl hL hr
   rw [hl,hL,hr]
 
-#print axioms vectorProcess_comp_ae
 end LinearStochastic.VectorItoNaturality
+
+end

@@ -4,14 +4,17 @@ public import LinearStochastic.RawControlProperties
 public import LinearStochastic.BrownianControlClassification
 public import LinearStochastic.MatrixApproximateClassification
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! The paper's ordinary progressive-control, raw continuous-S²-solution
 AC and ANC are exactly the algebraic terminal flag test. -/
 noncomputable section
 namespace LinearStochastic.RawBrownianClassification
 open MeasureTheory ProbabilityTheory
-open scoped NNReal
+open scoped _root_.NNReal
 variable {Ω E U κ τ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
   [IsProbabilityMeasure μ] [μ.IsComplete]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E] [FiniteDimensional ℝ E]
@@ -25,11 +28,13 @@ include c in
 progressive controls and original raw continuous S² solutions. -/
 theorem classification (i₀ : ι) (T : ℝ≥0) (hT : 0 < T)
     (A : E →L[ℝ] E) (B : U →L[ℝ] E) (C : ι → E →L[ℝ] E) (D : ι → U →L[ℝ] E) :
-    letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+    letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
+      (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
       JointUsualBrownianGlobal.coordinateForward hW hWm hInd
     (RawControlProperties.Approximate (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm) b hW hWm T A B C D ↔
       (ZeroObservationFlag.coefficients A B C D).flag (Module.finrank ℝ E) = ⊥) ∧
-    (RawControlProperties.ApproximateNull (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm) b hW hWm T A B C D ↔
+    (RawControlProperties.ApproximateNull (𝓕:=JointUsualNatural.usual
+        (μ:=μ) W hWm) b hW hWm T A B C D ↔
       (ZeroObservationFlag.coefficients A B C D).flag (Module.finrank ℝ E) = ⊥) := by
   letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     JointUsualBrownianGlobal.coordinateForward hW hWm hInd
@@ -44,23 +49,30 @@ theorem matrix_classification {n r m : ℕ} {W : Fin m → ℝ≥0 → Ω → �
     (hInd : iIndepFun (fun i ω t => W i t ω) μ) (hm : 0 < m) (T : ℝ≥0) (hT : 0 < T)
     (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin r) ℝ)
     (C : Fin m → Matrix (Fin n) (Fin n) ℝ) (D : Fin m → Matrix (Fin n) (Fin r) ℝ) :
-    letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+    letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
+      (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
       JointUsualBrownianGlobal.coordinateForward hW hWm hInd
     (RawControlProperties.Approximate (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm)
       (EuclideanSpace.basisFun (Fin n) ℝ) hW hWm T (ZeroObservationMatrices.matrixMap A)
       (ZeroObservationMatrices.matrixMap B) (fun i => ZeroObservationMatrices.matrixMap (C i))
-      (fun i => ZeroObservationMatrices.matrixMap (D i)) ↔ (AdjointCoefficients.fromMatrices A B C D).flag n = ⊥) ∧
+      (fun i => ZeroObservationMatrices.matrixMap (D i)) ↔
+        (AdjointCoefficients.fromMatrices A B C D).flag n = ⊥) ∧
     (RawControlProperties.ApproximateNull (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm)
       (EuclideanSpace.basisFun (Fin n) ℝ) hW hWm T (ZeroObservationMatrices.matrixMap A)
       (ZeroObservationMatrices.matrixMap B) (fun i => ZeroObservationMatrices.matrixMap (C i))
-      (fun i => ZeroObservationMatrices.matrixMap (D i)) ↔ (AdjointCoefficients.fromMatrices A B C D).flag n = ⊥) := by
+      (fun i => ZeroObservationMatrices.matrixMap (D i)) ↔
+        (AdjointCoefficients.fromMatrices A B C D).flag n = ⊥) := by
   letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     JointUsualBrownianGlobal.coordinateForward hW hWm hInd
   have h := classification (EuclideanSpace.basisFun (Fin n) ℝ) (EuclideanSpace.basisFun (Fin r) ℝ)
-    hW hWm hInd ⟨0,hm⟩ T hT (ZeroObservationMatrices.matrixMap A) (ZeroObservationMatrices.matrixMap B)
-      (fun i => ZeroObservationMatrices.matrixMap (C i)) (fun i => ZeroObservationMatrices.matrixMap (D i))
+    hW hWm hInd ⟨0,hm⟩ T hT (ZeroObservationMatrices.matrixMap A)
+      (ZeroObservationMatrices.matrixMap B)
+      (fun i => ZeroObservationMatrices.matrixMap (C i))
+        (fun i => ZeroObservationMatrices.matrixMap (D i))
   simp only [finrank_euclideanSpace_fin] at h
   exact ⟨h.1.trans (ZeroObservationMatrices.matrix_flag_bot_iff A B C D n).symm,
     h.2.trans (ZeroObservationMatrices.matrix_flag_bot_iff A B C D n).symm⟩
 
 end LinearStochastic.RawBrownianClassification
+
+end

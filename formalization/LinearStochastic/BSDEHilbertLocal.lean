@@ -2,16 +2,18 @@ module
 
 public import LinearStochastic.BSDEHilbertCoordinates
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Genuine local Hilbert-valued adjoint BSDE solutions. The sole probabilistic
 existence premise left visible is representation in the actual Itô range. -/
-set_option maxHeartbeats 1000000
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.BSDEHilbertLocal
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel CommonVectorPicard LpOrthonormalCoordinates HilbertLocalSolution
 open BSDEMatrixPicard BSDEIntegralRange BSDEProcessLift BSDEHilbertCoordinates
 open CoordinateIntegralReconstruction CoordinateSectionSolution SectionLinearDuality
@@ -55,7 +57,8 @@ theorem exists_section_backward (i₀ : ι) (T : ℝ≥0) (A : E →L[ℝ] E) (C
   have hz (j : κ) : diffusionStep hW hWm hpair hchannels T (ηc j) (f j) = Q.2 j :=
     congrArg (fun q : PairH2 (κ:=κ) (ι:=ι) (𝓕:=𝓕) (μ:=μ) T => q.2 j) hQ
   have hrep (j : κ) : Q.1 j =ᵐ[spacetimeMeasure 𝓕 μ T]
-      Function.uncurry (CommonPicardRealization.realization hWm i₀ T (ξc j) (-f j) (fun i => φ i j)) := by
+      Function.uncurry (CommonPicardRealization.realization hWm i₀ T (ξc j) (-f j) (fun i => φ i j))
+        := by
     have hr := hclass j
     change Q.1 j =ᵐ[spacetimeMeasure 𝓕 μ T]
       Function.uncurry (CommonPicardRealization.realization hWm i₀ T (ξc j) (-f j)
@@ -101,5 +104,6 @@ theorem exists_section_backward (i₀ : ι) (T : ℝ≥0) (A : E →L[ℝ] E) (C
   · exact ⟨hs.sections,ht.symm.trans hs.terminal⟩
   · exact ⟨{ hr with terminal := ht.symm.trans hr.terminal }⟩
 
-#print axioms exists_section_backward
 end LinearStochastic.BSDEHilbertLocal
+
+end

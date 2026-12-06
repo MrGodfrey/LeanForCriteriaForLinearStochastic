@@ -4,17 +4,20 @@ public import LinearStochastic.CommonH2Extension
 public import LinearStochastic.LpOrthonormalCoordinates
 public import LinearStochastic.VectorHorizonRestriction
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Finite-dimensional Hilbert zero extension with the true Hilbert L² norm,
 obtained by actual orthonormal coordinate reconstruction and Parseval. -/
-set_option autoImplicit false
-set_option maxHeartbeats 1000000
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.VectorH2Extension
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal ENNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.ENNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoL2 CommonItoCLM CommonVectorPicard CommonItoMultichannel
 open LpOrthonormalCoordinates VectorItoProduct
 section Lift
@@ -26,17 +29,21 @@ theorem norm_sq_coordinates (f : Lp E 2 ν) : ‖f‖^2 = ∑ k, ‖coordinate b
   simpa only [real_inner_self_eq_norm_sq] using (coordinate_inner_sum b f f).symm
 
 /-- The actual finite orthonormal tensor lift of a scalar linear map. -/
+@[expose]
 def liftLinear (L : Lp ℝ 2 ν →ₗ[ℝ] Lp ℝ 2 ν') : Lp E 2 ν →ₗ[ℝ] Lp E 2 ν' where
   toFun f := assemble b (fun k ↦ L (coordinate b k f))
   map_add' f g := by
-    simp only [assemble,coordinate,←ContinuousLinearMap.compLpₗ_apply,map_add,Finset.sum_add_distrib]
+    simp only [assemble,coordinate,←ContinuousLinearMap.compLpₗ_apply,map_add,
+        Finset.sum_add_distrib]
   map_smul' c f := by
-    simp only [assemble,coordinate,←ContinuousLinearMap.compLpₗ_apply,map_smul,Finset.smul_sum,RingHom.id_apply]
+    simp only [assemble,coordinate,←ContinuousLinearMap.compLpₗ_apply,map_smul,Finset.smul_sum,
+        RingHom.id_apply]
 
 theorem coordinate_lift (L : Lp ℝ 2 ν →ₗ[ℝ] Lp ℝ 2 ν') (f : Lp E 2 ν) (k : κ) :
     coordinate b k (liftLinear b L f) = L (coordinate b k f) := coordinate_assemble b _ k
 
 /-- Isometry is preserved in the true Hilbert norm, not the coordinate maximum. -/
+@[expose]
 def liftIsometry (L : Lp ℝ 2 ν →ₗᵢ[ℝ] Lp ℝ 2 ν') : Lp E 2 ν →ₗᵢ[ℝ] Lp E 2 ν' where
   toLinearMap := liftLinear b L.toLinearMap
   norm_map' f := by
@@ -63,29 +70,30 @@ variable {Ω E κ : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProba
   [CommonItoIsometry.ForwardIndependent W 𝓕 μ] (hWm : ∀ t, Measurable (W t))
 
 /-- Actual vector zero extension of a restarted control to a containing horizon. -/
-def extendShift (a δ T : ℝ≥0) (h : a+δ ≤ T) :
+@[expose] def extendShift (a δ T : ℝ≥0) (h : a + δ ≤ T) :
     Lp E 2 (spacetimeMeasure (CommonTimeShift.filtration 𝓕 a) μ δ) →ₗᵢ[ℝ]
       Lp E 2 (spacetimeMeasure 𝓕 μ T) := liftIsometry b (CommonH2Extension.extendShift hWm a δ T h)
 
-theorem extendShift_norm (a δ T : ℝ≥0) (h : a+δ ≤ T)
+theorem extendShift_norm (a δ T : ℝ≥0) (h : a + δ ≤ T)
     (g : Lp E 2 (spacetimeMeasure (CommonTimeShift.filtration 𝓕 a) μ δ)) :
     ‖extendShift b hWm a δ T h g‖ = ‖g‖ := (extendShift b hWm a δ T h).norm_map g
 
-theorem coordinate_extendShift (a δ T : ℝ≥0) (h : a+δ ≤ T)
+theorem coordinate_extendShift (a δ T : ℝ≥0) (h : a + δ ≤ T)
     (g : Lp E 2 (spacetimeMeasure (CommonTimeShift.filtration 𝓕 a) μ δ)) (k : κ) :
     coordinate b k (extendShift b hWm a δ T h g) =
-      CommonH2Extension.extendShift hWm a δ T h (coordinate b k g) := coordinate_assemble (mΛ:=𝓕.predictable) b _ k
+      CommonH2Extension.extendShift hWm a δ T h (coordinate b k g) :=
+        coordinate_assemble (mΛ:=𝓕.predictable) b _ k
 
 /-- The actual vector translation map is obtained from the same scalar
 translation, and is a continuous contraction. -/
-def shift (a δ T : ℝ≥0) (h : a+δ ≤ T) :
+@[expose] def shift (a δ T : ℝ≥0) (h : a + δ ≤ T) :
     Lp E 2 (spacetimeMeasure 𝓕 μ T) →L[ℝ]
       Lp E 2 (spacetimeMeasure (CommonTimeShift.filtration 𝓕 a) μ δ) :=
   (liftLinear b (CommonShiftH2.shiftCLM a δ T h).toLinearMap).mkContinuous 1 (fun f ↦ by
     simpa only [one_mul] using lift_norm_le b (CommonShiftH2.shiftCLM a δ T h)
       (CommonShiftH2.shift_norm a δ T h) f)
 
-theorem shift_extendShift (a δ T : ℝ≥0) (h : a+δ ≤ T)
+theorem shift_extendShift (a δ T : ℝ≥0) (h : a + δ ≤ T)
     (g : Lp E 2 (spacetimeMeasure (CommonTimeShift.filtration 𝓕 a) μ δ)) :
     shift b a δ T h (extendShift b hWm a δ T h g) = g := by
   have he : (fun k ↦ CommonShiftH2.shiftCLM a δ T h
@@ -94,10 +102,11 @@ theorem shift_extendShift (a δ T : ℝ≥0) (h : a+δ ≤ T)
     rw [coordinate_extendShift]
     exact CommonH2Extension.shift_extendShift hWm a δ T h _
   change assemble (mΛ:=(CommonTimeShift.filtration 𝓕 a).predictable) b _ = g
-  exact (congrArg (assemble (mΛ:=(CommonTimeShift.filtration 𝓕 a).predictable) b) he).trans (assemble_coordinates (mΛ:=(CommonTimeShift.filtration 𝓕 a).predictable) b g)
+  exact (congrArg (assemble (mΛ:=(CommonTimeShift.filtration 𝓕 a).predictable) b) he).trans
+      (assemble_coordinates (mΛ:=(CommonTimeShift.filtration 𝓕 a).predictable) b g)
 
 /-- The vector translation is represented by the actual deterministic shift. -/
-theorem shift_ae (a δ T : ℝ≥0) (h : a+δ ≤ T)
+theorem shift_ae (a δ T : ℝ≥0) (h : a + δ ≤ T)
     (f : Lp E 2 (spacetimeMeasure 𝓕 μ T)) :
     (shift b a δ T h f : ℝ≥0 × Ω → E) =ᵐ[(timeMeasure_T δ).prod μ]
       fun z ↦ f (a+z.1,z.2) := by
@@ -106,21 +115,24 @@ theorem shift_ae (a δ T : ℝ≥0) (h : a+δ ≤ T)
     rw [ae_all_iff]
     intro k
     have hc : (coordinate b k f : ℝ≥0 × Ω → ℝ) =ᵐ[(timeMeasure_T T).prod μ]
-        fun z ↦ inner ℝ (b k) (f z) := ae_of_ae_trim 𝓕.predictable_le_prod (coordinate_ae b k f)
-    exact (CommonShiftH2.shift_ae a δ T h (coordinate b k f)).trans (CommonShiftH2.pull_ae a δ T h hc)
+        fun z ↦ inner ℝ (b k) (f z) := ae_of_ae_trim (predictable_le_prod 𝓕) (coordinate_ae b k f)
+    exact (CommonShiftH2.shift_ae a δ T h (coordinate b k f)).trans
+        (CommonShiftH2.pull_ae a δ T h hc)
   have ha : (shift b a δ T h f : ℝ≥0 × Ω → E) =ᵐ[(timeMeasure_T δ).prod μ]
       fun z ↦ ∑ k, (CommonShiftH2.shiftCLM a δ T h (coordinate b k f)) z • b k :=
-    ae_of_ae_trim (CommonTimeShift.filtration 𝓕 a).predictable_le_prod (assemble_ae (mΛ:=(CommonTimeShift.filtration 𝓕 a).predictable) b _)
+    ae_of_ae_trim (predictable_le_prod (CommonTimeShift.filtration 𝓕 a)) (assemble_ae
+        (mΛ:=(CommonTimeShift.filtration 𝓕 a).predictable) b _)
   filter_upwards [ha,hk] with z ha hk
   rw [ha]
   simpa only [hk] using b.sum_repr' (f (a+z.1,z.2))
 
 /-- An almost-everywhere property on the local interval pulls back to its
 actual window in any containing global horizon. -/
-theorem window_ae (a δ T : ℝ≥0) (h : a+δ ≤ T) (p : ℝ≥0 × Ω → Prop)
+theorem window_ae (a δ T : ℝ≥0) (h : a + δ ≤ T) (p : ℝ≥0 × Ω → Prop)
     (hp : ∀ᵐ z ∂(timeMeasure_T δ).prod μ, p z) :
     ∀ᵐ z ∂(timeMeasure_T T).prod μ, a < z.1 ∧ z.1 ≤ a+δ → p (z.1-a,z.2) := by
-  have hs := ((CommonH2Paste.sub_interval a δ).prod (MeasurePreserving.id μ)).quasiMeasurePreserving.ae hp
+  have hs := ((CommonH2Paste.sub_interval a δ).prod (MeasurePreserving.id
+      μ)).quasiMeasurePreserving.ae hp
   have hm : (timeMeasure.restrict (Ioc a (a+δ))).prod μ =
       ((timeMeasure_T T).prod μ).restrict {z | a < z.1 ∧ z.1 ≤ a+δ} := by
     have hh := Measure.restrict_prod_eq_prod_univ (μ:=timeMeasure_T T) (ν:=μ) (Ioc a (a+δ))
@@ -128,7 +140,8 @@ theorem window_ae (a δ T : ℝ≥0) (h : a+δ ≤ T) (p : ℝ≥0 × Ω → Pro
     rw [hset] at hh
     rw [←hh]
     congr 1
-    change timeMeasure.restrict (Ioc a (a+δ)) = (timeMeasure.restrict (Ioc 0 T)).restrict (Ioc a (a+δ))
+    change timeMeasure.restrict (Ioc a (a+δ)) =
+      (timeMeasure.restrict (Ioc 0 T)).restrict (Ioc a (a+δ))
     rw [Measure.restrict_restrict measurableSet_Ioc]
     congr 1
     have hsub : Ioc a (a+δ) ⊆ Ioc (0:ℝ≥0) T := fun t ht ↦ ⟨lt_of_le_of_lt zero_le ht.1,ht.2.trans h⟩
@@ -138,7 +151,7 @@ theorem window_ae (a δ T : ℝ≥0) (h : a+δ ≤ T) (p : ℝ≥0 × Ω → Pro
 
 /-- The actual vector representative is exactly the input translated onto its
 window, with zero on both complementary time pieces. -/
-theorem extendShift_ae (a δ T : ℝ≥0) (h : a+δ ≤ T)
+theorem extendShift_ae (a δ T : ℝ≥0) (h : a + δ ≤ T)
     (g : Lp E 2 (spacetimeMeasure (CommonTimeShift.filtration 𝓕 a) μ δ)) :
     (extendShift b hWm a δ T h g : ℝ≥0 × Ω → E) =ᵐ[(timeMeasure_T T).prod μ]
       fun z ↦ if a < z.1 ∧ z.1 ≤ a+δ then g (z.1-a,z.2) else 0 := by
@@ -149,7 +162,7 @@ theorem extendShift_ae (a δ T : ℝ≥0) (h : a+δ ≤ T)
     intro k
     have hc : (coordinate b k g : ℝ≥0 × Ω → ℝ) =ᵐ[(timeMeasure_T δ).prod μ]
         fun z ↦ inner ℝ (b k) (g z) :=
-      ae_of_ae_trim (CommonTimeShift.filtration 𝓕 a).predictable_le_prod (coordinate_ae b k g)
+      ae_of_ae_trim (predictable_le_prod (CommonTimeShift.filtration 𝓕 a)) (coordinate_ae b k g)
     have hw := window_ae a δ T h (fun z ↦ coordinate b k g z = inner ℝ (b k) (g z)) hc
     filter_upwards [CommonH2Extension.extendShift_ae hWm a δ T h (coordinate b k g),hw] with z he hw
     rw [he]
@@ -158,29 +171,34 @@ theorem extendShift_ae (a δ T : ℝ≥0) (h : a+δ ≤ T)
     · rfl
   have ha : (extendShift b hWm a δ T h g : ℝ≥0 × Ω → E) =ᵐ[(timeMeasure_T T).prod μ]
       fun z ↦ ∑ k, CommonH2Extension.extendShift hWm a δ T h (coordinate b k g) z • b k :=
-    ae_of_ae_trim 𝓕.predictable_le_prod (assemble_ae (mΛ:=𝓕.predictable) b _)
+    ae_of_ae_trim (predictable_le_prod 𝓕) (assemble_ae (mΛ:=𝓕.predictable) b _)
   filter_upwards [ha,hk] with z ha hk
   rw [ha]
   by_cases ht : a < z.1 ∧ z.1 ≤ a+δ
-  · simp only [hk,if_pos ht]
+  · simp only [hk,ite_eq_left ht]
     exact b.sum_repr' _
-  · simp only [hk,if_neg ht,zero_smul,Finset.sum_const_zero]
+  · simp only [hk,ite_eq_right ht,zero_smul,Finset.sum_const_zero]
 
 /-- Every vector prefix before the window is exactly zero. -/
-theorem restriction_extendShift_zero (a δ T t : ℝ≥0) (h : a+δ ≤ T) (ht : t ≤ a)
+theorem restriction_extendShift_zero (a δ T t : ℝ≥0) (h : a + δ ≤ T) (ht : t ≤ a)
     (g : Lp E 2 (spacetimeMeasure (CommonTimeShift.filtration 𝓕 a) μ δ)) :
     VectorHorizonRestriction.restrict (ht.trans ((le_add_right le_rfl).trans h))
       (extendShift b hWm a δ T h g) = 0 := by
   apply Lp.ext
-  apply (Lp.stronglyMeasurable _).ae_eq_trim_of_stronglyMeasurable 𝓕.predictable_le_prod (Lp.stronglyMeasurable _)
+  apply (Lp.stronglyMeasurable _).ae_eq_trim_of_stronglyMeasurable (predictable_le_prod 𝓕)
+      (Lp.stronglyMeasurable _)
   have hm : (timeMeasure_T t).prod μ ≤ (timeMeasure_T T).prod μ :=
-    Measure.prod_mono (Measure.restrict_mono (Ioc_subset_Ioc_right (ht.trans ((le_add_right le_rfl).trans h))) le_rfl) le_rfl
+    Measure.prod_mono (Measure.restrict_mono (Ioc_subset_Ioc_right (ht.trans
+        ((le_add_right le_rfl).trans h))) le_rfl) le_rfl
   have hs : ∀ᵐ s ∂timeMeasure_T t, s ≤ t := by
     filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hs using hs.2
-  filter_upwards [ae_of_ae_trim 𝓕.predictable_le_prod (VectorHorizonRestriction.restrict_ae (ht.trans ((le_add_right le_rfl).trans h)) (extendShift b hWm a δ T h g)),
+  filter_upwards [ae_of_ae_trim (predictable_le_prod 𝓕) (VectorHorizonRestriction.restrict_ae
+      (ht.trans ((le_add_right le_rfl).trans h)) (extendShift b hWm a δ T h g)),
     (extendShift_ae b hWm a δ T h g).filter_mono (ae_mono hm),
-    ae_of_ae_trim 𝓕.predictable_le_prod (Lp.coeFn_zero E 2 (spacetimeMeasure 𝓕 μ t)),
+    ae_of_ae_trim (predictable_le_prod 𝓕) (Lp.coeFn_zero E 2 (spacetimeMeasure 𝓕 μ t)),
     Measure.quasiMeasurePreserving_fst.ae hs] with z hr he hz hs
   rw [hr,he,hz]
-  exact if_neg (fun hh ↦ (not_lt_of_ge (hs.trans ht)) hh.1)
+  exact ite_eq_right (fun hh ↦ (not_lt_of_ge (hs.trans ht)) hh.1)
 end LinearStochastic.VectorH2Extension
+
+end

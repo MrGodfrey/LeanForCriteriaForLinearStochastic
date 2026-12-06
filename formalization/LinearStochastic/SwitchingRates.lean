@@ -2,7 +2,8 @@ module
 
 public import LinearStochastic.Switching
 
-@[expose] public section
+public section
+
 
 /-! The manuscript's concrete dyadic time mesh and quadratic-rate schedule
 satisfy the scalar bounds needed for the actual switching construction. -/
@@ -10,9 +11,10 @@ noncomputable section
 namespace LinearStochastic.SwitchingRates
 open Switching
 
+@[expose]
 def rate (L T : ℝ) (j : ℕ) : ℝ := L * ((2:ℝ)^j / T)^2
 
-def length (T : ℝ) (j : ℕ) : ℝ := T * (1/2:ℝ)^(j+1)
+@[expose] def length (T : ℝ) (j : ℕ) : ℝ := T * (1/2:ℝ)^(j+1)
 
 theorem rate_formula (L T : ℝ) (j : ℕ) : rate L T j = L / T^2 * (4:ℝ)^j := by
   rw [rate,div_pow,←pow_mul,pow_mul' (2:ℝ) j 2]
@@ -41,8 +43,8 @@ theorem rate_length (L T : ℝ) (hT : T ≠ 0) (j : ℕ) :
   nlinarith [congrArg (fun x : ℝ => L*x) hp]
 
 theorem contraction_factor (L T M : ℝ) (p : ℕ) (hM : 0 ≤ M) (hL : 1 ≤ L)
-    (hLp : 4*(p:ℝ) ≤ L)
-    (hsmall : (4:ℝ)^(2*p)*M*L^p*Real.exp (-L/2) ≤ 1/2)
+    (hLp : 4 * (p : ℝ) ≤ L)
+    (hsmall : (4 : ℝ) ^ (2 * p) * M * L ^ p * Real.exp (-L / 2) ≤ 1 / 2)
     (hT : 0 < T) (hT1 : T ≤ 1) (j : ℕ) :
     (4:ℝ)^(2*p)*M*(rate L T j)^p*Real.exp (-rate L T j * length T j) ≤ 1/2 := by
   have hx := dyadic_ratio_ge_one T hT hT1 j
@@ -62,3 +64,5 @@ theorem contraction_factor (L T M : ℝ) (p : ℕ) (hM : 0 ≤ M) (hL : 1 ≤ L)
     _ ≤ 1/2 := hsmall
 
 end LinearStochastic.SwitchingRates
+
+end

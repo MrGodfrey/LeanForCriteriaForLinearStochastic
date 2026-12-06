@@ -3,14 +3,20 @@ module
 public import LinearStochastic.BSDETerminal
 public import LinearStochastic.VectorItoProduct
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Genuine deterministic constants in the predictable H² space, with exact
 norm and coefficient action. These will provide normalized terminal spikes. -/
 noncomputable section
 namespace LinearStochastic.PredictableConstant
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel
 variable {Ω E F : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {𝓕 : Filtration ℝ≥0 mΩ}
@@ -18,10 +24,11 @@ variable {Ω E F : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbab
   [NormedAddCommGroup F] [InnerProductSpace ℝ F]
 
 instance finite_spacetime (T : ℝ≥0) : IsFiniteMeasure (spacetimeMeasure 𝓕 μ T) := by
-  change IsFiniteMeasure (((CommonItoCLM.timeMeasure_T T).prod μ).trim 𝓕.predictable_le_prod)
+  change IsFiniteMeasure (((CommonItoCLM.timeMeasure_T T).prod μ).trim (predictable_le_prod 𝓕))
   infer_instance
 
 /-- Literal constant, in the actual predictable trim measure. -/
+@[expose]
 def constant (T : ℝ≥0) (v : E) : Lp E 2 (spacetimeMeasure 𝓕 μ T) :=
   (memLp_const v).toLp (fun _ : ℝ≥0 × Ω ↦ v)
 
@@ -37,7 +44,7 @@ theorem constant_norm_sq (T : ℝ≥0) (v : E) :
     (fun z hz ↦ by rw [hz]))]
   rw [integral_const,real_inner_self_eq_norm_sq,smul_eq_mul]
   congr 1
-  change (((CommonItoCLM.timeMeasure_T T).prod μ).trim 𝓕.predictable_le_prod).real univ = _
+  change (((CommonItoCLM.timeMeasure_T T).prod μ).trim (predictable_le_prod 𝓕)).real univ = _
   rw [Measure.real,trim_measurableSet_eq _ MeasurableSet.univ]
   rw [←univ_prod_univ,Measure.prod_prod,measure_univ (μ:=μ),mul_one]
   exact BSDETerminal.time_mass T
@@ -54,7 +61,8 @@ theorem constant_add (T : ℝ≥0) (u v : E) :
     constant (𝓕:=𝓕) (μ:=μ) T (u+v) = constant (𝓕:=𝓕) (μ:=μ) T u+constant (𝓕:=𝓕) (μ:=μ) T v := by
   apply Lp.ext
   filter_upwards [constant_ae (𝓕:=𝓕) (μ:=μ) T (u+v),constant_ae (𝓕:=𝓕) (μ:=μ) T u,
-    constant_ae (𝓕:=𝓕) (μ:=μ) T v,Lp.coeFn_add (constant (𝓕:=𝓕) (μ:=μ) T u) (constant (𝓕:=𝓕) (μ:=μ) T v)]
+    constant_ae (𝓕:=𝓕) (μ:=μ) T v,Lp.coeFn_add (constant (𝓕:=𝓕) (μ:=μ) T u)
+      (constant (𝓕:=𝓕) (μ:=μ) T v)]
     with z huv hu hv ha
   rw [huv,ha,Pi.add_apply,hu,hv]
 
@@ -70,7 +78,7 @@ theorem constant_smul (T : ℝ≥0) (r : ℝ) (v : E) :
     Lp.coeFn_smul r (constant (𝓕:=𝓕) (μ:=μ) T v)] with z hrv hv hs
   rw [hrv,hs,Pi.smul_apply,hv]
 
-def constantLinear (T : ℝ≥0) : E →ₗ[ℝ] Lp E 2 (spacetimeMeasure 𝓕 μ T) where
+@[expose] def constantLinear (T : ℝ≥0) : E →ₗ[ℝ] Lp E 2 (spacetimeMeasure 𝓕 μ T) where
   toFun := constant (𝓕:=𝓕) (μ:=μ) T
   map_add' := constant_add T
   map_smul' r v := by simpa only [RingHom.id_apply] using constant_smul (𝓕:=𝓕) (μ:=μ) T r v
@@ -84,3 +92,5 @@ theorem normalized_norm_sq (T : ℝ≥0) (hT : 0 < T) (v : E) :
   rw [←mul_assoc,mul_inv_cancel₀ ht,one_mul]
 
 end LinearStochastic.PredictableConstant
+
+end

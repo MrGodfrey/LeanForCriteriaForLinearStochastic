@@ -3,26 +3,30 @@ module
 public import LinearStochastic.KnownTargetControl
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.Set
 
 /-! The final-interval exponential control acts pointwise on an earlier-known
 random target and has the exact intended terminal convolution. -/
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.KnownTargetGramian
 open MeasureTheory Set
-open scoped NNReal
+open scoped _root_.NNReal
 open DeterministicGramianControl
 variable {Ω E U : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
   [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U] [FiniteDimensional ℝ E]
   (A : E →L[ℝ] E) (B : U →L[ℝ] E) (a T : ℝ≥0) (ha : a < T)
-  (hK : ∀ v : E, (∀ k : ℕ, B.adjoint ((A.adjoint^k) v) = 0) → v=0)
+  (hK : ∀ v : E, (∀ k : ℕ, B.adjoint ((A.adjoint ^ k) v) = 0) → v = 0)
   (ξ : Ω → E)
 
 /-- The actual final-interval control, with no bound required uniformly as
 its length shrinks to zero. -/
+@[expose]
 def steeringControl : ℝ≥0 → Ω → U :=
-  KnownTargetControl.control a T (kernel A B ((T : ℝ)-a) (sub_pos.mpr (NNReal.coe_lt_coe.mpr ha)) hK) ξ
+  KnownTargetControl.control a T (kernel A B ((T : ℝ)-a) (sub_pos.mpr
+      (NNReal.coe_lt_coe.mpr ha)) hK) ξ
 
 /-- The end-interval endpoint integral equals the given random displacement
 for every sample, before any passage to L² equivalence classes. -/
@@ -45,7 +49,7 @@ theorem terminal_last_interval (ω : Ω) :
         simpa only [hcoe] using hs.1
       · apply NNReal.coe_le_coe.mp
         simpa only [hcoe] using hs.2
-    simp only [steeringControl,KnownTargetControl.control,if_pos hmem,hcoe]
+    simp only [steeringControl,KnownTargetControl.control,ite_eq_left hmem,hcoe]
     change (NormedSpace.exp (((T : ℝ)-s) • A)) (B (K (s-a) (ξ ω))) =
       (NormedSpace.exp ((h-(s-a)) • A)) (B (K (s-a) (ξ ω)))
     congr 3
@@ -68,8 +72,11 @@ theorem progressive (hξ : StronglyMeasurable[𝓕 a] ξ) :
 
 /-- Its expected energy is finite at each fixed positive remaining horizon. -/
 theorem memLp (hξ : StronglyMeasurable[𝓕 a] ξ) (hξ2 : MemLp ξ 2 μ) :
-    MemLp (Function.uncurry (steeringControl A B a T ha hK ξ)) 2 ((CommonItoCLM.timeMeasure_T T).prod μ) :=
+    MemLp (Function.uncurry (steeringControl A B a T ha hK ξ)) 2
+        ((CommonItoCLM.timeMeasure_T T).prod μ) :=
   KnownTargetControl.memLp a T _ ξ (kernel_continuous A B _ _ hK) hξ hξ2
 end Admissibility
 
 end LinearStochastic.KnownTargetGramian
+
+end

@@ -3,15 +3,17 @@ module
 public import LinearStochastic.SwitchingActualFeedback
 public import LinearStochastic.UniformSwitchingFamily
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! A single deterministic switching gain works for all original F0 L²
 initial variables on each short horizon, with coefficient-only uniform cost. -/
-set_option maxHeartbeats 1500000
 noncomputable section
 namespace LinearStochastic.SwitchingFeedbackSmall
 open MeasureTheory ProbabilityTheory
-open scoped NNReal InnerProductSpace
+open scoped _root_.NNReal _root_.InnerProductSpace
 open CommonItoMultichannel FeedbackIntervalRestart SwitchingFeedbackFamily SwitchingTimeMesh
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {n r m : ℕ} [Nonempty (Fin n)]
@@ -34,11 +36,14 @@ theorem for_family (T : ℝ≥0) (hT : 0 < T) (hT1 : T ≤ 1)
       ProgressiveControlSection.RawSolution (EuclideanSpace.basisFun (Fin n) ℝ)
         (fun i => (hW i).toIsPreBrownianReal) hWm T ξ
         A.toEuclideanLin.toContinuousLinearMap B.toEuclideanLin.toContinuousLinearMap
-        (fun i => (C i).toEuclideanLin.toContinuousLinearMap) (fun i => (D i).toEuclideanLin.toContinuousLinearMap)
-        (SwitchingFeedbackIdentity.feedback T (fun j => (f.U j*(f.P j)⁻¹).toEuclideanLin.toContinuousLinearMap) R)
+        (fun i => (C i).toEuclideanLin.toContinuousLinearMap)
+          (fun i => (D i).toEuclideanLin.toContinuousLinearMap)
+        (SwitchingFeedbackIdentity.feedback T (fun j =>
+            (f.U j*(f.P j)⁻¹).toEuclideanLin.toContinuousLinearMap) R)
         R u X ∧ R T =ᵐ[μ] 0 ∧
       (∫ s in Set.Ioc 0 (T:ℝ), ∫ ω,
-        ‖SwitchingFeedbackIdentity.feedback T (fun j => (f.U j*(f.P j)⁻¹).toEuclideanLin.toContinuousLinearMap)
+        ‖SwitchingFeedbackIdentity.feedback T (fun j =>
+            (f.U j*(f.P j)⁻¹).toEuclideanLin.toContinuousLinearMap)
           R s.toNNReal ω‖^2 ∂μ) ≤
         ((8/7:ℝ)*f.M^2*f.L^(2*f.p-1)/(T:ℝ)^(4*f.p-2))*(∫ ω, ‖ξ ω‖^2 ∂μ) := by
   let η : Initial (μ:=μ) (𝓕:=𝓕) (n:=n) (time T 0) := ⟨ξ,by
@@ -65,11 +70,14 @@ theorem uniform_gain (hm : 0 < m)
           ProgressiveControlSection.RawSolution (EuclideanSpace.basisFun (Fin n) ℝ)
             (fun i => (hW i).toIsPreBrownianReal) hWm T ξ
             A.toEuclideanLin.toContinuousLinearMap B.toEuclideanLin.toContinuousLinearMap
-            (fun i => (C i).toEuclideanLin.toContinuousLinearMap) (fun i => (D i).toEuclideanLin.toContinuousLinearMap)
-            (SwitchingFeedbackIdentity.feedback T (fun j => (K j).toEuclideanLin.toContinuousLinearMap) R)
+            (fun i => (C i).toEuclideanLin.toContinuousLinearMap)
+              (fun i => (D i).toEuclideanLin.toContinuousLinearMap)
+            (SwitchingFeedbackIdentity.feedback T (fun j =>
+                (K j).toEuclideanLin.toContinuousLinearMap) R)
             R u X ∧ R T =ᵐ[μ] 0 ∧
           (∫ s in Set.Ioc 0 (T:ℝ), ∫ ω,
-            ‖SwitchingFeedbackIdentity.feedback T (fun j => (K j).toEuclideanLin.toContinuousLinearMap)
+            ‖SwitchingFeedbackIdentity.feedback T (fun j =>
+                (K j).toEuclideanLin.toContinuousLinearMap)
               R s.toNNReal ω‖^2 ∂μ) ≤ (c₀/(T:ℝ)^N)*(∫ ω, ‖ξ ω‖^2 ∂μ) := by
   obtain ⟨p⟩ := UniformSwitchingFamily.exists_parameters hm A B C D hflag
   refine ⟨(8/7:ℝ)*p.M^2*p.L^(2*p.p-1),4*p.p-2,?_,?_,?_⟩
@@ -85,3 +93,5 @@ theorem uniform_gain (hm : 0 < m)
     · exact fun ξ hξ hξ2 => for_family hW hWm i₀ hpair hchannels A B C D T hT hT1 f ξ hξ hξ2
 
 end LinearStochastic.SwitchingFeedbackSmall
+
+end

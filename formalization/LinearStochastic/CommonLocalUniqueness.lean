@@ -3,7 +3,10 @@ module
 public import LinearStochastic.CommonLocalSolution
 public import LinearStochastic.CommonContinuousUniqueness
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! Indistinguishability of continuous representatives of the actual controlled
 H² fixed point. A positive horizon and a single common probability-one set
@@ -11,7 +14,7 @@ are derived through the genuine time-probability product equality bridge. -/
 noncomputable section
 namespace LinearStochastic.CommonLocalUniqueness
 open MeasureTheory ProbabilityTheory
-open scoped NNReal ENNReal
+open scoped _root_.NNReal _root_.ENNReal
 open CommonItoMultichannel CommonVectorPicard
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {𝓕 : Filtration ℝ≥0 mΩ} {ι κ ν : Type*} [Fintype ι] [Fintype κ] [Fintype ν]
@@ -23,7 +26,7 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilit
 theorem fixedPoint_representatives_indistinguishable (i₀ : ι) (T : ℝ≥0) (hT : 0 < T)
     (A : Matrix κ κ ℝ) (B : Matrix κ ν ℝ) (C : ι → Matrix κ κ ℝ) (D : ι → Matrix κ ν ℝ)
     (η : κ → H2 𝓕 μ T) (u : ν → H2 𝓕 μ T) (X Y : κ → H2 𝓕 μ T)
-    (hc : rate (𝓕:=𝓕) (μ:=μ) T A C < 1)
+    (hc : rate (𝓕 := 𝓕) (μ := μ) T A C < 1)
     (hX : picardMap hW hWm hWc i₀ T A B C D η u X = X)
     (hY : picardMap hW hWm hWc i₀ T A B C D η u Y = Y)
     (R S : κ → ℝ≥0 → Ω → ℝ)
@@ -43,3 +46,5 @@ theorem fixedPoint_representatives_indistinguishable (i₀ : ι) (T : ℝ≥0) (
   exact ae_eq_of_ae_eq_trim (hr.symm.trans (hYS a))
 
 end LinearStochastic.CommonLocalUniqueness
+
+end

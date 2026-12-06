@@ -3,18 +3,19 @@ module
 public import LinearStochastic.BSDEGlobalUniqueness
 public import LinearStochastic.BrownianGlobalBSDE
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Global backward uniqueness for the original Brownian drivers and their
 original usual filtration. Equality means actual H² classes and pathwise
 indistinguishability, not equality of arbitrarily chosen representatives. -/
-set_option autoImplicit false
-set_option maxHeartbeats 1200000
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.BrownianBSDEUniqueness
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal BigOperators
+open scoped _root_.NNReal _root_.BigOperators
 open CommonVectorPicard BSDEMatrixPicard BSDEPathData CommonBrownianRepair
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {ι κ : Type*} [Fintype ι] [Fintype κ] {W : ι → ℝ≥0 → Ω → ℝ}
@@ -86,3 +87,5 @@ theorem exists_and_unique (i₀ : ι) (T : ℝ≥0) (hT : 0 < T)
   exact ⟨q,fun r ↦ usual_global_unique hW hWm hInd i₀ T A C η q r⟩
 
 end LinearStochastic.BrownianBSDEUniqueness
+
+end

@@ -3,12 +3,12 @@ module
 public import LinearStochastic.PositiveCone
 public import LinearStochastic.LMIMatrixCoordinates
 
-@[expose] public section
+public section
 
-set_option maxHeartbeats 800000
+
 noncomputable section
 namespace LinearStochastic.PositiveFinite
-open scoped InnerProductSpace
+open scoped _root_.InnerProductSpace
 open PositiveCone ConeBlocks LMIMatrixCoordinates
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E]
@@ -18,12 +18,12 @@ into a uniform margin. The zero-dimensional space is included explicitly. -/
 theorem uniformPositive_of_strict (T : E →L[ℝ] E)
     (hT : ∀ x, x ≠ 0 → 0 < inner ℝ (T x) x) : UniformPositive T := by
   rcases subsingleton_or_nontrivial E with hE | hE
-  · letI := hE
+  · let := hE
     refine ⟨1, zero_lt_one, ?_⟩
     intro x
     have hx : x = 0 := Subsingleton.elim _ _
     simp [hx]
-  · letI := hE
+  · let := hE
     have hc : Continuous (fun x : E => inner ℝ (T x) x) := T.continuous.inner continuous_id
     have hs : (Metric.sphere (0 : E) 1).Nonempty := NormedSpace.sphere_nonempty.mpr zero_le_one
     obtain ⟨z, hz, hmin⟩ := (isCompact_sphere (0 : E) 1).exists_isMinOn hs hc.continuousOn
@@ -80,6 +80,6 @@ theorem blockMatrix_uniformPositive
     LinearIsometryEquiv.inner_map_map] at hp
   exact hp
 
-#print axioms uniformPositive_of_strict
-#print axioms blockMatrix_uniformPositive
 end LinearStochastic.PositiveFinite
+
+end

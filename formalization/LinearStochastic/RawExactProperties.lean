@@ -3,7 +3,10 @@ module
 public import LinearStochastic.RawControlProperties
 public import LinearStochastic.ExactTerminalProperties
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
 
 /-! Exact controllability predicates in the ordinary progressive-control and
 raw continuous-S² path formulation are equivalent to the actual section
@@ -11,7 +14,7 @@ predicates. Endpoint equality is almost-sure equality, never a time-a.e. claim. 
 noncomputable section
 namespace LinearStochastic.RawExactProperties
 open MeasureTheory ProbabilityTheory
-open scoped NNReal
+open scoped _root_.NNReal
 open CommonItoMultichannel ProgressiveControlSection
 variable {Ω E U κ τ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
@@ -25,17 +28,21 @@ variable {Ω E U κ τ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} 
 
 /-- Exact attainment by an ordinary progressive finite-energy control and
 an actual original raw continuous S² solution. -/
+@[expose]
 def Reach (v₀ : E) (η : Lp E 2 μ) : Prop :=
   ∃ (v : ℝ≥0 → Ω → U) (R : ℝ≥0 → Ω → E)
     (u : Lp U 2 (spacetimeMeasure 𝓕 μ T)) (X : Lp E 2 (spacetimeMeasure 𝓕 μ T)),
     RawSolution b (fun i => (hW i).toIsPreBrownianReal) hWm T (fun _ => v₀) A B C D v R u X ∧
       R T =ᵐ[μ] η
 
+@[expose]
 def Exact : Prop :=
   ∀ (v₀ : E) (η : Lp E 2 μ), AEStronglyMeasurable[𝓕 T] η μ → Reach (𝓕:=𝓕) b hW hWm T A B C D v₀ η
 
+@[expose]
 def ExactNull : Prop := ∀ v₀ : E, Reach (𝓕:=𝓕) b hW hWm T A B C D v₀ 0
 
+@[expose]
 def ExactTerminal : Prop :=
   ∀ η : Lp E 2 μ, AEStronglyMeasurable[𝓕 T] η μ → ∃ v₀ : E, Reach (𝓕:=𝓕) b hW hWm T A B C D v₀ η
 
@@ -70,7 +77,8 @@ theorem exact_iff (i₀ : ι) : Exact (𝓕:=𝓕) b hW hWm T A B C D ↔
 
 include c in
 theorem exactNull_iff (i₀ : ι) : ExactNull (𝓕:=𝓕) b hW hWm T A B C D ↔
-    ActualControlProperties.ExactNull (𝓕:=𝓕) b (fun i => (hW i).toIsPreBrownianReal) hWm T A B C D := by
+    ActualControlProperties.ExactNull (𝓕:=𝓕) b (fun i =>
+        (hW i).toIsPreBrownianReal) hWm T A B C D := by
   constructor
   · intro h v
     exact (reach_iff b c hW hWm T A B C D i₀ v 0).mp (h v)
@@ -79,7 +87,8 @@ theorem exactNull_iff (i₀ : ι) : ExactNull (𝓕:=𝓕) b hW hWm T A B C D �
 
 include c in
 theorem exactTerminal_iff (i₀ : ι) : ExactTerminal (𝓕:=𝓕) b hW hWm T A B C D ↔
-    ExactTerminalProperties.ExactTerminal (𝓕:=𝓕) b (fun i => (hW i).toIsPreBrownianReal) hWm T A B C D := by
+    ExactTerminalProperties.ExactTerminal (𝓕:=𝓕) b (fun i =>
+        (hW i).toIsPreBrownianReal) hWm T A B C D := by
   constructor
   · intro h η hη
     obtain ⟨v,hv⟩ := h η hη
@@ -96,6 +105,9 @@ theorem exact_iff_terminal_and_null (i₀ : ι) :
       ExactTerminal (𝓕:=𝓕) b hW hWm T A B C D ∧ ExactNull (𝓕:=𝓕) b hW hWm T A B C D := by
   rw [exact_iff b c hW hWm T A B C D i₀,exactTerminal_iff b c hW hWm T A B C D i₀,
     exactNull_iff b c hW hWm T A B C D i₀]
-  exact ExactTerminalProperties.exact_iff_terminal_and_null b (fun i => (hW i).toIsPreBrownianReal) hWm T A B C D
+  exact ExactTerminalProperties.exact_iff_terminal_and_null b (fun i =>
+      (hW i).toIsPreBrownianReal) hWm T A B C D
 
 end LinearStochastic.RawExactProperties
+
+end

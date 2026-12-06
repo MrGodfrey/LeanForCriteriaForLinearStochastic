@@ -4,7 +4,11 @@ public import LinearStochastic.HilbertBrownianPath
 public import LinearStochastic.MatrixPrefixDecay
 public import LinearStochastic.ExpectedStateEnergy
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Actual construction of a constant-feedback S² state on any finite
 interval, with its original control equation, all-time mean-square decay and
@@ -12,7 +16,7 @@ finite feedback energy, for arbitrary measurable L² initial data. -/
 noncomputable section
 namespace LinearStochastic.MatrixFeedbackPath
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel LinearDuality SectionLinearDuality MatrixGrowthBounds
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {n r m : ℕ} [Nonempty (Fin n)]
@@ -27,19 +31,23 @@ theorem closed_loop_compLp (T : ℝ≥0)
     (X : Lp (EuclideanSpace ℝ (Fin n)) 2 (spacetimeMeasure 𝓕 μ T)) :
     (A+B*K).toEuclideanLin.toContinuousLinearMap.compLp X =
       A.toEuclideanLin.toContinuousLinearMap.compLp X +
-      B.toEuclideanLin.toContinuousLinearMap.compLp (K.toEuclideanLin.toContinuousLinearMap.compLp X) := by
+      B.toEuclideanLin.toContinuousLinearMap.compLp (K.toEuclideanLin.toContinuousLinearMap.compLp
+          X) := by
   apply Lp.ext
   filter_upwards [(A+B*K).toEuclideanLin.toContinuousLinearMap.coeFn_compLp X,
     A.toEuclideanLin.toContinuousLinearMap.coeFn_compLp X,
-    B.toEuclideanLin.toContinuousLinearMap.coeFn_compLp (K.toEuclideanLin.toContinuousLinearMap.compLp X),
+    B.toEuclideanLin.toContinuousLinearMap.coeFn_compLp
+        (K.toEuclideanLin.toContinuousLinearMap.compLp X),
     K.toEuclideanLin.toContinuousLinearMap.coeFn_compLp X,Lp.coeFn_add
       (A.toEuclideanLin.toContinuousLinearMap.compLp X)
-      (B.toEuclideanLin.toContinuousLinearMap.compLp (K.toEuclideanLin.toContinuousLinearMap.compLp X))]
+      (B.toEuclideanLin.toContinuousLinearMap.compLp (K.toEuclideanLin.toContinuousLinearMap.compLp
+          X))]
     with z hf ha hb hk he
   rw [hf,he]
   simp only [Pi.add_apply]
   rw [ha,hb,hk]
-  change (A+B*K).toEuclideanLin (X z) = A.toEuclideanLin (X z) + B.toEuclideanLin (K.toEuclideanLin (X z))
+  change (A+B*K).toEuclideanLin (X z) =
+    A.toEuclideanLin (X z) + B.toEuclideanLin (K.toEuclideanLin (X z))
   simp only [map_add,Matrix.toLpLin_mul_same,LinearMap.add_apply,LinearMap.comp_apply]
 
 theorem exists_decay (i₀ : Fin m)
@@ -61,9 +69,11 @@ theorem exists_decay (i₀ : Fin m)
       SectionIntegralSolution (EuclideanSpace.basisFun (Fin n) ℝ)
         (fun i => (hW i).toIsPreBrownianReal) hWm T ξ
         (A.toEuclideanLin.toContinuousLinearMap.compLp X +
-          B.toEuclideanLin.toContinuousLinearMap.compLp ((U*P⁻¹).toEuclideanLin.toContinuousLinearMap.compLp X))
+          B.toEuclideanLin.toContinuousLinearMap.compLp
+              ((U*P⁻¹).toEuclideanLin.toContinuousLinearMap.compLp X))
         (fun i => (C i).toEuclideanLin.toContinuousLinearMap.compLp X +
-          (D i).toEuclideanLin.toContinuousLinearMap.compLp ((U*P⁻¹).toEuclideanLin.toContinuousLinearMap.compLp X)) X (R T) ∧
+          (D i).toEuclideanLin.toContinuousLinearMap.compLp
+              ((U*P⁻¹).toEuclideanLin.toContinuousLinearMap.compLp X)) X (R T) ∧
       (∀ t, t ≤ T → R t =ᵐ[μ] integralState (EuclideanSpace.basisFun (Fin n) ℝ)
         (fun i => (hW i).toIsPreBrownianReal) hWm T ξ
         ((A+B*(U*P⁻¹)).toEuclideanLin.toContinuousLinearMap.compLp X)
@@ -97,10 +107,13 @@ theorem exists_decay (i₀ : Fin m)
   have hf := closed_loop_compLp T A B (U*P⁻¹) X
   have hz : (fun i => (N i).compLp X) =
       (fun i => (C i).toEuclideanLin.toContinuousLinearMap.compLp X +
-        (D i).toEuclideanLin.toContinuousLinearMap.compLp ((U*P⁻¹).toEuclideanLin.toContinuousLinearMap.compLp X)) :=
+        (D i).toEuclideanLin.toContinuousLinearMap.compLp
+            ((U*P⁻¹).toEuclideanLin.toContinuousLinearMap.compLp X)) :=
     funext (fun i => closed_loop_compLp T (C i) (D i) (U*P⁻¹) X)
   change SectionIntegralSolution b _ hWm T ξ (F.compLp X) (fun i => (N i).compLp X) X (R T) at hs
   rw [show F.compLp X = _ from hf,hz] at hs
   exact hs
 
 end LinearStochastic.MatrixFeedbackPath
+
+end

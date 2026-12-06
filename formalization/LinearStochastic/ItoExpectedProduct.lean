@@ -4,14 +4,20 @@ public import LinearStochastic.RealTimeBridge
 public import LinearStochastic.CommonItoMultichannel
 public import LinearStochastic.CommonItoMartingaleVersion
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Actual finite-channel Itô processes and their expected product on the
 manuscript's real Lebesgue time interval. -/
 noncomputable section
 namespace LinearStochastic.ItoExpectedProduct
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel CommonItoMartingaleVersion
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -20,7 +26,7 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
   (hW : ∀ i, IsPreBrownianReal (W i) μ) (hWm : ∀ i t, Measurable (W i t))
 
 /-- The finite sum of genuine adapted versions of the constructed Itô integrals. -/
-def sumProcess (T : ℝ≥0) (f : ι → Lp ℝ 2 (spacetimeMeasure 𝓕 μ T))
+@[expose] def sumProcess (T : ℝ≥0) (f : ι → Lp ℝ 2 (spacetimeMeasure 𝓕 μ T))
     (t : ℝ≥0) (ω : Ω) : ℝ :=
   ∑ i, integralProcess (hW i) T (hWm i) (f i) t ω
 
@@ -82,10 +88,11 @@ theorem predictable_inner_real (T : ℝ≥0)
       ∫ ω, inner ℝ (f (s.toNNReal,ω)) (g (s.toNNReal,ω)) ∂μ := by
   have hi : Integrable (fun z => inner ℝ (f z) (g z))
       ((CommonItoCLM.timeMeasure_T T).prod μ) :=
-    integrable_of_integrable_trim 𝓕.predictable_le_prod (L2.integrable_inner f g)
+    integrable_of_integrable_trim (predictable_le_prod 𝓕) (L2.integrable_inner f g)
   rw [L2.inner_def]
-  change (∫ z, inner ℝ (f z) (g z) ∂(((CommonItoCLM.timeMeasure_T T).prod μ).trim 𝓕.predictable_le_prod)) = _
-  rw [← integral_trim (μ := (CommonItoCLM.timeMeasure_T T).prod μ) 𝓕.predictable_le_prod
+  change (∫ z, inner ℝ (f z)
+    (g z) ∂(((CommonItoCLM.timeMeasure_T T).prod μ).trim (predictable_le_prod 𝓕))) = _
+  rw [← integral_trim (μ := (CommonItoCLM.timeMeasure_T T).prod μ) (predictable_le_prod 𝓕)
     ((Lp.stronglyMeasurable f).inner (Lp.stronglyMeasurable g)), integral_prod _ hi]
   exact (RealTimeBridge.integral_real_extension T
     (fun s => ∫ ω, inner ℝ (f (s,ω)) (g (s,ω)) ∂μ)).symm
@@ -118,3 +125,5 @@ theorem expected_ito_product
   rfl
 
 end LinearStochastic.ItoExpectedProduct
+
+end

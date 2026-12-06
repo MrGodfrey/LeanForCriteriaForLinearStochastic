@@ -2,17 +2,21 @@ module
 
 public import LinearStochastic.CommonH2Paste
 
-@[expose] public section
+public section
+
+
+open MeasureTheory.Filtration (predictable_le_prod)
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Orthogonal time splitting of actual predictable spacetime L² classes. -/
-set_option autoImplicit false
-set_option maxHeartbeats 1000000
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace LinearStochastic.CommonH2Split
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal ENNReal
-open CommonItoL2 CommonItoCLM CommonVectorPicard CommonShiftH2 CommonH2Paste CommonHorizonRestriction
+open scoped _root_.NNReal _root_.ENNReal
+open CommonItoL2 CommonItoCLM CommonVectorPicard CommonShiftH2 CommonH2Paste
+    CommonHorizonRestriction
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {𝓕 : Filtration ℝ≥0 mΩ}
 
@@ -21,26 +25,29 @@ omit [IsProbabilityMeasure μ] in
 theorem norm_sq_ambient (T : ℝ≥0) (f : H2 𝓕 μ T) :
     ‖f‖^2 = ∫ z, (f z)^2 ∂(timeMeasure_T T).prod μ := by
   rw [lp_two_norm_sq]
-  exact (integral_trim 𝓕.predictable_le_prod ((Lp.stronglyMeasurable f).pow 2)).symm
+  exact (integral_trim (predictable_le_prod 𝓕) ((Lp.stronglyMeasurable f).pow 2)).symm
 
 variable {W : ℝ≥0 → Ω → ℝ} [CommonItoIsometry.ForwardIndependent W 𝓕 μ]
   (hWm : ∀ t, Measurable (W t))
 
 /-- True Pythagorean splitting across a deterministic joining time. -/
-theorem norm_sq_split (a δ : ℝ≥0) (f : H2 𝓕 μ (a+δ)) :
+theorem norm_sq_split (a δ : ℝ≥0) (f : H2 𝓕 μ (a + δ)) :
     ‖f‖^2 = ‖restriction hWm (show a ≤ a+δ from le_add_right le_rfl) f‖^2 +
       ‖shiftCLM a δ (a+δ) le_rfl f‖^2 := by
   let ν := (timeMeasure.restrict (Ioc a (a+δ))).prod μ
   have hl : (timeMeasure_T a).prod μ ≤ (timeMeasure_T (a+δ)).prod μ :=
-    Measure.prod_mono (Measure.restrict_mono (Ioc_subset_Ioc_right (show a ≤ a+δ from le_add_right le_rfl)) le_rfl) le_rfl
+    Measure.prod_mono (Measure.restrict_mono (Ioc_subset_Ioc_right (show a ≤
+      a+δ from le_add_right le_rfl)) le_rfl) le_rfl
   have hr : ν ≤ (timeMeasure_T (a+δ)).prod μ :=
     Measure.prod_mono (CommonShiftMeasure.interval_le a δ (a+δ) le_rfl) le_rfl
-  have hint := (memLp_two_iff_integrable_sq (ambient_memLp (a+δ) f).aestronglyMeasurable).mp (ambient_memLp (a+δ) f)
+  have hint := (memLp_two_iff_integrable_sq (ambient_memLp (a+δ) f).aestronglyMeasurable).mp
+      (ambient_memLp (a+δ) f)
   have hleft : ‖restriction hWm (show a ≤ a+δ from le_add_right le_rfl) f‖^2 =
       ∫ z, (f z)^2 ∂(timeMeasure_T a).prod μ := by
     rw [norm_sq_ambient]
     apply integral_congr_ae
-    filter_upwards [ae_of_ae_trim 𝓕.predictable_le_prod (restriction_ae hWm (show a ≤ a+δ from le_add_right le_rfl) f)] with z hz
+    filter_upwards [ae_of_ae_trim (predictable_le_prod 𝓕) (restriction_ae hWm (show a ≤
+      a+δ from le_add_right le_rfl) f)] with z hz
     rw [hz]
   have hright : ‖shiftCLM a δ (a+δ) le_rfl f‖^2 = ∫ z, (f z)^2 ∂ν := by
     rw [norm_sq_ambient]
@@ -50,12 +57,14 @@ theorem norm_sq_split (a δ : ℝ≥0) (f : H2 𝓕 μ (a+δ)) :
       _ = _ := ((CommonShiftMeasure.add_interval a δ).prod (MeasurePreserving.id μ)).integral_comp
         (((continuous_const.add continuous_id : Continuous (fun t : ℝ≥0 ↦ a+t)).measurableEmbedding
           (fun _ _ h ↦ add_left_cancel h)).prodMap MeasurableEmbedding.id) (fun z ↦ (f z)^2)
-  rw [hleft,hright,norm_sq_ambient,time_split,Measure.add_prod,integral_add_measure (hint.mono_measure hl) (hint.mono_measure hr)]
+  rw [hleft,hright,norm_sq_ambient,time_split,Measure.add_prod,integral_add_measure
+      (hint.mono_measure hl) (hint.mono_measure hr)]
 
 /-- Actual predictable classes are uniquely determined by their two pieces. -/
-theorem ext_pieces (a δ : ℝ≥0) (f g : H2 𝓕 μ (a+δ))
-    (hl : restriction hWm (show a ≤ a+δ from le_add_right le_rfl) f = restriction hWm (show a ≤ a+δ from le_add_right le_rfl) g)
-    (hr : shiftCLM a δ (a+δ) le_rfl f = shiftCLM a δ (a+δ) le_rfl g) : f=g := by
+theorem ext_pieces (a δ : ℝ≥0) (f g : H2 𝓕 μ (a + δ))
+    (hl : restriction hWm (show a ≤ a + δ from le_add_right le_rfl) f =
+      restriction hWm (show a ≤ a + δ from le_add_right le_rfl) g)
+    (hr : shiftCLM a δ (a + δ) le_rfl f = shiftCLM a δ (a + δ) le_rfl g) : f=g := by
   have hh := norm_sq_split hWm a δ (f-g)
   simp only [map_sub,hl,hr,sub_self,norm_zero,zero_pow (by decide : 2≠0),add_zero] at hh
   exact sub_eq_zero.mp (norm_eq_zero.mp (by nlinarith [norm_nonneg (f-g)]))
@@ -83,3 +92,5 @@ theorem paste_smul (a δ : ℝ≥0) (c : ℝ) (f : H2 𝓕 μ a)
   · rw [map_smul,restriction_pasteH2 hWm,restriction_pasteH2 hWm]
   · rw [map_smul,shift_pasteH2,shift_pasteH2]
 end LinearStochastic.CommonH2Split
+
+end

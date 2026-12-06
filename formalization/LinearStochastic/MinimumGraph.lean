@@ -3,7 +3,8 @@ module
 public import LinearStochastic.MinimumContinuity
 public import LinearStochastic.SemialgebraicCoordinates
 
-@[expose] public section
+public section
+
 
 noncomputable section
 namespace LinearStochastic.ParametricMinimum
@@ -40,6 +41,8 @@ variable (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin r) ℝ)
     (C : Fin m → Matrix (Fin n) (Fin n) ℝ) (D : Fin m → Matrix (Fin n) (Fin r) ℝ)
     (hfeas : ∀ ρ : Set.Ici (1 : ℝ), ∃ P K, Feasible A B C D ρ P K)
 
+/-- Exact first-order characterization of an attained quadratic minimum:
+a feasible point has this value and no feasible point has a smaller value. -/
 theorem value_eq_iff (ρ : Set.Ici (1 : ℝ)) (s : ℝ) :
     s = value A B C D hfeas ρ ↔ ∃ P K, Feasible A B C D ρ P K ∧
       matrixObjective (P,K) = s ∧ ¬∃ P' K', Feasible A B C D ρ P' K' ∧
@@ -51,10 +54,11 @@ theorem value_eq_iff (ρ : Set.Ici (1 : ℝ)) (s : ℝ) :
   simpa only [value,Prod.exists,QuadraticMinimum.matrixObjective] using h
 
 /-- An ambient-real extension used only to state the graph on [1,∞). -/
+@[expose]
 def valueReal (ρ : ℝ) : ℝ := if h : 1 ≤ ρ then value A B C D hfeas ⟨ρ,h⟩ else 0
 
 theorem valueReal_on_ray (ρ : ℝ) (hρ : 1 ≤ ρ) :
-    valueReal A B C D hfeas ρ = value A B C D hfeas ⟨ρ,hρ⟩ := dif_pos hρ
+    valueReal A B C D hfeas ρ = value A B C D hfeas ⟨ρ,hρ⟩ := dite_eq_left hρ
 
 theorem valueReal_continuousOn : ContinuousOn (valueReal A B C D hfeas) (Set.Ici 1) := by
   apply continuousOn_iff_continuous_domRestrict.mpr
@@ -79,3 +83,5 @@ theorem rayGraph_iff (v : Fin 2 → ℝ) :
     exact (value_eq_iff A B C D hfeas ⟨v 0,hρ⟩ (v 1)).mpr hs
 
 end LinearStochastic.MatrixValue
+
+end

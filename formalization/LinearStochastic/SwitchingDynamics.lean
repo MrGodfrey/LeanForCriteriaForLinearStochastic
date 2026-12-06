@@ -4,14 +4,18 @@ public import LinearStochastic.FeedbackRecursion
 public import LinearStochastic.SwitchingFeedbackFamily
 public import LinearStochastic.SwitchingTimeMesh
 
-@[expose] public section
+public section
+
+open _root_.MeasureTheory
+open _root_.ProbabilityTheory
+open _root_.Set
 
 /-! Actual stochastic dynamics driven by the polynomially controlled family
 on the manuscript's countable dyadic mesh. -/
 noncomputable section
 namespace LinearStochastic.SwitchingDynamics
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal InnerProductSpace BigOperators
+open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonTimeShift FeedbackIntervalData FeedbackIntervalRestart SwitchingFeedbackFamily
 open SwitchingTimeMesh SwitchingRates MatrixGrowthBounds
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -52,9 +56,10 @@ theorem exists_run (i₀ : Fin m)
 
 variable (q : Run hW hWm T A B C D f ξ₀)
 
+@[expose]
 def moment (j : ℕ) : ℝ := ∫ ω, ‖(q.initials j).val ω‖^2 ∂μ
 
-def control (j : ℕ) : Lp (EuclideanSpace ℝ (Fin r)) 2
+@[expose] def control (j : ℕ) : Lp (EuclideanSpace ℝ (Fin r)) 2
     (CommonItoMultichannel.spacetimeMeasure (filtration 𝓕 (time T j)) μ (duration T j)) :=
   (f.U j*(f.P j)⁻¹).toEuclideanLin.toContinuousLinearMap.compLp (q.piece j).X
 
@@ -107,3 +112,5 @@ theorem control_energy (hT : 0 < T) (hT1 : T ≤ 1) (j : ℕ) :
     _ = _ := by rw [pow_mul]; ring
 
 end LinearStochastic.SwitchingDynamics
+
+end
