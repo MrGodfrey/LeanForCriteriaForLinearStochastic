@@ -1,0 +1,21 @@
+{
+  "paper": "2610.14975",
+  "original_proof_commit": "04e371f38ec5af902413914c1f8ce2e106eb947d",
+  "submission_commit": "02225c832e486f94609c135052b0c0261f9c6040",
+  "verified_utc": "2026-12-06T09:47:10.245903+00:00",
+  "actual_sources_and_four_object_parts_checked_for_each_interface_module": [
+    "LinearStochastic.BrownianDelayedTarget",
+    "LinearStochastic.BrownianInitialTrivial",
+    "LinearStochastic.HilbertPathSupBound",
+    "LinearStochastic.JointUsualBrownianGlobal",
+    "LinearStochastic.PositiveCone",
+    "LinearStochastic.UsualVersionFiltration",
+    "PalomarBridge"
+  ],
+  "full_original_git_sources_checked": 473,
+  "full_original_object_parts_checked": 1892,
+  "verified_public_type_directions": 28,
+  "verified_result_sha256": "daface2d8b6039c24eb93e2e3e6a61d6877151d398f87a21385f25d73828c284",
+  "all_original_module_sources_verified": 473,
+  "all_original_compiled_components_verified": 1892
+}
