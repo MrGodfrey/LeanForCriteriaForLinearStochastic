@@ -45,7 +45,7 @@ theorem path_original_ode (x : EuclideanSpace ℝ (Fin n))
     ContinuousOn q (Set.Iic T) ∧ ∃ d : ℝ≥0 → EuclideanSpace ℝ (Fin r),
       ∀ t, t≤T → q t=x+∫ s in Set.Ioc 0 (t:ℝ),
         matrixMap A (q s.toNNReal)+matrixMap B (d s.toNNReal) := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     JointUsualBrownianGlobal.coordinateForward hW hWm hInd
   obtain ⟨d,u,X,hr⟩ := hq
   have hc : ContinuousOn q (Set.Iic T) := hr.continuous.exists.choose_spec
@@ -94,7 +94,7 @@ not merely a stochastic controllability existence statement. -/
 theorem exact_reach_of_kalman (hT : 0 < T)
     (hK : (Deterministic.kalman A B n).rank = n) (x y : EuclideanSpace ℝ (Fin n)) :
     ExactReach hW hWm hInd T A B x y := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     JointUsualBrownianGlobal.coordinateForward hW hWm hInd
   let K := DeterministicGramianControl.kernel (matrixMap A) (matrixMap B) ((T:ℝ)-(0:ℝ≥0))
     (sub_pos.mpr (NNReal.coe_lt_coe.mpr hT))
@@ -134,7 +134,7 @@ theorem implies_approximateNull (p : Property) (h : Holds hW hWm hInd T A B p) :
 the deterministic norm error equals its expected error exactly. -/
 theorem approximateNull_raw (h : Holds hW hWm hInd T A B .ANC) :
     PaperControlProperties.Holds hW hWm hInd .ANC T A B (fun _ : Fin m=>0) (fun _=>0) := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     JointUsualBrownianGlobal.coordinateForward hW hWm hInd
   intro x ε hε
   obtain ⟨q,⟨d,u,X,hraw⟩,he⟩ := h x ε hε

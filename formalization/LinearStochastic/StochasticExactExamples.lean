@@ -34,7 +34,7 @@ theorem singular_exact {W : Fin 2 → ℝ≥0 → Ω → ℝ}
       (EuclideanSpace.basisFun (Fin 1) ℝ) hW hWm T (matrixMap 0)
         (matrixMap Examples.SingularDiffusion.B)
       (fun _=>matrixMap 0) (fun i=>matrixMap (Examples.SingularDiffusion.D ε i)) ↔ ε≠0) := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     JointUsualBrownianGlobal.coordinateForward hW hWm hInd
   refine ⟨(RawCompleteClassification.exactNull_iff_flag hW hWm hInd (by decide) (by decide) T hT
     0 Examples.SingularDiffusion.B (fun _=>0) (Examples.SingularDiffusion.D ε)).mpr
@@ -82,7 +82,7 @@ theorem nonrobust_exact (hT : 0 < T) (ε : ℝ) :
       (EuclideanSpace.basisFun (Fin 2) ℝ) hW hWm T
       (matrixMap Examples.Nonrobustness.A) (matrixMap Examples.Nonrobustness.B)
       (fun i=>matrixMap (Examples.Nonrobustness.C m ε i)) (fun _=>matrixMap 0) := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     JointUsualBrownianGlobal.coordinateForward hW hWm hInd
   constructor
   · rw [exactNull_locus_eq hW hWm hInd T hT]

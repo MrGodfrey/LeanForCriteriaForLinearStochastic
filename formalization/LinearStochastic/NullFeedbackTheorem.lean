@@ -109,8 +109,8 @@ theorem paper_theorem (hn : 0 < n) (hm : 0 < m)
     ∃ (c₀ : ℝ) (N : ℕ), 0 < c₀ ∧ 1 ≤ N ∧ ∀ T : ℝ≥0, 0 < T →
       NullFeedbackTheorem.Achievement (𝓕:=JointUsualNatural.usual
           (μ:=μ) W hWm) hW hWm A B C D c₀ N T := by
-  letI : Nonempty (Fin n) := ⟨⟨0,hn⟩⟩
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+  let : Nonempty (Fin n) := ⟨⟨0,hn⟩⟩
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
       JointUsualBrownianGlobal.coordinateForward hW hWm hInd
   exact NullFeedbackTheorem.all_horizons hW hWm ⟨0,hm⟩
     (JointUsualBrownianGlobal.pairForward hW hWm hInd)

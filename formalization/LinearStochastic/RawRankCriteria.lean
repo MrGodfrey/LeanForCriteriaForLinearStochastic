@@ -44,7 +44,7 @@ theorem null_rank (hn : 0 < n) (hm : 0 < m) (T : ℝ≥0) (hT : 0 < T)
     (RawExactProperties.ExactNull (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm)
       (EuclideanSpace.basisFun (Fin n) ℝ) hW hWm T (matrixMap A) (matrixMap B)
       (fun i=>matrixMap (C i)) (fun i=>matrixMap (D i)) ↔ rankDifference A B C D=n) := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     JointUsualBrownianGlobal.coordinateForward hW hWm hInd
   have h := RawRankClassification.classification hW hWm hInd hn hm T hT A B C D
   exact ⟨h.1,h.2,(RawCompleteClassification.exactNull_iff_flag hW hWm hInd hn hm T hT A B C D).trans
@@ -61,7 +61,7 @@ theorem exact_rank (hn : 0 < n) (hm : 0 < m) (T : ℝ≥0) (hT : 0 < T)
       (EuclideanSpace.basisFun (Fin n) ℝ) hW hWm T (matrixMap A) (matrixMap B)
       (fun i=>matrixMap (C i)) (fun i=>matrixMap (D i)) ↔
       rankDifference A B C D=n ∧ (SurjectiveMatrices.stack D).rank=m*n := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     JointUsualBrownianGlobal.coordinateForward hW hWm hInd
   exact (RawCompleteClassification.exact_iff_flag_rank hW hWm hInd hn hm T hT A B C D).trans
     (and_congr (MatrixApproximateClassification.flag_iff_rank hn A B C D) Iff.rfl)
@@ -80,7 +80,7 @@ theorem exact_word_rank (hn : 0 < n) (hm : 0 < m) (T : ℝ≥0) (hT : 0 < T)
       (fun i=>matrixMap (C i)) (fun i=>matrixMap (D i)) ↔
       (WordMatrices.cumulativeMatrix (SurjectiveMatrices.reducedGenerators A B C D hD)
         (SurjectiveMatrices.reducedH B D hD) (n-1)).rank=n := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     JointUsualBrownianGlobal.coordinateForward hW hWm hInd
   have h := RawCompleteClassification.exact_iff_flag_rank hW hWm hInd hn hm T hT A B C D
   rw [and_iff_left hD] at h

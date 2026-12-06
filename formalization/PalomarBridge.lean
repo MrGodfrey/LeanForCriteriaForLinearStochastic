@@ -62,10 +62,9 @@ def stepOfSimple (hWm : ∀ t, Measurable (W t)) (T : ℝ≥0)
   boundedBot := V.val.bounded_valueBot
   boundedValue := V.val.bounded_value
 
-variable [CommonItoIsometry.ForwardIndependent W 𝓕 μ]
-
 /-- The constructed Itô map satisfies the independent, explicit increment formula. -/
-theorem original_isIto (hW : IsPreBrownianReal W μ)
+theorem original_isIto [CommonItoIsometry.ForwardIndependent W 𝓕 μ]
+    (hW : IsPreBrownianReal W μ)
     (hWm : ∀ t, Measurable (W t)) (T : ℝ≥0) :
     IsIto 𝓕 W T (itoIntegralCLM_T (𝓕 := 𝓕) hW T hWm) := by
   intro V
@@ -78,7 +77,8 @@ theorem original_isIto (hW : IsPreBrownianReal W μ)
       (memLp_itoSimple hW hWm V'.val).coeFn_toLp
 
 /-- Equality on the dense step processes uniquely fixes the continuous map. -/
-theorem isIto_unique (hWm : ∀ t, Measurable (W t)) (T : ℝ≥0)
+theorem isIto_unique [CommonItoIsometry.ForwardIndependent W 𝓕 μ]
+    (hWm : ∀ t, Measurable (W t)) (T : ℝ≥0)
     (I J : Lp ℝ 2 (spacetime 𝓕 μ T) →L[ℝ] Lp ℝ 2 μ)
     (hI : IsIto 𝓕 W T I) (hJ : IsIto 𝓕 W T J) : I = J := by
   apply ContinuousLinearMap.ext
@@ -116,9 +116,8 @@ theorem controlled_iff_raw (v₀ : EuclideanSpace ℝ (Fin n)) (v R u X) :
   · exact ⟨q.control_progressive, q.control_memLp, q.progressive, q.continuous,
       q.squareSup, q.control_rep, q.state_rep, q.equation⟩
 
-variable [𝓕.IsComplete μ]
-
-theorem reachApprox_iff_raw (v₀ : EuclideanSpace ℝ (Fin n)) (η : Lp (EuclideanSpace ℝ (Fin n)) 2 μ) (ε : ℝ) :
+theorem reachApprox_iff_raw [𝓕.IsComplete μ] (v₀ : EuclideanSpace ℝ (Fin n))
+    (η : Lp (EuclideanSpace ℝ (Fin n)) 2 μ) (ε : ℝ) :
     ReachApprox 𝓕 T (integrals (𝓕 := 𝓕) hW hWm T) A B C D v₀ η ε ↔
     RawControlProperties.Reach (𝓕 := 𝓕) (EuclideanSpace.basisFun (Fin n) ℝ) hW hWm T
       (matrixMap A) (matrixMap B) (fun i => matrixMap (C i)) (fun i => matrixMap (D i)) v₀ η ε := by
@@ -126,7 +125,8 @@ theorem reachApprox_iff_raw (v₀ : EuclideanSpace ℝ (Fin n)) (η : Lp (Euclid
   simp only [controlled_iff_raw]
   rfl
 
-theorem reachExact_iff_raw (v₀ : EuclideanSpace ℝ (Fin n)) (η : Lp (EuclideanSpace ℝ (Fin n)) 2 μ) :
+theorem reachExact_iff_raw [𝓕.IsComplete μ] (v₀ : EuclideanSpace ℝ (Fin n))
+    (η : Lp (EuclideanSpace ℝ (Fin n)) 2 μ) :
     ReachExact 𝓕 T (integrals (𝓕 := 𝓕) hW hWm T) A B C D v₀ η ↔
     RawExactProperties.Reach (𝓕 := 𝓕) (EuclideanSpace.basisFun (Fin n) ℝ) hW hWm T
       (matrixMap A) (matrixMap B) (fun i => matrixMap (C i)) (fun i => matrixMap (D i)) v₀ η := by

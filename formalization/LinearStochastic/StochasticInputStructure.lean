@@ -26,7 +26,7 @@ theorem drift_kernel_nonzero (hn : 0 < n) (hm : 0 < m) (T : ℝ≥0) (hT : 0 < T
     (C : Fin m → Matrix (Fin n) (Fin n) ℝ) (D : Fin m → Matrix (Fin n) (Fin r) ℝ)
     (p : Property) (h : Holds hW hWm hInd p T A B C D) :
     (InputStructure.jointDiffusion (fun i=>(D i).toEuclideanLin)).ker.map B.toEuclideanLin≠⊥ := by
-  letI : Nonempty (Fin n) := ⟨⟨0,hn⟩⟩
+  let : Nonempty (Fin n) := ⟨⟨0,hn⟩⟩
   have hf := flag_of_holds hW hWm hInd hn hm T hT A B C D p h
   have he := (AdjointCoefficients.matrix_flag_bot_iff_euclidean A B C D n).mp hf
   exact InputStructure.drift_kernel_ne_zero_of_flag_bot A.toEuclideanLin B.toEuclideanLin

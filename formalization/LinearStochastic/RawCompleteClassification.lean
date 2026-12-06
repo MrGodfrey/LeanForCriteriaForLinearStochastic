@@ -36,8 +36,8 @@ theorem exactNull_iff_flag (hn : 0 < n) (hm : 0 < m) (T : ℝ≥0) (hT : 0 < T)
       (EuclideanSpace.basisFun (Fin n) ℝ) hW hWm T (matrixMap A) (matrixMap B)
       (fun i=>matrixMap (C i)) (fun i=>matrixMap (D i)) ↔
       (AdjointCoefficients.fromMatrices A B C D).flag n=⊥ := by
-  letI : Nonempty (Fin n) := ⟨⟨0,hn⟩⟩
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+  let : Nonempty (Fin n) := ⟨⟨0,hn⟩⟩
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     JointUsualBrownianGlobal.coordinateForward hW hWm hInd
   let b := EuclideanSpace.basisFun (Fin n) ℝ
   let c := EuclideanSpace.basisFun (Fin r) ℝ
@@ -72,7 +72,7 @@ theorem exact_iff_flag_rank (hn : 0 < n) (hm : 0 < m) (T : ℝ≥0) (hT : 0 < T)
       (fun i=>matrixMap (C i)) (fun i=>matrixMap (D i)) ↔
       (AdjointCoefficients.fromMatrices A B C D).flag n=⊥ ∧
         (SurjectiveMatrices.stack D).rank=m*n := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     JointUsualBrownianGlobal.coordinateForward hW hWm hInd
   let b := EuclideanSpace.basisFun (Fin n) ℝ
   let c := EuclideanSpace.basisFun (Fin r) ℝ
@@ -122,7 +122,7 @@ theorem classification (hn : 0 < n) (hm : 0 < m) (T : ℝ≥0) (hT : 0 < T)
       (fun i=>matrixMap (C i)) (fun i=>matrixMap (D i)) ↔
       (AdjointCoefficients.fromMatrices A B C D).flag n=⊥ ∧
         (SurjectiveMatrices.stack D).rank=m*n) := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     JointUsualBrownianGlobal.coordinateForward hW hWm hInd
   exact ⟨(RawBrownianClassification.matrix_classification hW hWm hInd hm T hT A B C D).1,
     (RawBrownianClassification.matrix_classification hW hWm hInd hm T hT A B C D).2,

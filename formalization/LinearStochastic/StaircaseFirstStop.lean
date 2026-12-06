@@ -79,7 +79,7 @@ theorem matrix_first_stop {n r m : ℕ} (hn : 0 < n)
       (((iterate s k).V.range=⊥ ∧ 0<k) ∨
         (finrank ℝ (residual s (iterate s k).Q (iterate s k).V).range=0 ∧
           (iterate s k).V.range≠⊥ ∧ k<n)) := by
-  letI : Nonempty (Fin n) := ⟨⟨0,hn⟩⟩
+  let : Nonempty (Fin n) := ⟨⟨0,hn⟩⟩
   let s := systemCoefficients A B C D
   have hinit : s.flag 0≠⊥ := by
     rw [s.flag_zero]

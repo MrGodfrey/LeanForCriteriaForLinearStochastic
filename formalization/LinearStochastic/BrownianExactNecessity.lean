@@ -35,7 +35,7 @@ theorem joint_surjective (i₀ : ι) (T : ℝ≥0) (hT : 0 < T)
     (A : E →L[ℝ] E) (B : U →L[ℝ] E) (C : ι → E →L[ℝ] E) (D : ι → U →L[ℝ] E)
     (hEC : Exact (𝓕:=𝓕) b (fun i ↦ (hW i).toIsPreBrownianReal) hWm T A B C D) :
     Function.Surjective (InputStructure.jointDiffusion (fun i ↦ (D i).toLinearMap)) := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (repaired hW i) 𝓕 μ := repaired_forward hW
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (repaired hW i) 𝓕 μ := repaired_forward hW
   have hEC' : Exact (𝓕:=𝓕) b (fun i ↦ (repaired_brownian hW i).toIsPreBrownianReal)
       (repaired_measurable hW) T A B C D := by
     intro v η hη
@@ -65,7 +65,7 @@ theorem usual_joint_surjective (i₀ : ι) (T : ℝ≥0) (hT : 0 < T)
     Exact (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm) b (fun i ↦
         (hW i).toIsPreBrownianReal) hWm T A B C D →
       Function.Surjective (InputStructure.jointDiffusion (fun i ↦ (D i).toLinearMap)) := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     JointUsualBrownianGlobal.coordinateForward hW hWm hInd
   exact joint_surjective b c hW hWm (JointUsualBrownianGlobal.pairForward hW hWm hInd)
     (fun i j hij ↦ hInd.indepFun hij) i₀ T hT A B C D

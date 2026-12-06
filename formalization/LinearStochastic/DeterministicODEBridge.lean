@@ -86,7 +86,7 @@ literal deterministic raw solution with the same interval values and endpoint. -
 theorem path_of_ode (x : EuclideanSpace ℝ (Fin n)) (q : ℝ≥0 → EuclideanSpace ℝ (Fin n))
     (hq : OdePath T A B x q) :
     DeterministicControlClassification.Path hW hWm hInd T A B x (fun t=>q (min t T)) := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     JointUsualBrownianGlobal.coordinateForward hW hWm hInd
   obtain ⟨d,hd,hd2,hc,heq⟩ := hq
   let v := fun t (_ : Ω)=>d t
