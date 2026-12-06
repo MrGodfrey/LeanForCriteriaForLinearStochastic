@@ -33,13 +33,13 @@ theorem singular_approximate {W : Fin 2 → ℝ≥0 → Ω → ℝ}
     ApproximateNull (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm) (EuclideanSpace.basisFun (Fin 1) ℝ)
       hW hWm T (matrixMap 0) (matrixMap Examples.SingularDiffusion.B)
       (fun _ => matrixMap 0) (fun i => matrixMap (Examples.SingularDiffusion.D ε i)) := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     JointUsualBrownianGlobal.coordinateForward hW hWm hInd
   have h := RawBrownianClassification.matrix_classification hW hWm hInd (by decide) T hT
     (0 : Matrix (Fin 1) (Fin 1) ℝ) Examples.SingularDiffusion.B
     (fun _ => 0) (Examples.SingularDiffusion.D ε)
-  exact ⟨h.1.mpr (Examples.SingularDiffusion.flag_one ε),h.2.mpr
-      (Examples.SingularDiffusion.flag_one ε)⟩
+  have hflag := Examples.SingularDiffusion.flag_one ε
+  exact ⟨h.1.mpr hflag, h.2.mpr hflag⟩
 
 variable {m : ℕ} {W : Fin (m + 1) → ℝ≥0 → Ω → ℝ}
   (hW : ∀ i, IsBrownianReal (W i) μ) (hWm : ∀ i t, Measurable (W i t))

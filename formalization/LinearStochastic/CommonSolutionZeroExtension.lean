@@ -39,8 +39,9 @@ theorem zero_equation (T : ℝ≥0) :
       CommonItoProcessGeneral.itoProcessCLM (hW i) T t (hWm i) (0 : H2 𝓕 μ T) ω = 0 := by
     rw [ae_all_iff]
     intro i
-    rw [map_zero]
-    exact Lp.coeFn_zero ℝ 2 μ
+    exact (congrArg (fun f : Lp ℝ 2 μ ↦ ∀ᵐ ω ∂μ, f ω = 0)
+      (map_zero (CommonItoProcessGeneral.itoProcessCLM (𝓕 := 𝓕) (hW i) T t (hWm i)))).mpr
+      (Lp.coeFn_zero ℝ 2 μ)
   filter_upwards [hp,hi] with ω hp hi
   have hd := hp t ht
   simp only [Pi.zero_apply,integral_zero] at hd
@@ -99,22 +100,27 @@ def extend (i₀ : ι) (a δ : ℝ≥0)
   have hpre (M : Matrix κ κ ℝ) (N : Matrix κ ν ℝ) (j : κ) :
       restriction (hWm i₀) (show a ≤ a+δ from le_add_right le_rfl) (driftInput (a+δ) M N v X j) =
         0 := by
-    simp only [driftInput,Pi.add_apply,matrixAction_apply]
-    simp only [map_add,map_sum,map_smul]
     have hx (k : κ) : restriction (hWm i₀) (show a ≤ a+δ from le_add_right le_rfl) (X k) = 0 :=
       CommonH2Extension.restriction_extendShift_zero (hWm i₀) a δ (a+δ) a le_rfl le_rfl (q.X k)
     have hu (l : ν) : restriction (hWm i₀) (show a ≤ a+δ from le_add_right le_rfl) (v l) = 0 :=
       CommonH2Extension.restriction_extendShift_zero (hWm i₀) a δ (a+δ) a le_rfl le_rfl (u l)
-    simp only [hx,hu,smul_zero,Finset.sum_const_zero,add_zero]
+    have he := CommonPastedClasses.map_linearInput a (a+δ)
+      (show H2 𝓕 μ (a+δ) →L[ℝ] H2 𝓕 μ a from restriction (hWm i₀) (le_add_right le_rfl))
+      M N X v j
+    refine he.trans ((congrArg₂ (fun u' Y ↦ driftInput a M N u' Y j)
+      (funext hu) (funext hx)).trans ?_)
+    change (matrixAction a M (0 : κ → H2 𝓕 μ a)) j + (matrixAction a N (0 : ν → H2 𝓕 μ a)) j = 0
+    simp only [map_zero, Pi.zero_apply, add_zero]
   have hshift (M : Matrix κ κ ℝ) (N : Matrix κ ν ℝ) (j : κ) :
       shiftCLM a δ (a+δ) le_rfl (driftInput (a+δ) M N v X j) = driftInput δ M N u q.X j := by
-    simp only [driftInput,Pi.add_apply,matrixAction_apply]
-    simp only [map_add,map_sum,map_smul]
     have hx (k : κ) : shiftCLM a δ (a+δ) le_rfl (X k) = q.X k :=
       CommonH2Extension.shift_extendShift (hWm i₀) a δ (a+δ) le_rfl (q.X k)
     have hu (l : ν) : shiftCLM a δ (a+δ) le_rfl (v l) = u l :=
       CommonH2Extension.shift_extendShift (hWm i₀) a δ (a+δ) le_rfl (u l)
-    simp only [hx,hu]
+    have he := CommonPastedClasses.map_linearInput δ (a+δ)
+      (show H2 𝓕 μ (a+δ) →L[ℝ] H2 (CommonTimeShift.filtration 𝓕 a) μ δ from
+        shiftCLM a δ (a+δ) le_rfl) M N X v j
+    exact he.trans (congrArg₂ (fun u' Y ↦ driftInput δ M N u' Y j) (funext hu) (funext hx))
   refine ⟨X,R,fun j ↦ CommonProcessPaste.progressive a hzero (q.progressive j),?_,?_,hrep,?_,?_⟩
   · intro j
     filter_upwards [q.continuous j,q.initial j] with ω hc hi
@@ -131,10 +137,8 @@ def extend (i₀ : ι) (a δ : ℝ≥0)
       (driftInput (a+δ) A B v X j) (fun i ↦ noiseInput (a+δ) C D v X i j) 0 (q.path j)
     · have hn (i : ι) : restriction (hWm i₀) (show a ≤ a+δ from le_add_right le_rfl)
           (noiseInput (a+δ) C D v X i j) = 0 := hpre (C i) (D i) j
-      have he := zero_equation (𝓕:=𝓕) hW hWm a
-      convert he using 1
-      · exact hpre A B j
-      · exact funext hn
+      exact (congrArg₂ (fun d n ↦ IntegralEquation (𝓕 := 𝓕) hW hWm a 0 d n 0)
+        (hpre A B j) (funext hn)).mpr (zero_equation (𝓕 := 𝓕) hW hWm a)
     · have hn (i : ι) : shiftCLM a δ (a+δ) le_rfl (noiseInput (a+δ) C D v X i j) =
           noiseInput δ C D u q.X i j := hshift (C i) (D i) j
       simpa only [Pi.zero_apply,hshift,hn] using q.equation j

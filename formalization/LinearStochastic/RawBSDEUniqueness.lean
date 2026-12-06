@@ -65,7 +65,7 @@ theorem usual_global_unique (i₀ : ι) (T : ℝ≥0)
     ∀ q r : RawSolution (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm)
       b (fun i=>(hW i).toIsPreBrownianReal) hWm T A C η,
       q.Y=r.Y ∧ q.Z=r.Z ∧ ∀ᵐ ω ∂μ, ∀ t, t≤T → q.path t ω=r.path t ω := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     JointUsualBrownianGlobal.coordinateForward hW hWm hInd
   intro q r
   exact global_unique b hW hWm (JointUsualBrownianGlobal.pairForward hW hWm hInd)
@@ -84,7 +84,7 @@ theorem exists_and_unique (i₀ : ι) (T : ℝ≥0) (hT : 0<T)
       ∀ r : RawSolution (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm)
         b (fun i=>(hW i).toIsPreBrownianReal) hWm T A C η,
         q.Y=r.Y ∧ q.Z=r.Z ∧ ∀ᵐ ω ∂μ, ∀ t, t≤T → q.path t ω=r.path t ω := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     JointUsualBrownianGlobal.coordinateForward hW hWm hInd
   have he (a : κ) : AEStronglyMeasurable[JointUsualNatural.usual (μ:=μ) W hWm T]
     (coordinate b a η) μ :=

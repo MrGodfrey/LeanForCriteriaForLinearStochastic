@@ -39,7 +39,7 @@ theorem adjoint_eq (i₀ : ι) (T : ℝ≥0)
       (-(A.adjoint.compLp Y+∑ i, (C i).adjoint.compLp (Z i))) Z Y (η : Lp E 2 μ)) :
     (terminalCLM (𝓕:=𝓕) b c hW hWm i₀ T A B C D).adjoint η =
       B.adjoint.compLp Y+∑ i, (D i).adjoint.compLp (Z i) := by
-  letI : Fact (𝓕 T ≤ mΩ) := ⟨𝓕.le T⟩
+  let : Fact (𝓕 T ≤ mΩ) := ⟨𝓕.le T⟩
   apply ext_inner_left ℝ
   intro u
   rw [ContinuousLinearMap.adjoint_inner_right]

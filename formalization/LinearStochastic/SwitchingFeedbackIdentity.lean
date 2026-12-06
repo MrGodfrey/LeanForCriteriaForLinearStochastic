@@ -33,9 +33,9 @@ include b c in
 /-- Deterministic Borel gains preserve ordinary strong progressiveness. -/
 theorem feedback_progressive (T : ℝ≥0) (K : ℕ → E →L[ℝ] U) (R : ℝ≥0 → Ω → E)
     (hR : IsStronglyProgressive 𝓕 R) : IsStronglyProgressive 𝓕 (feedback T K R) := by
-  letI : FiniteDimensional ℝ E := b.toBasis.finiteDimensional_of_finite
-  letI : FiniteDimensional ℝ U := c.toBasis.finiteDimensional_of_finite
-  letI : MeasurableSpace (E →L[ℝ] U) := borel _
+  let : FiniteDimensional ℝ E := b.toBasis.finiteDimensional_of_finite
+  let : FiniteDimensional ℝ U := c.toBasis.finiteDimensional_of_finite
+  let : MeasurableSpace (E →L[ℝ] U) := borel _
   have hg : StronglyMeasurable (SwitchingGain.gain T K) :=
     (SwitchingGain.measurable_gain T K).stronglyMeasurable
   intro t

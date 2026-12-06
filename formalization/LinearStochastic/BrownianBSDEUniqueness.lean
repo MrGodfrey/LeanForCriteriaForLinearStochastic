@@ -60,7 +60,7 @@ theorem usual_global_unique (i₀ : ι) (T : ℝ≥0)
     ∀ q r : Solution (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm)
       (fun i ↦ (hW i).toIsPreBrownianReal) hWm T A C η,
       q.X = r.X ∧ (∀ᵐ ω ∂μ, ∀ b t, t ≤ T → q.path b t ω = r.path b t ω) := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
       (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     JointUsualBrownianGlobal.coordinateForward hW hWm hInd
   intro q r
@@ -80,7 +80,7 @@ theorem exists_and_unique (i₀ : ι) (T : ℝ≥0) (hT : 0 < T)
       ∀ r : Solution (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm)
         (fun i ↦ (hW i).toIsPreBrownianReal) hWm T A C η,
         q.X = r.X ∧ (∀ᵐ ω ∂μ, ∀ b t, t ≤ T → q.path b t ω = r.path b t ω) := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
       (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     JointUsualBrownianGlobal.coordinateForward hW hWm hInd
   obtain ⟨q⟩ := BrownianGlobalBSDE.exists_global hW hWm hInd i₀ T hT A C η hη

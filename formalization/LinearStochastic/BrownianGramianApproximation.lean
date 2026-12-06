@@ -44,7 +44,7 @@ theorem delayed_reachable (T h : ℝ≥0) (hh : 0<h) (hT : h<T) (x : E) (η : Lp
         (fun _=>0) v R u X ∧
       R T =ᵐ[μ] BrownianDelayedTarget.target hWm η (T-h) ∧
       (∀ t, t≤T-h → ∀ ω, v t ω=0) := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     fun i => JointUsualBrownianGlobal.coordinateForward hW hWm hInd i
   exact KnownTargetLpReaching.exists_solution b (fun i => (hW i).toIsPreBrownianReal) hWm
     A B (T-h) T (tsub_lt_self (hh.trans hT) hh) hK x _
@@ -59,7 +59,7 @@ theorem approximate (T : ℝ≥0) (hT : 0<T) :
       fun i => JointUsualBrownianGlobal.coordinateForward hW hWm hInd i
     RawControlProperties.Approximate (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm)
       b hW hWm T A B (fun _=>0) (fun _=>0) := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     fun i => JointUsualBrownianGlobal.coordinateForward hW hWm hInd i
   intro x η hη ε hε
   have hc := BrownianDelayedTarget.delayed_tendsto hW hWm hInd b T η hη

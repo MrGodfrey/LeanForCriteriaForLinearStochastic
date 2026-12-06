@@ -85,8 +85,9 @@ theorem full_energy_bound (i₀ : ι) (T : ℝ≥0)
   rw [←initial_energy ξ hξ2,←control_energy T v u hR.control_memLp hR.control_rep]
   have he : (‖hξ2.toLp ξ‖+‖u‖)^2 ≤ 2*(‖hξ2.toLp ξ‖^2+‖u‖^2) := by
     nlinarith [sq_nonneg (‖hξ2.toLp ξ‖-‖u‖)]
-  exact hs.trans (by nlinarith [mul_le_mul_of_nonneg_left he (sq_nonneg K),sq_nonneg ‖hξ2.toLp ξ‖,
-      sq_nonneg ‖u‖])
+  refine hs.trans ?_
+  nlinarith [mul_le_mul_of_nonneg_left he (sq_nonneg K),
+    sq_nonneg (‖hξ2.toLp ξ‖), sq_nonneg (‖u‖)]
 
 end LinearStochastic.HilbertS2Energy
 

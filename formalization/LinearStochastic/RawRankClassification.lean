@@ -37,7 +37,7 @@ theorem classification (hn : 0 < n) (hm : 0 < m) (T : ℝ≥0) (hT : 0 < T)
       (Matrix.fromCols (Coordinates.finitePair A B C D (n-1)).2
         (Coordinates.finitePair A B C D (n-1)).1).rank -
         (Coordinates.finitePair A B C D (n-1)).2.rank = n) := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     JointUsualBrownianGlobal.coordinateForward hW hWm hInd
   have h := RawBrownianClassification.matrix_classification hW hWm hInd hm T hT A B C D
   exact ⟨h.1.trans (MatrixApproximateClassification.flag_iff_rank hn A B C D),

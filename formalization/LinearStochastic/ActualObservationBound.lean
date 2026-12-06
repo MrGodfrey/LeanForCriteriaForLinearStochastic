@@ -38,7 +38,7 @@ theorem bound_of_exact (i₀ : ι) (T : ℝ≥0)
       SectionIntegralSolution b (fun i ↦ (hW i).toIsPreBrownianReal) hWm T ζ
         (-(A.adjoint.compLp Y+∑ i, (C i).adjoint.compLp (Z i))) Z Y η →
       ‖η‖ ≤ K*‖B.adjoint.compLp Y+∑ i, (D i).adjoint.compLp (Z i)‖ := by
-  letI : Fact (𝓕 T ≤ mΩ) := ⟨𝓕.le T⟩
+  let : Fact (𝓕 T ≤ mΩ) := ⟨𝓕.le T⟩
   let M := terminalCLM (𝓕:=𝓕) b c hW hWm i₀ T A B C D
   obtain ⟨K,hK,hbound⟩ := TerminalObservationBound.observation_bound M
     (surjective_of_exact (𝓕:=𝓕) b c hW hWm i₀ T A B C D hEC)

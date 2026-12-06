@@ -36,7 +36,7 @@ theorem raw_exact_terminal (i₀ : ι) (T : ℝ≥0) (hT : 0 < T)
       JointUsualBrownianGlobal.coordinateForward hW hWm hInd
     RawExactProperties.ExactTerminal (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm) b hW hWm T A B C D :=
         by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     JointUsualBrownianGlobal.coordinateForward hW hWm hInd
   exact (RawExactProperties.exactTerminal_iff b c hW hWm T A B C D i₀).mpr
     (BrownianExactTerminal.exact_terminal b hW hWm hInd i₀ T hT A B C D hD)
@@ -52,7 +52,7 @@ theorem raw_exact_of_exactNull (i₀ : ι) (T : ℝ≥0) (hT : 0 < T)
       JointUsualBrownianGlobal.coordinateForward hW hWm hInd
     RawExactProperties.ExactNull (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm) b hW hWm T A B C D →
     RawExactProperties.Exact (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm) b hW hWm T A B C D := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     JointUsualBrownianGlobal.coordinateForward hW hWm hInd
   intro hn
   exact (RawExactProperties.exact_iff_terminal_and_null b c hW hWm T A B C D i₀).mpr

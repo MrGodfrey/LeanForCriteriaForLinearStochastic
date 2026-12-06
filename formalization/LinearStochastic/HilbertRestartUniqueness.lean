@@ -49,17 +49,20 @@ theorem coordinateSolution_time (R : ℝ≥0 → Ω → E)
   have he := integral_coordinate_ae b (fun i => (hW i).toIsPreBrownianReal) hWm T t
     (by exact_mod_cast ht) ξ (A.compLp X+B.compLp u)
     (fun i => (C i).compLp X+(D i).compLp u) j
-  simp only [Real.toNNReal_coe,drift_coordinates b c T A B u X,
-    noise_coordinates b c T C D u X] at he
+  simp only [Real.toNNReal_coe, drift_coordinates b c T A B u X] at he
   filter_upwards [hR t ht,he,q.equation j t ht] with ω hr he hq
   rw [hr,he]
   have hd := RealTimeBridge.integral_real_extension t (fun r =>
     driftInput T (coefficientMatrix b b A) (coefficientMatrix b c B)
       (fun j => coordinate c j u) q.X j (r,ω))
-  exact (congrArg (fun z : ℝ => inner ℝ (b j) (ξ ω) + z +
-    ∑ i, CommonItoProcessGeneral.itoProcessCLM ((hW i).toIsPreBrownianReal) T t (hWm i)
-      (noiseInput T (fun i => coefficientMatrix b b (C i)) (fun i => coefficientMatrix b c (D i))
-        (fun j => coordinate c j u) q.X i j) ω) hd).trans hq.symm
+  refine Eq.trans ?_ hq.symm
+  apply congrArg₂ (· + ·)
+  · exact congrArg (fun z : ℝ => inner ℝ (b j) (ξ ω) + z) hd
+  · apply Finset.sum_congr rfl
+    intro i _
+    exact congrArg (fun f : H2 𝓕 μ T ↦
+      CommonItoProcessGeneral.itoProcessCLM (hW i).toIsPreBrownianReal T t (hWm i) f ω)
+      (noise_coordinates b c T C D u X j i)
 
 omit hW hWm i₀ hξ hξ2 hX [𝓕.IsComplete μ] [CompleteSpace E] [Fintype ι] in
 /-- Translation commutes with the actual orthonormal L² coordinates. -/

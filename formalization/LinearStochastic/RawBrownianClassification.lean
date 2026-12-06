@@ -36,7 +36,7 @@ theorem classification (i₀ : ι) (T : ℝ≥0) (hT : 0 < T)
     (RawControlProperties.ApproximateNull (𝓕:=JointUsualNatural.usual
         (μ:=μ) W hWm) b hW hWm T A B C D ↔
       (ZeroObservationFlag.coefficients A B C D).flag (Module.finrank ℝ E) = ⊥) := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     JointUsualBrownianGlobal.coordinateForward hW hWm hInd
   have h := BrownianControlClassification.classification b c hW hWm hInd i₀ T hT A B C D
   exact ⟨(RawControlProperties.approximate_iff b c hW hWm T A B C D i₀).trans h.1,
@@ -62,7 +62,7 @@ theorem matrix_classification {n r m : ℕ} {W : Fin m → ℝ≥0 → Ω → �
       (ZeroObservationMatrices.matrixMap B) (fun i => ZeroObservationMatrices.matrixMap (C i))
       (fun i => ZeroObservationMatrices.matrixMap (D i)) ↔
         (AdjointCoefficients.fromMatrices A B C D).flag n = ⊥) := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     JointUsualBrownianGlobal.coordinateForward hW hWm hInd
   have h := classification (EuclideanSpace.basisFun (Fin n) ℝ) (EuclideanSpace.basisFun (Fin r) ℝ)
     hW hWm hInd ⟨0,hm⟩ T hT (ZeroObservationMatrices.matrixMap A)

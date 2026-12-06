@@ -57,12 +57,19 @@ theorem path_coordinates (i₀ : ι) (T : ℝ≥0)
   have hi := (hclass.fun_comp (innerSL ℝ (b j))).trans
     (integral_coordinate_ae b (fun i=>(hW i).toIsPreBrownianReal) hWm T t (by exact_mod_cast ht)
       ξ (A.compLp X+B.compLp u) (fun i=>(C i).compLp X+(D i).compLp u) j)
-  simp only [Real.toNNReal_coe,drift_coordinates b c T A B,noise_coordinates b c T C D] at hi
+  simp only [Real.toNNReal_coe, drift_coordinates b c T A B] at hi
   filter_upwards [hi,q.equation j t ht] with ω hi hq
   rw [RealTimeBridge.integral_real_extension t (fun s=>CommonLocalSolution.driftInput T
     (coefficientMatrix b b A) (coefficientMatrix b c B) (fun j=>coordinate c j u)
     (fun j=>coordinate b j X) j (s,ω))] at hi
-  exact hi.trans hq.symm
+  refine hi.trans (Eq.trans ?_ hq.symm)
+  apply congrArg₂ (· + ·)
+  · rfl
+  · apply Finset.sum_congr rfl
+    intro i _
+    exact congrArg (fun f : CommonVectorPicard.H2 𝓕 μ T ↦
+      CommonItoProcessGeneral.itoProcessCLM (hW i).toIsPreBrownianReal T t (hWm i) f ω)
+      (noise_coordinates b c T C D u X j i)
 
 include c in
 omit [CompleteSpace U] in

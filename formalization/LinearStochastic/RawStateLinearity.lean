@@ -19,18 +19,18 @@ namespace LinearStochastic.RawStateLinearity
 open MeasureTheory ProbabilityTheory Set
 open scoped _root_.NNReal _root_.InnerProductSpace _root_.BigOperators
 open CommonItoMultichannel SectionLinearDuality SectionSolutionLinearity ProgressiveControlSection
-variable {Ω E U κ τ ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
-  [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
-  [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
-  [Fintype κ] [Fintype τ] [Fintype ι] (b : OrthonormalBasis κ ℝ E) (c : OrthonormalBasis τ ℝ U)
-  {W : ι → ℝ≥0 → Ω → ℝ} {𝓕 : Filtration ℝ≥0 mΩ} [𝓕.IsComplete μ]
-  [∀ i, CommonItoIsometry.ForwardIndependent (W i) 𝓕 μ]
-  (hW : ∀ i, IsBrownianReal (W i) μ) (hWm : ∀ i t, Measurable (W i t))
 
-include c in
 /-- Genuine initial/control linearity as equality of H² state classes and
 pathwise indistinguishability, with every actual initial and terminal retained. -/
-theorem linear_combination (i₀ : ι) (T : ℝ≥0) (hT : 0<T)
+theorem linear_combination {Ω E U κ τ ι : Type*} [mΩ : MeasurableSpace Ω]
+    {μ : Measure Ω} [IsProbabilityMeasure μ]
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
+    [Fintype κ] [Fintype τ] [Fintype ι] (b : OrthonormalBasis κ ℝ E) (c : OrthonormalBasis τ ℝ U)
+    {W : ι → ℝ≥0 → Ω → ℝ} {𝓕 : Filtration ℝ≥0 mΩ} [𝓕.IsComplete μ]
+    [∀ i, CommonItoIsometry.ForwardIndependent (W i) 𝓕 μ]
+    (hW : ∀ i, IsBrownianReal (W i) μ) (hWm : ∀ i t, Measurable (W i t))
+    (i₀ : ι) (T : ℝ≥0) (hT : 0<T)
     (A : E →L[ℝ] E) (B : U →L[ℝ] E) (C : ι → E →L[ℝ] E) (D : ι → U →L[ℝ] E)
     (ξ η : Ω → E) (hξ : StronglyMeasurable[𝓕 0] ξ) (hη : StronglyMeasurable[𝓕 0] η)
     (hξ2 : MemLp ξ 2 μ) (hη2 : MemLp η 2 μ) (a d : ℝ)

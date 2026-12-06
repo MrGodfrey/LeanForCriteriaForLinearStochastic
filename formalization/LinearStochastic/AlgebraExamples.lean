@@ -25,6 +25,7 @@ def B : Matrix (Fin 1) (Fin 3) ℝ := !![1, 0, 0]
 @[expose]
 def D (ε : ℝ) : Fin 2 → Matrix (Fin 1) (Fin 3) ℝ :=
   ![!![0, 1, 0], !![0, 1, ε]]
+@[expose]
 def coefficients (ε : ℝ) := AdjointCoefficients.fromMatrices (0 : Matrix (Fin 1) (Fin 1) ℝ)
   B (fun _ : Fin 2 => 0) (D ε)
 

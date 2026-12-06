@@ -29,9 +29,9 @@ variable {Ω E U κ τ : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [Is
 include b c in
 theorem progressive (a δ : ℝ≥0) (K : ℕ → E →L[ℝ] U) (R : ℝ≥0 → Ω → E)
     (hR : IsStronglyProgressive 𝓕 R) : IsStronglyProgressive 𝓕 (feedback a δ K R) := by
-  letI : FiniteDimensional ℝ E := b.toBasis.finiteDimensional_of_finite
-  letI : FiniteDimensional ℝ U := c.toBasis.finiteDimensional_of_finite
-  letI : MeasurableSpace (E →L[ℝ] U) := borel _
+  let : FiniteDimensional ℝ E := b.toBasis.finiteDimensional_of_finite
+  let : FiniteDimensional ℝ U := c.toBasis.finiteDimensional_of_finite
+  let : MeasurableSpace (E →L[ℝ] U) := borel _
   have hg : StronglyMeasurable (ShiftedSwitchingGain.gain a δ K) :=
     (ShiftedSwitchingGain.measurable_gain a δ K).stronglyMeasurable
   intro t

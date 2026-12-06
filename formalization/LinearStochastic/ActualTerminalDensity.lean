@@ -63,7 +63,16 @@ theorem repaired_relative_eq :
       (fun i=>((hW i).mk_ae_forall_eq).mono (fun _ hω t=>(hω t).symm)) T _ _ _ _ _ hX⟩
 
 /-- Actual AC is equivalent to density of the actual terminal operator range. -/
-theorem approximate_iff_dense :
+theorem approximate_iff_dense {Ω E U κ τ ι : Type*} [mΩ : MeasurableSpace Ω]
+    {μ : Measure Ω} [IsProbabilityMeasure μ]
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
+    [Fintype κ] [Fintype τ] [Fintype ι] (b : OrthonormalBasis κ ℝ E) (c : OrthonormalBasis τ ℝ U)
+    {W : ι → ℝ≥0 → Ω → ℝ} {𝓕 : Filtration ℝ≥0 mΩ} [𝓕.IsComplete μ]
+    [∀ i, CommonItoIsometry.ForwardIndependent (W i) 𝓕 μ]
+    (hW : ∀ i, IsBrownianReal (W i) μ) (hWm : ∀ i t, Measurable (W i t))
+    (i₀ : ι) (T : ℝ≥0) (A : E →L[ℝ] E) (B : U →L[ℝ] E)
+    (C : ι → E →L[ℝ] E) (D : ι → U →L[ℝ] E) :
     ActualControlProperties.Approximate (𝓕:=𝓕) b (fun i=>(hW i).toIsPreBrownianReal) hWm T A B C D ↔
       Dense (Set.range (terminalCLM (𝓕:=𝓕) b c hW hWm i₀ T A B C D)) := by
   constructor

@@ -47,7 +47,7 @@ theorem approximate_path (i₀ : ι) (T : ℝ≥0) (hT : 0 < T)
           (hW i).toIsPreBrownianReal) hWm T
         (fun _ => v) (A.compLp X+B.compLp u) (fun i => (C i).compLp X+(D i).compLp u) (t:ℝ)) ∧
       (∫ ω, ‖R T ω-η ω‖^2 ∂μ) < ε := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     JointUsualBrownianGlobal.coordinateForward hW hWm hInd
   have hac := (BrownianControlClassification.classification b c hW hWm hInd i₀ T hT A B C D).1.mpr
       hflag
