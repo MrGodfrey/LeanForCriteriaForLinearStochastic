@@ -20,14 +20,15 @@ open CommonItoMultichannel CommonBrownianRepair JointCylinderGeneration
 variable {Ω ι : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
   [IsProbabilityMeasure μ] [Fintype ι]
 
-/-- A raw-natural L² initial variable for continuous Brownian versions equals
-its deterministic expectation almost surely. -/
-theorem natural_initial_constant (W : ι → ℝ≥0 → Ω → ℝ)
+omit [Fintype ι] in
+/-- A finite Brownian family has deterministic initial values in its natural filtration. -/
+theorem natural_initial_constant_of_finite [Finite ι] (W : ι → ℝ≥0 → Ω → ℝ)
     (hW : ∀ i, IsPreBrownianReal (W i) μ) (hWm : ∀ i t, Measurable (W i t))
     (hInd : iIndepFun (fun i ω t => W i t ω) μ)
     (hWc : ∀ i ω, Continuous fun t => W i t ω)
     (F : Lp ℝ 2 μ) (hF : AEStronglyMeasurable[natural W hWm 0] F μ) :
     (F : Ω → ℝ) =ᵐ[μ] fun _ => ∫ ω, F ω ∂μ := by
+  let := Fintype.ofFinite ι
   let : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (natural W hWm) μ :=
     fun i => JointNaturalForward.coordinateForward W hW hWm hInd i
   let d := ∫ ω, F ω ∂μ
@@ -55,16 +56,27 @@ theorem natural_initial_constant (W : ι → ℝ≥0 → Ω → ℝ)
   have he : F=ξ := sub_eq_zero.mp (hf.symm.trans hi)
   exact (Filter.EventuallyEq.of_eq (congrArg (fun f : Lp ℝ 2 μ => (f : Ω → ℝ)) he)).trans hξ
 
+/-- A raw-natural L² initial variable for continuous Brownian versions equals
+its deterministic expectation almost surely. -/
+theorem natural_initial_constant (W : ι → ℝ≥0 → Ω → ℝ)
+    (hW : ∀ i, IsPreBrownianReal (W i) μ) (hWm : ∀ i t, Measurable (W i t))
+    (hInd : iIndepFun (fun i ω t => W i t ω) μ)
+    (hWc : ∀ i ω, Continuous fun t => W i t ω)
+    (F : Lp ℝ 2 μ) (hF : AEStronglyMeasurable[natural W hWm 0] F μ) :
+    (F : Ω → ℝ) =ᵐ[μ] fun _ => ∫ ω, F ω ∂μ :=
+  natural_initial_constant_of_finite W hW hWm hInd hWc F hF
+
 variable [μ.IsComplete] {W : ι → ℝ≥0 → Ω → ℝ}
   (hW : ∀ i, IsBrownianReal (W i) μ) (hWm : ∀ i t, Measurable (W i t))
   (hInd : iIndepFun (fun i ω t => W i t ω) μ)
 
 include hW hInd in
-/-- Triviality at time zero of the original usual Brownian filtration, with
-only the original almost-sure Brownian continuity assumption. -/
-theorem usual_initial_constant (F : Lp ℝ 2 μ)
+omit [Fintype ι] in
+/-- The initial usual filtration of a finite Brownian family is trivial for scalar L² variables. -/
+theorem usual_initial_constant_of_finite [Finite ι] (F : Lp ℝ 2 μ)
     (hF : AEStronglyMeasurable[JointUsualNatural.usual (μ:=μ) W hWm 0] F μ) :
     (F : Ω → ℝ) =ᵐ[μ] fun _ => ∫ ω, F ω ∂μ := by
+  let := Fintype.ofFinite ι
   let : ∀ i, CommonItoIsometry.ForwardIndependent (repaired hW i)
       (natural (repaired hW) (repaired_measurable hW)) μ :=
     fun i => JointNaturalForward.coordinateForward (repaired hW)
@@ -77,14 +89,22 @@ theorem usual_initial_constant (F : Lp ℝ 2 μ)
   have hFn := JointUsualNatural.natural_measurable_of_usual (repaired hW) (repaired_measurable hW)
     (fun i => (repaired_brownian hW i).toIsPreBrownianReal) (repaired_independent hW hInd)
     (repaired_continuous hW) 0 F hFu
-  exact natural_initial_constant (repaired hW)
+  exact natural_initial_constant_of_finite (repaired hW)
     (fun i => (repaired_brownian hW i).toIsPreBrownianReal)
     (repaired_measurable hW) (repaired_independent hW hInd) (repaired_continuous hW) F hFn
 
 include hW hInd in
-/-- Every actual finite-dimensional F₀-measurable L² initial value is an
-almost-sure deterministic vector, not merely a random starting parameter. -/
-theorem vector_initial_constant {E κ : Type*}
+/-- Triviality at time zero of the original usual Brownian filtration, with
+only the original almost-sure Brownian continuity assumption. -/
+theorem usual_initial_constant (F : Lp ℝ 2 μ)
+    (hF : AEStronglyMeasurable[JointUsualNatural.usual (μ:=μ) W hWm 0] F μ) :
+    (F : Ω → ℝ) =ᵐ[μ] fun _ => ∫ ω, F ω ∂μ :=
+  usual_initial_constant_of_finite hW hWm hInd F hF
+
+include hW hInd in
+omit [Fintype ι] in
+/-- A finite Brownian family has deterministic initial vectors in its usual filtration. -/
+theorem vector_initial_constant_of_finite [Finite ι] {E κ : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Fintype κ]
     (b : OrthonormalBasis κ ℝ E) (ξ : Ω → E)
     (hξ : StronglyMeasurable[JointUsualNatural.usual (μ:=μ) W hWm 0] ξ) (hξ2 : MemLp ξ 2 μ) :
@@ -98,10 +118,20 @@ theorem vector_initial_constant {E κ : Type*}
   have hall : ∀ᵐ ω ∂μ, ∀ j, inner ℝ (b j) (ξ ω) = ∫ z, F j z ∂μ := by
     rw [ae_all_iff]
     intro j
-    exact (hFc j).symm.trans (usual_initial_constant hW hWm hInd (F j) (hFm j))
+    exact (hFc j).symm.trans (usual_initial_constant_of_finite hW hWm hInd (F j) (hFm j))
   refine ⟨∑ j, (∫ z, F j z ∂μ) • b j,?_⟩
   filter_upwards [hall] with ω hω
   simpa only [←hω] using (b.sum_repr' (ξ ω)).symm
+
+include hW hInd in
+/-- Every actual finite-dimensional F₀-measurable L² initial value is an
+almost-sure deterministic vector, not merely a random starting parameter. -/
+theorem vector_initial_constant {E κ : Type*}
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Fintype κ]
+    (b : OrthonormalBasis κ ℝ E) (ξ : Ω → E)
+    (hξ : StronglyMeasurable[JointUsualNatural.usual (μ:=μ) W hWm 0] ξ) (hξ2 : MemLp ξ 2 μ) :
+    ∃ v : E, ξ =ᵐ[μ] fun _ => v :=
+  vector_initial_constant_of_finite hW hWm hInd b ξ hξ hξ2
 
 end LinearStochastic.BrownianInitialTrivial
 

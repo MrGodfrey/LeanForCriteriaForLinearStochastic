@@ -1979,6 +1979,12 @@
 +    by_cases ht : t ∈ (Set.Ioi (0 : ℝ))
 +    · by_cases hw : t ≤ runMax f n ω <;> simp [Set.indicator, ht, hw, Function.uncurry]
 +    · simp [Set.indicator, ht, Function.uncurry]
+@@ -341 +351 @@
+-/-- Stage 2a: apply Hölder to the post-Fubini integral.
++/-- Stage 2a: Hölder after Fubini. This port drops the finite-measure assumption in this private step.
+@@ -348 +358 @@
+-    [IsFiniteMeasure μ] {𝒢 : Filtration ℕ m0} {f : ℕ → Ω → ℝ} {p : ℝ}
++    {𝒢 : Filtration ℕ m0} {f : ℕ → Ω → ℝ} {p : ℝ}
 @@ -507,3 +517,13 @@
 -    refine (Measurable.indicator ?_ ?_).aemeasurable
 -    · exact hF_meas

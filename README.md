@@ -92,3 +92,7 @@ Proof acceptance comes from the recorded kernel checks. AI generation and AI rev
 ## License and attribution
 
 Original software is licensed under [Apache-2.0](LICENSE). Preserve the attribution and license notices in [NOTICE](NOTICE), including those for adapted MathFin material. The manuscript, journal class, and third-party materials retain their respective rights. When reusing a theorem, cite its declaration name and the exact repository commit, and retain the upstream provenance where applicable.
+
+## Reproducible Formal Papers package
+
+The [archived arXiv:2610.14975v1 package](submission/formal-papers-2026/README.md) contains the exact Git commit, its eight local check results, and commands to restore the package and replay the declaration comparisons.

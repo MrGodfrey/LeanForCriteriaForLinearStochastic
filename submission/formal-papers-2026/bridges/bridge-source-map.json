@@ -1,0 +1,130 @@
+[
+  {
+    "name": "LinearStochastic.BrownianInitialTrivial.usual_initial_constant",
+    "role": "proof helper",
+    "paper_claim_map": [],
+    "kernel_dependent_mapped_names": 25
+  },
+  {
+    "name": "LinearStochastic.JointUsualBrownianGlobal.coordinateForward",
+    "role": "mapped paper interface",
+    "paper_claim_map": [
+      {
+        "id": "contract:probability",
+        "source_tex_line_ranges": [
+          [
+            78,
+            89
+          ]
+        ]
+      }
+    ],
+    "kernel_dependent_mapped_names": 49
+  },
+  {
+    "name": "LinearStochastic.BrownianInitialTrivial.natural_initial_constant",
+    "role": "proof helper",
+    "paper_claim_map": [],
+    "kernel_dependent_mapped_names": 25
+  },
+  {
+    "name": "LinearStochastic.UsualVersionFiltration.usual_eq_of_ae",
+    "role": "proof helper",
+    "paper_claim_map": [],
+    "kernel_dependent_mapped_names": 53
+  },
+  {
+    "name": "LinearStochastic.JointUsualBrownianGlobal.pairForward",
+    "role": "mapped paper interface",
+    "paper_claim_map": [
+      {
+        "id": "contract:probability",
+        "source_tex_line_ranges": [
+          [
+            78,
+            89
+          ]
+        ]
+      }
+    ],
+    "kernel_dependent_mapped_names": 31
+  },
+  {
+    "name": "LinearStochastic.UsualVersionFiltration.repaired_usual_eq",
+    "role": "mapped paper interface",
+    "paper_claim_map": [
+      {
+        "id": "contract:probability",
+        "source_tex_line_ranges": [
+          [
+            78,
+            89
+          ]
+        ]
+      }
+    ],
+    "kernel_dependent_mapped_names": 53
+  },
+  {
+    "name": "LinearStochastic.BrownianDelayedTarget.continuous_target",
+    "role": "proof helper",
+    "paper_claim_map": [],
+    "kernel_dependent_mapped_names": 2
+  },
+  {
+    "name": "LinearStochastic.BrownianInitialTrivial.vector_initial_constant",
+    "role": "mapped paper interface",
+    "paper_claim_map": [
+      {
+        "id": "support:duality",
+        "source_tex_line_ranges": [
+          [
+            183,
+            194
+          ]
+        ]
+      },
+      {
+        "id": "support:ec-sufficient",
+        "source_tex_line_ranges": [
+          [
+            1047,
+            1078
+          ]
+        ]
+      },
+      {
+        "id": "rem:terminal-interpretation",
+        "source_tex_line_ranges": [
+          [
+            1082,
+            1084
+          ]
+        ]
+      }
+    ],
+    "kernel_dependent_mapped_names": 25
+  },
+  {
+    "name": "LinearStochastic.BrownianDelayedTarget.delayed_tendsto",
+    "role": "mapped paper interface",
+    "paper_claim_map": [
+      {
+        "id": "support:delayed-target-approximation",
+        "source_tex_line_ranges": [
+          [
+            1153,
+            1153
+          ]
+        ]
+      }
+    ],
+    "kernel_dependent_mapped_names": 2
+  },
+  {
+    "name": "LinearStochastic.BrownianDelayedTarget.continuous_scalar",
+    "role": "proof helper",
+    "paper_claim_map": [],
+    "kernel_dependent_mapped_names": 2
+  }
+]

@@ -1,0 +1,209 @@
+{
+  "paper": "2610.14975",
+  "public_reference_reviewed": "https://arxiv.org/abs/2610.14975v1",
+  "original_software_commit": "5b32ce75ac0ac90abb57dfa0c60ebda617f11647",
+  "upstream": "google-deepmind/formal-papers-2026",
+  "base_commit": "1f8a86efbaa1a3f5b917a323a7593cb36ad7f6b1",
+  "package_commit": "02225c832e486f94609c135052b0c0261f9c6040",
+  "package_tree": "96a2e4b3ffb83fa329c139f991656c2789497de4",
+  "package_tree_path": "arxiv/2610.14975",
+  "bundle_ref": "refs/heads/handoff/stochastic-simp",
+  "bundle_sha256": "33d60c286861e492143c834dd5c807989fa257a3e3682fceb40c8da64502d3ab",
+  "files": 480,
+  "lean_modules": 473,
+  "guide_url": "https://github.com/google-deepmind/formal-papers/blob/91adefe6461210c45db016e24d90cbff62062886/CONTRIBUTING.md",
+  "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "lake": "Lake version 5.0.0-src+611c117 (Lean version 4.36.0)",
+  "locked_revisions_verified": {
+    "PaperLib": "73c76b4ba5589d4214cc55baeacc7d3984d29c86",
+    "TauCeti": "d91980bdc255e6e50506be147ad9bcb88eb9fcc0",
+    "cslib-frontier": "3edaa3ebf95cb6efbcf06b44c874b0aa74d90b6c",
+    "cslib": "22b39634cb3dc80d829683ad1f65c5680b722309",
+    "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "plausible": "054b228ce0ac61d767c6e71ba73a24728f191b72",
+    "LeanSearchClient": "4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9",
+    "importGraph": "8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0",
+    "proofwidgets": "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203",
+    "aesop": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a",
+    "Qq": "ff055a2fcc835935e0ae607339b455a5f5896b4b",
+    "batteries": "b4b25a3886a16daacaf6615c2eea7170a6e8f458",
+    "Cli": "50810f72af7618bee62fe9800dc26e806c188703"
+  },
+  "paperlib_tools_sha256": {
+    "runLinter.lean": "2b43b0bbad5788f46a1ceea2860694ed44e2254d209e8c90127e85bd93329a11",
+    "ModuleSystem.lean": "2baecf766aa20cb089e7a1bb0f688ae63989640784a29633ded7bf7ee24d6a9c",
+    "Axioms.lean": "9cd425485e00b5f2a17baaf0cae8b1859de0279f53ff2e6f7f15f2b4e4069992",
+    "check_source_options.py": "f949cd7ff901b5d7c0d1387df1dfe485bad7196dd8ce5b627af092ba8fcde037",
+    "formalization_yaml.py": "0454f0162acc01d3254022327df406ee06f9b07f274218658d7b2d392564933b",
+    "doctor.py": "96eaf62589d73da427bd337e2231fc9ff488bba629e0c609f35cb3cdf9b29af7",
+    "fix_lean_lint.py": "4642f1a6b7748532158c51c7add8c6b83e4b9a0b9771478b9c48897d5c80ae5b"
+  },
+  "check_working_directory": "arxiv/2610.14975",
+  "checks": [
+    {
+      "check": "build",
+      "start_utc": "2026-12-06T09:09:59.812043+00:00",
+      "end_utc": "2026-12-06T09:13:05.328349+00:00",
+      "exit_code": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log": "logs/build.log",
+      "argv": [
+        "lake",
+        "build",
+        "--no-ansi",
+        "-q"
+      ]
+    },
+    {
+      "check": "runLinter",
+      "start_utc": "2026-12-06T09:13:05.332151+00:00",
+      "end_utc": "2026-12-06T09:25:34.464071+00:00",
+      "exit_code": 0,
+      "log_sha256": "55db4357fb1d6ebb8d83148cb94d5a24c40e2a8706815fb4042a01de8eb91d42",
+      "log": "logs/runLinter.log",
+      "argv": [
+        "lake",
+        "exe",
+        "runLinter",
+        "--no-build",
+        "Papers.arxiv_2610_14975"
+      ]
+    },
+    {
+      "check": "module-system",
+      "start_utc": "2026-12-06T09:25:34.468893+00:00",
+      "end_utc": "2026-12-06T09:25:36.292098+00:00",
+      "exit_code": 0,
+      "log_sha256": "75c11107b7d61067caa0cc7d04423ca3545892ddfc680afbc079b0032119dcfc",
+      "log": "logs/module-system.log",
+      "argv": [
+        "lake",
+        "exe",
+        "module-system",
+        "Papers.arxiv_2610_14975"
+      ]
+    },
+    {
+      "check": "axioms",
+      "start_utc": "2026-12-06T09:25:36.294484+00:00",
+      "end_utc": "2026-12-06T09:25:48.401808+00:00",
+      "exit_code": 0,
+      "log_sha256": "703e7fd986ddd0bc4dbaf070c6e5f47b8605bb5ab59fae0a2be994b6940cf70a",
+      "log": "logs/axioms.log",
+      "argv": [
+        "lake",
+        "exe",
+        "axioms",
+        "--root",
+        "Papers"
+      ]
+    },
+    {
+      "check": "check_source_options",
+      "start_utc": "2026-12-06T09:25:48.402441+00:00",
+      "end_utc": "2026-12-06T09:25:50.602094+00:00",
+      "exit_code": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log": "logs/check_source_options.log",
+      "argv": [
+        "python3",
+        ".lake/packages/PaperLib/scripts/check_source_options.py",
+        "Papers/arxiv_2610_14975"
+      ]
+    },
+    {
+      "check": "formalization_yaml",
+      "start_utc": "2026-12-06T09:25:50.606373+00:00",
+      "end_utc": "2026-12-06T09:25:50.689747+00:00",
+      "exit_code": 0,
+      "log_sha256": "0c2f1fe9cafc42d3b34981e9f6f99b5d321d08beee6e6eb4c9af798e98cf2818",
+      "log": "logs/formalization_yaml.log",
+      "argv": [
+        "python3",
+        ".lake/packages/PaperLib/scripts/formalization_yaml.py",
+        "validate",
+        "formalization.yaml"
+      ]
+    },
+    {
+      "check": "doctor_check_pr",
+      "start_utc": "2026-12-06T09:25:50.690337+00:00",
+      "end_utc": "2026-12-06T09:25:51.189660+00:00",
+      "exit_code": 0,
+      "log_sha256": "d3d4240c82fc9809117add739c3421c2ace9970bb127fa495c2857557d2e0bae",
+      "log": "logs/doctor_check_pr.log",
+      "argv": [
+        "python3",
+        ".lake/packages/PaperLib/scripts/doctor.py",
+        "check-pr",
+        "--repo-dir",
+        "../..",
+        "--arxiv",
+        "2610.14975"
+      ]
+    },
+    {
+      "check": "source_style",
+      "start_utc": "2026-12-06T09:25:51.191560+00:00",
+      "end_utc": "2026-12-06T09:25:51.911723+00:00",
+      "exit_code": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log": "logs/source_style.log",
+      "argv": [
+        "python3",
+        ".lake/packages/PaperLib/scripts/fix_lean_lint.py",
+        "--check",
+        "Papers/arxiv_2610_14975"
+      ]
+    }
+  ],
+  "metrics": {
+    "local_olean_count": 473,
+    "runLinter": {
+      "actual_logged_groups": 158,
+      "logged_modules": 473,
+      "actual_declarations_in_group_axiom_audits": 7562,
+      "group_axiom_union": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "missing_from_group_audits": [],
+      "extra_in_group_audits": [],
+      "repeated_modules": [],
+      "diagnostics": []
+    },
+    "axioms": {
+      "declarations": 7528,
+      "unique_local_modules": 473,
+      "dependency_modules_checked_for_name_duplicates": 11125,
+      "valid_megatheorems": 0,
+      "used": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "supplemental_source_scan": {
+      "modules_scanned": 473,
+      "findings": [],
+      "scope": "Lean code after excluding comments and strings; axiom/sorryAx/sorry/admit, set_option heartbeat overrides and disabling warning/linter options"
+    }
+  },
+  "upstream_submission_ci": "not run",
+  "upstream_cla_check": "not run",
+  "upstream_review": "not run",
+  "independent_recovery": {
+    "date_utc": "2026-12-06",
+    "command": "python3 submission/formal-papers-2026/package.py restore ../formal-papers-2610.14975",
+    "exit_code": 0,
+    "annual_main_observed": "b24c226702faf22c83823434f7d3ac97a725259d",
+    "restored_head": "02225c832e486f94609c135052b0c0261f9c6040",
+    "paper_tree": "96a2e4b3ffb83fa329c139f991656c2789497de4",
+    "worktree_clean": true,
+    "changed_blobs_reviewed": 480,
+    "objects_in_incremental_pack": 493,
+    "external_delta_bases_supplied_by_annual_repository": 2,
+    "doctor_check_pr_against_observed_main_exit": 0
+  }
+}

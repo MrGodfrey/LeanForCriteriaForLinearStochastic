@@ -519,7 +519,7 @@
       "upstream_package": "MathFin",
       "upstream_path": "MathFin/Foundations/DoobLpMaximalInequality.lean",
       "upstream_sha256": "893c133b033a687a76f3e87dda5f1437657dcfbb98c2855c0cd2e4920d3c0614",
-      "ported_sha256": "d0fe82ed9957a5310035a0a6f85dd9a6ef162c6b97c5fff629ae6c39ef8fe57a"
+      "ported_sha256": "3afc1461d0eb89e02f7d2a9ac07b136b52fc1c3c076e3d87b436c0d3d793c9cb"
     },
     {
       "module": "MathFin.Foundations.DriftProcessPredictable",

@@ -1,0 +1,731 @@
+{
+  "paper": "2610.14975",
+  "original": "5b32ce75ac0ac90abb57dfa0c60ebda617f11647",
+  "submission": "02225c832e486f94609c135052b0c0261f9c6040",
+  "modules": 473,
+  "all_indexed_source_declarations": 3945,
+  "named_private": 85,
+  "same_source_name_set": true,
+  "noncanonical_names_for_public_coordinate_proof": [
+    "LinearStochastic.BrownianBSDEUniqueness.exists_and_unique",
+    "LinearStochastic.BrownianBSDEUniqueness.usual_global_unique",
+    "LinearStochastic.BrownianControlClassification.classification",
+    "LinearStochastic.BrownianControlRealization.approximate_path",
+    "LinearStochastic.BrownianDelayedEnergy.delayed_solution",
+    "LinearStochastic.BrownianDelayedEnergy.unbounded_approximation",
+    "LinearStochastic.BrownianExactNecessity.usual_joint_surjective",
+    "LinearStochastic.BrownianExactTerminal.exact_of_exactNull",
+    "LinearStochastic.BrownianExactTerminal.exact_terminal",
+    "LinearStochastic.BrownianGlobalBSDE.exists_global",
+    "LinearStochastic.BrownianGramianApproximation.approximate",
+    "LinearStochastic.BrownianGramianApproximation.delayed_reachable",
+    "LinearStochastic.BrownianGramianApproximation.matrix_approximate",
+    "LinearStochastic.BrownianRawDuality.usual_raw_duality",
+    "LinearStochastic.JointUsualBrownianGlobal.exists_global_progressive_control",
+    "LinearStochastic.JointUsualBrownianGlobal.global_unique",
+    "LinearStochastic.MatrixApproximateClassification.approximate_iff_rank",
+    "LinearStochastic.MatrixApproximateClassification.classification",
+    "LinearStochastic.MatrixExactTerminal.matrix_exact_of_exactNull",
+    "LinearStochastic.MatrixExactTerminal.matrix_exact_terminal",
+    "LinearStochastic.MatrixExactTerminal.raw_exact_of_exactNull",
+    "LinearStochastic.MatrixExactTerminal.raw_exact_terminal",
+    "LinearStochastic.RawBSDEUniqueness.exists_and_unique",
+    "LinearStochastic.RawBSDEUniqueness.usual_global_unique",
+    "LinearStochastic.RawBrownianClassification.classification",
+    "LinearStochastic.RawBrownianClassification.matrix_classification",
+    "LinearStochastic.RawCompleteClassification.classification",
+    "LinearStochastic.RawCompleteClassification.exactNull_iff_flag",
+    "LinearStochastic.RawCompleteClassification.exact_iff_flag_rank",
+    "LinearStochastic.RawRankClassification.classification",
+    "LinearStochastic.RawRankCriteria.exact_rank",
+    "LinearStochastic.RawRankCriteria.exact_word_rank",
+    "LinearStochastic.RawRankCriteria.null_rank",
+    "LinearStochastic.StochasticExactExamples.nonrobust_exact",
+    "LinearStochastic.StochasticExactExamples.singular_exact",
+    "LinearStochastic.StochasticExamples.singular_approximate",
+    "LinearStochastic.UsualNullFeedbackTheorem.paper_theorem"
+  ],
+  "names_with_direct_finite_channel_audit": [
+    "LinearStochastic.BrownianDelayedTarget.continuous_scalar",
+    "LinearStochastic.BrownianDelayedTarget.continuous_target",
+    "LinearStochastic.BrownianDelayedTarget.delayed_tendsto",
+    "LinearStochastic.BrownianInitialTrivial.natural_initial_constant",
+    "LinearStochastic.BrownianInitialTrivial.usual_initial_constant",
+    "LinearStochastic.BrownianInitialTrivial.vector_initial_constant",
+    "LinearStochastic.JointUsualBrownianGlobal.coordinateForward",
+    "LinearStochastic.JointUsualBrownianGlobal.pairForward",
+    "LinearStochastic.UsualVersionFiltration.repaired_usual_eq",
+    "LinearStochastic.UsualVersionFiltration.usual_eq_of_ae"
+  ],
+  "internal_generalization_among_direct": "LinearStochastic.UsualVersionFiltration.usual_eq_of_ae",
+  "implementation_helper_bridges_or_generalizations": [
+    "LinearStochastic.ConeBlocks.BlockSpace",
+    "LinearStochastic.ConeBlocks.inject_apply",
+    "LinearStochastic.ConeBlocks.project_apply",
+    "LinearStochastic.HilbertPathSupBound.reconstruction",
+    "LinearStochastic.JointCylinderGeneration.cylinderSigma_eq_coordinates",
+    "LinearStochastic.Palomar.isIto_unique",
+    "LinearStochastic.Palomar.reachApprox_iff_raw",
+    "LinearStochastic.Palomar.reachExact_iff_raw",
+    "LinearStochastic.PositiveCone.uniformPositive_id",
+    "LinearStochastic.PositiveCone.uniformPositive_strict",
+    "LinearStochastic.RealTimeBridge.martingale_real_extension",
+    "LinearStochastic.RealTimeBridge.past_integral_real",
+    "_private.MathFin.Foundations.DoobLpMaximalInequality.0.MeasureTheory.holder_apply"
+  ],
+  "additional_LMIFeedback_audits": [
+    "LinearStochastic.LMIFeedback.feedback_test_quadratic",
+    "LinearStochastic.LMIFeedback.project_test_none",
+    "LinearStochastic.LMIFeedback.project_test_some",
+    "LinearStochastic.LMIFeedback.testVector"
+  ],
+  "type_structurally_equal": 3814,
+  "type_kernel_defeq_without_coordinate_adapter": 67,
+  "canonical_definition_bodies": 677,
+  "definition_bodies": 733,
+  "definition_bodies_equal_after_ordinary_kernel_replay": 54,
+  "definition_bodies_pointwise_equivalent_on_original_instances": [
+    "LinearStochastic.ConeBlocks.BlockSpace",
+    "LinearStochastic.LMIFeedback.testVector"
+  ],
+  "supplemental_original_software_exposure_restored": 11,
+  "unchanged_ito_uniqueness_claim": "LinearStochastic.Palomar.ito_unique",
+  "printed_rows": [
+    {
+      "result": "Lemma 1.1",
+      "page": 4,
+      "url": "https://arxiv.org/pdf/2610.14975v1#page=4",
+      "id": "lem:flag",
+      "mapped": [
+        "LinearStochastic.AdjointCoefficients.matrix_flag_lemma",
+        "LinearStochastic.AdjointCoefficients.flag_lemma",
+        "LinearStochastic.AdjointCoefficients.selectors_of_fixed",
+        "LinearStochastic.AdjointCoefficients.fixed_iff_selectors",
+        "LinearStochastic.AdjointCoefficients.matrix_flag_eq_euclidean_map",
+        "LinearStochastic.AdjointCoefficients.matrix_flag_bot_iff_euclidean"
+      ],
+      "absent": [],
+      "type_equal": [
+        "LinearStochastic.AdjointCoefficients.fixed_iff_selectors",
+        "LinearStochastic.AdjointCoefficients.flag_lemma",
+        "LinearStochastic.AdjointCoefficients.matrix_flag_bot_iff_euclidean",
+        "LinearStochastic.AdjointCoefficients.matrix_flag_eq_euclidean_map",
+        "LinearStochastic.AdjointCoefficients.matrix_flag_lemma",
+        "LinearStochastic.AdjointCoefficients.selectors_of_fixed"
+      ],
+      "present_changed_type": [],
+      "equivalent_after_embedded_coordinate_proof_transport": [],
+      "public_direct_equivalence_bridge": [],
+      "unverified_names": []
+    },
+    {
+      "result": "Theorem 1.2",
+      "page": 4,
+      "url": "https://arxiv.org/pdf/2610.14975v1#page=4",
+      "id": "thm:geometry",
+      "mapped": [
+        "LinearStochastic.RawCompleteClassification.classification",
+        "LinearStochastic.RawCompleteClassification.exactNull_iff_flag",
+        "LinearStochastic.RawCompleteClassification.exact_iff_flag_rank",
+        "LinearStochastic.RawBrownianClassification.matrix_classification"
+      ],
+      "absent": [],
+      "type_equal": [],
+      "present_changed_type": [
+        "LinearStochastic.RawBrownianClassification.matrix_classification",
+        "LinearStochastic.RawCompleteClassification.classification",
+        "LinearStochastic.RawCompleteClassification.exactNull_iff_flag",
+        "LinearStochastic.RawCompleteClassification.exact_iff_flag_rank"
+      ],
+      "equivalent_after_embedded_coordinate_proof_transport": [
+        "LinearStochastic.RawBrownianClassification.matrix_classification",
+        "LinearStochastic.RawCompleteClassification.classification",
+        "LinearStochastic.RawCompleteClassification.exactNull_iff_flag",
+        "LinearStochastic.RawCompleteClassification.exact_iff_flag_rank"
+      ],
+      "public_direct_equivalence_bridge": [],
+      "unverified_names": []
+    },
+    {
+      "result": "Theorem 1.3",
+      "page": 4,
+      "url": "https://arxiv.org/pdf/2610.14975v1#page=4",
+      "id": "thm:null-feedback",
+      "mapped": [
+        "LinearStochastic.UsualNullFeedbackTheorem.paper_theorem",
+        "LinearStochastic.NullFeedbackTheorem.Achievement",
+        "LinearStochastic.NullFeedbackTheorem.all_horizons",
+        "LinearStochastic.UniformSwitchingFamily.Parameters",
+        "LinearStochastic.UniformSwitchingFamily.exists_parameters",
+        "LinearStochastic.UniformSwitchingFamily.family",
+        "LinearStochastic.SwitchingFeedbackSmall.for_family",
+        "LinearStochastic.SwitchingFeedbackSmall.uniform_gain",
+        "LinearStochastic.SwitchingFeedbackAll.exists_gain",
+        "LinearStochastic.RawSwitchingUniqueness.unique"
+      ],
+      "absent": [],
+      "type_equal": [
+        "LinearStochastic.NullFeedbackTheorem.Achievement",
+        "LinearStochastic.NullFeedbackTheorem.all_horizons",
+        "LinearStochastic.RawSwitchingUniqueness.unique",
+        "LinearStochastic.SwitchingFeedbackAll.exists_gain",
+        "LinearStochastic.SwitchingFeedbackSmall.for_family",
+        "LinearStochastic.SwitchingFeedbackSmall.uniform_gain",
+        "LinearStochastic.UniformSwitchingFamily.Parameters",
+        "LinearStochastic.UniformSwitchingFamily.exists_parameters",
+        "LinearStochastic.UniformSwitchingFamily.family"
+      ],
+      "present_changed_type": [
+        "LinearStochastic.UsualNullFeedbackTheorem.paper_theorem"
+      ],
+      "equivalent_after_embedded_coordinate_proof_transport": [
+        "LinearStochastic.UsualNullFeedbackTheorem.paper_theorem"
+      ],
+      "public_direct_equivalence_bridge": [],
+      "unverified_names": []
+    },
+    {
+      "result": "Example 1.1",
+      "page": 5,
+      "url": "https://arxiv.org/pdf/2610.14975v1#page=5",
+      "id": "ex:singular-diffusion",
+      "mapped": [
+        "LinearStochastic.Examples.SingularDiffusion.flag_one",
+        "LinearStochastic.Examples.SingularDiffusion.each_diffusion_rank",
+        "LinearStochastic.Examples.SingularDiffusion.horizontal_diffusion_rank",
+        "LinearStochastic.Examples.SingularDiffusion.joint_rank",
+        "LinearStochastic.StochasticExamples.singular_approximate",
+        "LinearStochastic.StochasticExactExamples.singular_exact"
+      ],
+      "absent": [],
+      "type_equal": [
+        "LinearStochastic.Examples.SingularDiffusion.each_diffusion_rank",
+        "LinearStochastic.Examples.SingularDiffusion.flag_one",
+        "LinearStochastic.Examples.SingularDiffusion.horizontal_diffusion_rank",
+        "LinearStochastic.Examples.SingularDiffusion.joint_rank"
+      ],
+      "present_changed_type": [
+        "LinearStochastic.StochasticExactExamples.singular_exact",
+        "LinearStochastic.StochasticExamples.singular_approximate"
+      ],
+      "equivalent_after_embedded_coordinate_proof_transport": [
+        "LinearStochastic.StochasticExactExamples.singular_exact",
+        "LinearStochastic.StochasticExamples.singular_approximate"
+      ],
+      "public_direct_equivalence_bridge": [],
+      "unverified_names": []
+    },
+    {
+      "result": "Theorem 1.4",
+      "page": 5,
+      "url": "https://arxiv.org/pdf/2610.14975v1#page=5",
+      "id": "thm:rank",
+      "mapped": [
+        "LinearStochastic.Coordinates.finitePair_feasible_iff",
+        "LinearStochastic.Coordinates.finitePair_rank_codimension",
+        "LinearStochastic.Coordinates.rowIndex_card",
+        "LinearStochastic.Coordinates.auxIndex_card",
+        "LinearStochastic.AdjointCoefficients.finitePair_rank_codimension_euclidean"
+      ],
+      "absent": [],
+      "type_equal": [
+        "LinearStochastic.AdjointCoefficients.finitePair_rank_codimension_euclidean",
+        "LinearStochastic.Coordinates.auxIndex_card",
+        "LinearStochastic.Coordinates.finitePair_feasible_iff",
+        "LinearStochastic.Coordinates.finitePair_rank_codimension",
+        "LinearStochastic.Coordinates.rowIndex_card"
+      ],
+      "present_changed_type": [],
+      "equivalent_after_embedded_coordinate_proof_transport": [],
+      "public_direct_equivalence_bridge": [],
+      "unverified_names": []
+    },
+    {
+      "result": "Corollary 1.5",
+      "page": 5,
+      "url": "https://arxiv.org/pdf/2610.14975v1#page=5",
+      "id": "cor:rank-control",
+      "mapped": [
+        "LinearStochastic.RawRankCriteria.rankDifference",
+        "LinearStochastic.RawRankCriteria.null_rank",
+        "LinearStochastic.RawRankCriteria.exact_rank"
+      ],
+      "absent": [],
+      "type_equal": [
+        "LinearStochastic.RawRankCriteria.rankDifference"
+      ],
+      "present_changed_type": [
+        "LinearStochastic.RawRankCriteria.exact_rank",
+        "LinearStochastic.RawRankCriteria.null_rank"
+      ],
+      "equivalent_after_embedded_coordinate_proof_transport": [
+        "LinearStochastic.RawRankCriteria.exact_rank",
+        "LinearStochastic.RawRankCriteria.null_rank"
+      ],
+      "public_direct_equivalence_bridge": [],
+      "unverified_names": []
+    },
+    {
+      "result": "Theorem 1.6",
+      "page": 5,
+      "url": "https://arxiv.org/pdf/2610.14975v1#page=5",
+      "id": "prop:exact-rank",
+      "mapped": [
+        "LinearStochastic.RawRankCriteria.exact_word_rank",
+        "LinearStochastic.SurjectiveMatrices.flag_bot_iff_word_matrix_full_rank"
+      ],
+      "absent": [],
+      "type_equal": [
+        "LinearStochastic.SurjectiveMatrices.flag_bot_iff_word_matrix_full_rank"
+      ],
+      "present_changed_type": [
+        "LinearStochastic.RawRankCriteria.exact_word_rank"
+      ],
+      "equivalent_after_embedded_coordinate_proof_transport": [
+        "LinearStochastic.RawRankCriteria.exact_word_rank"
+      ],
+      "public_direct_equivalence_bridge": [],
+      "unverified_names": []
+    },
+    {
+      "result": "Lemma 2.1",
+      "page": 7,
+      "url": "https://arxiv.org/pdf/2610.14975v1#page=7",
+      "id": "lem:approximate",
+      "mapped": [
+        "LinearStochastic.RawBrownianClassification.classification",
+        "LinearStochastic.RawBrownianClassification.matrix_classification",
+        "LinearStochastic.BrownianControlRealization.approximate_path",
+        "LinearStochastic.RawControlProperties.approximate_iff",
+        "LinearStochastic.RawControlProperties.approximateNull_iff"
+      ],
+      "absent": [],
+      "type_equal": [
+        "LinearStochastic.RawControlProperties.approximateNull_iff",
+        "LinearStochastic.RawControlProperties.approximate_iff"
+      ],
+      "present_changed_type": [
+        "LinearStochastic.BrownianControlRealization.approximate_path",
+        "LinearStochastic.RawBrownianClassification.classification",
+        "LinearStochastic.RawBrownianClassification.matrix_classification"
+      ],
+      "equivalent_after_embedded_coordinate_proof_transport": [
+        "LinearStochastic.BrownianControlRealization.approximate_path",
+        "LinearStochastic.RawBrownianClassification.classification",
+        "LinearStochastic.RawBrownianClassification.matrix_classification"
+      ],
+      "public_direct_equivalence_bridge": [],
+      "unverified_names": []
+    },
+    {
+      "result": "Lemma 2.2",
+      "page": 8,
+      "url": "https://arxiv.org/pdf/2610.14975v1#page=8",
+      "id": "lem:arbitrary-rate",
+      "mapped": [
+        "LinearStochastic.OpenConeAlternative.separating_annihilator",
+        "LinearStochastic.OpenConeAlternative.strict_feasibility_or_certificate",
+        "LinearStochastic.PositiveCone.strict_positive_or_certificate",
+        "LinearStochastic.PositiveBlock.positive_block_factorization",
+        "LinearStochastic.ConeCertificate.dual_identity_invariant_selectors",
+        "LinearStochastic.ConeCertificate.zero_flag_excludes_dual_certificate",
+        "LinearStochastic.PositiveDual.trace_representation",
+        "LinearStochastic.PositiveDual.symmetric_trace_representation",
+        "LinearStochastic.PositiveDual.positive_trace_representation",
+        "LinearStochastic.PositiveDual.strict_positive_or_positive_annihilator",
+        "LinearStochastic.ConeBlocks.block_factorization",
+        "LinearStochastic.ConeBlocks.head_nonzero_of_balance",
+        "LinearStochastic.ConeBlocks.zero_flag_excludes_block_certificate",
+        "LinearStochastic.LMICoefficients.trace_lmi_coefficients",
+        "LinearStochastic.LMICoefficients.coefficients_of_trace_annihilation",
+        "LinearStochastic.LMICoefficients.arbitrary_rate_feasible",
+        "LinearStochastic.LMIMatrixCoordinates.lmi_coordinate_identity",
+        "LinearStochastic.LMIMatrixCoordinates.arbitrary_rate_matrix_feasible",
+        "LinearStochastic.LMIMatrixCoordinates.arbitrary_rate_positive_matrix_feasible"
+      ],
+      "absent": [],
+      "type_equal": [
+        "LinearStochastic.ConeBlocks.block_factorization",
+        "LinearStochastic.ConeBlocks.head_nonzero_of_balance",
+        "LinearStochastic.ConeBlocks.zero_flag_excludes_block_certificate",
+        "LinearStochastic.ConeCertificate.dual_identity_invariant_selectors",
+        "LinearStochastic.ConeCertificate.zero_flag_excludes_dual_certificate",
+        "LinearStochastic.LMICoefficients.arbitrary_rate_feasible",
+        "LinearStochastic.LMICoefficients.coefficients_of_trace_annihilation",
+        "LinearStochastic.LMICoefficients.trace_lmi_coefficients",
+        "LinearStochastic.LMIMatrixCoordinates.arbitrary_rate_matrix_feasible",
+        "LinearStochastic.LMIMatrixCoordinates.arbitrary_rate_positive_matrix_feasible",
+        "LinearStochastic.LMIMatrixCoordinates.lmi_coordinate_identity",
+        "LinearStochastic.OpenConeAlternative.separating_annihilator",
+        "LinearStochastic.OpenConeAlternative.strict_feasibility_or_certificate",
+        "LinearStochastic.PositiveBlock.positive_block_factorization",
+        "LinearStochastic.PositiveCone.strict_positive_or_certificate",
+        "LinearStochastic.PositiveDual.positive_trace_representation",
+        "LinearStochastic.PositiveDual.strict_positive_or_positive_annihilator",
+        "LinearStochastic.PositiveDual.symmetric_trace_representation",
+        "LinearStochastic.PositiveDual.trace_representation"
+      ],
+      "present_changed_type": [],
+      "equivalent_after_embedded_coordinate_proof_transport": [],
+      "public_direct_equivalence_bridge": [],
+      "unverified_names": []
+    },
+    {
+      "result": "Lemma 2.3",
+      "page": 10,
+      "url": "https://arxiv.org/pdf/2610.14975v1#page=10",
+      "id": "lem:tarski-seidenberg",
+      "mapped": [
+        "LinearStochastic.RealQEProjectionCorrectness.projection_sign_table",
+        "LinearStochastic.RealQEProjectionCorrectness.projection_sign_witness",
+        "LinearStochastic.RealQEExistential.finite_sign_determined_semialgebraic",
+        "LinearStochastic.RealQEExistential.exists_formula",
+        "LinearStochastic.RealQEExistential.exists_option",
+        "LinearStochastic.RealQEFiniteProjection.exists_finite",
+        "LinearStochastic.RealQEFiniteProjection.forall_finite",
+        "LinearStochastic.SemialgebraicCoordinates.IsSemialgebraic.polynomial_preimage",
+        "LinearStochastic.SemialgebraicCoordinates.IsSemialgebraic.compl",
+        "LinearStochastic.SemialgebraicCoordinates.IsSemialgebraic.inter",
+        "LinearStochastic.SemialgebraicCoordinates.IsSemialgebraic.union"
+      ],
+      "absent": [],
+      "type_equal": [
+        "LinearStochastic.RealQEExistential.exists_formula",
+        "LinearStochastic.RealQEExistential.exists_option",
+        "LinearStochastic.RealQEExistential.finite_sign_determined_semialgebraic",
+        "LinearStochastic.RealQEFiniteProjection.exists_finite",
+        "LinearStochastic.RealQEFiniteProjection.forall_finite",
+        "LinearStochastic.RealQEProjectionCorrectness.projection_sign_table",
+        "LinearStochastic.RealQEProjectionCorrectness.projection_sign_witness",
+        "LinearStochastic.SemialgebraicCoordinates.IsSemialgebraic.compl",
+        "LinearStochastic.SemialgebraicCoordinates.IsSemialgebraic.inter",
+        "LinearStochastic.SemialgebraicCoordinates.IsSemialgebraic.polynomial_preimage",
+        "LinearStochastic.SemialgebraicCoordinates.IsSemialgebraic.union"
+      ],
+      "present_changed_type": [],
+      "equivalent_after_embedded_coordinate_proof_transport": [],
+      "public_direct_equivalence_bridge": [],
+      "unverified_names": []
+    },
+    {
+      "result": "Lemma 2.4",
+      "page": 11,
+      "url": "https://arxiv.org/pdf/2610.14975v1#page=11",
+      "id": "lem:semialgebraic-growth",
+      "mapped": [
+        "LinearStochastic.SemialgebraicCoordinates.continuous_semialgebraic_growth",
+        "LinearStochastic.SemialgebraicCoordinates.evaluate_toBivariate",
+        "LinearStochastic.SemialgebraicCoordinates.rayGraph_to_nested",
+        "LinearStochastic.SemialgebraicTail.Formula.tail_stable",
+        "LinearStochastic.SemialgebraicTail.semialgebraic_graph_eventual_bound",
+        "LinearStochastic.SemialgebraicTail.continuous_polynomial_bound"
+      ],
+      "absent": [],
+      "type_equal": [
+        "LinearStochastic.SemialgebraicCoordinates.continuous_semialgebraic_growth",
+        "LinearStochastic.SemialgebraicCoordinates.evaluate_toBivariate",
+        "LinearStochastic.SemialgebraicCoordinates.rayGraph_to_nested",
+        "LinearStochastic.SemialgebraicTail.Formula.tail_stable",
+        "LinearStochastic.SemialgebraicTail.continuous_polynomial_bound",
+        "LinearStochastic.SemialgebraicTail.semialgebraic_graph_eventual_bound"
+      ],
+      "present_changed_type": [],
+      "equivalent_after_embedded_coordinate_proof_transport": [],
+      "public_direct_equivalence_bridge": [],
+      "unverified_names": []
+    },
+    {
+      "result": "Lemma 2.5",
+      "page": 11,
+      "url": "https://arxiv.org/pdf/2610.14975v1#page=11",
+      "id": "lem:growth",
+      "mapped": [
+        "LinearStochastic.PolynomialFeedbackGrowth.polynomial_feedback",
+        "LinearStochastic.PolynomialFeedbackGrowth.normalized_polynomial_feedback",
+        "LinearStochastic.PolynomialFeedbackGrowth.zero_flag_polynomial_feedback",
+        "LinearStochastic.SemialgebraicMinimum.isSemialgebraic_minimum_graph",
+        "LinearStochastic.MatrixValue.valueReal_continuousOn",
+        "LinearStochastic.MatrixGrowthBounds.conditionNumber_le_objective",
+        "LinearStochastic.MatrixGrowthBounds.feasible_gain_bound"
+      ],
+      "absent": [],
+      "type_equal": [
+        "LinearStochastic.MatrixGrowthBounds.conditionNumber_le_objective",
+        "LinearStochastic.MatrixGrowthBounds.feasible_gain_bound",
+        "LinearStochastic.MatrixValue.valueReal_continuousOn",
+        "LinearStochastic.PolynomialFeedbackGrowth.normalized_polynomial_feedback",
+        "LinearStochastic.PolynomialFeedbackGrowth.polynomial_feedback",
+        "LinearStochastic.PolynomialFeedbackGrowth.zero_flag_polynomial_feedback",
+        "LinearStochastic.SemialgebraicMinimum.isSemialgebraic_minimum_graph"
+      ],
+      "present_changed_type": [],
+      "equivalent_after_embedded_coordinate_proof_transport": [],
+      "public_direct_equivalence_bridge": [],
+      "unverified_names": []
+    },
+    {
+      "result": "Remark 2.1",
+      "page": 15,
+      "url": "https://arxiv.org/pdf/2610.14975v1#page=15",
+      "id": "rem:terminal-interpretation",
+      "mapped": [
+        "LinearStochastic.ExactTerminalProperties.exact_iff_terminal_and_null",
+        "LinearStochastic.RawExactProperties.exactTerminal_iff",
+        "LinearStochastic.RawExactProperties.exact_iff_terminal_and_null",
+        "LinearStochastic.BrownianExactTerminal.exact_terminal",
+        "LinearStochastic.BrownianInitialTrivial.vector_initial_constant"
+      ],
+      "absent": [],
+      "type_equal": [
+        "LinearStochastic.ExactTerminalProperties.exact_iff_terminal_and_null",
+        "LinearStochastic.RawExactProperties.exactTerminal_iff",
+        "LinearStochastic.RawExactProperties.exact_iff_terminal_and_null"
+      ],
+      "present_changed_type": [
+        "LinearStochastic.BrownianExactTerminal.exact_terminal",
+        "LinearStochastic.BrownianInitialTrivial.vector_initial_constant"
+      ],
+      "equivalent_after_embedded_coordinate_proof_transport": [
+        "LinearStochastic.BrownianExactTerminal.exact_terminal"
+      ],
+      "public_direct_equivalence_bridge": [
+        "LinearStochastic.BrownianInitialTrivial.vector_initial_constant"
+      ],
+      "unverified_names": []
+    },
+    {
+      "result": "Remark 3.1",
+      "page": 16,
+      "url": "https://arxiv.org/pdf/2610.14975v1#page=16",
+      "id": "rem:deterministic-reduction",
+      "mapped": [
+        "LinearStochastic.Deterministic.matrix_mem_flag",
+        "LinearStochastic.Deterministic.kalman_rank_codimension",
+        "LinearStochastic.Deterministic.finitePair_rank_difference_eq_kalman",
+        "LinearStochastic.StochasticDeterministicReduction.null_properties_iff_kalman",
+        "LinearStochastic.StochasticDeterministicReduction.not_exact",
+        "LinearStochastic.DeterministicODEBridge.OdePath",
+        "LinearStochastic.DeterministicODEBridge.OdeHolds",
+        "LinearStochastic.DeterministicODEBridge.odePath_of_memLp_control",
+        "LinearStochastic.DeterministicODEBridge.path_of_ode",
+        "LinearStochastic.DeterministicODEBridge.ode_exact_of_kalman",
+        "LinearStochastic.DeterministicODEBridge.ode_classification",
+        "LinearStochastic.BrownianGramianApproximation.delayed_reachable",
+        "LinearStochastic.BrownianGramianApproximation.matrix_approximate",
+        "LinearStochastic.BrownianDelayedEnergy.conditional_target",
+        "LinearStochastic.BrownianDelayedEnergy.delayed_solution",
+        "LinearStochastic.BrownianDelayedEnergy.unbounded_approximation"
+      ],
+      "absent": [],
+      "type_equal": [
+        "LinearStochastic.BrownianDelayedEnergy.conditional_target",
+        "LinearStochastic.Deterministic.finitePair_rank_difference_eq_kalman",
+        "LinearStochastic.Deterministic.kalman_rank_codimension",
+        "LinearStochastic.Deterministic.matrix_mem_flag",
+        "LinearStochastic.DeterministicODEBridge.OdeHolds",
+        "LinearStochastic.DeterministicODEBridge.OdePath",
+        "LinearStochastic.DeterministicODEBridge.odePath_of_memLp_control",
+        "LinearStochastic.DeterministicODEBridge.ode_classification",
+        "LinearStochastic.DeterministicODEBridge.ode_exact_of_kalman",
+        "LinearStochastic.DeterministicODEBridge.path_of_ode",
+        "LinearStochastic.StochasticDeterministicReduction.not_exact",
+        "LinearStochastic.StochasticDeterministicReduction.null_properties_iff_kalman"
+      ],
+      "present_changed_type": [
+        "LinearStochastic.BrownianDelayedEnergy.delayed_solution",
+        "LinearStochastic.BrownianDelayedEnergy.unbounded_approximation",
+        "LinearStochastic.BrownianGramianApproximation.delayed_reachable",
+        "LinearStochastic.BrownianGramianApproximation.matrix_approximate"
+      ],
+      "equivalent_after_embedded_coordinate_proof_transport": [
+        "LinearStochastic.BrownianDelayedEnergy.delayed_solution",
+        "LinearStochastic.BrownianDelayedEnergy.unbounded_approximation",
+        "LinearStochastic.BrownianGramianApproximation.delayed_reachable",
+        "LinearStochastic.BrownianGramianApproximation.matrix_approximate"
+      ],
+      "public_direct_equivalence_bridge": [],
+      "unverified_names": []
+    },
+    {
+      "result": "Remark 3.2",
+      "page": 16,
+      "url": "https://arxiv.org/pdf/2610.14975v1#page=16",
+      "id": "rem:input-structure",
+      "mapped": [
+        "LinearStochastic.InputStructure.flag_one_eq_orthogonal",
+        "LinearStochastic.InputStructure.drift_kernel_ne_zero_of_flag_bot",
+        "LinearStochastic.InputStructure.input_dimension_lower_bound",
+        "LinearStochastic.StochasticInputStructure.drift_kernel_nonzero",
+        "LinearStochastic.StochasticInputStructure.exact_input_dimension"
+      ],
+      "absent": [],
+      "type_equal": [
+        "LinearStochastic.InputStructure.drift_kernel_ne_zero_of_flag_bot",
+        "LinearStochastic.InputStructure.flag_one_eq_orthogonal",
+        "LinearStochastic.InputStructure.input_dimension_lower_bound",
+        "LinearStochastic.StochasticInputStructure.drift_kernel_nonzero",
+        "LinearStochastic.StochasticInputStructure.exact_input_dimension"
+      ],
+      "present_changed_type": [],
+      "equivalent_after_embedded_coordinate_proof_transport": [],
+      "public_direct_equivalence_bridge": [],
+      "unverified_names": []
+    },
+    {
+      "result": "Example 3.1",
+      "page": 16,
+      "url": "https://arxiv.org/pdf/2610.14975v1#page=16",
+      "id": "rem:nonrobustness",
+      "mapped": [
+        "LinearStochastic.StochasticExamples.nonrobust_family",
+        "LinearStochastic.StochasticExamples.loci_not_open",
+        "LinearStochastic.StochasticExactExamples.nonrobust_exact",
+        "LinearStochastic.StochasticExactExamples.exactNull_not_open",
+        "LinearStochastic.StochasticExactExamples.no_continuous_rank_test",
+        "LinearStochastic.NonrobustTopology.actual_coefficient_rank_difference_not_open"
+      ],
+      "absent": [],
+      "type_equal": [
+        "LinearStochastic.NonrobustTopology.actual_coefficient_rank_difference_not_open",
+        "LinearStochastic.StochasticExactExamples.exactNull_not_open",
+        "LinearStochastic.StochasticExactExamples.no_continuous_rank_test",
+        "LinearStochastic.StochasticExamples.loci_not_open",
+        "LinearStochastic.StochasticExamples.nonrobust_family"
+      ],
+      "present_changed_type": [
+        "LinearStochastic.StochasticExactExamples.nonrobust_exact"
+      ],
+      "equivalent_after_embedded_coordinate_proof_transport": [
+        "LinearStochastic.StochasticExactExamples.nonrobust_exact"
+      ],
+      "public_direct_equivalence_bridge": [],
+      "unverified_names": []
+    },
+    {
+      "result": "Remark 3.3",
+      "page": 17,
+      "url": "https://arxiv.org/pdf/2610.14975v1#page=17",
+      "id": "rem:surjective-diffusion",
+      "mapped": [
+        "LinearStochastic.InputStructure.canonical_kernel_projection",
+        "LinearStochastic.InputStructure.effective_drift_range"
+      ],
+      "absent": [],
+      "type_equal": [
+        "LinearStochastic.InputStructure.canonical_kernel_projection",
+        "LinearStochastic.InputStructure.effective_drift_range"
+      ],
+      "present_changed_type": [],
+      "equivalent_after_embedded_coordinate_proof_transport": [],
+      "public_direct_equivalence_bridge": [],
+      "unverified_names": []
+    },
+    {
+      "result": "Proposition 4.1",
+      "page": 18,
+      "url": "https://arxiv.org/pdf/2610.14975v1#page=18",
+      "id": "prop:staircase",
+      "mapped": [
+        "LinearStochastic.Staircase.iterate_range",
+        "LinearStochastic.Staircase.iterate_dimension",
+        "LinearStochastic.Staircase.iterate_residual_rank",
+        "LinearStochastic.Staircase.stops_within_dimension",
+        "LinearStochastic.StaircaseControlClassification.terminates_and_classifies",
+        "LinearStochastic.StaircaseControlClassification.zero_residual_nonzero_none",
+        "LinearStochastic.StaircaseControlClassification.zero_columns_success",
+        "LinearStochastic.StaircaseFirstStop.first_stop",
+        "LinearStochastic.StaircaseFirstStop.matrix_first_stop"
+      ],
+      "absent": [],
+      "type_equal": [
+        "LinearStochastic.Staircase.iterate_dimension",
+        "LinearStochastic.Staircase.iterate_range",
+        "LinearStochastic.Staircase.iterate_residual_rank",
+        "LinearStochastic.Staircase.stops_within_dimension",
+        "LinearStochastic.StaircaseControlClassification.terminates_and_classifies",
+        "LinearStochastic.StaircaseControlClassification.zero_columns_success",
+        "LinearStochastic.StaircaseControlClassification.zero_residual_nonzero_none",
+        "LinearStochastic.StaircaseFirstStop.first_stop",
+        "LinearStochastic.StaircaseFirstStop.matrix_first_stop"
+      ],
+      "present_changed_type": [],
+      "equivalent_after_embedded_coordinate_proof_transport": [],
+      "public_direct_equivalence_bridge": [],
+      "unverified_names": []
+    }
+  ],
+  "printed_rows_complete": 18,
+  "distinct_paper_names": 126,
+  "paper_types_definitionally_equal": 107,
+  "paper_types_after_coordinate_transport": 18,
+  "paper_types_direct_bridge": [
+    "LinearStochastic.BrownianInitialTrivial.vector_initial_constant"
+  ],
+  "registered_original_anchors": 433,
+  "registered_types_definitionally_equal": 401,
+  "registered_after_coordinate_transport": 27,
+  "registered_direct_bridges": [
+    "LinearStochastic.BrownianDelayedTarget.delayed_tendsto",
+    "LinearStochastic.BrownianInitialTrivial.vector_initial_constant",
+    "LinearStochastic.JointUsualBrownianGlobal.coordinateForward",
+    "LinearStochastic.JointUsualBrownianGlobal.pairForward",
+    "LinearStochastic.UsualVersionFiltration.repaired_usual_eq"
+  ],
+  "source_or_kernel_gaps": [],
+  "source_placeholders_or_axioms": {},
+  "constructors_and_recursors": {
+    "modules": 473,
+    "kinds": {
+      "inductive": 36,
+      "constructor": 49,
+      "recursor": 36
+    },
+    "terms_examined": 170,
+    "checked_with_kernel": 0,
+    "metadata_mismatches": [],
+    "unverified_terms": []
+  },
+  "per_anchor_axiom_differences": [],
+  "all_441_anchor_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "lake_trace_digest_count": 3784,
+  "trace_differences": [],
+  "licenses_and_attribution": {
+    "paper": "2610.14975",
+    "version": 1,
+    "authors": [
+      "Qi Lü",
+      "Yu Wang"
+    ],
+    "paper_license": "arXiv-1.0 author contribution route",
+    "code_license": "Apache-2.0",
+    "module_count": 473,
+    "attribution_rows": 107,
+    "upstream_licenses": {
+      "MathFin": "1b0a8b5c5ffab53b86ee05ce1d3c09ae61bdc50549ceb28766c1d71abee14af8",
+      "BrownianMotion": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "BrownianMotion-5c2a915": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "kolmogorov_extension4": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    "verified_source_counts": {
+      "upstream": 83,
+      "project": 366,
+      "local reimplementation": 2,
+      "project adaptation with retained notices": 22
+    },
+    "verified_notice_count": 265,
+    "upstream_archives_rechecked": true
+  },
+  "helper_evidence_sha256": {
+    "Bridges.lean": "b8dc3d621697951f66cad6fa70c94c661bf1407ae148c9e0c44ee340d7779ece",
+    "bridges.log": "c57a1f88ff4ea94e59372f23f20d1382a553aa0dd1098e3336da64d799e28c6c",
+    "BlocksDownstream.lean": "60eeda56b5866b8d6b7b9d37d1a7524c110cac0206e7582aca027f35b239b891",
+    "blocks-downstream.log": "051b0138b4748ebdd56b3438b580e599594a51950e0ea0b4306b459fc7be6c73",
+    "bridge-receipt.json": "bcdb126c8dfb8035a08d2058e9df43121d82d079a2268c2d10de5e0ca04c14d7"
+  },
+  "finite_evidence_sha256": "b98effc6b74936c57b6b35c5af303c7e1c8b3359376c0f40346d42069b035d44",
+  "scope_note": "Compiled-interface audit against the original software. Public v1 narrative, dimension and complexity caveats are tracked in the separate edition audit."
+}

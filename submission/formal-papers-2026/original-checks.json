@@ -1,0 +1,351 @@
+{
+  "original_verified_base": "5b32ce75ac0ac90abb57dfa0c60ebda617f11647",
+  "frozen_submission": "02225c832e486f94609c135052b0c0261f9c6040",
+  "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "build_working_directory": "formalization/",
+  "build_jobs": 19201,
+  "checks": [
+    {
+      "argv": [
+        "lake",
+        "build"
+      ],
+      "start_utc": "2026-12-06T09:35:15+00:00",
+      "end_utc": "2026-12-06T09:40:17+00:00",
+      "exit": 0,
+      "log_sha256": "12eb6fc5411b8f187c0cc5a9e808e7bc150b0e6a9c2b19b13e4f6871ef0653dc"
+    },
+    {
+      "argv": [
+        "python3",
+        "scripts/check_port.py"
+      ],
+      "start_utc": "2026-12-06T09:40:19+00:00",
+      "end_utc": "2026-12-06T09:42:25+00:00",
+      "exit": 0,
+      "log_sha256": "365362cc60a1f92b1ccdf9998d7b367b085d2a6dc69edc52277a044efe8bb490"
+    }
+  ],
+  "public_native_axiom_receipt": "../../formalization/palomar/local-check.json",
+  "native_axiom_checks": 2561,
+  "build_warning": "Two pre-existing Palomar Challenge specification holes generate warnings; the separate Solution declarations have kernel proofs.",
+  "historical_source_placeholders": {
+    "formalization/Challenge.lean": 2,
+    "formalization/vendor/stochastic/BrownianMotion/StochasticIntegral/DoobLp.lean": 2,
+    "formalization/vendor/stochastic/BrownianMotion/StochasticIntegral/LocalMartingale.lean": 1,
+    "formalization/vendor/stochastic/BrownianMotion/StochasticIntegral/OptionalSampling.lean": 1,
+    "formalization/vendor/stochastic/BrownianMotion/StochasticIntegral/UniformIntegrable.lean": 4
+  },
+  "vendor_audit": {
+    "upstream_files_replayed_without_fuzz": 94,
+    "license_records_verified": 4,
+    "local_reimplementations": 2,
+    "local_adaptations_with_notices": 22,
+    "log_sha256": "83344592b45382eb7da3728096c84dd7fd67c00d48841019cb1dd1e0800978de"
+  },
+  "changed_native_input_sha256": {
+    "formalization/LinearStochastic/BrownianDelayedTarget.lean": "d10edf3ace8e09dab49bfff91cc1535b6eb6257364cf6c56ffec09582c8e648a",
+    "formalization/LinearStochastic/BrownianInitialTrivial.lean": "d67c86c07c2d3084c1e62e572f4f65c9d9440ed1c838ef5d4e91b09d4785d8e4",
+    "formalization/LinearStochastic/HilbertPathSupBound.lean": "14ade26ca655317549fd68f53186bc83e66da5c887de6259a3a7e9353f8e56c3",
+    "formalization/LinearStochastic/JointUsualBrownianGlobal.lean": "2442f5620ca6b2d08370aaced8ebda205d9c37beb8319d4aeb5e9ec257d09bf8",
+    "formalization/LinearStochastic/PositiveCone.lean": "e1e1336d093eea2c04c194cb0361b93636fa3aba88f04dc5318714b8c3ef58c8",
+    "formalization/LinearStochastic/UsualVersionFiltration.lean": "44dd60fb1d4a208752b3bc68c1ceda17c38cb823bdd6ccb9b6c5f3425643d506",
+    "formalization/PalomarBridge.lean": "0f8384fe90f6b843edfcb934753180a4e504089201c43b9928e34c973eaf841e",
+    "formalization/Solution.lean": "636e331fa8807b1d15fbd4728af399cb9f57fa5c47a099c0089d3a7e7e908737",
+    "formalization/audit/FiniteChannelInterfaces.lean": "94d946821aa1563a9523dc03dbe8f5c16a2a94fbb7276d938723c0d78fbd5279",
+    "formalization/vendor/stochastic/MathFin/Foundations/DoobLpMaximalInequality.lean": "3afc1461d0eb89e02f7d2a9ac07b136b52fc1c3c076e3d87b436c0d3d793c9cb",
+    "formalization/vendor/stochastic/compatibility.patch": "fff9c9339660d6236881931033f28c3abddd07571a8f2ccddb151ce5490a0ad9",
+    "formalization/vendor/stochastic/provenance.json": "a2a3208087e2a1ba4c279d567ff70d14ce6b6d4690d9de0ece78ddaf91b90e78"
+  },
+  "independent_native_interface_audit": {
+    "base": "5b32ce75ac0ac90abb57dfa0c60ebda617f11647",
+    "frozen_submission": "02225c832e486f94609c135052b0c0261f9c6040",
+    "old_named_total": 3945,
+    "same_modules_by_four_object_digests": 464,
+    "same_named_by_digest": 3861,
+    "all_old_names_in_changed_objects": 84,
+    "old_public_in_changed_objects": 58,
+    "old_private_in_changed_objects": 26,
+    "public_type_issues": [],
+    "public_binder_name_or_mode_changes": [],
+    "private_type_or_binder_changes": [
+      "_private.MathFin.Foundations.DoobLpMaximalInequality.0.MeasureTheory.holder_apply"
+    ],
+    "old_computational_body_issues": [],
+    "implementation_directly_used": {
+      "LinearStochastic.BrownianInitialTrivial.usual_initial_constant": true,
+      "LinearStochastic.JointUsualBrownianGlobal.coordinateForward": true,
+      "LinearStochastic.BrownianInitialTrivial.natural_initial_constant": true,
+      "LinearStochastic.UsualVersionFiltration.usual_eq_of_ae": true,
+      "LinearStochastic.JointUsualBrownianGlobal.pairForward": true,
+      "LinearStochastic.UsualVersionFiltration.repaired_usual_eq": true,
+      "LinearStochastic.BrownianDelayedTarget.continuous_target": true,
+      "LinearStochastic.BrownianInitialTrivial.vector_initial_constant": true,
+      "LinearStochastic.BrownianDelayedTarget.delayed_tendsto": true,
+      "LinearStochastic.BrownianDelayedTarget.continuous_scalar": true,
+      "LinearStochastic.Palomar.isIto_unique": true,
+      "LinearStochastic.PositiveCone.uniformPositive_strict": true,
+      "LinearStochastic.PositiveCone.uniformPositive_id": true,
+      "LinearStochastic.HilbertPathSupBound.reconstruction": true
+    },
+    "paper_anchors": 441,
+    "paper_anchors_using_additions": 84,
+    "per_anchor_axiom_changes": {},
+    "method": "Compared compiled original declarations, including all user-addressable binder names and binder modes. Preserved private proof values were expanded when generated proof names changed.",
+    "frozen_package_comparison": {
+      "total": 14,
+      "definitionally_equal_types": 9,
+      "identical_binder_modes": 8,
+      "checked_both_directions": true,
+      "interface_checks": [
+        {
+          "binder_modes_equal": false,
+          "current_to_frozen": true,
+          "defeq": false,
+          "frozen_to_current": true,
+          "name": "LinearStochastic.BrownianDelayedTarget.continuous_scalar_of_finite",
+          "typed": true
+        },
+        {
+          "binder_modes_equal": false,
+          "current_to_frozen": true,
+          "defeq": false,
+          "frozen_to_current": true,
+          "name": "LinearStochastic.BrownianDelayedTarget.continuous_target_of_finite",
+          "typed": true
+        },
+        {
+          "binder_modes_equal": false,
+          "current_to_frozen": true,
+          "defeq": false,
+          "frozen_to_current": true,
+          "name": "LinearStochastic.BrownianDelayedTarget.delayed_tendsto_of_finite",
+          "typed": true
+        },
+        {
+          "binder_modes_equal": true,
+          "current_to_frozen": true,
+          "defeq": true,
+          "frozen_to_current": true,
+          "name": "LinearStochastic.BrownianInitialTrivial.natural_initial_constant_of_finite",
+          "typed": true
+        },
+        {
+          "binder_modes_equal": false,
+          "current_to_frozen": true,
+          "defeq": false,
+          "frozen_to_current": true,
+          "name": "LinearStochastic.BrownianInitialTrivial.usual_initial_constant_of_finite",
+          "typed": true
+        },
+        {
+          "binder_modes_equal": false,
+          "current_to_frozen": true,
+          "defeq": false,
+          "frozen_to_current": true,
+          "name": "LinearStochastic.BrownianInitialTrivial.vector_initial_constant_of_finite",
+          "typed": true
+        },
+        {
+          "binder_modes_equal": true,
+          "current_to_frozen": true,
+          "defeq": true,
+          "frozen_to_current": true,
+          "name": "LinearStochastic.HilbertPathSupBound.reconstruction_le_sum",
+          "typed": true
+        },
+        {
+          "binder_modes_equal": true,
+          "current_to_frozen": true,
+          "defeq": true,
+          "frozen_to_current": true,
+          "name": "LinearStochastic.JointUsualBrownianGlobal.coordinateForward_of_finite",
+          "typed": true
+        },
+        {
+          "binder_modes_equal": true,
+          "current_to_frozen": true,
+          "defeq": true,
+          "frozen_to_current": true,
+          "name": "LinearStochastic.JointUsualBrownianGlobal.pairForward_of_finite",
+          "typed": true
+        },
+        {
+          "binder_modes_equal": true,
+          "current_to_frozen": true,
+          "defeq": true,
+          "frozen_to_current": true,
+          "name": "LinearStochastic.PositiveCone.UniformPositive.id",
+          "typed": true
+        },
+        {
+          "binder_modes_equal": false,
+          "current_to_frozen": true,
+          "defeq": true,
+          "frozen_to_current": true,
+          "name": "LinearStochastic.PositiveCone.UniformPositive.inner_pos",
+          "typed": true
+        },
+        {
+          "binder_modes_equal": true,
+          "current_to_frozen": true,
+          "defeq": true,
+          "frozen_to_current": true,
+          "name": "LinearStochastic.UsualVersionFiltration.repaired_usual_eq_probabilityMeasure",
+          "typed": true
+        },
+        {
+          "binder_modes_equal": true,
+          "current_to_frozen": true,
+          "defeq": true,
+          "frozen_to_current": true,
+          "name": "LinearStochastic.UsualVersionFiltration.usual_eq_of_ae_complete",
+          "typed": true
+        },
+        {
+          "binder_modes_equal": true,
+          "current_to_frozen": true,
+          "defeq": true,
+          "frozen_to_current": true,
+          "name": "LinearStochastic.Palomar.isIto_unique_of_step_agreement",
+          "typed": true
+        }
+      ]
+    }
+  },
+  "native_kernel_replay": [
+    {
+      "module": "LinearStochastic.UsualVersionFiltration",
+      "argv": [
+        "lake",
+        "env",
+        "leanchecker",
+        "--verbose",
+        "LinearStochastic.UsualVersionFiltration"
+      ],
+      "exit": 0,
+      "started": "2026-12-06T09:40:19.526823+00:00",
+      "ended": "2026-12-06T09:41:32.725304+00:00",
+      "output": "replaying LinearStochastic.UsualVersionFiltration\n"
+    },
+    {
+      "module": "LinearStochastic.JointUsualBrownianGlobal",
+      "argv": [
+        "lake",
+        "env",
+        "leanchecker",
+        "--verbose",
+        "LinearStochastic.JointUsualBrownianGlobal"
+      ],
+      "exit": 0,
+      "started": "2026-12-06T09:41:32.727833+00:00",
+      "ended": "2026-12-06T09:41:55.617399+00:00",
+      "output": "replaying LinearStochastic.JointUsualBrownianGlobal\n"
+    },
+    {
+      "module": "LinearStochastic.BrownianInitialTrivial",
+      "argv": [
+        "lake",
+        "env",
+        "leanchecker",
+        "--verbose",
+        "LinearStochastic.BrownianInitialTrivial"
+      ],
+      "exit": 0,
+      "started": "2026-12-06T09:41:55.618239+00:00",
+      "ended": "2026-12-06T09:42:10.832335+00:00",
+      "output": "replaying LinearStochastic.BrownianInitialTrivial\n"
+    },
+    {
+      "module": "LinearStochastic.BrownianDelayedTarget",
+      "argv": [
+        "lake",
+        "env",
+        "leanchecker",
+        "--verbose",
+        "LinearStochastic.BrownianDelayedTarget"
+      ],
+      "exit": 0,
+      "started": "2026-12-06T09:42:10.835879+00:00",
+      "ended": "2026-12-06T09:42:31.011079+00:00",
+      "output": "replaying LinearStochastic.BrownianDelayedTarget\n"
+    },
+    {
+      "module": "PalomarBridge",
+      "argv": [
+        "lake",
+        "env",
+        "leanchecker",
+        "--verbose",
+        "PalomarBridge"
+      ],
+      "exit": 0,
+      "started": "2026-12-06T09:42:31.011529+00:00",
+      "ended": "2026-12-06T09:42:47.900208+00:00",
+      "output": "replaying PalomarBridge\n"
+    },
+    {
+      "module": "Solution",
+      "argv": [
+        "lake",
+        "env",
+        "leanchecker",
+        "--verbose",
+        "Solution"
+      ],
+      "exit": 0,
+      "started": "2026-12-06T09:42:47.902122+00:00",
+      "ended": "2026-12-06T09:43:03.190337+00:00",
+      "output": "replaying Solution\n"
+    },
+    {
+      "module": "LinearStochastic.PositiveCone",
+      "argv": [
+        "lake",
+        "env",
+        "leanchecker",
+        "--verbose",
+        "LinearStochastic.PositiveCone"
+      ],
+      "exit": 0,
+      "started": "2026-12-06T09:43:03.193216+00:00",
+      "ended": "2026-12-06T09:43:14.703236+00:00",
+      "output": "replaying LinearStochastic.PositiveCone\n"
+    },
+    {
+      "module": "LinearStochastic.HilbertPathSupBound",
+      "argv": [
+        "lake",
+        "env",
+        "leanchecker",
+        "--verbose",
+        "LinearStochastic.HilbertPathSupBound"
+      ],
+      "exit": 0,
+      "started": "2026-12-06T09:43:14.704706+00:00",
+      "ended": "2026-12-06T09:43:26.478294+00:00",
+      "output": "replaying LinearStochastic.HilbertPathSupBound\n"
+    },
+    {
+      "module": "MathFin.Foundations.DoobLpMaximalInequality",
+      "argv": [
+        "lake",
+        "env",
+        "leanchecker",
+        "--verbose",
+        "MathFin.Foundations.DoobLpMaximalInequality"
+      ],
+      "exit": 0,
+      "started": "2026-12-06T09:43:26.487705+00:00",
+      "ended": "2026-12-06T09:43:35.181210+00:00",
+      "output": "replaying MathFin.Foundations.DoobLpMaximalInequality\n"
+    }
+  ],
+  "compatible_legacy_interfaces_replayed_against_frozen_package": {
+    "finite_channel_or_measure_interfaces": 10,
+    "downstream_signatures": 27,
+    "exit": 0,
+    "replay": "bridges/replay-all.sh"
+  }
+}

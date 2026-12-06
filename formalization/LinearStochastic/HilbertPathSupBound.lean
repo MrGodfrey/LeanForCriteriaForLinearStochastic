@@ -57,8 +57,8 @@ theorem basis_pathSup (j : κ) (X : ℝ≥0 → Ω → ℝ) (T : ℝ≥0) :
 
 omit [CompleteSpace E] in
 /-- Reconstructing the actual Hilbert path gives a full S² norm bounded by
-the sum of its scalar-coordinate S² norms. -/
-theorem reconstruction {𝓕 : Filtration ℝ≥0 mΩ} [IsProbabilityMeasure μ]
+the sum of its scalar-coordinate S² norms for any measure. -/
+theorem reconstruction_le_sum {𝓕 : Filtration ℝ≥0 mΩ}
     (T : ℝ≥0) (X : κ → ℝ≥0 → Ω → ℝ)
     (ha : ∀ j, StronglyAdapted 𝓕 (X j))
     (hc : ∀ j, ∀ᵐ ω ∂μ, ContinuousOn (fun t => X j t ω) (Iic T))
@@ -71,6 +71,18 @@ theorem reconstruction {𝓕 : Filtration ℝ≥0 mΩ} [IsProbabilityMeasure μ]
     (fun j _ t=>(ha j t).smul_const (b j)) (fun j _=>hc' j)
     (fun j _=>by rw [basis_pathSup b j]; exact h2 j)
   simpa only [PathSupNorm.norm,basis_pathSup] using hh
+
+omit [CompleteSpace E] in
+/-- Reconstructing the actual Hilbert path gives a full S² norm bounded by
+the sum of its scalar-coordinate S² norms. -/
+theorem reconstruction {𝓕 : Filtration ℝ≥0 mΩ} [IsProbabilityMeasure μ]
+    (T : ℝ≥0) (X : κ → ℝ≥0 → Ω → ℝ)
+    (ha : ∀ j, StronglyAdapted 𝓕 (X j))
+    (hc : ∀ j, ∀ᵐ ω ∂μ, ContinuousOn (fun t => X j t ω) (Iic T))
+    (h2 : ∀ j, MemLp (pathSup (X j) T) 2 μ) :
+    PathSupNorm.norm (μ:=μ) (fun t ω=>∑ j,X j t ω • b j) T ≤
+      ∑ j, PathSupNorm.norm (μ:=μ) (X j) T :=
+  reconstruction_le_sum b T X ha hc h2
 
 end LinearStochastic.HilbertPathSupBound
 

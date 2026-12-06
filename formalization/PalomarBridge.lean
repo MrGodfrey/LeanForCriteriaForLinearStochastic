@@ -76,8 +76,8 @@ theorem original_isIto [CommonItoIsometry.ForwardIndependent W 𝓕 μ]
     exact Filter.EventuallyEq.trans (Filter.Eventually.of_forall (fun ω => congrFun he ω))
       (memLp_itoSimple hW hWm V'.val).coeFn_toLp
 
-/-- Equality on the dense step processes uniquely fixes the continuous map. -/
-theorem isIto_unique [CommonItoIsometry.ForwardIndependent W 𝓕 μ]
+/-- Agreement with the prescribed increments on dense step processes determines the map. -/
+theorem isIto_unique_of_step_agreement
     (hWm : ∀ t, Measurable (W t)) (T : ℝ≥0)
     (I J : Lp ℝ 2 (spacetime 𝓕 μ T) →L[ℝ] Lp ℝ 2 μ)
     (hI : IsIto 𝓕 W T I) (hJ : IsIto 𝓕 W T J) : I = J := by
@@ -95,6 +95,13 @@ theorem isIto_unique [CommonItoIsometry.ForwardIndependent W 𝓕 μ]
   rw [hi] at hii
   rw [hj] at hjj
   exact Lp.ext (hii.trans hjj.symm)
+
+/-- Uniqueness of the continuous Itô map on a filtration with independent future increments. -/
+theorem isIto_unique [CommonItoIsometry.ForwardIndependent W 𝓕 μ]
+    (hWm : ∀ t, Measurable (W t)) (T : ℝ≥0)
+    (I J : Lp ℝ 2 (spacetime 𝓕 μ T) →L[ℝ] Lp ℝ 2 μ)
+    (hI : IsIto 𝓕 W T I) (hJ : IsIto 𝓕 W T J) : I = J :=
+  isIto_unique_of_step_agreement hWm T I J hI hJ
 
 section RawBridge
 variable {n r m : ℕ} {Wm : Fin m → ℝ≥0 → Ω → ℝ}

@@ -348,14 +348,14 @@ private lemma fubini_swap
     · exact ENNReal.ofReal_ne_top
   rw [h_inner_simp]
 
-/-- Stage 2a: apply Hölder to the post-Fubini integral.
+/-- Stage 2a: Hölder after Fubini. This port drops the finite-measure assumption in this private step.
 
     For non-negative f, g and Hölder conjugates p, q (so 1/p + 1/q = 1):
        `∫⁻ ω, ofReal(f_n) ⋅ ofReal(fstar^(p-1)) ≤ (∫⁻ f_n^p)^(1/p) ⋅ (∫⁻ fstar^p)^(1/q)`.
     Wraps `ENNReal.lintegral_mul_le_Lp_mul_Lq` plus the rpow algebra
     `(x^(p-1))^q = x^p` (using `(p-1)*q = p`). -/
 private lemma holder_apply
-    [IsFiniteMeasure μ] {𝒢 : Filtration ℕ m0} {f : ℕ → Ω → ℝ} {p : ℝ}
+    {𝒢 : Filtration ℕ m0} {f : ℕ → Ω → ℝ} {p : ℝ}
     (hsub : Submartingale f 𝒢 μ) (hnonneg : ∀ n ω, 0 ≤ f n ω)
     (hp : 1 < p) (n : ℕ) :
     (∫⁻ ω, ENNReal.ofReal (f n ω) *

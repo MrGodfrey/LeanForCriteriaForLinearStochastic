@@ -51,6 +51,11 @@ theorem ito_unique (T : ℝ≥0) (i : Fin m)
     (hJ : IsIto (usual (μ := μ) W hWm) (W i) T J) : I = J := by
   let : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (usual (μ := μ) W hWm) μ :=
     JointUsualBrownianGlobal.coordinateForward hW hWm hInd
-  exact isIto_unique (𝓕 := usual (μ := μ) W hWm) (hWm i) T I J hI hJ
+  let K : Lp ℝ 2 (spacetime (usual (μ := μ) W hWm) μ T) →L[ℝ] Lp ℝ 2 μ :=
+    CommonItoCLM.itoIntegralCLM_T (𝓕 := usual (μ := μ) W hWm) (hW i).toIsPreBrownianReal T (hWm i)
+  have hK : IsIto (usual (μ := μ) W hWm) (W i) T K :=
+    original_isIto (𝓕 := usual (μ := μ) W hWm) (hW i).toIsPreBrownianReal (hWm i) T
+  exact (isIto_unique_of_step_agreement (hWm i) T I K hI hK).trans
+    (isIto_unique_of_step_agreement (hWm i) T K J hK hJ)
 
 end LinearStochastic.Palomar

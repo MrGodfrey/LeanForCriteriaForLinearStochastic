@@ -1,0 +1,1 @@
+Formalize arXiv:2610.14975: Kalman-Type Classification of Linear Stochastic Controllability

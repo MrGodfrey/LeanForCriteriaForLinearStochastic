@@ -84,10 +84,9 @@ theorem pairForward_congr {B C D E : ℝ≥0 → Ω → ℝ} {𝓕 : Filtration 
   · change C (s+u) ω-C s ω = E (s+u) ω-E s ω
     rw [hC (s+u),hC s]
 
-/-- Equality of actual usual filtrations under timewise almost-everywhere
-versions. No pathwise measurability or right-continuation equality is assumed. -/
-theorem usual_eq_of_ae {Ω ι : Type*} [mΩ : MeasurableSpace Ω] [Fintype ι]
-    {μ : Measure Ω} [IsProbabilityMeasure μ] [μ.IsComplete] {W V : ι → ℝ≥0 → Ω → ℝ}
+/-- Equality of the usual filtrations on any complete measure space, with arbitrary channel indices. -/
+theorem usual_eq_of_ae_complete {Ω ι : Type*} [mΩ : MeasurableSpace Ω]
+    {μ : Measure Ω} [μ.IsComplete] {W V : ι → ℝ≥0 → Ω → ℝ}
     (hWm : ∀ i t, Measurable (W i t)) (hVm : ∀ i t, Measurable (V i t))
     (he : ∀ i t, W i t =ᵐ[μ] V i t) :
     JointUsualNatural.usual (μ:=μ) W hWm = JointUsualNatural.usual (μ:=μ) V hVm := by
@@ -103,16 +102,34 @@ theorem usual_eq_of_ae {Ω ι : Type*} [mΩ : MeasurableSpace Ω] [Fintype ι]
     exact (JointCylinderGeneration.measurable_natural W hWm i le_rfl).mono
       (JointUsualNatural.natural_le_usual W hWm t) le_rfl
 
+/-- Equality of actual usual filtrations under timewise almost-everywhere
+versions. No pathwise measurability or right-continuation equality is assumed. -/
+theorem usual_eq_of_ae {Ω ι : Type*} [mΩ : MeasurableSpace Ω] [Fintype ι]
+    {μ : Measure Ω} [IsProbabilityMeasure μ] [μ.IsComplete] {W V : ι → ℝ≥0 → Ω → ℝ}
+    (hWm : ∀ i t, Measurable (W i t)) (hVm : ∀ i t, Measurable (V i t))
+    (he : ∀ i t, W i t =ᵐ[μ] V i t) :
+    JointUsualNatural.usual (μ:=μ) W hWm = JointUsualNatural.usual (μ:=μ) V hVm :=
+  usual_eq_of_ae_complete hWm hVm he
+
+/-- Simultaneous finite-channel repair preserves the usual filtration of a bundled probability measure. -/
+theorem repaired_usual_eq_probabilityMeasure {Ω ι : Type*} [MeasurableSpace Ω] [Finite ι]
+    {P : ProbabilityMeasure Ω} [hP : (P : Measure Ω).IsComplete] {W : ι → ℝ≥0 → Ω → ℝ}
+    (hWm : ∀ i t, Measurable (W i t)) (hW : ∀ i, IsBrownianReal (W i) (P : Measure Ω)) :
+    JointUsualNatural.usual (μ := (P : Measure Ω)) W hWm =
+      JointUsualNatural.usual (μ := (P : Measure Ω)) (CommonBrownianRepair.repaired hW)
+        (CommonBrownianRepair.repaired_measurable hW) := by
+  apply usual_eq_of_ae_complete hWm (CommonBrownianRepair.repaired_measurable hW)
+  intro i t
+  exact (CommonBrownianRepair.repaired_indistinguishable hW).mono fun ω hω ↦ (hω i t).symm
+
 /-- Brownian simultaneous path repair preserves precisely the paper's usual
 augmentation of the joint natural filtration on the original probability space. -/
 theorem repaired_usual_eq (hW : ∀ i, IsBrownianReal (W i) μ) :
     JointUsualNatural.usual (μ:=μ) W hWm =
       JointUsualNatural.usual (μ:=μ) (CommonBrownianRepair.repaired hW)
-        (CommonBrownianRepair.repaired_measurable hW) := by
-  apply usual_eq_of_ae hWm (CommonBrownianRepair.repaired_measurable hW)
-  intro i t
-  filter_upwards [(hW i).mk_ae_forall_eq] with ω hω
-  exact (hω t).symm
+        (CommonBrownianRepair.repaired_measurable hW) :=
+  repaired_usual_eq_probabilityMeasure (P := μ.toProbabilityMeasure)
+    (hP := (inferInstance : μ.IsComplete)) hWm hW
 
 end LinearStochastic.UsualVersionFiltration
 

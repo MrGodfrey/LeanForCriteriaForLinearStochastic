@@ -1,0 +1,108 @@
+{
+  "source_before_integration": "5b32ce75ac0ac90abb57dfa0c60ebda617f11647",
+  "submission_commit": "02225c832e486f94609c135052b0c0261f9c6040",
+  "lean_version_fragment": "version 4.36.0",
+  "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "modules": {
+    "LinearStochastic.BrownianDelayedTarget": {
+      "original_source_sha256": "d10edf3ace8e09dab49bfff91cc1535b6eb6257364cf6c56ffec09582c8e648a",
+      "package_source_sha256": "ec88ed5283fb19ef7c848de9c813bce3808b2cfe61ba1da647e601bcc4493fb9"
+    },
+    "LinearStochastic.BrownianInitialTrivial": {
+      "original_source_sha256": "d67c86c07c2d3084c1e62e572f4f65c9d9440ed1c838ef5d4e91b09d4785d8e4",
+      "package_source_sha256": "46eb928dc63743e171ae6bf414c461415629abcc022e6961af915e32975dba5a"
+    },
+    "LinearStochastic.HilbertPathSupBound": {
+      "original_source_sha256": "14ade26ca655317549fd68f53186bc83e66da5c887de6259a3a7e9353f8e56c3",
+      "package_source_sha256": "dcb438c3287c893ca349d9c17e0b8190183605ed38e120d30b9b38449a7938fa"
+    },
+    "LinearStochastic.JointUsualBrownianGlobal": {
+      "original_source_sha256": "2442f5620ca6b2d08370aaced8ebda205d9c37beb8319d4aeb5e9ec257d09bf8",
+      "package_source_sha256": "3c621234d498aaf4cae7d7f7c04db55dcc6393ec18cd3d3053caf261aa91d4cb"
+    },
+    "LinearStochastic.PositiveCone": {
+      "original_source_sha256": "e1e1336d093eea2c04c194cb0361b93636fa3aba88f04dc5318714b8c3ef58c8",
+      "package_source_sha256": "dbf99d49e810bfd73734ad44f78472e96d12e1acbf5ac7a53a5eeefd524b87fd"
+    },
+    "LinearStochastic.UsualVersionFiltration": {
+      "original_source_sha256": "44dd60fb1d4a208752b3bc68c1ceda17c38cb823bdd6ccb9b6c5f3425643d506",
+      "package_source_sha256": "3bad46d88dc8bbc8490c9253680475fd779046806f71e646d8e853f4c8cd5f82"
+    },
+    "PalomarBridge": {
+      "original_source_sha256": "0f8384fe90f6b843edfcb934753180a4e504089201c43b9928e34c973eaf841e",
+      "package_source_sha256": "6065afe4b1843f8e1bbd25175b5a74ebe9fde7167ff1b3c1f3e2be756c07622d"
+    }
+  },
+  "pairs": [
+    [
+      "LinearStochastic.BrownianDelayedTarget",
+      "LinearStochastic.BrownianDelayedTarget.continuous_scalar_of_finite",
+      "Papers.arxiv_2610_14975.LinearStochastic.BrownianDelayedTarget.continuous_scalar"
+    ],
+    [
+      "LinearStochastic.BrownianDelayedTarget",
+      "LinearStochastic.BrownianDelayedTarget.continuous_target_of_finite",
+      "Papers.arxiv_2610_14975.LinearStochastic.BrownianDelayedTarget.continuous_target"
+    ],
+    [
+      "LinearStochastic.BrownianDelayedTarget",
+      "LinearStochastic.BrownianDelayedTarget.delayed_tendsto_of_finite",
+      "Papers.arxiv_2610_14975.LinearStochastic.BrownianDelayedTarget.delayed_tendsto"
+    ],
+    [
+      "LinearStochastic.BrownianInitialTrivial",
+      "LinearStochastic.BrownianInitialTrivial.natural_initial_constant_of_finite",
+      "Papers.arxiv_2610_14975.LinearStochastic.BrownianInitialTrivial.natural_initial_constant"
+    ],
+    [
+      "LinearStochastic.BrownianInitialTrivial",
+      "LinearStochastic.BrownianInitialTrivial.usual_initial_constant_of_finite",
+      "Papers.arxiv_2610_14975.LinearStochastic.BrownianInitialTrivial.usual_initial_constant"
+    ],
+    [
+      "LinearStochastic.BrownianInitialTrivial",
+      "LinearStochastic.BrownianInitialTrivial.vector_initial_constant_of_finite",
+      "Papers.arxiv_2610_14975.LinearStochastic.BrownianInitialTrivial.vector_initial_constant"
+    ],
+    [
+      "LinearStochastic.HilbertPathSupBound",
+      "LinearStochastic.HilbertPathSupBound.reconstruction_le_sum",
+      "Papers.arxiv_2610_14975.LinearStochastic.HilbertPathSupBound.reconstruction"
+    ],
+    [
+      "LinearStochastic.JointUsualBrownianGlobal",
+      "LinearStochastic.JointUsualBrownianGlobal.coordinateForward_of_finite",
+      "Papers.arxiv_2610_14975.LinearStochastic.JointUsualBrownianGlobal.coordinateForward"
+    ],
+    [
+      "LinearStochastic.JointUsualBrownianGlobal",
+      "LinearStochastic.JointUsualBrownianGlobal.pairForward_of_finite",
+      "Papers.arxiv_2610_14975.LinearStochastic.JointUsualBrownianGlobal.pairForward"
+    ],
+    [
+      "LinearStochastic.PositiveCone",
+      "LinearStochastic.PositiveCone.UniformPositive.id",
+      "Papers.arxiv_2610_14975.LinearStochastic.PositiveCone.uniformPositive_id"
+    ],
+    [
+      "LinearStochastic.PositiveCone",
+      "LinearStochastic.PositiveCone.UniformPositive.inner_pos",
+      "Papers.arxiv_2610_14975.LinearStochastic.PositiveCone.uniformPositive_strict"
+    ],
+    [
+      "LinearStochastic.UsualVersionFiltration",
+      "LinearStochastic.UsualVersionFiltration.repaired_usual_eq_probabilityMeasure",
+      "Papers.arxiv_2610_14975.LinearStochastic.UsualVersionFiltration.repaired_usual_eq"
+    ],
+    [
+      "LinearStochastic.UsualVersionFiltration",
+      "LinearStochastic.UsualVersionFiltration.usual_eq_of_ae_complete",
+      "Papers.arxiv_2610_14975.LinearStochastic.UsualVersionFiltration.usual_eq_of_ae"
+    ],
+    [
+      "PalomarBridge",
+      "LinearStochastic.Palomar.isIto_unique_of_step_agreement",
+      "Papers.arxiv_2610_14975.LinearStochastic.Palomar.isIto_unique"
+    ]
+  ]
+}

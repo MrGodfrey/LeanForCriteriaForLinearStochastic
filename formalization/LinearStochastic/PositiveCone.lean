@@ -25,18 +25,29 @@ def UniformPositive (T : E →L[ℝ] E) : Prop :=
   ∃ ε : ℝ, 0 < ε ∧ ∀ x, ε * ‖x‖ ^ 2 ≤ inner ℝ (T x) x
 
 omit instCompleteSpaceE in
-theorem uniformPositive_strict
-    [CompleteSpace E] (T : E →L[ℝ] E) (h : UniformPositive T)
-    (x : E) (hx : x ≠ 0) : 0 < inner ℝ (T x) x := by
+/-- The uniform margin is strictly positive at each nonzero vector in any inner product space. -/
+theorem UniformPositive.inner_pos {T : E →L[ℝ] E} (h : UniformPositive T)
+    {x : E} (hx : x ≠ 0) : 0 < inner ℝ (T x) x := by
   obtain ⟨ε, hε, hbound⟩ := h
   exact lt_of_lt_of_le (mul_pos hε (sq_pos_of_pos (norm_pos_iff.mpr hx))) (hbound x)
 
 omit instCompleteSpaceE in
-theorem uniformPositive_id
-    [CompleteSpace E] : UniformPositive (ContinuousLinearMap.id ℝ E) := by
+/-- The identity has uniform margin one on any real inner product space. -/
+theorem UniformPositive.id : UniformPositive (ContinuousLinearMap.id ℝ E) := by
   refine ⟨1, zero_lt_one, ?_⟩
   intro x
   simp
+
+omit instCompleteSpaceE in
+theorem uniformPositive_strict
+    [CompleteSpace E] (T : E →L[ℝ] E) (h : UniformPositive T)
+    (x : E) (hx : x ≠ 0) : 0 < inner ℝ (T x) x :=
+  h.inner_pos hx
+
+omit instCompleteSpaceE in
+theorem uniformPositive_id
+    [CompleteSpace E] : UniformPositive (ContinuousLinearMap.id ℝ E) :=
+  UniformPositive.id
 
 omit instCompleteSpaceE in
 /-- Positivity persists inside a norm ball of radius equal to its margin. -/

@@ -25,10 +25,11 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
   (hInd : iIndepFun (fun i ω t ↦ W i t ω) μ)
 
 include hW hInd
-/-- True whole-future independence for the original Brownian motion in its
-original usual joint filtration, with no path-continuity strengthening. -/
-theorem coordinateForward (i : ι) :
+omit [Fintype ι] in
+/-- A coordinate is forward independent in the usual filtration of any finite Brownian family. -/
+theorem coordinateForward_of_finite [Finite ι] (i : ι) :
     CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ := by
+  let := Fintype.ofFinite ι
   let : ∀ j, CommonItoIsometry.ForwardIndependent (repaired hW j)
       (JointCylinderGeneration.natural (repaired hW) (repaired_measurable hW)) μ :=
     fun j ↦ JointNaturalForward.coordinateForward (repaired hW)
@@ -43,9 +44,17 @@ theorem coordinateForward (i : ι) :
       (repaired_independent hW hInd) (repaired_continuous hW) j
   exact UsualVersionFiltration.forward_congr (B:=repaired hW i) ((hW i).mk_ae_forall_eq)
 
-/-- Genuine paired future independence on that same original usual filtration. -/
-theorem pairForward (i j : ι) :
+/-- True whole-future independence for the original Brownian motion in its
+original usual joint filtration, with no path-continuity strengthening. -/
+theorem coordinateForward (i : ι) :
+    CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+  coordinateForward_of_finite hW hWm hInd i
+
+omit [Fintype ι] in
+/-- A pair of coordinates is jointly forward independent for any finite Brownian family. -/
+theorem pairForward_of_finite [Finite ι] (i j : ι) :
     CommonItoCross.PairForwardIndependent (W i) (W j) (JointUsualNatural.usual (μ:=μ) W hWm) μ := by
+  let := Fintype.ofFinite ι
   let : ∀ k, CommonItoIsometry.ForwardIndependent (repaired hW k)
       (JointCylinderGeneration.natural (repaired hW) (repaired_measurable hW)) μ :=
     fun k ↦ JointNaturalForward.coordinateForward (repaired hW)
@@ -58,6 +67,11 @@ theorem pairForward (i j : ι) :
   rw [he]
   exact UsualVersionFiltration.pairForward_congr hp ((hW i).mk_ae_forall_eq)
     ((hW j).mk_ae_forall_eq)
+
+/-- Genuine paired future independence on that same original usual filtration. -/
+theorem pairForward (i j : ι) :
+    CommonItoCross.PairForwardIndependent (W i) (W j) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+  pairForward_of_finite hW hWm hInd i j
 
 /-- Global existence on the paper's actual usual Brownian filtration, for
 ordinary progressive controls on the original complete probability space. -/

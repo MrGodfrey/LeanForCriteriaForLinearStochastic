@@ -1,0 +1,142 @@
+{
+  "paper": "2610.14975",
+  "submission_commit": "02225c832e486f94609c135052b0c0261f9c6040",
+  "exit": 0,
+  "verified_bidirectional_maps": 14,
+  "versions": {
+    "original": {
+      "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    },
+    "package": {
+      "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    }
+  },
+  "same_types_and_binder_modes": [
+    "LinearStochastic.BrownianInitialTrivial.natural_initial_constant_of_finite",
+    "LinearStochastic.HilbertPathSupBound.reconstruction_le_sum",
+    "LinearStochastic.JointUsualBrownianGlobal.coordinateForward_of_finite",
+    "LinearStochastic.JointUsualBrownianGlobal.pairForward_of_finite",
+    "LinearStochastic.PositiveCone.UniformPositive.id",
+    "LinearStochastic.UsualVersionFiltration.repaired_usual_eq_probabilityMeasure",
+    "LinearStochastic.UsualVersionFiltration.usual_eq_of_ae_complete",
+    "LinearStochastic.Palomar.isIto_unique_of_step_agreement"
+  ],
+  "same_type_different_inference": [
+    "LinearStochastic.PositiveCone.UniformPositive.inner_pos"
+  ],
+  "independent_finite_binder_reordered": [
+    "LinearStochastic.BrownianDelayedTarget.continuous_scalar_of_finite",
+    "LinearStochastic.BrownianDelayedTarget.continuous_target_of_finite",
+    "LinearStochastic.BrownianDelayedTarget.delayed_tendsto_of_finite",
+    "LinearStochastic.BrownianInitialTrivial.usual_initial_constant_of_finite",
+    "LinearStochastic.BrownianInitialTrivial.vector_initial_constant_of_finite"
+  ],
+  "object_sha256": {
+    "LinearStochastic.BrownianDelayedTarget": {
+      "original": {
+        ".ilean": "e01c26a67994e1fe3c79adc8120b6df2dcab112033372929f122c625101efd05",
+        ".olean": "7a2fb2b755280647d086b9d9da6b725b5b84f3150c9420c212970bc4064307fd",
+        ".olean.server": "6416e55bc5c7d090bd9316279c1f472e8ca81f38b9b114765babca42e55988bf",
+        ".olean.private": "4de58fb3830e1e585e3d7e1860ed3066f46eebeffffc6de067a97482757517e5"
+      },
+      "package": {
+        ".ilean": "c7354690084131c27d12eafcbc037629b2ce035cdf9d472a31dcd845f2c23042",
+        ".olean": "6af4858866047f8d1ad693e4338eac506844933cca1b0cc11b28d600fc6cc2c8",
+        ".olean.server": "7c86767a0a7b01a095e0e2e00713f04e2911f5ca9f7d333d312b4b9ebe2ad8b9",
+        ".olean.private": "1f47befd886395d3bb5bfda0e4addb0f4c3dc6921b4d7eb2b7b6920ab9e28fcb"
+      }
+    },
+    "LinearStochastic.BrownianInitialTrivial": {
+      "original": {
+        ".ilean": "e17c1e69eda718d8957a61cf9a2ea17615844e29be18d964425bb03f064279f3",
+        ".olean": "54cf953bcc955f7a33e3ddb891dbb39572a3c51d3c953874c75a718c7fd59da3",
+        ".olean.server": "cbd310e9e1dfbb42ec206efb06d4cb48a1307b06d8e5342713cf5cbc9939dd3a",
+        ".olean.private": "0909d312de85cc4658ff41c9f1665af9d34048b89acca6d9d0f2a618e9e5f07d"
+      },
+      "package": {
+        ".ilean": "01626690adcbac660b21f6c1dd5569f9f0c18dda2c3fe53ad768caf44a3a69e4",
+        ".olean": "58539749833b199f72e80794b05b482dc4cc04088a998aabe620682e762b580d",
+        ".olean.server": "f53653f3ad345102cdfe1bd5722b558ec7d4ea7c825143be15fbf2ec222a2a7d",
+        ".olean.private": "74e9764d8371af9633c60b37d0c5425e61e861abae7f35a51c005ef294c30399"
+      }
+    },
+    "LinearStochastic.HilbertPathSupBound": {
+      "original": {
+        ".ilean": "c5fb7c884da37727e2c2ee60988379d1add28c40ba92a712b316cf629f292b88",
+        ".olean": "b610fb6c2af3f41699de4a543cce272ba1efeabc3aa64bf32c7d6b757171b3ed",
+        ".olean.server": "a89cdbe50bce4a0e1e183ea115559fbaa82098b872f7e893598a2072976169f0",
+        ".olean.private": "7e1d61623189f9fd02f011a34a7967ffa1f6fe7ff64491e9d19c7e82d7b16e42"
+      },
+      "package": {
+        ".ilean": "b94003a54420c203e6378bed52b8a468643bbc491c8fba1ea109b80fdd439593",
+        ".olean": "e97ed4246521a632675a035c5631a68d0460b37199b83bd621b3461ab2d08048",
+        ".olean.server": "9e17a2fe2b43c9ccbaeaad2af50541ffb49c20a91971db20d60b810ee0b96722",
+        ".olean.private": "843f69f7a9748f1ffb66afca4d5ce6da9ddae748e1a8322bfd1c7f3703171dbc"
+      }
+    },
+    "LinearStochastic.JointUsualBrownianGlobal": {
+      "original": {
+        ".ilean": "fd668dc4cbb81a5ad7d5c4564701f55270c604ffb40c070a492ef3fc5dbf8b56",
+        ".olean": "58b3abbf8b3b958a0bdb64d321719cc6b9f9380ae93ba1961c2dc27461dc2d98",
+        ".olean.server": "5f4602cec7e3b20dfe981589f00c8a39e10a4de3dd146e53df98ff337612fd31",
+        ".olean.private": "0dad68e54c15c46a61dd9c8f1992114c103402b97a8a088cc2802dadb90c0126"
+      },
+      "package": {
+        ".ilean": "17c3339edae2b820c8ab371d2758467bf77a377f8a8a2e699f6dd73bade0403d",
+        ".olean": "62c4d46d5d28982aab814511d9d5e708ed52077062d1ecc3d8f9367e639ab5bb",
+        ".olean.server": "e40773ac430ff11e077cc2c9c5afc8577b3801e403b7a881af9d0def7b3f608f",
+        ".olean.private": "21847d60575b9969b7d4510b44e9349d843af32df56436c3a9047deb6bc6636a"
+      }
+    },
+    "LinearStochastic.PositiveCone": {
+      "original": {
+        ".ilean": "0de49204f2688c2eb0100b26ce3a0bffaec75418a749bc8606138ec6cef97872",
+        ".olean": "f26f675ea9aff66413edd611bf3e8b624e6f8f973a8659a2bead1a932ea11943",
+        ".olean.server": "72b143155d432b31f2bd0ff48ed191214c3c46d12421e269301d62996aed70fd",
+        ".olean.private": "45d996fad8ef8009424509a924adf638e522941c233a9f408311de281bb84972"
+      },
+      "package": {
+        ".ilean": "b50698a9b6d120fd30b56d2d594ff3e1b71c96502a52a9673e21ea07abf36531",
+        ".olean": "4d6e1b09737e321761341c05311b6f7a215486f1baf6bf4ae503cf3630a72df7",
+        ".olean.server": "7b7158fcfc2438475a5dda57a41bf9aa673ef26326ebe16348fbaf76c4a1730f",
+        ".olean.private": "47c7abe0c302f687bb4aa23dd5682cec660b424b9c18a426df503dde358a01d4"
+      }
+    },
+    "LinearStochastic.UsualVersionFiltration": {
+      "original": {
+        ".ilean": "3ba91375483888abbd98c16986e8e2219eca217c082beedd87bc362a0c63fc11",
+        ".olean": "e02b5bbd72e5ca49a5badd98ea2869ef92d7799f8f6266d682cc7234752e768a",
+        ".olean.server": "a82e4be98d57ca46197b2d9bb7102b2c24c9068692de0980baae237032a3d202",
+        ".olean.private": "a6c970ac91d18bf6a3c8baa3c602ea7e386574b0d3355e999febb14d98303cbd"
+      },
+      "package": {
+        ".ilean": "6cc113af7086c714227a43ee5eead4dae6b048188d4535bb2d696a0e487584fd",
+        ".olean": "7b457e9f3035431c9b0dddb10fbdb70488ee2a3f8f4376ca15a6648b4defd835",
+        ".olean.server": "abd933510fc956561f8b346765de20d5e9e6001ee3ff1c77ff30f058b83f9d91",
+        ".olean.private": "8b825a32ce384d0243525251fc307d32158d94604f8fad3094c316ca7b0f59c2"
+      }
+    },
+    "PalomarBridge": {
+      "original": {
+        ".ilean": "ba037977dfef7cacdf6cd1bea9a377debcd7c1f08778444143e23ccc18aa35f8",
+        ".olean": "1b2fc509b018a44374e1868f63543e45d80d7e9aa06337ff4895468826e4c636",
+        ".olean.server": "dea0a110e037649a8be2276315278002d9916a17579f39172cbfabc22c3525e5",
+        ".olean.private": "9c709fa18c7d936a4cbbecee15cf209a9d38a30c3c0804531c05e70cb68e690a"
+      },
+      "package": {
+        ".ilean": "5341258c826eb6e79577b5788e3ac6c26e577682a883f7c0490fe13836fe485c",
+        ".olean": "f7081003a2ae22a5ac23f3fca80230403b219e8d6186a5062c52bf7cb4488153",
+        ".olean.server": "4c34f8427d53aeb925c796aac8f92ecf503f317f71f94ff7898ddce8296641db",
+        ".olean.private": "ba4ecd55bed8d4ba56374216dcf72ec4db6800b38ab9c6bc93bf0de5d5603151"
+      }
+    }
+  },
+  "proofs_sha256": "3eb7e01e1ec0b637a77ae50ad818d89c7cbe5ddf406504140263563a55b395d8",
+  "auditor_sha256": {
+    "Transport.lean": "b7196c0b1bd385039f3ef181d718aa3062d95deba5689e7a21448fb38bf8311e",
+    "interfaces.json": "ad2d4daaeb3e2374170f9af9332907568769b6883c6c0fa15fa07bd2d74fa9cd",
+    "replay.py": "3c9e359d294fbe98687c98a781a0c21b2f34940e90a47472c1a5c97e11aec600"
+  }
+}
