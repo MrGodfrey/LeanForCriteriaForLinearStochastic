@@ -511,7 +511,7 @@
       "upstream_package": "MathFin",
       "upstream_path": "MathFin/Foundations/DoleansStepRepresentation.lean",
       "upstream_sha256": "87ad6b637e7bd7307176fb3600b9bd23dde23a07167c7928fc16647c0b108a0b",
-      "ported_sha256": "a745b92ef6f1207c0562cfe2b5b42b782cf77f8d42c39abc0a0818abf11dbb19"
+      "ported_sha256": "164de22ff0fe5f595a648747fa7aebf691bd2cfab6620f68e67cd92d77ae4b08"
     },
     {
       "module": "MathFin.Foundations.DoobLpMaximalInequality",
@@ -527,7 +527,7 @@
       "upstream_package": "MathFin",
       "upstream_path": "MathFin/Foundations/DriftProcessPredictable.lean",
       "upstream_sha256": "1e6a59704133f2ce8047365f7c310a399dd9ea86a23bd0cbdec2f381672702d2",
-      "ported_sha256": "c9b776b5e8344f5fd1fa089dd77888de36f2388b31c062a5d499d312a42e2f72"
+      "ported_sha256": "b5007ed5dba321a886b14fbb6843131100ddcfdff0c85399391d070a0072ed23"
     },
     {
       "module": "MathFin.Foundations.ExpMartingaleIndepIncrements",
@@ -647,7 +647,7 @@
       "upstream_package": "MathFin",
       "upstream_path": "MathFin/Foundations/ItoIntegralLocality.lean",
       "upstream_sha256": "2ee5050b79eaf7777187332905534166b1ba8abbe5ea53ec8ccc6e5c1a978e9a",
-      "ported_sha256": "d628237db075e1fe80d01304ffb621d2ea331def71a79bf9d152f171af4e94e6"
+      "ported_sha256": "8d7266dc0ad3ba2b156f487b42e0595abd7bccf6bf544ee1c89a883924cd986e"
     },
     {
       "module": "MathFin.Foundations.ItoIntegralProcess",
@@ -735,7 +735,7 @@
       "upstream_package": "MathFin",
       "upstream_path": "MathFin/Foundations/ItoProcessPredictable.lean",
       "upstream_sha256": "c7de7c9fd11d177d7e0e053c17bf66b372e6878d0d3b9e4569406cfb78bfb63d",
-      "ported_sha256": "0732a1a4c8aa4f201d724057cad6bc7d561df1594a907d5c973b65e7a2f53cdf"
+      "ported_sha256": "a27a58e179fefacf975e5bb8e9ff3e4b82b1467e760937c4ffeb95eae8ecc076"
     },
     {
       "module": "MathFin.Foundations.ItoSquaringIdentity",

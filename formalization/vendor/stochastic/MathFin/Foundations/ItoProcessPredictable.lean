@@ -111,7 +111,7 @@ theorem itoContinuousMod_isStronglyPredictable (T : ℝ≥0) (hBmeas : ∀ t, Me
             ((approxSeq T hBmeas φ).choose n).val) z) := by
     funext z; rfl
   rw [hrw]
-  letI : MeasurableSpace (ℝ≥0 × Ω) := (natFiltration hBmeas).predictable
+  let : MeasurableSpace (ℝ≥0 × Ω) := (natFiltration hBmeas).predictable
   exact StronglyMeasurable.limUnder (fun n ↦
     itoSimpleProcess_isStronglyPredictable hB hBmeas hBcont
       ((approxSeq T hBmeas φ).choose n).val)
@@ -130,10 +130,10 @@ theorem memLp_itoContinuousMod (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
   rw [show trimMeasure_T (μ := μ) T hBmeas
         = ((timeMeasure_T T).prod μ).trim (natFiltration hBmeas).predictable_le_prod from rfl,
       eLpNorm_trim _ hpred,
-      eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top (by norm_num) (by norm_num)
+      eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top (by norm_num) (by norm_num)
         (hpred.mono (natFiltration hBmeas).predictable_le_prod).aestronglyMeasurable,
       lintegral_prod _
-        ((hpred.mono (natFiltration hBmeas).predictable_le_prod).measurable.enorm.pow_const _
+        ((hpred.mono (natFiltration hBmeas).predictable_le_prod).measurable.eNorm.pow_const _
           |>.aemeasurable)]
   -- per-time energy bound: for `t ≤ T` the slice energy is `≤ ‖φ‖²`
   have key : ∀ t : ℝ≥0, t ≤ T →
@@ -145,9 +145,9 @@ theorem memLp_itoContinuousMod (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
       refine lintegral_congr_ae ?_
       filter_upwards [itoContinuousMod_modification hB T hBmeas hBcont φ htT] with ω hω
       rw [hω]
-    rw [hmod, lintegral_rpow_enorm_eq_rpow_eLpNorm' (by norm_num : (0 : ℝ) < (2 : ℝ≥0∞).toReal)]
+    rw [hmod, lintegral_rpow_eNorm_eq_rpow_eLpNorm' (by norm_num : (0 : ℝ) < (2 : ℝ≥0∞).toReal)]
     gcongr
-    rw [← eLpNorm_eq_eLpNorm' (by norm_num) (by norm_num) (Lp.aestronglyMeasurable _), ← Lp.enorm_def, ← ofReal_norm]
+    rw [← eLpNorm_eq_eLpNorm' (by norm_num) (by norm_num) (Lp.aestronglyMeasurable _), ← Lp.eNorm_def, ← ofReal_norm]
     exact ENNReal.ofReal_le_ofReal (itoProcessCLM_norm_le hB T t hBmeas φ)
   refine lt_of_le_of_lt
     (lintegral_mono_ae (g := fun _ ↦ (ENNReal.ofReal ‖φ‖) ^ (2 : ℝ≥0∞).toReal) ?_) ?_

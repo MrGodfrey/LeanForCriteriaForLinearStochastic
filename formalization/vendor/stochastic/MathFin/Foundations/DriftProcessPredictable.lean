@@ -146,7 +146,7 @@ theorem driftContinuousMod_isStronglyPredictable (T : ℝ≥0) (hBmeas : ∀ t, 
             ((approxSeq T hBmeas φ).choose n).val) z) := by
     funext z; rfl
   rw [hrw]
-  letI : MeasurableSpace (ℝ≥0 × Ω) := (natFiltration hBmeas).predictable
+  let : MeasurableSpace (ℝ≥0 × Ω) := (natFiltration hBmeas).predictable
   exact StronglyMeasurable.limUnder (fun n ↦
     driftSimpleProcess_isStronglyPredictable hBmeas
       ((approxSeq T hBmeas φ).choose n).val)
@@ -161,7 +161,7 @@ theorem driftContinuousMod_stronglyAdapted (T : ℝ≥0) (hBmeas : ∀ t, Measur
     (φ : Lp ℝ 2 (trimMeasure_T (μ := μ) T hBmeas)) :
     StronglyAdapted (natFiltration hBmeas) (driftContinuousMod T hBmeas φ) := by
   intro t
-  letI : MeasurableSpace Ω := (natFiltration hBmeas t : MeasurableSpace Ω)
+  let : MeasurableSpace Ω := (natFiltration hBmeas t : MeasurableSpace Ω)
   exact StronglyMeasurable.limUnder fun n ↦
     driftSimpleProcess_stronglyAdapted hBmeas ((approxSeq T hBmeas φ).choose n).val t
 
@@ -272,7 +272,7 @@ theorem driftSimpleProcess_sq_le (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)
   refine hCS.trans (mul_le_mul (by exact_mod_cast htT) ?_ (integral_nonneg fun s ↦ sq_nonneg _)
     T.coe_nonneg)
   exact setIntegral_mono_set ((memLp_slice T hBmeas V ω).integrable_sq)
-    (ae_of_all _ fun s ↦ sq_nonneg _) (Set.Ioc_subset_Ioc_right htT).eventuallyLE
+    (ae_of_all _ fun s ↦ sq_nonneg _) (ae_of_all _ fun _ hs ↦ Set.Ioc_subset_Ioc_right htT hs)
 
 /-- **Additivity** of the elementary drift in the simple process (`Finsupp.sum_add_index'`,
 the summand being linear in the coefficient). -/

@@ -1949,6 +1949,15 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
 +
+@@ -120 +123 @@
+-  haveI : IsFilteredPreBrownian B (natFiltration hBmeas) μ := hB.isFilteredPreBrownian hBmeas
++  have : IsFilteredPreBrownian B (natFiltration hBmeas) μ := hB.isFilteredPreBrownian hBmeas
+@@ -141 +144 @@
+-    rw [h1, Pi.sub_apply, h2, h3, if_neg (not_lt.mpr hpa), if_neg (not_lt.mpr (hpa.trans hab)),
++    rw [h1, Pi.sub_apply, h2, h3, ite_eq_right (not_lt.mpr hpa), ite_eq_right (not_lt.mpr (hpa.trans hab)),
+@@ -144 +147 @@
+-    rw [h1, Pi.sub_apply, h2, h3, if_pos (lt_of_le_of_lt hab hpb), if_pos hpb, sub_self]
++    rw [h1, Pi.sub_apply, h2, h3, ite_eq_left (lt_of_le_of_lt hab hpb), ite_eq_left hpb, sub_self]
 --- a/MathFin/Foundations/DoobLpMaximalInequality.lean
 +++ b/MathFin/Foundations/DoobLpMaximalInequality.lean
 @@ -7,0 +8,4 @@
@@ -2046,6 +2055,15 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
 +
+@@ -146 +149 @@
+-  letI : MeasurableSpace (ℝ≥0 × Ω) := (natFiltration hBmeas).predictable
++  let : MeasurableSpace (ℝ≥0 × Ω) := (natFiltration hBmeas).predictable
+@@ -161 +164 @@
+-  letI : MeasurableSpace Ω := (natFiltration hBmeas t : MeasurableSpace Ω)
++  let : MeasurableSpace Ω := (natFiltration hBmeas t : MeasurableSpace Ω)
+@@ -272 +275 @@
+-    (ae_of_all _ fun s ↦ sq_nonneg _) (Set.Ioc_subset_Ioc_right htT).eventuallyLE
++    (ae_of_all _ fun s ↦ sq_nonneg _) (ae_of_all _ fun _ hs ↦ Set.Ioc_subset_Ioc_right htT hs)
 @@ -332,2 +335,4 @@
 -      ⟨(hpredD.mono 𝓕.predictable_le_prod).aestronglyMeasurable, by
 -        rw [← eLpNorm_trim 𝓕.predictable_le_prod hpredD]; exact hmemD.2⟩
@@ -2300,14 +2318,62 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
 +
-@@ -696 +699 @@
+@@ -434 +437 @@
+-  · rw [dif_pos hle, coe_stepSP]
++  · rw [dite_eq_left hle, coe_stepSP]
+@@ -441 +444 @@
+-      · rw [Set.indicator_of_mem (hmem.mpr hin), Set.indicator_of_mem hin, if_pos hat]
++      · rw [Set.indicator_of_mem (hmem.mpr hin), Set.indicator_of_mem hin, ite_eq_left hat]
+@@ -444,3 +447,5 @@
+-    · rw [if_neg hat, zero_mul]
+-      exact Set.indicator_of_notMem (fun hc ↦ hat (lt_of_le_of_lt le_sup_left hc.1)) _
+-  · rw [dif_neg hle]
++    · rw [ite_eq_right hat, zero_mul]
++      have hnot : t ∉ Set.Ioc (a ⊔ p.val.1) p.val.2 :=
++        fun hc ↦ hat (lt_of_le_of_lt le_sup_left hc.1)
++      exact Set.indicator_of_notMem hnot _
++  · rw [dite_eq_right hle]
+@@ -451,3 +456,4 @@
+-    · rw [Set.indicator_of_notMem (fun hc ↦ hle (sup_le (hat.le.trans hc.2) (hc.1.le.trans hc.2))),
+-        mul_zero]
+-    · rw [if_neg hat, zero_mul]
++    · have hnot : t ∉ Set.Ioc p.val.1 p.val.2 :=
++        fun hc ↦ hle (sup_le (hat.le.trans hc.2) (hc.1.le.trans hc.2))
++      rw [Set.indicator_of_notMem hnot, mul_zero]
++    · rw [ite_eq_right hat, zero_mul]
+@@ -488,2 +494,2 @@
+-  · rw [dif_pos hle, dif_pos hle, ItoIntegralBrownian.itoSimple_stepSP]
+-  · rw [dif_neg hle, dif_neg hle]
++  · rw [dite_eq_left hle, dite_eq_left hle, ItoIntegralBrownian.itoSimple_stepSP]
++  · rw [dite_eq_right hle, dite_eq_right hle]
+@@ -504,2 +510,2 @@
+-  · rw [dif_pos hle, dif_pos hle]; ring
+-  · rw [dif_neg hle, dif_neg hle, mul_zero]
++  · rw [dite_eq_left hle, dite_eq_left hle]; ring
++  · rw [dite_eq_right hle, dite_eq_right hle, mul_zero]
+@@ -677 +683 @@
+-          simp only [afterFactor, if_neg (not_lt.mpr hle), zero_mul]
++          simp only [afterFactor, ite_eq_right (not_lt.mpr hle), zero_mul]
+@@ -685 +691 @@
+-        simp only [afterFactor, if_pos hlt, Set.indicator_of_mem hmem]
++        simp only [afterFactor, ite_eq_left hlt, Set.indicator_of_mem hmem]
+@@ -696 +702 @@
 -    exact ⟨hmeas, lt_of_le_of_lt ((MeasureTheory.Lp.eLpNorm_lim_le_liminf_eLpNorm
 +    exact lt_of_le_of_lt ((MeasureTheory.Lp.eLpNorm_lim_le_liminf_eLpNorm
-@@ -698,2 +701,2 @@
+@@ -698,2 +704,2 @@
 -        (smulAdapted T a hBmeas _ (hZMm M) (M : ℝ) (hZMb M) φ)) _ hlim).trans hle)
 -      ENNReal.ofReal_lt_top⟩
 +        (smulAdapted T a hBmeas _ (hZMm M) (M : ℝ) (hZMb M) φ)) _ hmeas hlim).trans hle)
 +      ENNReal.ofReal_lt_top
+@@ -745 +751 @@
+-  haveI : Fact ((ItoIntegralL2.natFiltration hBmeas u : MeasurableSpace Ω) ≤ mΩ) :=
++  have : Fact ((ItoIntegralL2.natFiltration hBmeas u : MeasurableSpace Ω) ≤ mΩ) :=
+@@ -783 +789 @@
+-    rw [hp, if_neg (not_lt.mpr hpu)]
++    rw [hp, ite_eq_right (not_lt.mpr hpu)]
+@@ -786 +792 @@
+-    rw [hsub, Pi.sub_apply, hp, if_pos hpu, sub_self]
++    rw [hsub, Pi.sub_apply, hp, ite_eq_left hpu, sub_self]
 --- a/MathFin/Foundations/ItoIntegralProcess.lean
 +++ b/MathFin/Foundations/ItoIntegralProcess.lean
 @@ -7,0 +8,3 @@
@@ -2494,16 +2560,25 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
 +
+@@ -111 +114 @@
+-  letI : MeasurableSpace (ℝ≥0 × Ω) := (natFiltration hBmeas).predictable
++  let : MeasurableSpace (ℝ≥0 × Ω) := (natFiltration hBmeas).predictable
 @@ -126 +129 @@
 -  refine ⟨hpred.aestronglyMeasurable, ?_⟩
 +  change eLpNorm _ 2 _ < ⊤
 @@ -130 +133,2 @@
 -      eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top (by norm_num) (by norm_num),
-+      eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top (by norm_num) (by norm_num)
++      eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top (by norm_num) (by norm_num)
 +        (hpred.mono (natFiltration hBmeas).predictable_le_prod).aestronglyMeasurable,
+@@ -132 +136 @@
+-        ((hpred.mono (natFiltration hBmeas).predictable_le_prod).measurable.enorm.pow_const _
++        ((hpred.mono (natFiltration hBmeas).predictable_le_prod).measurable.eNorm.pow_const _
+@@ -144 +148 @@
+-    rw [hmod, lintegral_rpow_enorm_eq_rpow_eLpNorm' (by norm_num : (0 : ℝ) < (2 : ℝ≥0∞).toReal)]
++    rw [hmod, lintegral_rpow_eNorm_eq_rpow_eLpNorm' (by norm_num : (0 : ℝ) < (2 : ℝ≥0∞).toReal)]
 @@ -146 +150 @@
 -    rw [← eLpNorm_eq_eLpNorm' (by norm_num) (by norm_num), ← Lp.enorm_def, ← ofReal_norm]
-+    rw [← eLpNorm_eq_eLpNorm' (by norm_num) (by norm_num) (Lp.aestronglyMeasurable _), ← Lp.enorm_def, ← ofReal_norm]
++    rw [← eLpNorm_eq_eLpNorm' (by norm_num) (by norm_num) (Lp.aestronglyMeasurable _), ← Lp.eNorm_def, ← ofReal_norm]
 @@ -182 +186 @@
 -    refine ⟨(hpred.mono (natFiltration hBmeas).predictable_le_prod).aestronglyMeasurable, ?_⟩
 +    change eLpNorm _ 2 _ < ⊤
