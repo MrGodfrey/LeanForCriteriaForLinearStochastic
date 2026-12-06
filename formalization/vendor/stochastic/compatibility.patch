@@ -1943,12 +1943,6 @@
 @@ -279 +282 @@
 -    show ∫ ω, Real.exp (α * X t ω - α * X s ω) ∂P
 +    change ∫ ω, Real.exp (α * X t ω - α * X s ω) ∂P
---- a/MathFin/Foundations/DiscreteIto.lean
-+++ b/MathFin/Foundations/DiscreteIto.lean
-@@ -25,0 +26,3 @@
-+/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-+2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
-+
 --- a/MathFin/Foundations/DoleansStepRepresentation.lean
 +++ b/MathFin/Foundations/DoleansStepRepresentation.lean
 @@ -7,0 +8,3 @@
@@ -1962,10 +1956,9 @@
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
 +
 +import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-@@ -49,0 +54,2 @@
-+set_option backward.isDefEq.respectTransparency false
+@@ -49,0 +54 @@
 +
-@@ -281,3 +287,8 @@
+@@ -281,3 +286,8 @@
 -    refine (Measurable.indicator ?_ ?_).aemeasurable
 -    · exact hF_meas
 -    · exact measurable_fst measurableSet_Ioi
@@ -1977,7 +1970,7 @@
 +    by_cases ht : t ∈ (Set.Ioi (0 : ℝ))
 +    · by_cases hw : t ≤ runMax f n ω <;> simp [Set.indicator, ht, hw, Function.uncurry]
 +    · simp [Set.indicator, ht, Function.uncurry]
-@@ -507,3 +518,13 @@
+@@ -507,3 +517,13 @@
 -    refine (Measurable.indicator ?_ ?_).aemeasurable
 -    · exact hF_meas
 -    · exact measurable_fst (measurableSet_Ioi.inter measurableSet_Iic)
@@ -1994,57 +1987,57 @@
 +      · have hK : ¬ t ≤ K := fun h => ht ⟨hpos, h⟩
 +        simp [Set.indicator, hK, Function.uncurry]
 +      · simp [Set.indicator, hpos, Function.uncurry]
-@@ -592 +613 @@
+@@ -592 +612 @@
 -    · simp only [hle, if_true]
 +    · simp only [hle, ite_true]
-@@ -596 +617 @@
+@@ -596 +616 @@
 -    · simp only [hle, if_false]
 +    · simp only [hle, ite_false]
-@@ -641 +662 @@
+@@ -641 +661 @@
 -      rw [h_ZK_set t ht.1, if_pos ht.2]
 +      rw [h_ZK_set t ht.1, ite_eq_left ht.2]
-@@ -825 +846,2 @@
+@@ -825 +845,2 @@
 -    {f : Ω → ℝ} (hf_nn : ∀ ω, 0 ≤ f ω) {p : ℝ} (hp : 1 < p) :
 +    {f : Ω → ℝ} (hf_nn : ∀ ω, 0 ≤ f ω) {p : ℝ} (hp : 1 < p)
 +    (hf_meas : AEStronglyMeasurable f μ) :
-@@ -832 +854 @@
+@@ -832 +853 @@
 -  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp_ne_zero hp_ne_top]
 +  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp_ne_zero hp_ne_top hf_meas]
-@@ -838 +860 @@
+@@ -838 +859 @@
 -    rw [Real.enorm_eq_ofReal (hf_nn ω)]
 +    rw [Real.eNorm_eq_ofReal (hf_nn ω)]
-@@ -949,2 +971,3 @@
+@@ -949,2 +970,3 @@
 -  rw [eLpNorm_eq_lintegral_ofReal_pow (runMax_nonneg hnonneg n) hp,
 -      eLpNorm_eq_lintegral_ofReal_pow (hnonneg n) hp]
 +  rw [eLpNorm_eq_lintegral_ofReal_pow (runMax_nonneg hnonneg n) hp
 +      (runMax_measurable hsub n).aestronglyMeasurable,
 +      eLpNorm_eq_lintegral_ofReal_pow (hnonneg n) hp (hsub.integrable n).aestronglyMeasurable]
-@@ -1018 +1041 @@
+@@ -1018 +1040 @@
 -  rwa [eLpNorm_norm] at hbound
 +  rwa [eLpNorm_norm (f n) (hf.integrable n).aestronglyMeasurable] at hbound
-@@ -1058 +1081 @@
+@@ -1058 +1080 @@
 -  Measurable.iSup fun k ↦ (hf k).enorm
 +  Measurable.iSup fun k ↦ (hf k).eNorm
-@@ -1096 +1119,4 @@
+@@ -1096 +1118,4 @@
 -  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simp [hp_pos]) ENNReal.ofReal_ne_top,
 +  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simp [hp_pos]) ENNReal.ofReal_ne_top
 +      (show AEStronglyMeasurable (runMaxNorm f n) μ from
 +        (Finset.measurable_range_sup'' (n := n) (fun k _ ↦
 +          (measurable_of_martingale hf k).norm)).aestronglyMeasurable),
-@@ -1101 +1127 @@
+@@ -1101 +1126 @@
 -  rw [Real.enorm_of_nonneg (runMaxNorm_nonneg f n ω),
 +  rw [Real.eNorm_of_nonneg (runMaxNorm_nonneg f n ω),
-@@ -1153,2 +1179,4 @@
+@@ -1153,2 +1178,4 @@
 -  refine ⟨(measurable_dominator (measurable_of_martingale hf)).aestronglyMeasurable, ?_⟩
 -  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simp [hp_pos]) ENNReal.ofReal_ne_top,
 +  have hmeas : AEStronglyMeasurable (dominator f) μ :=
 +    (measurable_dominator (measurable_of_martingale hf)).aestronglyMeasurable
 +  change eLpNorm (dominator f) (ENNReal.ofReal p) μ < ⊤
 +  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simp [hp_pos]) ENNReal.ofReal_ne_top hmeas,
-@@ -1159 +1187 @@
+@@ -1159 +1186 @@
 -  rw [dominator, Real.enorm_of_nonneg ENNReal.toReal_nonneg]
 +  rw [dominator, Real.eNorm_of_nonneg ENNReal.toReal_nonneg]
-@@ -1167 +1195 @@
+@@ -1167 +1194 @@
 -    rw [Real.enorm_eq_ofReal_abs, ENNReal.toReal_ofReal (abs_nonneg _), Real.norm_eq_abs]]
 +    rw [Real.eNorm_eq_ofReal_abs, ENNReal.toReal_ofReal (abs_nonneg _), Real.norm_eq_abs]]
 --- a/MathFin/Foundations/DriftProcessPredictable.lean
@@ -2180,6 +2173,15 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
 +
+@@ -188 +191 @@
+-  haveI : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
++  have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
+@@ -215 +218 @@
+-  haveI : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
++  have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
+@@ -266 +269 @@
+-  haveI : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
++  have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
 --- a/MathFin/Foundations/ItoIntegralBrownian.lean
 +++ b/MathFin/Foundations/ItoIntegralBrownian.lean
 @@ -7,0 +8,3 @@
@@ -2201,6 +2203,9 @@
 @@ -260 +263 @@
 -  show ⇑V.val t ω = 0
 +  change ⇑V.val t ω = 0
+@@ -330 +333 @@
+-        (MeasureTheory.eLpNorm_indicator_eq_eLpNorm_restrict hS_pred).symm
++        (MeasureTheory.eLpNorm_indicator_eq_eLpNorm_restrict hS_pred.nullMeasurableSet).symm
 @@ -350 +353 @@
 -    show simpleProcessL2_T T hBmeas ((V + W).val) = _
 +    change simpleProcessL2_T T hBmeas ((V + W).val) = _
@@ -2411,12 +2416,6 @@
 @@ -396 +399 @@
 -  haveI : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
 +  have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
---- a/MathFin/Foundations/ItoLemma.lean
-+++ b/MathFin/Foundations/ItoLemma.lean
-@@ -28,0 +29,3 @@
-+/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
-+2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
-+
 --- a/MathFin/Foundations/ItoLemma2D.lean
 +++ b/MathFin/Foundations/ItoLemma2D.lean
 @@ -7,0 +8,3 @@

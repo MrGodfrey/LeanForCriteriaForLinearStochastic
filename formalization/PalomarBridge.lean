@@ -4,7 +4,6 @@ public import PalomarDefinitions
 
 @[expose] public section
 noncomputable section
-set_option backward.isDefEq.respectTransparency false
 namespace LinearStochastic.Palomar
 open MeasureTheory ProbabilityTheory CommonItoCLM CommonItoL2
 open scoped NNReal

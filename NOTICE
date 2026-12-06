@@ -15,5 +15,6 @@ The Lean 4.36 compatibility sources under formalization/vendor/stochastic
 include portions of MathFin, BrownianMotion, and KolmogorovExtension4. See
 the file headers for the original authors and copyright holders, and
 formalization/vendor/stochastic/provenance.json for revisions and hashes.
-MathFin's DiscreteIto and ItoLemma identify underlying code by Tamás Nagy
-and cite academic fair use. See formalization/licenses/NOTICE.md for details.
+The DiscreteIto and ItoLemma modules are original implementations of the
+MathFin interfaces. The mathematical references and historical source
+credits are listed in formalization/licenses/NOTICE.md.

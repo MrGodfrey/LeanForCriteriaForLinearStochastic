@@ -1,5 +1,5 @@
 {
-  "description": "Vendored Lean sources and local import aggregators for the Lean 4.36.0 port.",
+  "description": "Vendored Lean sources, project implementations and local import aggregators for the Lean 4.36.0 port.",
   "lean": "v4.36.0",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "upstreams": {
@@ -506,15 +506,6 @@
       "ported_sha256": "b856dbbaf0c527d489813856342b7bdfbc177422edecd4693bae7fdcba344d27"
     },
     {
-      "module": "MathFin.Foundations.DiscreteIto",
-      "path": "MathFin/Foundations/DiscreteIto.lean",
-      "upstream_package": "MathFin",
-      "upstream_path": "MathFin/Foundations/DiscreteIto.lean",
-      "upstream_sha256": "dad4b5b8d4cd5304ab2f4cba77439287940b2ab34ed32b2893585000bfc2e0a0",
-      "ported_sha256": "45ba4787573b4958127769158548d2e601ad8bbebb97dba882d70ebff3ca2291",
-      "rights_note": "The upstream header attributes the original Lean code to Tamás Nagy and cites academic fair use for that material. A permissive grant for the original code has not been verified."
-    },
-    {
       "module": "MathFin.Foundations.DoleansStepRepresentation",
       "path": "MathFin/Foundations/DoleansStepRepresentation.lean",
       "upstream_package": "MathFin",
@@ -528,7 +519,7 @@
       "upstream_package": "MathFin",
       "upstream_path": "MathFin/Foundations/DoobLpMaximalInequality.lean",
       "upstream_sha256": "893c133b033a687a76f3e87dda5f1437657dcfbb98c2855c0cd2e4920d3c0614",
-      "ported_sha256": "e241e158e98daba8c3bc2f2d3fe9983ad0b05e97e94ca98d4f8a6b2a4503e1c7"
+      "ported_sha256": "d0fe82ed9957a5310035a0a6f85dd9a6ef162c6b97c5fff629ae6c39ef8fe57a"
     },
     {
       "module": "MathFin.Foundations.DriftProcessPredictable",
@@ -624,7 +615,7 @@
       "upstream_package": "MathFin",
       "upstream_path": "MathFin/Foundations/ItoFormulaTDRemainder.lean",
       "upstream_sha256": "3f11aa13062ec6979c20305b08b9d5961d49bf120694983001d2c47bf7c82343",
-      "ported_sha256": "502af03d4361b31564c0eca5de03ebe9c1e1efcd477eb14a1041e6849c16d823"
+      "ported_sha256": "165943000fc0cc0e310a78541760129aa85fd475fe17adf32b83de1244975742"
     },
     {
       "module": "MathFin.Foundations.ItoIntegralBrownian",
@@ -640,7 +631,7 @@
       "upstream_package": "MathFin",
       "upstream_path": "MathFin/Foundations/ItoIntegralCLM.lean",
       "upstream_sha256": "48f35f78cf1364c220569d1bb5953ca8bf1b262c9fbaacf29254afd2151833dc",
-      "ported_sha256": "bb7649d0cafd78dc151c2fb3a7a4300e0e67176e525ed0d21fb050c406bfc18a"
+      "ported_sha256": "f43d851902d689862ac1ac9b9c46f95f4f34f605e071a3cabae837076a52d891"
     },
     {
       "module": "MathFin.Foundations.ItoIntegralL2",
@@ -731,15 +722,6 @@
       "ported_sha256": "cf05ea9233fc69cca900bf4466274e445f59407ca6e18b62324937c253ac161a"
     },
     {
-      "module": "MathFin.Foundations.ItoLemma",
-      "path": "MathFin/Foundations/ItoLemma.lean",
-      "upstream_package": "MathFin",
-      "upstream_path": "MathFin/Foundations/ItoLemma.lean",
-      "upstream_sha256": "aec91a0b4cc1fb440f53c9f7bb4b9d939a3ca855206496288bfcc787c75841c5",
-      "ported_sha256": "6155bbca4d602a35d402f037ebf0981f03182db2a740e6dbe18d2d71c30b220a",
-      "rights_note": "The upstream header attributes the original Lean code to Tamás Nagy and cites academic fair use for that material. A permissive grant for the original code has not been verified."
-    },
-    {
       "module": "MathFin.Foundations.ItoLemma2D",
       "path": "MathFin/Foundations/ItoLemma2D.lean",
       "upstream_package": "MathFin",
@@ -802,6 +784,26 @@
       "upstream_path": "MathFin/Foundations/WienerIntegralL2.lean",
       "upstream_sha256": "0644cc99bc8e6094293b5f465d05df1d6aaf74e3c40eca9316c19767c529ef3c",
       "ported_sha256": "dcb965cdea5052015238e0c49bc27b2e93c77c915e63021eef76d790b8955bcd"
+    }
+  ],
+  "local_implementations": [
+    {
+      "module": "MathFin.Foundations.DiscreteIto",
+      "path": "MathFin/Foundations/DiscreteIto.lean",
+      "sha256": "7e366ba87341fc97e42067375748d32b7a5fb321b85f24426fcd0948daf2db6d",
+      "license": "Apache-2.0",
+      "copyright": "2026 Yu Wang and contributors",
+      "interface_compatibility": "MathFin",
+      "interface_path": "MathFin/Foundations/DiscreteIto.lean"
+    },
+    {
+      "module": "MathFin.Foundations.ItoLemma",
+      "path": "MathFin/Foundations/ItoLemma.lean",
+      "sha256": "79cad27692b7748f9f381b02f76ab56a6a1a64a316bbb76cd8b82d41180172fa",
+      "license": "Apache-2.0",
+      "copyright": "2026 Yu Wang and contributors",
+      "interface_compatibility": "MathFin",
+      "interface_path": "MathFin/Foundations/ItoLemma.lean"
     }
   ],
   "generated_import_modules": [

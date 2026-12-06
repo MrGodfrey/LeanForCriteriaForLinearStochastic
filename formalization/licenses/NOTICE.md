@@ -10,16 +10,21 @@ including Raphael Coelho (MathFin), Rémy Degenne, Etienne Marion, Kexing Ying,
 Greg Neustroev, Shehzad Hathi, Markus Himmel and Thomas Zhu (BrownianMotion),
 and Rémy Degenne and Peter Pfaffelhuber (KolmogorovExtension4).
 
-### MathFin material credited to Tamás Nagy
+### Mathematical reference and local Itô implementations
 
-The pinned MathFin headers credit Raphael Coelho for the adaptations and
-Tamás Nagy for the underlying Lean code. They give academic fair use as the
-basis for reproducing Nagy's material. A permissive license for that code has
-not been verified. The SSRN record lists rights reserved. These notices apply
-to [DiscreteIto.lean](https://github.com/formal-applied-math/formal-mathfin/blob/99b836298731c432a6242fdb6cb51c1c97f37902/MathFin/Foundations/DiscreteIto.lean)
-and [ItoLemma.lean](https://github.com/formal-applied-math/formal-mathfin/blob/99b836298731c432a6242fdb6cb51c1c97f37902/MathFin/Foundations/ItoLemma.lean).
-The original work is Tamás Nagy, *From Itô to Black–Scholes: A Machine-Verified
-Derivation in Lean 4* (2026). [SSRN 6336503](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6336503)
+Tamás Nagy, *From Itô to Black–Scholes: A Machine-Verified Derivation in Lean
+4* (2026), discusses the discrete identity and drift formula.
+[SSRN 6336503](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6336503)
+
+The pinned [MathFin DiscreteIto](https://github.com/formal-applied-math/formal-mathfin/blob/99b836298731c432a6242fdb6cb51c1c97f37902/MathFin/Foundations/DiscreteIto.lean)
+and [MathFin ItoLemma](https://github.com/formal-applied-math/formal-mathfin/blob/99b836298731c432a6242fdb6cb51c1c97f37902/MathFin/Foundations/ItoLemma.lean)
+attribute their original Lean derivation to Nagy and their adaptations to
+Raphael Coelho. The earlier versions are recorded in this project at
+`293c4264a7bd2309d5196395fedf5f6a9f7679e8`. The current `MathFin.Foundations.DiscreteIto` and
+`MathFin.Foundations.ItoLemma` implement the six existing declarations from
+the mathematical specifications and Mathlib. They carry the project's
+Apache-2.0 license and are listed as local implementations in
+[provenance.json](../vendor/stochastic/provenance.json).
 
 ## Adaptations in LinearStochastic
 

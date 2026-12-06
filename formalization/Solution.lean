@@ -2,7 +2,6 @@ module
 public import PalomarBridge
 
 public section
-set_option backward.isDefEq.respectTransparency false
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
 

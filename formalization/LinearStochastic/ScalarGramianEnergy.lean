@@ -28,10 +28,14 @@ theorem observable : ∀ v : ℝ,
 theorem gramian_scalar (h : ℝ) (hh : 0 < h) :
     DeterministicGramian.gramian (0 : ℝ →L[ℝ] ℝ) (ContinuousLinearMap.id ℝ ℝ) h =
       h • ContinuousLinearMap.id ℝ ℝ := by
-  simp [DeterministicGramian.gramian,DeterministicGramian.observation,
-    NormedSpace.exp_zero,map_zero,hh.le]
-  ext
-  rfl
+  have hobs (t : ℝ) :
+      DeterministicGramian.observation (0 : ℝ →L[ℝ] ℝ) (ContinuousLinearMap.id ℝ ℝ) t =
+        ContinuousLinearMap.id ℝ ℝ := by
+    simp only [DeterministicGramian.observation, ContinuousLinearMap.adjoint_id, map_zero,
+      smul_zero, NormedSpace.exp_zero, ContinuousLinearMap.one_def, ContinuousLinearMap.id_comp]
+  simp only [DeterministicGramian.gramian, hobs, ContinuousLinearMap.adjoint_id,
+    ContinuousLinearMap.id_comp, integral_const, Measure.real, Measure.restrict_apply_univ,
+    Real.volume_Icc, sub_zero, ENNReal.toReal_ofReal hh.le]
 
 /-- The inverse is the genuine proved Gramian inverse, whose kernel is 1/h. -/
 theorem kernel_scalar (h : ℝ) (hh : 0 < h) (t x : ℝ) :
@@ -76,15 +80,13 @@ theorem energy (a T : ℝ≥0) (ha : a<T) :
     ‖control (W:=W) a T t.toNNReal ω‖^2 ∂μ) =ᵐ[volume.restrict (Ioc 0 (T:ℝ))]
       (Ioc (a:ℝ) T).indicator (fun _=> (a:ℝ)/((T:ℝ)-a)^2) := by
     filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht
-    have hcoe : (t.toNNReal:ℝ)=t := Real.coe_toNNReal t ht.1.le
     by_cases hat : (a:ℝ)<t
     · have hm : t.toNNReal∈Ioc a T :=
-      ⟨by exact_mod_cast (hcoe ▸ hat),Real.toNNReal_le_iff_le_coe.mpr ht.2⟩
+      ⟨Real.lt_toNNReal_iff_coe_lt.mpr hat, Real.toNNReal_le_iff_le_coe.mpr ht.2⟩
       simp only [control,ite_eq_left hm,Real.norm_eq_abs,sq_abs,div_pow,integral_div,
         CommonItoIsometry.integral_eval_sq hW hWm a,Set.indicator_of_mem (show t∈Ioc
             (a:ℝ) T from ⟨hat,ht.2⟩)]
-    · have hm : t.toNNReal∉Ioc a T := fun h=>hat (by have hh :=
-      NNReal.coe_lt_coe.mpr h.1; simpa only [hcoe] using hh)
+    · have hm : t.toNNReal ∉ Ioc a T := fun h => hat (Real.lt_toNNReal_iff_coe_lt.mp h.1)
       simp only [control,ite_eq_right hm,norm_zero,zero_pow (by decide : 2≠0),integral_zero,
         Set.indicator_of_notMem (show t∉Ioc (a:ℝ) T from fun h=>hat h.1)]
   rw [integral_congr_ae he,integral_indicator measurableSet_Ioc,
@@ -106,14 +108,12 @@ theorem sample_energy (a T : ℝ≥0) (ha : a < T) (ω : Ω) :
   have he : (fun t : ℝ=>‖control (W:=W) a T t.toNNReal ω‖^2) =ᵐ[volume.restrict (Ioc 0 (T:ℝ))]
       (Ioc (a:ℝ) T).indicator (fun _=> (W a ω)^2/((T:ℝ)-a)^2) := by
     filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht
-    have hcoe : (t.toNNReal:ℝ)=t := Real.coe_toNNReal t ht.1.le
     by_cases hat : (a:ℝ)<t
     · have hm : t.toNNReal∈Ioc a T :=
-      ⟨by exact_mod_cast (hcoe ▸ hat),Real.toNNReal_le_iff_le_coe.mpr ht.2⟩
+      ⟨Real.lt_toNNReal_iff_coe_lt.mpr hat, Real.toNNReal_le_iff_le_coe.mpr ht.2⟩
       simp only [control,ite_eq_left hm,Real.norm_eq_abs,sq_abs,div_pow,
         Set.indicator_of_mem (show t∈Ioc (a:ℝ) T from ⟨hat,ht.2⟩)]
-    · have hm : t.toNNReal∉Ioc a T := fun h=>hat (by
-        have hh := NNReal.coe_lt_coe.mpr h.1; simpa only [hcoe] using hh)
+    · have hm : t.toNNReal ∉ Ioc a T := fun h => hat (Real.lt_toNNReal_iff_coe_lt.mp h.1)
       simp only [control,ite_eq_right hm,norm_zero,zero_pow (by decide : 2≠0),
         Set.indicator_of_notMem (show t∉Ioc (a:ℝ) T from fun h=>hat h.1)]
   rw [integral_congr_ae he,integral_indicator measurableSet_Ioc,

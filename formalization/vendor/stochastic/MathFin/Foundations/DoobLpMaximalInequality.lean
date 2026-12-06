@@ -51,7 +51,6 @@ The proof follows the standard textbook argument:
 
 @[expose] public section
 
-set_option backward.isDefEq.respectTransparency false
 
 open ProbabilityTheory ENNReal Filter Set Finset
 open scoped NNReal
