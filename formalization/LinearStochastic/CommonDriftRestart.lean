@@ -24,7 +24,10 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
   (hWm : ∀ t, Measurable (W t))
 
 /-- Prefix restriction preserves all actual Lebesgue primitives simultaneously. -/
-theorem primitive_restriction {a T : ℝ≥0} (h : a ≤ T) (g : H2 𝓕 μ T) :
+theorem primitive_restriction {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {𝓕 : Filtration ℝ≥0 mΩ} {W : ℝ≥0 → Ω → ℝ}
+    [CommonItoIsometry.ForwardIndependent W 𝓕 μ] (hWm : ∀ t, Measurable (W t))
+    {a T : ℝ≥0} (h : a ≤ T) (g : H2 𝓕 μ T) :
     ∀ᵐ ω ∂μ, ∀ t, t ≤ a →
       (∫ s in Ioc (0 : ℝ≥0) t, CommonHorizonRestriction.restriction hWm h g (s,ω) ∂timeMeasure) =
       ∫ s in Ioc (0 : ℝ≥0) t, g (s,ω) ∂timeMeasure := by

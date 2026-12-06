@@ -86,7 +86,10 @@ theorem pairForward_congr {B C D E : ℝ≥0 → Ω → ℝ} {𝓕 : Filtration 
 
 /-- Equality of actual usual filtrations under timewise almost-everywhere
 versions. No pathwise measurability or right-continuation equality is assumed. -/
-theorem usual_eq_of_ae (he : ∀ i t, W i t =ᵐ[μ] V i t) :
+theorem usual_eq_of_ae {Ω ι : Type*} [mΩ : MeasurableSpace Ω] [Fintype ι]
+    {μ : Measure Ω} [IsProbabilityMeasure μ] [μ.IsComplete] {W V : ι → ℝ≥0 → Ω → ℝ}
+    (hWm : ∀ i t, Measurable (W i t)) (hVm : ∀ i t, Measurable (V i t))
+    (he : ∀ i t, W i t =ᵐ[μ] V i t) :
     JointUsualNatural.usual (μ:=μ) W hWm = JointUsualNatural.usual (μ:=μ) V hVm := by
   apply le_antisymm
   · apply usual_le hWm

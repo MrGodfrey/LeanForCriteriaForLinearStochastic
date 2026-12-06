@@ -68,10 +68,21 @@ theorem exists_paste (i₀ : ι) (a δ : ℝ≥0) (hδ : 0 < δ)
     shift_pasteH2 a δ (q.X.2 b i) (r.X.2 b i)
   have hpc (b : κ) : restriction (hWm i₀) (show a ≤ a+δ from le_add_right le_rfl)
       (-driver (a+δ) A C X b) = -driver a A C q.X b := by
-    simp only [map_neg,driver_apply,map_add,map_sum,map_smul,hpre,hnpre]
+    let L : H2 𝓕 μ (a+δ) →L[ℝ] H2 𝓕 μ a := restriction (hWm i₀) (le_add_right le_rfl)
+    change L (-driver (a+δ) A C X b) = _
+    rw [L.map_neg, map_driver]
+    apply congrArg (fun Y ↦ -driver a A C Y b)
+    exact Prod.ext (funext hpre) (funext fun c ↦
+      (WithLp.ext_iff 2).mpr (funext fun i ↦ hnpre c i i₀))
   have hsc (b : κ) : shiftCLM a δ (a+δ) le_rfl
       (-driver (a+δ) A C X b) = -driver δ A C r.X b := by
-    simp only [map_neg,driver_apply,map_add,map_sum,map_smul,hshift,hnshift]
+    let L : H2 𝓕 μ (a+δ) →L[ℝ] H2 (CommonTimeShift.filtration 𝓕 a) μ δ :=
+      shiftCLM a δ (a+δ) le_rfl
+    change L (-driver (a+δ) A C X b) = _
+    rw [L.map_neg, map_driver]
+    apply congrArg (fun Y ↦ -driver δ A C Y b)
+    exact Prod.ext (funext hshift) (funext fun c ↦
+      (WithLp.ext_iff 2).mpr (funext (hnshift c)))
   refine ⟨⟨X,R,hp,hc,h2,hZ,?_,?_⟩⟩
   · intro b
     change CommonProcessPaste.paste a (q.path b) (r.path b) (a+δ) =ᵐ[μ] η b

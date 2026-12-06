@@ -44,7 +44,12 @@ theorem dynamics_sub (T : ℝ≥0) (A : Matrix κ ν ℝ) (C : ι → Matrix κ 
     (X Y : ν → H2 𝓕 μ T) :
     dynamics hW hWm T A C (X-Y) = dynamics hW hWm T A C X-dynamics hW hWm T A C Y := by
   funext b
-  simp only [dynamics,map_sub,Pi.sub_apply,Finset.sum_sub_distrib]
+  let I (i : ι) : H2 𝓕 μ T →L[ℝ] Lp ℝ 2 μ :=
+    CommonItoProcessGeneral.itoProcessCLM (hW i) T T (hWm i)
+  simp only [dynamics, map_sub, Pi.sub_apply]
+  change _ + (∑ i, I i (matrixAction T (C i) X b - matrixAction T (C i) Y b)) = _
+  simp only [map_sub, Finset.sum_sub_distrib]
+  dsimp only [I]
   abel
 
 /-- The bound comes from real terminal drift sqrt(T) and true Itô contraction. -/
@@ -86,9 +91,14 @@ theorem terminalValue_coordinate (T : ℝ≥0) (A : Matrix κ κ ℝ) (B : Matri
     terminalValue hW hWm T A B C D η u X b =
       η b + BSDETerminal.terminal 𝓕 T (driftInput T A B u X b) +
       ∑ i, CommonItoProcessGeneral.itoProcessCLM (hW i) T T (hWm i) (noiseInput T C D u X i b) := by
-  simp only [terminalValue,dynamics,driftInput,noiseInput,Pi.add_apply,map_add,
-      Finset.sum_add_distrib]
-  abel
+  let I (i : ι) : H2 𝓕 μ T →L[ℝ] Lp ℝ 2 μ :=
+    CommonItoProcessGeneral.itoProcessCLM (hW i) T T (hWm i)
+  simp only [terminalValue, dynamics, driftInput, noiseInput, Pi.add_apply, map_add]
+  change _ = _ + ∑ i, I i (matrixAction T (C i) X b + matrixAction T (D i) u b)
+  simp only [map_add, Finset.sum_add_distrib]
+  have rearrange (e x y u v : Lp ℝ 2 μ) :
+      e + (x + y) + (u + v) = e + (x + u) + (y + v) := by abel
+  exact rearrange _ _ _ _ _
 
 /-- Actual endpoint continuity before using any fixed-point estimate. -/
 theorem terminalValue_difference (T : ℝ≥0) (A : Matrix κ κ ℝ) (B : Matrix κ ν ℝ)

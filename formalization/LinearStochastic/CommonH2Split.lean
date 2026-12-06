@@ -27,7 +27,7 @@ theorem norm_sq_ambient (T : ℝ≥0) (f : H2 𝓕 μ T) :
   rw [lp_two_norm_sq]
   exact (integral_trim (predictable_le_prod 𝓕) ((Lp.stronglyMeasurable f).pow 2)).symm
 
-variable {W : ℝ≥0 → Ω → ℝ} [CommonItoIsometry.ForwardIndependent W 𝓕 μ]
+variable {W : ℝ≥0 → Ω → ℝ} [hForward : CommonItoIsometry.ForwardIndependent W 𝓕 μ]
   (hWm : ∀ t, Measurable (W t))
 
 /-- True Pythagorean splitting across a deterministic joining time. -/
@@ -44,21 +44,22 @@ theorem norm_sq_split (a δ : ℝ≥0) (f : H2 𝓕 μ (a + δ)) :
       (ambient_memLp (a+δ) f)
   have hleft : ‖restriction hWm (show a ≤ a+δ from le_add_right le_rfl) f‖^2 =
       ∫ z, (f z)^2 ∂(timeMeasure_T a).prod μ := by
-    rw [norm_sq_ambient]
+    erw [norm_sq_ambient]
     apply integral_congr_ae
-    filter_upwards [ae_of_ae_trim (predictable_le_prod 𝓕) (restriction_ae hWm (show a ≤
+    filter_upwards [ae_of_ae_trim (predictable_le_prod 𝓕) (restriction_ae
+      (fun t ↦ (hForward.adapted t).measurable.mono (𝓕.le t) le_rfl) (show a ≤
       a+δ from le_add_right le_rfl) f)] with z hz
-    rw [hz]
+    exact congrArg (fun x : ℝ ↦ x ^ 2) hz
   have hright : ‖shiftCLM a δ (a+δ) le_rfl f‖^2 = ∫ z, (f z)^2 ∂ν := by
-    rw [norm_sq_ambient]
+    erw [norm_sq_ambient]
     calc
       _ = ∫ z : ℝ≥0 × Ω, (f (a+z.1,z.2))^2 ∂(timeMeasure_T δ).prod μ :=
         integral_congr_ae ((shift_ae a δ (a+δ) le_rfl f).fun_comp (fun x : ℝ ↦ x^2))
       _ = _ := ((CommonShiftMeasure.add_interval a δ).prod (MeasurePreserving.id μ)).integral_comp
         (((continuous_const.add continuous_id : Continuous (fun t : ℝ≥0 ↦ a+t)).measurableEmbedding
           (fun _ _ h ↦ add_left_cancel h)).prodMap MeasurableEmbedding.id) (fun z ↦ (f z)^2)
-  rw [hleft,hright,norm_sq_ambient,time_split,Measure.add_prod,integral_add_measure
-      (hint.mono_measure hl) (hint.mono_measure hr)]
+  rw [hleft, hright, norm_sq_ambient, time_split, Measure.add_prod]
+  exact integral_add_measure (hint.mono_measure hl) (hint.mono_measure hr)
 
 /-- Actual predictable classes are uniquely determined by their two pieces. -/
 theorem ext_pieces (a δ : ℝ≥0) (f g : H2 𝓕 μ (a + δ))
@@ -66,7 +67,8 @@ theorem ext_pieces (a δ : ℝ≥0) (f g : H2 𝓕 μ (a + δ))
       restriction hWm (show a ≤ a + δ from le_add_right le_rfl) g)
     (hr : shiftCLM a δ (a + δ) le_rfl f = shiftCLM a δ (a + δ) le_rfl g) : f=g := by
   have hh := norm_sq_split hWm a δ (f-g)
-  simp only [map_sub,hl,hr,sub_self,norm_zero,zero_pow (by decide : 2≠0),add_zero] at hh
+  erw [map_sub, map_sub, hl, hr] at hh
+  simp only [sub_self, norm_zero, zero_pow (by decide : 2 ≠ 0), add_zero] at hh
   exact sub_eq_zero.mp (norm_eq_zero.mp (by nlinarith [norm_nonneg (f-g)]))
 
 include hWm
@@ -75,22 +77,27 @@ include hWm
 theorem paste_norm_sq (a δ : ℝ≥0) (f : H2 𝓕 μ a)
     (g : H2 (CommonTimeShift.filtration 𝓕 a) μ δ) :
     ‖pasteH2 a δ f g‖^2 = ‖f‖^2+‖g‖^2 := by
-  rw [norm_sq_split hWm,restriction_pasteH2 hWm,shift_pasteH2]
+  rw [norm_sq_split hWm, restriction_pasteH2 hWm, shift_pasteH2]
+  rfl
 
 /-- Linearity is proved using actual restriction and shift, not assumed. -/
 theorem paste_add (a δ : ℝ≥0) (f f' : H2 𝓕 μ a)
     (g g' : H2 (CommonTimeShift.filtration 𝓕 a) μ δ) :
     pasteH2 a δ (f+f') (g+g') = pasteH2 a δ f g+pasteH2 a δ f' g' := by
   apply ext_pieces hWm a δ
-  · rw [map_add,restriction_pasteH2 hWm,restriction_pasteH2 hWm,restriction_pasteH2 hWm]
-  · rw [map_add,shift_pasteH2,shift_pasteH2,shift_pasteH2]
+  · erw [map_add,restriction_pasteH2 hWm,restriction_pasteH2 hWm,restriction_pasteH2 hWm]
+    rfl
+  · erw [map_add,shift_pasteH2,shift_pasteH2,shift_pasteH2]
+    rfl
 
 theorem paste_smul (a δ : ℝ≥0) (c : ℝ) (f : H2 𝓕 μ a)
     (g : H2 (CommonTimeShift.filtration 𝓕 a) μ δ) :
     pasteH2 a δ (c • f) (c • g) = c • pasteH2 a δ f g := by
   apply ext_pieces hWm a δ
-  · rw [map_smul,restriction_pasteH2 hWm,restriction_pasteH2 hWm]
-  · rw [map_smul,shift_pasteH2,shift_pasteH2]
+  · erw [map_smul,restriction_pasteH2 hWm,restriction_pasteH2 hWm]
+    rfl
+  · erw [map_smul,shift_pasteH2,shift_pasteH2]
+    rfl
 end LinearStochastic.CommonH2Split
 
 end

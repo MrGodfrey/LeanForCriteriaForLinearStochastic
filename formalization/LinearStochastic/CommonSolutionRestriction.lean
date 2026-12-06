@@ -31,7 +31,7 @@ theorem timeMap_S2 {𝓖 : Filtration ℝ≥0 mΩ} (s T : ℝ≥0) (φ : ℝ≥0
     (hcφ : ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ R (φ t) ω) (Iic s))
     (h2 : MemLp (ContinuousDoobL2.pathSup R T) 2 μ) :
     MemLp (ContinuousDoobL2.pathSup (fun t ↦ R (φ t)) s) 2 μ := by
-  letI : Nonempty (Iic s) := ⟨⟨s,show s ≤ s from le_rfl⟩⟩
+  let : Nonempty (Iic s) := ⟨⟨s,show s ≤ s from le_rfl⟩⟩
   apply h2.mono' (CommonStateS2.pathSup_measurableOn s hp.isStronglyProgressive.stronglyAdapted hcφ)
   filter_upwards [hc] with ω hω
   change |ContinuousDoobL2.pathSup (fun t ↦ R (φ t)) s ω| ≤ _
@@ -79,10 +79,8 @@ def prefixSolution (i₀ : ι) (a T : ℝ≥0) (ha : a ≤ T)
   · intro b
     have he := CommonIntegralRestriction.restrict_equation hW hWm i₀ a T ha (ξ b)
       (driftInput T A B u q.X b) (fun i ↦ noiseInput T C D u q.X i b) (q.path b) (q.equation b)
-    convert he using 1
-    · exact (hec A B b).symm
-    · funext i
-      exact (hec (C i) (D i) b).symm
+    exact (congrArg₂ (fun d n ↦ CommonIntegralPaste.IntegralEquation hW hWm a
+        (ξ b) d n (q.path b)) (hec A B b) (funext (fun i ↦ hec (C i) (D i) b))).mp he
 
 /-- The actual shifted solution retains its original endpoint as initial state,
 its actual translated H² coordinates, and continuous S² paths. -/
@@ -112,15 +110,14 @@ def shifted (a δ T : ℝ≥0) (h : a + δ ≤ T)
   · intro b
     exact (shift_ae a δ T h (q.X b)).trans (pull_ae a δ T h (q.representative b))
   · intro b
-    exact Filter.Eventually.of_forall (fun ω ↦ by change q.path b (a+0) ω =
-      q.path b a ω; rw [add_zero])
+    exact Filter.Eventually.of_forall (fun ω ↦ by simp only [R, add_zero])
   · intro b
     have he := CommonIntegralRestriction.shift_equation hW hWm a δ T h (ξ b)
       (driftInput T A B u q.X b) (fun i ↦ noiseInput T C D u q.X i b) (q.path b) (q.equation b)
-    convert he using 1
-    · exact (hec A B b).symm
-    · funext i
-      exact (hec (C i) (D i) b).symm
+    exact (congrArg₂ (fun d n ↦ CommonIntegralPaste.IntegralEquation
+        (𝓕 := CommonTimeShift.filtration 𝓕 a) (fun i ↦ CommonTimeShift.preBrownian (hW i) a)
+        (fun i ↦ shiftedMeas (hWm i) a) δ (q.path b a) d n (R b))
+        (hec A B b) (funext (fun i ↦ hec (C i) (D i) b))).mp he
 end LinearStochastic.CommonSolutionRestriction
 
 end

@@ -24,7 +24,10 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
   (hWm : ∀ t, Measurable (W t))
 
 /-- The prefix class of the pasted raw process is the original prefix class. -/
-theorem restriction_paste (a δ : ℝ≥0) (R S : ℝ≥0 → Ω → ℝ)
+theorem restriction_paste {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {𝓕 : Filtration ℝ≥0 mΩ} {W : ℝ≥0 → Ω → ℝ}
+    [CommonItoIsometry.ForwardIndependent W 𝓕 μ] (hWm : ∀ t, Measurable (W t))
+    (a δ : ℝ≥0) (R S : ℝ≥0 → Ω → ℝ)
     (X : H2 𝓕 μ a) (Z : H2 𝓕 μ (a + δ))
     (hX : (X : ℝ≥0 × Ω → ℝ) =ᵐ[(timeMeasure_T a).prod μ] Function.uncurry R)
     (hZ : (Z : ℝ≥0 × Ω → ℝ) =ᵐ[(timeMeasure_T (a + δ)).prod μ] Function.uncurry (paste a R S)) :
