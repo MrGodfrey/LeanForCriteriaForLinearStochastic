@@ -34,10 +34,10 @@ theorem represented (T : ℝ≥0) (F : Lp ℝ 2 μ)
       (JointUsualIndependence.pairForward W hW hWm hInd hWc)
       (fun _ _ hij => hInd.indepFun hij) T F := by
   classical
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
       (JointCylinderGeneration.natural W hWm) μ :=
     fun i => JointNaturalForward.coordinateForward W hW hWm hInd i
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
       (JointUsualNatural.usual (μ := μ) W hWm) μ :=
     fun i => JointUsualIndependence.coordinateForward W hW hWm hInd hWc i
   have hraw := JointUsualNatural.natural_measurable_of_usual W hWm hW hInd hWc T F hFm

@@ -55,7 +55,8 @@ theorem paste_equation (i₀ : ι) (a δ : ℝ≥0) (ξ : Ω → ℝ)
       (show a ≤ a+δ from le_add_right le_rfl) g
     filter_upwards [hh,hd] with ω hω hd
     simp only [CommonProcessPaste.paste,ite_eq_left hta]
-    rw [hω,hd t hta]
+    rw [hω]
+    erw [hd t hta]
     congr 1
     apply Finset.sum_congr rfl
     intro i _
@@ -85,7 +86,8 @@ theorem paste_equation (i₀ : ι) (a δ : ℝ≥0) (ξ : Ω → ℝ)
       exact hh
     filter_upwards [hhS,hhR,hdr,hds,hito] with ω hsω hrω hdr hds hi
     simp only [CommonProcessPaste.paste,ite_eq_right hta]
-    rw [hsω,hrω,hdr a le_rfl]
+    rw [hsω,hrω]
+    erw [hdr a le_rfl]
     have hb : (∑ i, itoProcessCLM (hW i) a a (hWm i)
         (restriction (hWm i) (le_add_right le_rfl) (σ i)) ω) =
         ∑ i, itoProcessCLM (hW i) (a+δ) a (hWm i) (σ i) ω := by
@@ -98,7 +100,8 @@ theorem paste_equation (i₀ : ι) (a δ : ℝ≥0) (ξ : Ω → ℝ)
     rw [hsum] at hd
     rw [hd]
     simp_rw [hi,Finset.sum_sub_distrib]
-    ring
+    ring_nf
+    ac_rfl
 end LinearStochastic.CommonIntegralPaste
 
 end

@@ -34,11 +34,11 @@ theorem represented (a δ : ℝ≥0) (F : Lp ℝ 2 μ)
       (fun i => preBrownian (hW i) a) (fun i => CommonShiftSimple.shiftedMeas (hWm i) a)
       (CommonShiftRepresentation.pair_shift (JointUsualIndependence.pairForward W hW hWm hInd hWc)
           a)
-      (CommonShiftRepresentation.channels_shift (fun i j hij => hInd.indepFun hij) a) δ F := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
+      (CommonShiftRepresentation.channels_shift (fun _ _ hij => hInd.indepFun hij) a) δ F := by
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
       (JointCylinderGeneration.natural W hWm) μ :=
     fun i => JointNaturalForward.coordinateForward W hW hWm hInd i
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
       (JointUsualNatural.usual (μ := μ) W hWm) μ :=
     fun i => JointUsualIndependence.coordinateForward W hW hWm hInd hWc i
   exact CommonShiftRepresentation.represented_shift hW hWm

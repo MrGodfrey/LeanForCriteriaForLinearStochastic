@@ -30,7 +30,8 @@ theorem restrict_equation (i₀ : ι) (a T : ℝ≥0) (ha : a ≤ T) (ξ : Ω �
   intro t ht
   filter_upwards [hR t (ht.trans ha),CommonDriftRestart.primitive_restriction (hWm i₀) ha g]
     with ω he hd
-  rw [he,hd t ht]
+  rw [he]
+  erw [hd t ht]
   congr 1
   apply Finset.sum_congr rfl
   intro i _
@@ -62,7 +63,8 @@ theorem shift_equation (a δ T : ℝ≥0) (h : a + δ ≤ T) (ξ : Ω → ℝ)
     with ω he he0 hd hi
   rw [he,he0,hd t ht]
   simp_rw [hi,Finset.sum_sub_distrib]
-  ring
+  ring_nf
+  ac_rfl
 end LinearStochastic.CommonIntegralRestriction
 
 end

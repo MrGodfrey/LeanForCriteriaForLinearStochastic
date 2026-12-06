@@ -42,7 +42,7 @@ theorem exists_section_backward (i₀ : ι) (T : ℝ≥0) (A : E →L[ℝ] E) (C
         SectionIntegralSolution b hW hWm T ξ
           (-(A.adjoint.compLp Y + ∑ i, (C i).adjoint.compLp (Z i))) Z Y η ∧
         Nonempty (ContinuousRealization T ξ Y η) := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (natural W hWm) μ :=
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (natural W hWm) μ :=
     fun i => JointNaturalForward.coordinateForward W hW hWm hInd i;
   exact BSDEHilbertLocal.exists_section_backward b hW hWm hWc
     (JointNaturalForward.pairForward W hW hWm hInd) (fun _ _ hij => hInd.indepFun hij)
@@ -65,7 +65,7 @@ theorem terminal_annihilator_eq_zero [FiniteDimensional ℝ E]
     fun i => JointNaturalForward.coordinateForward W hW hWm hInd i;
     ActualObservationDuality.AnnihilatesForwardTerminals (𝓕:=natural W hWm)
       b hW hWm T A B C D η → η = 0 := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (natural W hWm) μ :=
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (natural W hWm) μ :=
     fun i => JointNaturalForward.coordinateForward W hW hWm hInd i;
   intro hAnn
   exact BSDEAnnihilator.terminal_annihilator_eq_zero b c hW hWm hWc

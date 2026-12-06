@@ -74,16 +74,13 @@ theorem exists_paste (i₀ : ι) (a δ : ℝ≥0)
   · intro b
     apply CommonIntegralPaste.paste_equation hW hWm i₀ a δ (ξ b)
       (driftInput (a+δ) A B u Z b) (fun i ↦ noiseInput (a+δ) C D u Z i b) (q.path b) (r.path b)
-    · have he := q.equation b
-      convert he using 1
-      · exact hpc A B b
-      · funext i
-        exact hpc (C i) (D i) b
-    · have he := r.equation b
-      convert he using 1
-      · exact hsc A B b
-      · funext i
-        exact hsc (C i) (D i) b
+    · exact (congrArg₂ (fun d n ↦ CommonIntegralPaste.IntegralEquation hW hWm a
+          (ξ b) d n (q.path b))
+          (hpc A B b) (funext (fun i ↦ hpc (C i) (D i) b))).mpr (q.equation b)
+    · exact (congrArg₂ (fun d n ↦ CommonIntegralPaste.IntegralEquation
+          (𝓕 := CommonTimeShift.filtration 𝓕 a) (fun i ↦ CommonTimeShift.preBrownian (hW i) a)
+          (fun i ↦ shiftedMeas (hWm i) a) δ (q.path b a) d n (r.path b))
+          (hsc A B b) (funext (fun i ↦ hsc (C i) (D i) b))).mpr (r.equation b)
 end LinearStochastic.CommonSolutionPaste
 
 end
