@@ -2114,6 +2114,21 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
 +
+@@ -644 +647 @@
+-  rw [hasFiniteIntegral_iff_enorm]
++  rw [hasFiniteIntegral_iff_eNorm]
+@@ -646 +649 @@
+-    (continuous_enorm.tendsto _).comp ((hpath ω).pow 2)
++    (continuous_eNorm.tendsto _).comp ((hpath ω).pow 2)
+@@ -651 +654 @@
+-        lintegral_liminf_le fun n ↦ ((hR_meas n).pow_const 2).enorm
++        lintegral_liminf_le fun n ↦ ((hR_meas n).pow_const 2).eNorm
+@@ -655 +658 @@
+-          funext fun ω ↦ Real.enorm_eq_ofReal (sq_nonneg _)
++          funext fun ω ↦ Real.eNorm_eq_ofReal (sq_nonneg _)
+@@ -766 +769 @@
+-  haveI hνT : IsFiniteMeasure (ItoIntegralL2.timeMeasure.restrict (Set.Ioc 0 T)) :=
++  have hνT : IsFiniteMeasure (ItoIntegralL2.timeMeasure.restrict (Set.Ioc 0 T)) :=
 --- a/MathFin/Foundations/ItoFormulaRemainder.lean
 +++ b/MathFin/Foundations/ItoFormulaRemainder.lean
 @@ -7,0 +8,3 @@
@@ -2167,6 +2182,9 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
 +
+@@ -349 +352 @@
+-  haveI : IsFiniteMeasure (ItoIntegralL2.timeMeasure.restrict (Set.Ioc 0 T)) :=
++  have : IsFiniteMeasure (ItoIntegralL2.timeMeasure.restrict (Set.Ioc 0 T)) :=
 --- a/MathFin/Foundations/ItoFormulaTDRemainder.lean
 +++ b/MathFin/Foundations/ItoFormulaTDRemainder.lean
 @@ -7,0 +8,3 @@
@@ -2314,8 +2332,11 @@
 @@ -107,2 +110,2 @@
 -      ofReal_integral_norm_eq_lintegral_enorm hfi, ← eLpNorm_one_eq_lintegral_enorm]
 -    exact ENNReal.toReal_mono hf.2.ne (eLpNorm_le_eLpNorm_of_exponent_le (by norm_num) hf.1)
-+      ofReal_integral_norm_eq_lintegral_enorm hfi, ← eLpNorm_one_eq_lintegral_enorm hf.aestronglyMeasurable]
++      ofReal_integral_norm_eq_lintegral_eNorm hfi, ← eLpNorm_one_eq_lintegral_eNorm hf.aestronglyMeasurable]
 +    exact ENNReal.toReal_mono hf.eLpNorm_lt_top.ne (eLpNorm_le_eLpNorm_of_exponent_le (by norm_num))
+@@ -228 +231 @@
+-  haveI : CompactSpace (Set.Iic T) := isCompact_iff_compactSpace.mp (hIic ▸ isCompact_Icc)
++  have : CompactSpace (Set.Iic T) := isCompact_iff_compactSpace.mp (hIic ▸ isCompact_Icc)
 @@ -290 +293 @@
 -    fun n ↦ (memLp_itoSimpleProcess hB hBmeas (V n).val t).1
 +    fun n ↦ (memLp_itoSimpleProcess hB hBmeas (V n).val t).aestronglyMeasurable
@@ -2329,6 +2350,9 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
 +
+@@ -75 +78 @@
+-  haveI : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
++  have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
 @@ -90 +93 @@
 -  refine ENNReal.toReal_mono (memLp_itoSimple hB hBmeas V).2.ne ?_
 +  refine ENNReal.toReal_mono (memLp_itoSimple hB hBmeas V).eLpNorm_lt_top.ne ?_
@@ -2341,9 +2365,42 @@
 +/- Compatibility modifications for Lean 4.35.0-rc2 by Yu Wang and contributors,
 +2026-10-17. See vendor/stochastic/provenance.json and compatibility.patch. -/
 +
-@@ -243 +246 @@
+@@ -49 +52 @@
+-  haveI : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
++  have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
+@@ -151 +154 @@
+-  haveI : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
++  have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
+@@ -216,0 +220,2 @@
++  have hband := (measurableSet_band t hBmeas).nullMeasurableSet
++    (μ := trimMeasure_T (μ := μ) T hBmeas)
+@@ -218 +223 @@
+-    { toFun := fun φ ↦ ((Lp.memLp φ).indicator (measurableSet_band t hBmeas)).toLp
++    { toFun := fun φ ↦ ((Lp.memLp φ).indicator hband).toLp
+@@ -222,5 +227,5 @@
+-        filter_upwards [((Lp.memLp (φ + ψ)).indicator (measurableSet_band t hBmeas)).coeFn_toLp,
+-          Lp.coeFn_add (((Lp.memLp φ).indicator (measurableSet_band t hBmeas)).toLp _)
+-            (((Lp.memLp ψ).indicator (measurableSet_band t hBmeas)).toLp _),
+-          ((Lp.memLp φ).indicator (measurableSet_band t hBmeas)).coeFn_toLp,
+-          ((Lp.memLp ψ).indicator (measurableSet_band t hBmeas)).coeFn_toLp,
++        filter_upwards [((Lp.memLp (φ + ψ)).indicator hband).coeFn_toLp,
++          Lp.coeFn_add (((Lp.memLp φ).indicator hband).toLp _)
++            (((Lp.memLp ψ).indicator hband).toLp _),
++          ((Lp.memLp φ).indicator hband).coeFn_toLp,
++          ((Lp.memLp ψ).indicator hband).coeFn_toLp,
+@@ -233,3 +238,3 @@
+-        filter_upwards [((Lp.memLp (c • φ)).indicator (measurableSet_band t hBmeas)).coeFn_toLp,
+-          Lp.coeFn_smul c (((Lp.memLp φ).indicator (measurableSet_band t hBmeas)).toLp _),
+-          ((Lp.memLp φ).indicator (measurableSet_band t hBmeas)).coeFn_toLp,
++        filter_upwards [((Lp.memLp (c • φ)).indicator hband).coeFn_toLp,
++          Lp.coeFn_smul c (((Lp.memLp φ).indicator hband).toLp _),
++          ((Lp.memLp φ).indicator hband).coeFn_toLp,
+@@ -243 +248 @@
 -      exact ENNReal.toReal_mono (Lp.memLp φ).2.ne (eLpNorm_indicator_le _))
-+      exact ENNReal.toReal_mono (Lp.memLp φ).eLpNorm_lt_top.ne (eLpNorm_indicator_le _ (measurableSet_band t hBmeas)))
++      exact ENNReal.toReal_mono (Lp.memLp φ).eLpNorm_lt_top.ne (eLpNorm_indicator_le _ hband))
+@@ -256 +261 @@
+-  filter_upwards [((Lp.memLp φ).indicator (measurableSet_band t hBmeas)).coeFn_toLp] with z hz
++  filter_upwards [((Lp.memLp φ).indicator (measurableSet_band t hBmeas).nullMeasurableSet).coeFn_toLp] with z hz
 --- a/MathFin/Foundations/ItoIntegralProcessLocalMartingale.lean
 +++ b/MathFin/Foundations/ItoIntegralProcessLocalMartingale.lean
 @@ -7,0 +8,3 @@

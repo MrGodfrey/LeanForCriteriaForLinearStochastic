@@ -583,7 +583,7 @@
       "upstream_package": "MathFin",
       "upstream_path": "MathFin/Foundations/ItoFormulaLocalized.lean",
       "upstream_sha256": "75f8676924f88c1dbe93721d304bd9c7a967ddc5cb42fb78047ac3761da44d80",
-      "ported_sha256": "54ac1ee472a645021176c59898deb87e4e916cb673e5a89a12e761edb087e371"
+      "ported_sha256": "9de6c85f04dda2727411261e7f2878239ec54915ea049f61c3e10a894c56dcee"
     },
     {
       "module": "MathFin.Foundations.ItoFormulaRemainder",
@@ -607,7 +607,7 @@
       "upstream_package": "MathFin",
       "upstream_path": "MathFin/Foundations/ItoFormulaTD.lean",
       "upstream_sha256": "2eccae166a9bc20f2dbdba3c8db0817589bf8b03f58c2569df3a960a83eb342b",
-      "ported_sha256": "ff2a8f08027c264ff7f3fbb51da6f630a588f553210e16fca6e5a08bae8ea8bd"
+      "ported_sha256": "70837288948e6ddb78575bc2bda3a61df60c4b7fe4b2f8baa356e398162005fd"
     },
     {
       "module": "MathFin.Foundations.ItoFormulaTDRemainder",
@@ -663,7 +663,7 @@
       "upstream_package": "MathFin",
       "upstream_path": "MathFin/Foundations/ItoIntegralProcessContinuousModification.lean",
       "upstream_sha256": "4de839d9f60277e9817a4bdda32789f5b22fc926d60f3d7e6ada9979db2fefcc",
-      "ported_sha256": "c7bc2c6886a9cbb5fd105f070ef79349783db9d759346a8425288d5a3dda7a63"
+      "ported_sha256": "7f5b5566502dd8afad3c737fc88b7973e76f7488ed0f331f3acb18e5bae1f807"
     },
     {
       "module": "MathFin.Foundations.ItoIntegralProcessGeneral",
@@ -671,7 +671,7 @@
       "upstream_package": "MathFin",
       "upstream_path": "MathFin/Foundations/ItoIntegralProcessGeneral.lean",
       "upstream_sha256": "8e10f19a62a5aac4492a07acb58fbcfa5ec388691d4ed7da5f55195cfb6fc773",
-      "ported_sha256": "6c0d2b7430104fe04880c82c9ce3dcbb884c9df1b7cf144db03bfac9a39571c2"
+      "ported_sha256": "d2621df5b3f4ccd1c68b4ccbd0ce265922e10f3eb017d6b86b41dc9d5aed6837"
     },
     {
       "module": "MathFin.Foundations.ItoIntegralProcessIsometry",
@@ -679,7 +679,7 @@
       "upstream_package": "MathFin",
       "upstream_path": "MathFin/Foundations/ItoIntegralProcessIsometry.lean",
       "upstream_sha256": "75b33194c191ef69b69bf2e65cc6e4008723bdc3ef344a575c7879beb4c15530",
-      "ported_sha256": "601a44867b020cfd0d4325bec569950140c77598fd4d62391ee61d78121cc661"
+      "ported_sha256": "da5cea2c361df63700cd9b41965fcd17c7d7a92f768cf958fec58daf3aaa684f"
     },
     {
       "module": "MathFin.Foundations.ItoIntegralProcessLocalMartingale",

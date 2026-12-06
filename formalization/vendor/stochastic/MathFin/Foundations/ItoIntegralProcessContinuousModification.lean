@@ -107,7 +107,7 @@ theorem itoSimpleProcess_maximal_prob (hBmeas : ∀ t, Measurable (B t))
   have hL2 : ∫ ω, ‖f ω‖ ∂μ ≤ ‖itoSimpleProcessLp hB hBmeas V.val T‖ := by
     rw [itoSimpleProcessLp, Lp.norm_toLp,
       ← ENNReal.toReal_ofReal (integral_nonneg fun ω ↦ norm_nonneg _),
-      ofReal_integral_norm_eq_lintegral_enorm hfi, ← eLpNorm_one_eq_lintegral_enorm hf.aestronglyMeasurable]
+      ofReal_integral_norm_eq_lintegral_eNorm hfi, ← eLpNorm_one_eq_lintegral_eNorm hf.aestronglyMeasurable]
     exact ENNReal.toReal_mono hf.eLpNorm_lt_top.ne (eLpNorm_le_eLpNorm_of_exponent_le (by norm_num))
   -- terminal Itô isometry on the simple embedding
   have hterm : ‖itoSimpleProcessLp hB hBmeas V.val T‖ = ‖simpleAssembly_T (μ := μ) T hBmeas V‖ := by
@@ -228,7 +228,7 @@ lemma norm_le_iSup_Iic (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
       continuous_subtype_val
   have hIic : (Set.Iic T : Set ℝ≥0) = Set.Icc 0 T := by
     ext x; simp only [Set.mem_Iic, Set.mem_Icc, zero_le, true_and]
-  haveI : CompactSpace (Set.Iic T) := isCompact_iff_compactSpace.mp (hIic ▸ isCompact_Icc)
+  have : CompactSpace (Set.Iic T) := isCompact_iff_compactSpace.mp (hIic ▸ isCompact_Icc)
   exact le_ciSup (isCompact_range hcont).bddAbove ⟨i, hi⟩
 
 omit hB in

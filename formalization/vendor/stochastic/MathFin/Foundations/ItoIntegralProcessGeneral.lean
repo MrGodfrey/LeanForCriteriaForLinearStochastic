@@ -75,7 +75,7 @@ endpoint), and conditional expectation is an L² contraction. This is the bound
 theorem itoSimpleProcessLp_norm_le (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
     (V : SimpleProcess ℝ (natFiltration hBmeas)) (hVT : ∀ p ∈ V.value.support, p.2 ≤ T) :
     ‖itoSimpleProcessLp hB hBmeas V t‖ ≤ ‖simpleProcessL2_T (μ := μ) T hBmeas V‖ := by
-  haveI : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
+  have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
   -- `‖simpleProcessL2_T T V‖ = ‖itoSimpleLp V‖`: the T-Itô isometry on simple processes.
   have hnorm_eq : ‖simpleProcessL2_T (μ := μ) T hBmeas V‖ = ‖itoSimpleLp hB hBmeas V‖ :=
     (assembly_isometry_T hB T hBmeas ⟨V, hVT⟩).symm
