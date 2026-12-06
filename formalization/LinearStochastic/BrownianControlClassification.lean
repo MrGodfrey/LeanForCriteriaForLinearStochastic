@@ -40,19 +40,19 @@ theorem classification (i₀ : ι) (T : ℝ≥0) (hT : 0 < T)
     (ApproximateNull (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm) b (fun i =>
         (hW i).toIsPreBrownianReal) hWm T A B C D ↔
       (ZeroObservationFlag.coefficients A B C D).flag (Module.finrank ℝ E) = ⊥) := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     JointUsualBrownianGlobal.coordinateForward hW hWm hInd
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (repaired hW i)
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (repaired hW i)
       (JointCylinderGeneration.natural (repaired hW) (repaired_measurable hW)) μ :=
     fun i => JointNaturalForward.coordinateForward (repaired hW)
       (fun j => (repaired_brownian hW j).toIsPreBrownianReal) (repaired_measurable hW)
       (repaired_independent hW hInd) i
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (repaired hW i)
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (repaired hW i)
       (JointUsualNatural.usual (μ:=μ) (repaired hW) (repaired_measurable hW)) μ :=
     fun i => JointUsualIndependence.coordinateForward (repaired hW)
       (fun j => (repaired_brownian hW j).toIsPreBrownianReal) (repaired_measurable hW)
       (repaired_independent hW hInd) (repaired_continuous hW) i
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (repaired hW i)
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (repaired hW i)
       (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     fun i => CommonBrownianRepair.repaired_forward hW i
   have hr := UsualControlClassification.classification b c (repaired hW)

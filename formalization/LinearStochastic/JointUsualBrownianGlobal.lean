@@ -29,14 +29,14 @@ include hW hInd
 original usual joint filtration, with no path-continuity strengthening. -/
 theorem coordinateForward (i : ι) :
     CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ := by
-  letI : ∀ j, CommonItoIsometry.ForwardIndependent (repaired hW j)
+  let : ∀ j, CommonItoIsometry.ForwardIndependent (repaired hW j)
       (JointCylinderGeneration.natural (repaired hW) (repaired_measurable hW)) μ :=
     fun j ↦ JointNaturalForward.coordinateForward (repaired hW)
       (fun k ↦ (repaired_brownian hW k).toIsPreBrownianReal) (repaired_measurable hW)
       (repaired_independent hW hInd) j
   have he := UsualVersionFiltration.repaired_usual_eq hWm hW
   rw [he]
-  letI : ∀ j, CommonItoIsometry.ForwardIndependent (repaired hW j)
+  let : ∀ j, CommonItoIsometry.ForwardIndependent (repaired hW j)
       (JointUsualNatural.usual (μ:=μ) (repaired hW) (repaired_measurable hW)) μ :=
     fun j ↦ JointUsualIndependence.coordinateForward (repaired hW)
       (fun k ↦ (repaired_brownian hW k).toIsPreBrownianReal) (repaired_measurable hW)
@@ -46,7 +46,7 @@ theorem coordinateForward (i : ι) :
 /-- Genuine paired future independence on that same original usual filtration. -/
 theorem pairForward (i j : ι) :
     CommonItoCross.PairForwardIndependent (W i) (W j) (JointUsualNatural.usual (μ:=μ) W hWm) μ := by
-  letI : ∀ k, CommonItoIsometry.ForwardIndependent (repaired hW k)
+  let : ∀ k, CommonItoIsometry.ForwardIndependent (repaired hW k)
       (JointCylinderGeneration.natural (repaired hW) (repaired_measurable hW)) μ :=
     fun k ↦ JointNaturalForward.coordinateForward (repaired hW)
       (fun l ↦ (repaired_brownian hW l).toIsPreBrownianReal) (repaired_measurable hW)
@@ -73,7 +73,7 @@ theorem exists_global_progressive_control (i₀ : ι) (T : ℝ≥0)
     ∃ u : ν → H2 (JointUsualNatural.usual (μ:=μ) W hWm) μ T,
       (∀ b, (u b : ℝ≥0 × Ω → ℝ) =ᵐ[(CommonItoCLM.timeMeasure_T T).prod μ] Function.uncurry (v b)) ∧
       Nonempty (Solution (fun i ↦ (hW i).toIsPreBrownianReal) hWm T A B C D ξ u) := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
       (JointUsualNatural.usual (μ:=μ) W hWm) μ := coordinateForward hW hWm hInd
   choose u hu using fun b ↦ ProgressivePredictable.exists_predictable_Lp_of_progressive μ (hv b) T 2
       (hv2 b)
@@ -89,7 +89,7 @@ theorem global_unique (i₀ : ι) (T : ℝ≥0)
       (JointUsualNatural.usual (μ:=μ) W hWm) μ := coordinateForward hW hWm hInd
     ∀ q r : Solution (fun i ↦ (hW i).toIsPreBrownianReal) hWm T A B C D ξ u,
       ∀ᵐ ω ∂μ, ∀ b t, t ≤ T → q.path b t ω = r.path b t ω := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
       (JointUsualNatural.usual (μ:=μ) W hWm) μ := coordinateForward hW hWm hInd
   exact CommonBrownianGlobal.global_unique hW hWm i₀ T A B C D ξ hξ hξ2 u
 end LinearStochastic.JointUsualBrownianGlobal

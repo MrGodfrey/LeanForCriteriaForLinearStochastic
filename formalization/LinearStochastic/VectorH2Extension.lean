@@ -99,8 +99,9 @@ theorem shift_extendShift (a δ T : ℝ≥0) (h : a + δ ≤ T)
   have he : (fun k ↦ CommonShiftH2.shiftCLM a δ T h
       (coordinate b k (extendShift b hWm a δ T h g))) = fun k ↦ coordinate b k g := by
     funext k
-    rw [coordinate_extendShift]
-    exact CommonH2Extension.shift_extendShift hWm a δ T h _
+    exact (congrArg (CommonShiftH2.shiftCLM a δ T h)
+      (coordinate_extendShift b hWm a δ T h g k)).trans
+      (CommonH2Extension.shift_extendShift hWm a δ T h (coordinate b k g))
   change assemble (mΛ:=(CommonTimeShift.filtration 𝓕 a).predictable) b _ = g
   exact (congrArg (assemble (mΛ:=(CommonTimeShift.filtration 𝓕 a).predictable) b) he).trans
       (assemble_coordinates (mΛ:=(CommonTimeShift.filtration 𝓕 a).predictable) b g)

@@ -68,7 +68,7 @@ theorem exists_global (i₀ : ι) (T : ℝ≥0) (hT : 0 < T)
       JointUsualBrownianGlobal.coordinateForward hW hWm hInd
     Nonempty (Solution (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm)
       (fun i ↦ (hW i).toIsPreBrownianReal) hWm T A C η) := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
       (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     JointUsualBrownianGlobal.coordinateForward hW hWm hInd
   have he := UsualVersionFiltration.repaired_usual_eq hWm hW
@@ -76,12 +76,12 @@ theorem exists_global (i₀ : ι) (T : ℝ≥0) (hT : 0 < T)
       JointUsualNatural.usual (μ:=μ) (repaired hW) (repaired_measurable hW) T] (η b) μ := by
     apply (hη b).mono
     rw [he]
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (repaired hW i)
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (repaired hW i)
       (JointCylinderGeneration.natural (repaired hW) (repaired_measurable hW)) μ :=
     fun i ↦ JointNaturalForward.coordinateForward (repaired hW)
       (fun j ↦ (repaired_brownian hW j).toIsPreBrownianReal) (repaired_measurable hW)
       (repaired_independent hW hInd) i
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (repaired hW i)
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (repaired hW i)
       (JointUsualNatural.usual (μ:=μ) (repaired hW) (repaired_measurable hW)) μ :=
     fun i ↦ JointUsualIndependence.coordinateForward (repaired hW)
       (fun j ↦ (repaired_brownian hW j).toIsPreBrownianReal) (repaired_measurable hW)

@@ -93,7 +93,7 @@ theorem grid_bound (i₀ : ι) (δ : ℝ≥0)
       have hz : (fun b=>restriction (hWm i₀) ha ((0:ν→H2 𝓕 μ (a+δ)) b))=0 := by
         funext b
         exact map_zero _
-      rw [hz,sub_zero,sub_zero] at hh
+      erw [hz, sub_zero, sub_zero] at hh
       exact hh
     have hpre (c : κ) : PathSupNorm.norm (μ:=μ) (q.path c) a ≤
         meshBound (localBound δ A B C D) N*(‖fun b=>(hξ2 b).toLp (ξ b)‖+‖u‖) :=
@@ -118,7 +118,7 @@ theorem grid_bound (i₀ : ι) (δ : ℝ≥0)
       have hz : (fun b=>shiftCLM a δ (a+δ) le_rfl ((0:ν→H2 𝓕 μ (a+δ)) b))=0 := by
         funext b
         exact map_zero _
-      rw [hz,sub_zero,sub_zero] at hh
+      erw [hz, sub_zero, sub_zero] at hh
       exact hh
     have hfuture := CommonLocalS2Bound.local_bound (𝓕:=CommonTimeShift.filtration 𝓕 a)
       (fun i=>CommonTimeShift.preBrownian (hW i) a) (fun i=>shiftedMeas (hWm i) a)

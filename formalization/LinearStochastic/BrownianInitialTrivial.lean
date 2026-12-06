@@ -28,7 +28,7 @@ theorem natural_initial_constant (W : ι → ℝ≥0 → Ω → ℝ)
     (hWc : ∀ i ω, Continuous fun t => W i t ω)
     (F : Lp ℝ 2 μ) (hF : AEStronglyMeasurable[natural W hWm 0] F μ) :
     (F : Ω → ℝ) =ᵐ[μ] fun _ => ∫ ω, F ω ∂μ := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (natural W hWm) μ :=
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (natural W hWm) μ :=
     fun i => JointNaturalForward.coordinateForward W hW hWm hInd i
   let d := ∫ ω, F ω ∂μ
   let ξ : Lp ℝ 2 μ := Lp.const 2 μ d
@@ -65,7 +65,7 @@ only the original almost-sure Brownian continuity assumption. -/
 theorem usual_initial_constant (F : Lp ℝ 2 μ)
     (hF : AEStronglyMeasurable[JointUsualNatural.usual (μ:=μ) W hWm 0] F μ) :
     (F : Ω → ℝ) =ᵐ[μ] fun _ => ∫ ω, F ω ∂μ := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (repaired hW i)
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (repaired hW i)
       (natural (repaired hW) (repaired_measurable hW)) μ :=
     fun i => JointNaturalForward.coordinateForward (repaired hW)
       (fun j => (repaired_brownian hW j).toIsPreBrownianReal) (repaired_measurable hW)

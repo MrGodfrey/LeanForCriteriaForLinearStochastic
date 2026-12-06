@@ -48,8 +48,10 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
   (hW : ∀ i, IsPreBrownianReal (W i) μ) (hWm : ∀ i t, Measurable (W i t))
   (hWc : ∀ i ω, Continuous fun t ↦ W i t ω)
 
-omit [Fintype ι] in
-theorem restriction_norm (i₀ : ι) {t T : ℝ≥0} (h : t ≤ T) (f : H2 𝓕 μ T) :
+theorem restriction_norm {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {𝓕 : Filtration ℝ≥0 mΩ} {ι : Type*} {W : ι → ℝ≥0 → Ω → ℝ}
+    [∀ i, CommonItoIsometry.ForwardIndependent (W i) 𝓕 μ]
+    (hWm : ∀ i t, Measurable (W i t)) (i₀ : ι) {t T : ℝ≥0} (h : t ≤ T) (f : H2 𝓕 μ T) :
     ‖restriction (hWm i₀) h f‖ ≤ ‖f‖ := by
   simp only [Lp.norm_def]
   apply ENNReal.toReal_mono (Lp.memLp f).eLpNorm_lt_top.ne

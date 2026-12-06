@@ -50,9 +50,8 @@ def prefixSolution (i₀ : ι) (a T : ℝ≥0) (ha : a ≤ T)
   have hc b : ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ q.path b t ω) (Iic a) :=
     (q.continuous b).mono (fun _ hω ↦ hω.mono (Iic_subset_Iic.mpr ha))
   have hd b : restriction (hWm i₀) ha (-driver T A C q.X b) = -driver a A C X b := by
-    rw [map_neg]
-    exact congrArg Neg.neg (BSDEPathPaste.map_driver a T
-      (show H2 𝓕 μ T →L[ℝ] H2 𝓕 μ a from restriction (hWm i₀) ha) A C q.X b)
+    let L : H2 𝓕 μ T →L[ℝ] H2 𝓕 μ a := restriction (hWm i₀) ha
+    exact (L.map_neg _).trans (congrArg Neg.neg (BSDEPathPaste.map_driver a T L A C q.X b))
   refine ⟨X,q.path,q.progressive,hc,?_,?_,?_,?_⟩
   · intro b
     exact CommonSolutionRestriction.timeMap_S2 a T id (q.path b) (fun _ ht ↦ ht.trans ha)
@@ -92,10 +91,9 @@ def shifted (a δ : ℝ≥0) (A : Matrix κ κ ℝ) (C : ι → Matrix κ κ ℝ
   have hc b : ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ R b t ω) (Iic δ) :=
     (q.continuous b).mono (fun _ hω ↦ hω.comp (continuous_const.add continuous_id).continuousOn hm)
   have hd b : shiftCLM a δ (a+δ) le_rfl (-driver (a+δ) A C q.X b) = -driver δ A C X b := by
-    rw [map_neg]
-    exact congrArg Neg.neg (BSDEPathPaste.map_driver δ (a+δ)
-      (show H2 𝓕 μ (a+δ) →L[ℝ] H2 (CommonTimeShift.filtration 𝓕 a) μ δ from
-        shiftCLM a δ (a+δ) le_rfl) A C q.X b)
+    let L : H2 𝓕 μ (a+δ) →L[ℝ] H2 (CommonTimeShift.filtration 𝓕 a) μ δ :=
+      shiftCLM a δ (a+δ) le_rfl
+    exact (L.map_neg _).trans (congrArg Neg.neg (BSDEPathPaste.map_driver δ (a+δ) L A C q.X b))
   refine ⟨X,R,hp,hc,?_,?_,q.terminal,?_⟩
   · intro b
     exact CommonSolutionRestriction.timeMap_S2 δ (a+δ) (fun t ↦ a+t) (q.path b) hm
@@ -121,7 +119,10 @@ def withTerminal (T : ℝ≥0) (A : Matrix κ κ ℝ) (C : ι → Matrix κ κ �
 omit [Fintype ι] in
 /-- Prefix and translated second piece determine an actual global H² class.
 This is proved by exact time-measure decomposition and inverse clock transport. -/
-theorem h2_ext (i₀ : ι) (a δ : ℝ≥0) (f g : H2 𝓕 μ (a + δ))
+theorem h2_ext {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+    {𝓕 : Filtration ℝ≥0 mΩ} {ι : Type*} {W : ι → ℝ≥0 → Ω → ℝ}
+    [∀ i, CommonItoIsometry.ForwardIndependent (W i) 𝓕 μ] (hWm : ∀ i t, Measurable (W i t))
+    (i₀ : ι) (a δ : ℝ≥0) (f g : H2 𝓕 μ (a + δ))
     (hpre : restriction (hWm i₀) (show a ≤ a + δ from le_add_right le_rfl) f =
       restriction (hWm i₀) (show a ≤ a + δ from le_add_right le_rfl) g)
     (hshift : shiftCLM a δ (a + δ) le_rfl f = shiftCLM a δ (a + δ) le_rfl g) : f = g := by

@@ -43,9 +43,9 @@ theorem reachable_dense (i₀ : ι) (T : ℝ≥0) (hT : 0 < T)
       fun i => JointUsualIndependence.coordinateForward W hW hWm hInd hWc i
     Dense (relativeTerminals (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm) b hW hWm T A B C D :
       Set (lpMeas E ℝ (JointUsualNatural.usual (μ:=μ) W hWm T) 2 μ)) := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (natural W hWm) μ :=
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (natural W hWm) μ :=
     fun i => JointNaturalForward.coordinateForward W hW hWm hInd i
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     fun i => JointUsualIndependence.coordinateForward W hW hWm hInd hWc i
   let hp := JointUsualIndependence.pairForward W hW hWm hInd hWc
   let hi := fun i j (hij : i ≠ j) => hInd.indepFun hij
@@ -77,9 +77,9 @@ theorem approximation_from_initial (i₀ : ι) (T : ℝ≥0) (hT : 0 < T)
       (X : Lp E 2 (spacetimeMeasure (JointUsualNatural.usual (μ:=μ) W hWm) μ T)) (XT : Lp E 2 μ),
       SectionLinearDuality.SectionIntegralSolution b hW hWm T ξ (A.compLp X+B.compLp u)
         (fun i => (C i).compLp X+(D i).compLp u) X XT ∧ ‖XT-η‖^2 < ε := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (natural W hWm) μ :=
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (natural W hWm) μ :=
     fun i => JointNaturalForward.coordinateForward W hW hWm hInd i
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     fun i => JointUsualIndependence.coordinateForward W hW hWm hInd hWc i
   exact ActualApproximation.approximation_from_initial b c hW hWm hWc i₀ T A B C D
     (reachable_dense b c W hW hWm hInd hWc i₀ T hT A B C D hflag) ξ hξ hξ2 η hη ε hε

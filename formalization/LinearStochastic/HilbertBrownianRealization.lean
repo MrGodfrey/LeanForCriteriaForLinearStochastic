@@ -51,9 +51,17 @@ def coordinateSolution : CommonSolutionData.Solution (𝓕:=𝓕)
     (fun j => (innerSL ℝ (b j)).comp_memLp' hξ2) _ (fun j => coordinate b j X)
     (CommonSectionSolution.sections_of_real (fun i =>
         (hW i).toIsPreBrownianReal) hWm T _ _ _ _ _ _ _ (fun j => by
-      simpa only [drift_coordinates b c T A B u X,noise_coordinates b c T C D u X,
-          innerSL_apply_apply] using
-        sections_coordinates b (fun i => (hW i).toIsPreBrownianReal) hWm T ξ XT _ _ X hX j))
+      have he := sections_coordinates b (fun i => (hW i).toIsPreBrownianReal) hWm T ξ XT _ _ X hX j
+      filter_upwards [he] with s he
+      filter_upwards [he] with ω he
+      refine he.trans ?_
+      apply congrArg₂ (· + ·)
+      · rw [drift_coordinates b c T A B u X, innerSL_apply_apply]
+      · apply Finset.sum_congr rfl
+        intro i _
+        exact congrArg (fun f : H2 𝓕 μ T ↦
+          CommonItoProcessGeneral.itoProcessCLM ((hW i).toIsPreBrownianReal) T s.toNNReal (hWm i) f ω)
+          (noise_coordinates b c T C D u X j i)))
 
 /-- Endpoint identification uses the independent terminal integral equation. -/
 theorem coordinateSolution_terminal (j : κ) :
@@ -63,9 +71,16 @@ theorem coordinateSolution_terminal (j : κ) :
     (fun j ω => inner ℝ (b j) (XT ω)) _ j
   apply CommonSectionSolution.terminal_of_real (fun i => (hW i).toIsPreBrownianReal) hWm T
   intro a
-  simpa only [drift_coordinates b c T A B u X,noise_coordinates b c T C D u X,
-      innerSL_apply_apply] using
-    terminal_coordinates b (fun i => (hW i).toIsPreBrownianReal) hWm T ξ XT _ _ X hX a
+  have he := terminal_coordinates b (fun i => (hW i).toIsPreBrownianReal) hWm T ξ XT _ _ X hX a
+  filter_upwards [he] with ω he
+  refine he.trans ?_
+  apply congrArg₂ (· + ·)
+  · rw [drift_coordinates b c T A B u X]
+  · apply Finset.sum_congr rfl
+    intro i _
+    exact congrArg (fun f : H2 𝓕 μ T ↦
+      CommonItoProcessGeneral.itoProcessCLM ((hW i).toIsPreBrownianReal) T T (hWm i) f ω)
+      (noise_coordinates b c T C D u X a i)
 
 include c i₀ hξ hξ2 hX in
 /-- The output path R is progressive, continuous and S², represents the very

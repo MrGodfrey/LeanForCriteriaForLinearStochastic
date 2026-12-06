@@ -36,10 +36,10 @@ theorem exists_global (i₀ : ι) (T : ℝ≥0) (hT : 0 < T)
       fun i ↦ JointUsualIndependence.coordinateForward W hW hWm hInd hWc i
     Nonempty (BSDEPathData.Solution (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm)
       hW hWm T A C η) := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
       (JointCylinderGeneration.natural W hWm) μ :=
     fun i ↦ JointNaturalForward.coordinateForward W hW hWm hInd i
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
       (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     fun i ↦ JointUsualIndependence.coordinateForward W hW hWm hInd hWc i
   exact BSDEGlobalExistence.exists_global hW hWm hWc

@@ -99,7 +99,7 @@ theorem usual_raw_duality [μ.IsComplete]
       (∫ ω, inner ℝ (R T ω) (η ω) ∂μ) - inner ℝ v₀ z₀ =
         ∫ ω, (∫ s in Ioc 0 (T:ℝ), inner ℝ (v s.toNNReal ω)
           (B.adjoint (Y (s.toNNReal,ω))+∑ i, (D i).adjoint (Z i (s.toNNReal,ω)))) ∂μ := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i)
       (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     JointUsualBrownianGlobal.coordinateForward hB hWm hInd
   intro q hY

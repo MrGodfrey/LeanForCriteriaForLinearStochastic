@@ -70,7 +70,7 @@ theorem delayed_solution (a T : ℝ≥0) (ha : a<T) :
       (∫ ω, ‖R T ω-W i₀ T ω‖^2 ∂μ)=(T:ℝ)-a ∧
       (∫ t in Ioc 0 (T:ℝ), ∫ ω, ‖ScalarGramianEnergy.control (W:=W i₀) a T t.toNNReal ω‖^2 ∂μ)=
         (a:ℝ)/((T:ℝ)-a) := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     JointUsualBrownianGlobal.coordinateForward hW hWm hInd
   have hη : StronglyMeasurable[(JointUsualNatural.usual (μ:=μ) W hWm) a] (W i₀ a) :=
     (CommonItoIsometry.adaptedAt_eval (μ:=μ) (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm) (B:=W i₀)
@@ -184,7 +184,7 @@ theorem unbounded_approximation :
       Filter.Tendsto (fun k=>∫ ω,(∫ t in Ioc (0:ℝ) 1,
         ‖ScalarGramianEnergy.control (W:=W i₀)
           (earlier k) 1 t.toNNReal ω‖^2) ∂μ) Filter.atTop Filter.atTop := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     JointUsualBrownianGlobal.coordinateForward hW hWm hInd
   have hs (k : ℕ) := delayed_solution hW hWm hInd i₀ (earlier k) 1 (earlier_lt k)
   choose u X R hr ht hc he hE using hs

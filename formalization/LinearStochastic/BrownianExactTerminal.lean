@@ -38,7 +38,7 @@ theorem exact_terminal (i₀ : ι) (T : ℝ≥0) (hT : 0 < T)
       JointUsualBrownianGlobal.coordinateForward hW hWm hInd
     ExactTerminalProperties.ExactTerminal (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm)
       b (fun i => (hW i).toIsPreBrownianReal) hWm T A B C D := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     JointUsualBrownianGlobal.coordinateForward hW hWm hInd
   intro η hη
   let F := effectiveDrift D hD A B C
@@ -92,7 +92,7 @@ theorem exact_of_exactNull (i₀ : ι) (T : ℝ≥0) (hT : 0 < T)
       b (fun i => (hW i).toIsPreBrownianReal) hWm T A B C D →
     ActualControlProperties.Exact (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm)
       b (fun i => (hW i).toIsPreBrownianReal) hWm T A B C D := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     JointUsualBrownianGlobal.coordinateForward hW hWm hInd
   intro hn
   exact (ExactTerminalProperties.exact_iff_terminal_and_null b

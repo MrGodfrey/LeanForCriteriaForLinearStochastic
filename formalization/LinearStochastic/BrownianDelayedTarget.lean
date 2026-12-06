@@ -35,10 +35,10 @@ theorem continuous_scalar (T : ℝ≥0) (F : Lp ℝ 2 μ)
   let hVm := repaired_measurable hW
   let hVi := repaired_independent hW hInd
   let hVc := repaired_continuous hW
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (V i)
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (V i)
     (JointCylinderGeneration.natural V hVm) μ :=
     fun i => JointNaturalForward.coordinateForward V hV hVm hVi i
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (V i) (JointUsualNatural.usual (μ:=μ) V hVm) μ :=
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (V i) (JointUsualNatural.usual (μ:=μ) V hVm) μ :=
     fun i => JointUsualIndependence.coordinateForward V hV hVm hVi hVc i
   have he : JointUsualNatural.usual (μ:=μ) W hWm = JointUsualNatural.usual (μ:=μ) V hVm :=
     UsualVersionFiltration.repaired_usual_eq hWm hW

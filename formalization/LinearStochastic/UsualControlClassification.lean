@@ -40,9 +40,9 @@ theorem classification (i₀ : ι) (T : ℝ≥0) (hT : 0 < T)
       (ZeroObservationFlag.coefficients A B C D).flag (Module.finrank ℝ E) = ⊥) ∧
     (ApproximateNull (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm) b hW hWm T A B C D ↔
       (ZeroObservationFlag.coefficients A B C D).flag (Module.finrank ℝ E) = ⊥) := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (natural W hWm) μ :=
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (natural W hWm) μ :=
     fun i => JointNaturalForward.coordinateForward W hW hWm hInd i
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     fun i => JointUsualIndependence.coordinateForward W hW hWm hInd hWc i
   have hann := flag_zero_of_approximateNull (𝓕:=JointUsualNatural.usual (μ:=μ) W hWm)
     b hW hWm T A B C D hWc i₀ (JointUsualIndependence.pairForward W hW hWm hInd hWc)

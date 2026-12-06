@@ -50,7 +50,7 @@ theorem classification (hm : 0 < m) (T : ℝ≥0) (hT : 0 < T)
       (fun i => (hW i).toIsPreBrownianReal) hWm T (matrixMap A) (matrixMap B)
       (fun i => matrixMap (C i)) (fun i => matrixMap (D i)) ↔
         (AdjointCoefficients.fromMatrices A B C D).flag n = ⊥) := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     JointUsualBrownianGlobal.coordinateForward hW hWm hInd
   have h := BrownianControlClassification.classification (EuclideanSpace.basisFun (Fin n) ℝ)
     (EuclideanSpace.basisFun (Fin r) ℝ) hW hWm hInd ⟨0,hm⟩ T hT
@@ -72,7 +72,7 @@ theorem approximate_iff_rank (hn : 0 < n) (hm : 0 < m) (T : ℝ≥0) (hT : 0 < T
       (Matrix.fromCols (Coordinates.finitePair A B C D (n-1)).2
         (Coordinates.finitePair A B C D (n-1)).1).rank -
         (Coordinates.finitePair A B C D (n-1)).2.rank = n := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     JointUsualBrownianGlobal.coordinateForward hW hWm hInd
   exact (classification hW hWm hInd hm T hT A B C D).1.trans (flag_iff_rank hn A B C D)
 

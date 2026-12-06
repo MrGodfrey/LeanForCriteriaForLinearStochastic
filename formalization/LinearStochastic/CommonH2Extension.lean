@@ -167,7 +167,8 @@ theorem shift_extendShift (a δ T : ℝ≥0) (h : a + δ ≤ T)
     pull_ae a δ T h (extendShift_ae hWm a δ T h g),Measure.quasiMeasurePreserving_fst.ae ht]
     with z hs he ht
   exact hs.trans (he.trans (by
-    rw [ite_eq_left ⟨lt_add_of_pos_right a ht.1,add_le_add_right ht.2 a⟩,add_tsub_cancel_left]))
+    rw [ite_eq_left ⟨lt_add_of_pos_right a ht.1, add_le_add_right ht.2 a⟩, add_tsub_cancel_left]
+    rfl))
 
 /-- Every prefix ending before the window is exactly the zero class. -/
 theorem restriction_extendShift_zero (a δ T t : ℝ≥0) (h : a + δ ≤ T) (ht : t ≤ a)
@@ -187,7 +188,7 @@ theorem restriction_extendShift_zero (a δ T t : ℝ≥0) (h : a + δ ≤ T) (ht
     ae_of_ae_trim (predictable_le_prod 𝓕) (Lp.coeFn_zero ℝ 2
         (CommonItoMultichannel.spacetimeMeasure 𝓕 μ t)),
     Measure.quasiMeasurePreserving_fst.ae hs] with z hr he hz hs
-  rw [hr,he,hz]
+  erw [hr, he, hz]
   exact ite_eq_right (fun hh ↦ (not_lt_of_ge (hs.trans ht)) hh.1)
 
 /-- Enlarging the containing horizon does not change the actual window control. -/

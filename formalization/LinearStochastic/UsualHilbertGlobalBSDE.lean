@@ -42,9 +42,9 @@ theorem exists_section_backward (i₀ : ι) (T : ℝ≥0) (hT : 0 < T)
         SectionIntegralSolution b hW hWm T ξ
           (-(A.adjoint.compLp Y+∑ i, (C i).adjoint.compLp (Z i))) Z Y η ∧
         Nonempty (ContinuousRealization T ξ Y η) := by
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (natural W hWm) μ :=
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (natural W hWm) μ :=
     fun i => JointNaturalForward.coordinateForward W hW hWm hInd i
-  letI : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
+  let : ∀ i, CommonItoIsometry.ForwardIndependent (W i) (JointUsualNatural.usual (μ:=μ) W hWm) μ :=
     fun i => JointUsualIndependence.coordinateForward W hW hWm hInd hWc i
   have hηc (j : κ) : AEStronglyMeasurable[JointUsualNatural.usual (μ:=μ) W hWm T]
       (VectorItoProduct.coordinate b j η) μ :=
